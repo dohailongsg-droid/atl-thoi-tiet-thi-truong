@@ -3194,11 +3194,423 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
   };
 })();
 </script>
+      <div class="atl-card atl-wide" id="card-tt-vm">
+        <style>
+#card-tt-vm{padding:.7rem}
+#card-tt-vm .vt-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem}
+#card-tt-vm .vt{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:.15rem;padding:.6rem .8rem;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);min-width:0}
+#card-tt-vm .vt:hover{border-color:var(--color-fg-muted)}
+#card-tt-vm .vt:focus-visible{outline:2px solid var(--color-fg);outline-offset:2px}
+#card-tt-vm .vt small{font-size:var(--cds-font-size-caption);letter-spacing:.06em;text-transform:uppercase;color:var(--color-fg-muted)}
+#card-tt-vm .vt b{font-size:1.15rem;line-height:1.25;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#card-tt-vm .vt span{font-size:.82rem;color:var(--color-fg-muted);line-height:1.35}
+#card-tt-vm .vt.ok b{color:var(--color-ok)}#card-tt-vm .vt.warn b{color:var(--color-warn)}#card-tt-vm .vt.bad b{color:var(--color-bad)}
+@media (max-width:760px){#card-tt-vm .vt-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+        </style>
+        <div class="vt-g" role="group" aria-label="Tóm tắt thị trường">
+          <button type="button" class="vt" id="vt-mua" data-go="card-lich-su"><small>Mùa</small><b id="vt-mua-b">…</b><span id="vt-mua-s"></span></button>
+          <button type="button" class="vt" id="vt-vm" data-go="vmo-a"><small>Vĩ mô</small><b id="vt-vm-b">…</b><span id="vt-vm-s"></span></button>
+          <button type="button" class="vt" id="vt-fed" data-go="vmo-b"><small>Fed</small><b id="vt-fed-b">…</b><span id="vt-fed-s"></span></button>
+          <button type="button" class="vt" id="vt-dg" data-go="card-dgdb"><small>Định giá</small><b id="vt-dg-b">…</b><span id="vt-dg-s"></span></button>
+        </div>
+      </div>
       <div class="atl-card atl-wide" id="card-lich-su">
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between"><h2 class="atl-h" style="margin:0">VN-Index</h2><div class="atl-seg" id="mua-rng" role="group" aria-label="Khung thời gian"><button type="button" data-v="all" aria-pressed="true">Từ 2020</button><button type="button" data-v="ytd" aria-pressed="false" title="Từ đầu năm; tháng 1–3 hiển thị 3 tháng gần nhất">YTD</button></div></div>
         <div class="atl-legend" id="lg-mua"></div><div id="mua-hv" style="display:flex;flex-wrap:wrap;align-content:flex-start;row-gap:2px;min-height:2.9em;margin:2px 0 4px;font-size:.8125rem;color:var(--color-fg)" aria-live="off"></div>
         <div class="atl-chart" id="ch-lich-su" data-source="nhiet_ke" style="min-height:38rem"></div>
       </div>
+      <div class="atl-card atl-wide" id="card-vimo" hidden>
+        <style>
+#card-vimo{--vm-ok:#4cc38a;--vm-bad:#f0716b;--vm-warn:#e0b04a;--vm-g4:#4cc38a;--vm-g4t:#0d2a1b;--vm-g3:rgba(76,195,138,.30);--vm-r3:rgba(240,113,107,.28);--vm-r4:#f0716b;--vm-r4t:#3a0e0c;--vm-y3:rgba(224,176,74,.30);--vm-n3:rgba(150,150,150,.22)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) #card-vimo{--vm-ok:#1a7f4b;--vm-bad:#c0392b;--vm-warn:#9a6b00;--vm-g4:#1a7f4b;--vm-g4t:#fff;--vm-g3:rgba(26,127,75,.22);--vm-r3:rgba(192,57,43,.20);--vm-r4:#c0392b;--vm-r4t:#fff;--vm-y3:rgba(154,107,0,.22);--vm-n3:rgba(100,100,100,.16)}}
+:root[data-theme="light"] #card-vimo{--vm-ok:#1a7f4b;--vm-bad:#c0392b;--vm-warn:#9a6b00;--vm-g4:#1a7f4b;--vm-g4t:#fff;--vm-g3:rgba(26,127,75,.22);--vm-r3:rgba(192,57,43,.20);--vm-r4:#c0392b;--vm-r4t:#fff;--vm-y3:rgba(154,107,0,.22);--vm-n3:rgba(100,100,100,.16)}
+#card-vimo .vm-blk{padding:.9rem 0 .3rem;border-top:1px solid var(--color-border-line);margin-top:.9rem;scroll-margin-top:3.5rem}
+#card-vimo .vm-blk:first-of-type{border-top:0;margin-top:0;padding-top:.2rem}
+#card-vimo .vm-cap{font-size:var(--cds-font-size-caption);letter-spacing:.06em;text-transform:uppercase;color:var(--color-fg-muted);display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+#card-vimo .vm-i{cursor:pointer;color:var(--color-fg-muted);font-weight:400;border:0;background:none;padding:0 2px;font:inherit;letter-spacing:0;text-transform:none}
+#card-vimo .vm-i:focus-visible{outline:2px solid var(--color-fg-muted);outline-offset:2px;border-radius:3px}
+#card-vimo .vm-big{font-size:1.45rem;font-weight:700;line-height:1.25;margin:.15rem 0 .1rem}
+#card-vimo .vm-big small{font-size:.95rem;font-weight:500;color:var(--color-fg-muted)}
+#card-vimo .vm-sub{font-size:.9rem;line-height:1.45;color:var(--color-fg-muted);margin:0 0 .35rem}
+#card-vimo .vm-note{font-size:.85rem;line-height:1.5;color:var(--color-fg-muted);margin:.4rem 0 .5rem;padding:.6rem .8rem;border:1px solid var(--color-border-line);border-radius:var(--cds-radius)}
+#card-vimo .vm-note p{margin:0 0 .45rem}#card-vimo .vm-note p:last-child{margin:0}
+#card-vimo .vm-leg{display:flex;flex-wrap:wrap;gap:.3rem 1rem;font-size:.8rem;color:var(--color-fg-muted);margin:.3rem 0 .4rem}
+#card-vimo .vm-leg i{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:5px}
+#card-vimo .vm-ch{position:relative;width:100%}
+#card-vimo .vm-ch svg{display:block;width:100%;height:auto;color:var(--color-fg-muted);touch-action:pan-y}
+#card-vimo .vm-ch text{fill:currentColor;font-size:10px}
+#card-vimo .vm-tip{position:absolute;z-index:5;pointer-events:none;background:var(--cds-surface-popover,#222);color:var(--color-fg);border:1px solid var(--cds-border,#444);border-radius:6px;padding:6px 9px;font-size:12px;line-height:1.45;box-shadow:var(--cds-shadow-popover);white-space:nowrap}
+#card-vimo .vm-tip b{font-weight:600}
+#card-vimo .vm-row2{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:1rem 1.6rem;align-items:start;margin-top:.8rem}
+@media (max-width:820px){#card-vimo .vm-row2{grid-template-columns:minmax(0,1fr)}}
+#card-vimo .vm-mxh{font-size:.85rem;font-weight:600;margin:0 0 .4rem}
+#card-vimo .vm-mx{display:grid;gap:4px}
+#card-vimo .vm-mx.c3{grid-template-columns:minmax(7.5rem,1.15fr) repeat(3,minmax(0,1fr))}
+#card-vimo .vm-mx.c2{grid-template-columns:minmax(7.5rem,1.15fr) repeat(2,minmax(0,1fr))}
+#card-vimo .vm-mx>div{border-radius:6px;padding:.4rem .45rem;font-size:.8rem;line-height:1.3;display:flex;flex-direction:column;justify-content:center;min-width:0}
+#card-vimo .vm-mx .h{font-size:.74rem;color:var(--color-fg-muted);text-align:center;justify-content:flex-end}
+#card-vimo .vm-mx .r{font-weight:600;font-size:.8rem}
+#card-vimo .vm-mx .r small{display:block;font-weight:400;color:var(--color-fg-muted)}
+#card-vimo .vm-mx .c{text-align:center;font-variant-numeric:tabular-nums;border:2px solid transparent}
+#card-vimo .vm-mx .c small{opacity:.85;font-size:.74rem}
+#card-vimo .vm-mx .c.now{border-color:var(--color-fg)}
+#card-vimo .vm-mx .c.g4{background:var(--vm-g4);color:var(--vm-g4t)}#card-vimo .vm-mx .c.g3{background:var(--vm-g3)}#card-vimo .vm-mx .c.r3{background:var(--vm-r3)}#card-vimo .vm-mx .c.r4{background:var(--vm-r4);color:var(--vm-r4t)}#card-vimo .vm-mx .c.y3{background:var(--vm-y3)}#card-vimo .vm-mx .c.n3{background:var(--vm-n3)}
+#card-vimo .vm-foot{font-size:.78rem;color:var(--color-fg-muted);margin:.4rem 0 0}
+#card-vimo .vm-read{border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:.7rem .9rem;font-size:.88rem;line-height:1.55}
+#card-vimo .vm-read p{margin:0 0 .35rem}#card-vimo .vm-read p:last-child{margin:0}
+#card-vimo .vm-read .sg{display:flex;gap:.5rem;align-items:baseline}
+#card-vimo .vm-read .sg em{font-style:normal;font-weight:700;font-size:.74rem;padding:1px 7px;border-radius:999px;flex:none}
+#card-vimo .vm-read .sg em.x{background:var(--vm-r3);color:var(--vm-bad)}#card-vimo .vm-read .sg em.t{background:var(--vm-g3);color:var(--vm-ok)}
+#card-vimo .vm-read .kl{margin-top:.5rem;padding-top:.5rem;border-top:1px solid var(--color-border-line)}
+#card-vimo .vm-st b.n{color:var(--color-fg)}
+#card-vimo .vm-mx .c.n4{background:var(--color-fg-muted);color:var(--color-bg)}
+        </style>
+        <details class="mua-fold" id="mua-f5" open>
+          <summary><span class="atl-h">Vĩ mô</span><span class="mua-gist" id="vmo-gist"></span><span class="mua-tog"></span></summary>
+          <div class="vm-blk" id="vmo-a" hidden>
+            <div class="vm-cap">Thời tiết vĩ mô dự VN-Index <button type="button" class="vm-i" id="vmo-ia" aria-label="Giải thích thời tiết vĩ mô" aria-expanded="false">ⓘ</button></div>
+            <div class="vm-note" id="vmo-na" hidden></div>
+            <div class="vm-leg" id="vmo-lg"></div>
+            <div class="vm-ch" id="vmo-ch"></div>
+            <div class="vm-row2">
+              <div><p class="vm-mxh">VN-Index 12 tháng sau, theo số tín hiệu xấu</p><div class="vm-mx c2" id="vmo-mx"></div><p class="vm-foot" id="vmo-mxf"></p></div>
+              <div class="vm-read" id="vmo-rd"></div>
+            </div>
+          </div>
+          <div class="vm-blk" id="vmo-b" hidden>
+            <div class="vm-cap">Dự Fed: lãi suất, dot plot và kỳ vọng thị trường <button type="button" class="vm-i" id="vmo-ib" aria-label="Giải thích bảng dự Fed" aria-expanded="false">ⓘ</button></div>
+            <div class="vm-note" id="vmo-nb" hidden></div>
+            <div class="vm-leg" id="vmo-lgf"></div>
+            <div class="vm-ch" id="vmo-chf"></div>
+            <div class="vm-leg" id="vmo-lgs" style="margin-top:.2rem"></div>
+            <div class="vm-row2">
+              <div><p class="vm-mxh">Fed sau 3 tháng: tăng / giữ / cắt (%)</p><div class="vm-mx c3" id="vmo-m3"></div></div>
+              <div><p class="vm-mxh">Fed sau 6 tháng: tăng / giữ / cắt (%)</p><div class="vm-mx c3" id="vmo-m6"></div></div>
+            </div>
+            <div class="vm-read" id="vmo-rf" style="margin-top:.8rem"></div>
+          </div>
+          <div class="dl-blk" id="dl-c" hidden>
+            <div class="dl-cap">Tín hiệu đảo chiều lãi suất <button type="button" class="dl-i" id="dl-ic" aria-label="Giải thích đèn đảo chiều lãi suất" aria-expanded="false">ⓘ</button></div>
+            <div class="dl-big" id="dl-hc"></div><p class="dl-sub" id="dl-sc"></p>
+            <div class="dl-note" id="dl-nc" hidden></div>
+            <div id="dl-lts"></div>
+            <p class="dl-sub" id="dl-ftc" style="margin-top:.5rem"></p>
+          </div>
+        </details>
+      </div>
+<script>
+/* v121: mục "Vĩ mô" — bảng dự VN-Index (vi_mo_du_bao.json) và bảng dự Fed (fed_du_bao.json); dải 4 ô tóm tắt phía trên tab Thị trường */
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  var TEN = ['NẮNG', 'MÂY', 'GIÔNG', 'TAM HỎA'];
+  function $(id) { return document.getElementById(id); }
+  function mk(t, c, tx) { var e = document.createElement(t); if (c) e.className = c; if (tx != null) e.textContent = tx; return e; }
+  function se(t, at, p, tx) { var e = document.createElementNS(NS, t); for (var k in at) e.setAttribute(k, at[k]); if (tx != null) e.textContent = tx; if (p) p.appendChild(e); return e; }
+  function vn(x, d) { return Number(x).toLocaleString('vi-VN', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  function sg(x, d) { return (x > 0 ? '+' : x < 0 ? '−' : '') + vn(Math.abs(x), d); }
+  function gj(f) { return fetch(f, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
+  function mmY(t) { var a = String(t).split('-'); return a[1] + '/' + a[0]; }
+  function addM(t, k) { var a = String(t).split('-'), m = +a[1] - 1 + k, y = +a[0] + Math.floor(m / 12); return y + '-' + ('0' + (((m % 12) + 12) % 12 + 1)).slice(-2); }
+  function note(btn, box, paras) { btn.addEventListener('click', function () { var o = box.hidden; box.hidden = !o; btn.setAttribute('aria-expanded', o ? 'true' : 'false'); if (o && !box.dataset.f) { box.dataset.f = '1'; paras.forEach(function (t) { box.appendChild(mk('p', '', t)); }); } }); }
+  function ticks(lo, hi, k) {
+    var span = (hi - lo) || 1, raw = span / k, mag = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / mag, st = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * mag, t = [];
+    for (var v = Math.ceil(lo / st - 1e-9) * st; v <= hi + st * 1e-6; v += st) t.push(Math.round(v / st) * st);
+    return t;
+  }
+  function runs(arr, pred) { var o = [], s = -1; for (var i = 0; i <= arr.length; i++) { var on = i < arr.length && pred(arr[i], i); if (on && s < 0) s = i; if (!on && s >= 0) { o.push([s, i - 1]); s = -1; } } return o; }
+  function khoang(hi) { return vn(hi - 0.25, 2) + '–' + vn(hi, 2) + '%'; }
+
+  var VM = null, FD = null;
+
+  /* ---------------- dải 4 ô ---------------- */
+  function strip() {
+    var g = function (id, b, s, cls) { var e = $(id + '-b'); if (!e) return; e.textContent = b; $(id + '-s').textContent = s || ''; $(id).className = 'vt' + (cls ? ' ' + cls : ''); };
+    if (VM && VM.hien_tai && VM.hien_tai.trang_thai) {
+      var h = VM.hien_tai, n = h.n_xau;
+      g('vt-vm', h.vung_day ? 'VÙNG ĐÁY' : h.trang_thai, n + '/3 tín hiệu xấu' + (h.vung_day ? ' · vùng đáy vĩ mô' : ''), h.vung_day || n === 0 ? 'ok' : n === 1 ? '' : n === 2 ? 'warn' : 'bad');
+    } else g('vt-vm', 'Chưa có số', '');
+    if (FD && FD.hien_tai) {
+      var f = FD.fw && FD.fw.hop && FD.fw.hop[0], KQ = { TANG50: 'tăng 50 điểm', TANG25: 'tăng 25 điểm', GIU: 'giữ nguyên', CAT25: 'cắt 25 điểm', CAT50: 'cắt 50 điểm' };
+      if (f) { var d = f.ngay.split('-'); g('vt-fed', 'Họp ' + (+d[2]) + '/' + (+d[1]) + ': ' + KQ[f.top] + ' (~' + f.top_pct + '%)', 'Lãi suất hiện tại ' + khoang(FD.hien_tai.fed)); }
+      else g('vt-fed', khoang(FD.hien_tai.fed), 'Chưa có xác suất họp kế tiếp');
+    } else g('vt-fed', 'Chưa có số', '');
+  }
+  function stripMuaDg() {
+    try {
+      var N = window.dash && dash.data('nhiet_ke');
+      if (N && N.status === 'ok' && N.data.length) {
+        var l = N.data[N.data.length - 1], Z = window.atlZ || {}, nm = (Z[+l.vung] && Z[+l.vung].ten) || ({ 1: 'Nghỉ đông', 2: 'Giáp hạt · Hỗn độn', 7: 'Đầu xuân · Gieo hạt', 3: 'Ra hoa', 4: 'Đầu hạ · Lúa chín', 5: 'Đầu thu · Thân cá', 6: 'Cuối thu · Thu hoạch' })[+l.vung];
+        $('vt-mua-b').textContent = nm || '…'; $('vt-mua-s').textContent = l.tb7 != null && !isNaN(+l.tb7) ? 'Nhiệt kế TB7 ' + vn(+l.tb7, 1) : '';
+      }
+    } catch (e) {}
+  }
+  function stripDg() {
+    gj('data/dinh_gia_thi_truong.json').then(function (d) {
+      if (!d || !d.pe) { $('vt-dg-b').textContent = 'Chưa có số'; return; }
+      var lv = function (p) { return p <= 25 ? 'rẻ' : p >= 75 ? 'đắt' : 'trung bình'; };
+      $('vt-dg-b').textContent = 'P/E ' + vn(d.pe.hien_tai, 1) + ' · ' + lv(d.pe.pct_thap_hon);
+      $('vt-dg-s').textContent = d.pb ? 'P/B ' + vn(d.pb.hien_tai, 2) + ' · ' + lv(d.pb.pct_thap_hon) : '';
+      $('vt-dg').className = 'vt ' + (lv(d.pe.pct_thap_hon) === 'rẻ' ? 'ok' : lv(d.pe.pct_thap_hon) === 'đắt' ? 'bad' : '');
+    });
+  }
+  function boot() {
+    var G = $('card-tt-vm'); if (!G) return;
+    G.addEventListener('click', function (e) {
+      var b = e.target.closest('.vt'); if (!b) return; var t = $(b.dataset.go); if (!t) return;
+      var f = t.querySelector && t.querySelector('details'); if (f && !f.open) f.open = true;
+      if (t.closest) { var d = t.closest('details'); if (d && !d.open) d.open = true; }
+      t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    stripDg();
+    if (window.dash && dash.onData) dash.onData(stripMuaDg);
+    Promise.all([gj('data/vi_mo_du_bao.json'), gj('data/fed_du_bao.json')]).then(function (R) {
+      VM = R[0] && R[0].chuoi && R[0].chuoi.length ? R[0] : null; FD = R[1] && R[1].hien_tai ? R[1] : null;
+      strip();
+      if (!VM && !FD) return;
+      $('card-vimo').hidden = false;
+      var f = $('mua-f5'); if (f && !f.dataset.b) { f.dataset.b = '1'; try { if (localStorage.getItem('atl-mua-f5') === '0') f.open = false; } catch (er) {} f.addEventListener('toggle', function () { try { localStorage.setItem('atl-mua-f5', f.open ? '1' : '0'); } catch (er) {} }); }
+      var g = [];
+      if (VM) g.push(VM.hien_tai.trang_thai + ' · ' + VM.hien_tai.n_xau + '/3 tín hiệu xấu');
+      if (FD && FD.fw && FD.fw.hop && FD.fw.hop[0]) { var q = FD.fw.hop[0], d = q.ngay.split('-'); g.push('họp ' + (+d[2]) + '/' + (+d[1]) + ' ' + ({ TANG50: 'tăng 50', TANG25: 'tăng 25', GIU: 'giữ nguyên', CAT25: 'cắt 25', CAT50: 'cắt 50' })[q.top] + ' (~' + q.top_pct + '%)'); }
+      $('vmo-gist').textContent = g.join(' · ');
+      if (VM) blockA(VM);
+      if (FD) blockB(FD);
+      var dc = $('dl-c'); if (dc && dc.parentNode !== $('mua-f5')) $('mua-f5').appendChild(dc);
+    });
+  }
+
+  /* ---------------- bảng dự VN-Index ---------------- */
+  function cuTxt(J) { var N = { cpi: 'CPI', brent: 'Brent', pmi: 'PMI', vni: 'VN-Index', fed: 'lãi suất Fed', u: 'thất nghiệp' }, a = []; for (var k in (J.cu || {})) if (J.cu[k]) a.push(N[k] || k); return a.length ? 'Chưa cập nhật lượt này, đang dùng số lượt trước: ' + a.join(', ') + '.' : ''; }
+  function blockA(J) {
+    var h = J.hien_tai, C = J.chuoi;
+    $('vmo-a').hidden = false;
+    var lg = $('vmo-lg');
+    [['var(--vm-warn)', .35, 'Nền cam = GIÔNG (2 xấu): hạ tỷ trọng, chưa bắt đáy'], ['var(--vm-bad)', .45, 'Nền đỏ = TAM HỎA (3 xấu): vùng đỉnh, đứng ngoài'], ['var(--vm-ok)', .35, 'Nền xanh = vùng đáy: VN-Index giảm ≥10% từ đỉnh và ít nhất 2/3 tín hiệu tốt']].forEach(function (a) {
+      var s = mk('span'), i = mk('i'); i.style.background = a[0]; i.style.opacity = a[1] + .2; s.appendChild(i); s.appendChild(document.createTextNode(a[2])); lg.appendChild(s);
+    });
+    note($('vmo-ia'), $('vmo-na'), [
+      'Ba tín hiệu, mỗi cái XẤU hoặc TỐT. CPI Mỹ tăng tốc (XẤU): CPI so cùng kỳ của tháng mới nhất cao hơn CPI so cùng kỳ 6 tháng trước. Dầu (XẤU): giá Brent bình quân tháng cao hơn cùng kỳ năm trước hơn 20%. PMI vùng xấu (XẤU): PMI sản xuất ISM từ 50 trở lên nhưng không cao hơn 6 tháng trước; PMI dưới 50 hoặc đang đi lên đều tính TỐT.',
+      'Số tín hiệu xấu: 0 = NẮNG, 1 = MÂY, 2 = GIÔNG, 3 = TAM HỎA. Vùng đáy (nền xanh) = VN-Index thấp hơn đỉnh 12 tháng từ 10% trở lên và có tối đa 1 tín hiệu xấu, tức ít nhất 2/3 tín hiệu tốt.',
+      'CPI và PMI công bố đầu tháng sau nên mỗi tháng chỉ dùng số của tháng trước. Cột CPI = CPI so cùng kỳ hiện tại trừ 6 tháng trước; cột PMI = PMI trừ PMI 6 tháng trước, đường PMI vẽ PMI − 50; cột Brent = % so cùng kỳ năm trước.',
+      'Đáy VN-Index lấy theo quy tắc giảm từ 15% rồi hồi từ 10%: chấm xanh = đáy giữ được, dấu ✕ đỏ = đáy bị thủng bởi đáy thấp hơn trong 12 tháng sau; ▼ = đỉnh trước đó.',
+      'Ma trận tính lại mỗi lần cập nhật từ 1/2017: lợi nhuận trung bình của VN-Index sau 12 tháng và % số tháng có lãi. Chỉ có khoảng 5 chu kỳ độc lập và các tháng liên tiếp chồng lấn nhau, nên đây là tham chiếu, không phải dự báo. Ô GIÔNG khi VN-Index chỉnh mới có rất ít tháng. PMI giai đoạn 2015–2024 lấy từ nguồn thứ cấp, chưa đối chiếu với ISM.'
+    ]);
+    drawVN(J);
+    if (window.ResizeObserver) { var lw = 0; new ResizeObserver(function () { var w = $('vmo-ch').clientWidth; if (w && Math.abs(w - lw) > 4) { lw = w; drawVN(J); } }).observe($('vmo-ch')); }
+    /* ma trận */
+    var col = h.dd != null && h.dd <= -10 ? 1 : 0, mx = $('vmo-mx'), RL = [['NẮNG', '3 tốt'], ['MÂY', '2 tốt, 1 xấu'], ['GIÔNG', '2 xấu'], ['TAM HỎA', '3 xấu']];
+    mx.appendChild(mk('div', 'h')); mx.appendChild(mk('div', 'h', 'VN-Index bình thường')); mx.appendChild(mk('div', 'h', 'VN-Index giảm ≥10% từ đỉnh 12 tháng'));
+    RL.forEach(function (r, i) {
+      var rl = mk('div', 'r', r[0]); rl.appendChild(mk('small', '', r[1])); mx.appendChild(rl);
+      [0, 1].forEach(function (j) {
+        var c = J.ma_tran[i][j], p = c.lai, cls = c.n === 0 ? 'n3' : p >= 75 ? 'g4' : p >= 50 ? 'g3' : p >= 30 ? 'r3' : 'r4';
+        var d = mk('div', 'c ' + cls + (h.n_xau === i && col === j ? ' now' : ''));
+        if (c.n === 0) d.textContent = 'chưa có'; else { d.appendChild(mk('b', '', sg(c.f12, 1) + '%')); d.appendChild(document.createTextNode(' · ' + p + '% lãi')); d.appendChild(document.createElement('br')); d.appendChild(mk('small', '', 'n = ' + c.n + ' tháng')); }
+        d.title = 'VN-Index sau 12 tháng: ' + TEN[i] + (j ? ', đang chỉnh ≥10%' : ', chưa chỉnh sâu');
+        mx.appendChild(d);
+      });
+    });
+    $('vmo-mxf').textContent = 'Khung trắng = hiện tại. Hai ô trên cùng của cột phải = vùng đáy. ' + cuTxt(J);
+    /* đọc tín hiệu */
+    var rd = $('vmo-rd'); rd.textContent = '';
+    function sig(bad, tx) { var p = mk('p', 'sg'), e = mk('em', bad ? 'x' : 't', bad ? 'XẤU' : 'TỐT'); p.appendChild(e); p.appendChild(mk('span', '', tx)); rd.appendChild(p); }
+    sig(h.x_cpi, 'CPI Mỹ ' + mmY(h.ky_cpi) + ' ' + vn(h.cpi_yoy, 2) + '% so cùng kỳ, ' + (h.x_cpi ? 'cao hơn' : 'không cao hơn') + ' 6 tháng trước (' + vn(h.cpi_6t, 2) + '%)');
+    sig(h.x_dau, 'Brent ~' + vn(h.brent, 0) + ' USD, ' + sg(h.brent_yoy, 0) + '% so cùng kỳ (ngưỡng +20%)');
+    sig(h.x_pmi, h.pmi < 50 ? 'PMI ' + vn(h.pmi, 1) + ' (' + mmY(h.ky_pmi) + ') dưới 50' : 'PMI ' + vn(h.pmi, 1) + ' (' + mmY(h.ky_pmi) + ') ' + (h.x_pmi ? 'từ 50 trở lên nhưng không cao hơn 6 tháng trước (' + vn(h.pmi_6t, 1) + ')' : 'từ 50 trở lên và đang lên so với 6 tháng trước (' + vn(h.pmi_6t, 1) + ')'));
+    var cc = J.ma_tran[h.n_xau][col], p3 = mk('p', 'st');
+    p3.appendChild(document.createTextNode('→ '));
+    p3.appendChild(mk('b', 'n', h.vung_day ? 'VÙNG ĐÁY' : TEN[h.n_xau] + ' (' + h.n_xau + ' xấu)'));
+    p3.appendChild(document.createTextNode(cc.n ? '. Các tháng giống thế này: VN-Index 12 tháng sau ' + sg(cc.f12, 1) + '% trung bình, ' + cc.lai + '% số tháng có lãi (n = ' + cc.n + ').' : '.'));
+    rd.appendChild(p3);
+    var kl = mk('p', 'kl'), L = [];
+    if (h.vung_day) L.push('Vùng đáy vĩ mô: có thể giải ngân dần.');
+    else if (h.n_xau === 3) L.push('Vùng đỉnh, đứng ngoài.');
+    else if (h.n_xau === 2) {
+      L.push('Chưa phải tín hiệu đáy; hạ tỷ trọng.');
+      var cond = [], nxt = addM(h.thang, 1), thr = C.length > 6 ? C[C.length - 6].cpi : null;
+      if (h.x_cpi && thr != null) cond.push('CPI tháng ' + h.thang.slice(5).replace(/^0/, '') + ' (công bố giữa tháng ' + nxt.slice(5).replace(/^0/, '') + ') dưới ' + vn(thr, 2) + '%');
+      if (h.x_dau) cond.push('Brent về dưới +20% so cùng kỳ');
+      if (h.x_pmi) cond.push('PMI xuống dưới 50 hoặc vượt mức 6 tháng trước');
+      L.push('Vùng đáy bật khi chỉ còn 1 tín hiệu xấu' + (col === 1 ? '' : ' và VN-Index chỉnh ≥10% từ đỉnh') + ': ' + cond.join(' hoặc ') + '.');
+    } else if (col === 0) L.push('Vĩ mô tương đối thuận; chưa phải vùng đáy vì VN-Index chưa chỉnh ≥10% từ đỉnh.');
+    else L.push('Vĩ mô thuận.');
+    L.forEach(function (t, i) { if (i) kl.appendChild(document.createElement('br')); var b = mk('b', i ? '' : 'n', t); if (!i) kl.appendChild(b); else kl.appendChild(document.createTextNode(t)); });
+    rd.appendChild(kl);
+  }
+  function drawVN(J) {
+    var host = $('vmo-ch'); host.textContent = '';
+    var W = Math.round(host.clientWidth); if (W < 260) return;
+    var C = J.chuoi, n = C.length, small = W < 560, pl = small ? 34 : 44, pr = small ? 38 : 52, gap = small ? 18 : 20;
+    var hs = small ? [150, 66, 60, 66] : [200, 84, 72, 84], tp = [], y = 2;
+    hs.forEach(function (hh) { y += gap; tp.push(y); y += hh; });
+    var H = y + 22, st = (W - pl - pr) / n;
+    var svg = se('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'VN-Index, CPI Mỹ, giá dầu Brent và PMI theo tháng, tô nền theo số tín hiệu xấu' }, host);
+    var X = function (i) { return pl + (i + .5) * st; };
+    var yTop = tp[0] - gap + 4, yBot = tp[3] + hs[3];
+    [[function (c) { return c.n === 2; }, 'var(--vm-warn)', .18], [function (c) { return c.n === 3; }, 'var(--vm-bad)', .26], [function (c) { return c.vung; }, 'var(--vm-ok)', .20]].forEach(function (s) {
+      runs(C, s[0]).forEach(function (r) { se('rect', { x: pl + r[0] * st, y: yTop, width: (r[1] - r[0] + 1) * st, height: yBot - yTop, fill: s[1], opacity: s[2] }, svg); });
+    });
+    function title(i, t) { se('text', { x: pl + 2, y: tp[i] - 6, 'font-size': 10.5, 'font-weight': 600, style: 'fill:var(--color-fg)' }, svg, t); }
+    function grid(i, Y, tk, fmt, zero) { tk.forEach(function (v) { if (Math.abs(v) < 1e-9) v = 0; se('line', { x1: pl, x2: W - pr, y1: Y(v), y2: Y(v), stroke: 'currentColor', 'stroke-opacity': v === 0 && zero ? .5 : .14 }, svg); se('text', { x: pl - 4, y: Y(v) + 3.5, 'text-anchor': 'end' }, svg, fmt(v)); }); }
+    /* 1. VN-Index (log) */
+    var vs = C.map(function (c) { return c.vni; }).filter(function (v) { return v != null; }), lo = Math.log(Math.min.apply(null, vs) * .93), hi = Math.log(Math.max.apply(null, vs) * 1.05);
+    var Y1 = function (v) { return tp[0] + (1 - (Math.log(v) - lo) / (hi - lo)) * hs[0]; };
+    title(0, 'VN-Index (thang log)');
+    grid(0, Y1, [600, 800, 1000, 1200, 1500, 2000].filter(function (v) { return Math.log(v) > lo && Math.log(v) < hi; }), function (v) { return vn(v, 0); });
+    var d = '', pen = false; C.forEach(function (c, i) { if (c.vni == null) { pen = false; return; } d += (pen ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y1(c.vni).toFixed(1); pen = true; });
+    se('path', { d: d, fill: 'none', stroke: 'var(--color-fg)', 'stroke-width': 1.6, 'stroke-linejoin': 'round' }, svg);
+    var ix = {}; C.forEach(function (c, i) { ix[c.t] = i; });
+    (J.dinh || []).forEach(function (t) { var i = ix[t.t]; if (i == null) return; var x = X(i), yy = Y1(t.vni) - 5; se('path', { d: 'M' + (x - 4) + ' ' + (yy - 6) + 'L' + (x + 4) + ' ' + (yy - 6) + 'L' + x + ' ' + yy + 'Z', fill: 'currentColor', opacity: .85 }, svg); });
+    (J.day || []).forEach(function (t) {
+      var i = ix[t.t]; if (i == null) return; var x = X(i), yy = Y1(t.vni);
+      if (t.giu) se('circle', { cx: x, cy: yy, r: 4.6, fill: 'var(--vm-ok)', stroke: 'var(--color-bg)', 'stroke-width': 1.2 }, svg);
+      else { se('path', { d: 'M' + (x - 4) + ' ' + (yy - 4) + 'L' + (x + 4) + ' ' + (yy + 4) + 'M' + (x + 4) + ' ' + (yy - 4) + 'L' + (x - 4) + ' ' + (yy + 4), stroke: 'var(--vm-bad)', 'stroke-width': 2.2, fill: 'none' }, svg); }
+      se('text', { x: x, y: yy + 15, 'text-anchor': 'middle', 'font-size': 9 }, svg, t.t.slice(5) + '/' + t.t.slice(2, 4));
+    });
+    /* 2. CPI */
+    var cv = []; C.forEach(function (c) { if (c.cpi != null) cv.push(c.cpi); if (c.cpi6 != null) cv.push(c.cpi6); });
+    var cl = Math.min.apply(null, cv) - .4, ch = Math.max.apply(null, cv) + .4, Y2 = function (v) { return tp[1] + (1 - (v - cl) / (ch - cl)) * hs[1]; };
+    title(1, small ? 'CPI Mỹ: đường % · cột tăng tốc 6T' : 'CPI Mỹ: đường % so cùng kỳ · cột tăng tốc so 6 tháng trước');
+    grid(1, Y2, ticks(cl, ch, 3), function (v) { return vn(v, 0); }, true);
+    var bw = Math.max(1, st * .72);
+    C.forEach(function (c, i) { if (c.cpi6 == null) return; var a = Y2(0), b = Y2(c.cpi6); se('rect', { x: X(i) - bw / 2, y: Math.min(a, b), width: bw, height: Math.max(.8, Math.abs(a - b)), fill: c.cpi6 > 0 ? 'var(--vm-bad)' : 'var(--vm-ok)', opacity: .75 }, svg); });
+    d = ''; pen = false; C.forEach(function (c, i) { if (c.cpi == null) { pen = false; return; } d += (pen ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y2(c.cpi).toFixed(1); pen = true; });
+    se('path', { d: d, fill: 'none', stroke: 'var(--vm-warn)', 'stroke-width': 1.7 }, svg);
+    var lc = C[n - 1]; if (lc.cpi != null) se('text', { x: X(n - 1) + 5, y: Y2(lc.cpi) + 3.5, 'font-weight': 700, style: 'fill:var(--vm-warn)' }, svg, vn(lc.cpi, 1) + '%');
+    /* 3. Brent */
+    var Y3 = function (v) { return tp[2] + (1 - (Math.max(-60, Math.min(125, v)) + 60) / 185) * hs[2]; };
+    title(2, 'Dầu Brent: % so cùng kỳ (đỏ = trên +20%)');
+    grid(2, Y3, [-50, 0, 50, 100], function (v) { return v + '%'; }, true);
+    se('line', { x1: pl, x2: W - pr, y1: Y3(20), y2: Y3(20), stroke: 'var(--vm-bad)', 'stroke-dasharray': '4 3', 'stroke-width': 1 }, svg);
+    C.forEach(function (c, i) { if (c.dau == null) return; var a = Y3(0), b = Y3(c.dau); se('rect', { x: X(i) - bw / 2, y: Math.min(a, b), width: bw, height: Math.max(.8, Math.abs(a - b)), fill: c.dau > 20 ? 'var(--vm-bad)' : c.dau < 0 ? 'var(--vm-ok)' : 'currentColor', opacity: c.dau > 20 || c.dau < 0 ? .75 : .4 }, svg); });
+    if (lc.dau != null) se('text', { x: X(n - 1) + 5, y: Y3(lc.dau) + 3.5, 'font-weight': 700, style: 'fill:' + (lc.dau > 20 ? 'var(--vm-bad)' : 'currentColor') }, svg, sg(lc.dau, 0) + '%');
+    /* 4. PMI */
+    var pv = []; C.forEach(function (c) { if (c.pmi != null) pv.push(c.pmi - 50); if (c.pmi6 != null) pv.push(c.pmi6); });
+    var pl_ = Math.min.apply(null, pv) - 1, ph = Math.max.apply(null, pv) + 1.5, Y4 = function (v) { return tp[3] + (1 - (v - pl_) / (ph - pl_)) * hs[3]; };
+    title(3, small ? 'PMI: đường PMI−50 · cột đổi 6T (đỏ = xấu)' : 'PMI ISM: đường PMI − 50 · cột đổi so 6 tháng trước (đỏ = vùng xấu)');
+    grid(3, Y4, ticks(pl_, ph, 3), function (v) { return (v > 0 ? '+' : '') + vn(v, 0); }, true);
+    C.forEach(function (c, i) { if (c.pmi6 == null) return; var a = Y4(0), b = Y4(c.pmi6), bad = c.pmi >= 50 && c.pmi6 <= 0, up = c.pmi >= 50 && c.pmi6 > 0; se('rect', { x: X(i) - bw / 2, y: Math.min(a, b), width: bw, height: Math.max(.8, Math.abs(a - b)), fill: bad ? 'var(--vm-bad)' : up ? 'var(--vm-ok)' : 'currentColor', opacity: bad || up ? .75 : .35 }, svg); });
+    d = ''; pen = false; C.forEach(function (c, i) { if (c.pmi == null) { pen = false; return; } d += (pen ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y4(c.pmi - 50).toFixed(1); pen = true; });
+    se('path', { d: d, fill: 'none', stroke: 'var(--color-fg)', 'stroke-width': 1.6 }, svg);
+    if (lc.pmi != null) se('text', { x: X(n - 1) + 5, y: Y4(lc.pmi - 50) + 3.5, 'font-weight': 700, style: 'fill:var(--color-fg)' }, svg, vn(lc.pmi, 1));
+    /* trục năm */
+    C.forEach(function (c, i) { if (c.t.slice(5) === '01') { var yr = +c.t.slice(0, 4); if (small && yr % 2) return; se('text', { x: X(i), y: yBot + 14, 'text-anchor': 'middle' }, svg, yr); se('line', { x1: X(i), x2: X(i), y1: yBot, y2: yBot + 3, stroke: 'currentColor', 'stroke-opacity': .5 }, svg); } });
+    /* rê chuột / chạm */
+    var guide = se('line', { y1: yTop, y2: yBot, stroke: 'currentColor', 'stroke-opacity': .6, 'stroke-dasharray': '2 2', visibility: 'hidden' }, svg);
+    var tip = mk('div', 'vm-tip'); tip.hidden = true; host.appendChild(tip);
+    var ov = se('rect', { x: pl, y: yTop, width: W - pl - pr, height: yBot - yTop, fill: 'transparent', style: 'cursor:crosshair' }, svg);
+    function mv(ev) {
+      var r = svg.getBoundingClientRect(); if (!r.width) return; var cx = (ev.clientX - r.left) / r.width * W, i = Math.max(0, Math.min(n - 1, Math.floor((cx - pl) / st))), c = C[i];
+      guide.setAttribute('x1', X(i)); guide.setAttribute('x2', X(i)); guide.setAttribute('visibility', 'visible');
+      tip.textContent = ''; tip.appendChild(mk('b', '', mmY(c.t)));
+      var row = function (t) { tip.appendChild(document.createElement('br')); tip.appendChild(document.createTextNode(t)); };
+      row('VN-Index ' + (c.vni != null ? vn(c.vni, 0) : '—') + (c.dd != null && c.dd <= -10 ? ' (' + sg(c.dd, 0) + '% từ đỉnh)' : ''));
+      row('CPI Mỹ ' + (c.cpi != null ? vn(c.cpi, 1) + '%' : '—') + (c.cpi6 != null ? ' · tăng tốc ' + sg(c.cpi6, 1) : ''));
+      row('Brent ' + (c.dau != null ? sg(c.dau, 0) + '% so cùng kỳ' : '—'));
+      row('PMI ' + (c.pmi != null ? vn(c.pmi, 1) : '—') + (c.pmi6 != null ? ' · đổi 6T ' + sg(c.pmi6, 1) : ''));
+      row(c.n == null ? 'Chưa đủ số liệu' : TEN[c.n] + ' (' + c.n + ' xấu)' + (c.vung ? ' · vùng đáy' : ''));
+      tip.hidden = false; var hr = host.getBoundingClientRect(), tw = tip.offsetWidth, x = ev.clientX - hr.left + 14; if (x + tw > hr.width - 4) x = ev.clientX - hr.left - tw - 14;
+      tip.style.left = Math.max(2, x) + 'px'; tip.style.top = Math.max(2, ev.clientY - hr.top - tip.offsetHeight - 8) + 'px';
+    }
+    function lv() { guide.setAttribute('visibility', 'hidden'); tip.hidden = true; }
+    ov.addEventListener('pointermove', mv); ov.addEventListener('pointerdown', mv); ov.addEventListener('pointerleave', lv); ov.addEventListener('pointercancel', lv);
+  }
+
+  /* ---------------- bảng dự Fed ---------------- */
+  function blockB(F) {
+    var h = F.hien_tai; $('vmo-b').hidden = false;
+    var lg = $('vmo-lgf'), items = [['var(--vm-ok)', 'Lãi suất Fed thực tế (cận trên)']];
+    if (F.dot) items.push(['var(--vm-bad)', 'Dot plot ' + F.dot.thang + ' (chấm to = nhiều thành viên)']);
+    if (F.fw && F.fw.hop && F.fw.hop.length) items.push(['var(--vm-warn)', 'Thị trường định giá (CME FedWatch)']);
+    items.forEach(function (a) { var s = mk('span'), i = mk('i'); i.style.background = a[0]; s.appendChild(i); s.appendChild(document.createTextNode(a[1])); lg.appendChild(s); });
+    var ls = $('vmo-lgs'); [['var(--vm-ok)', .5, 'PMI ≥ 50 · thất nghiệp ổn'], ['var(--vm-warn)', .55, 'PMI ≥ 50 · thất nghiệp tăng'], ['#e8883a', .55, 'PMI < 50 · thất nghiệp ổn'], ['var(--vm-bad)', .55, 'PMI < 50 · thất nghiệp tăng']].forEach(function (a) { var s = mk('span'), i = mk('i'); i.style.background = a[0]; i.style.opacity = a[1] + .2; s.appendChild(i); s.appendChild(document.createTextNode(a[2])); ls.appendChild(s); });
+    note($('vmo-ib'), $('vmo-nb'), [
+      'Lãi suất là cận trên của biên độ mục tiêu Fed. Dot plot là dự báo lãi suất cuối năm của 18 thành viên FOMC, công bố cùng kỳ họp tháng 3, 6, 9, 12 (mỗi chấm là một ô 25 điểm). Đường cam là kỳ vọng thị trường theo CME FedWatch, Claude lấy qua tin thứ cấp hai lần mỗi tuần.',
+      'Hai ma trận: hàng = PMI (trên hay dưới 50) và thất nghiệp Mỹ (ổn, hay tăng khi cao hơn 12 tháng trước hơn 0,3 điểm); cột = xu hướng Fed trong 6 tháng qua. Mỗi ô là % số tháng mà 3 (hoặc 6) tháng sau lãi suất cao hơn / bằng / thấp hơn lúc đó, từ 1/2017. PMI và thất nghiệp dùng số của tháng trước vì công bố trễ.',
+      'Kiểm tra bỏ-từng-năm cho thấy ma trận đoán đúng hướng Fed chỉ hơn cách "Fed tiếp tục như 6 tháng qua" vài điểm %, nằm trong vùng nhiễu. Dùng để tham khảo hướng đi; cuộc họp kế tiếp vẫn nên theo FedWatch.',
+      'Fed đổi hướng khi PMI xuống dưới 50 hoặc thất nghiệp tăng trên 0,3 điểm so với 12 tháng trước.'
+    ]);
+    drawFed(F);
+    if (window.ResizeObserver) { var lw = 0; new ResizeObserver(function () { var w = $('vmo-chf').clientWidth; if (w && Math.abs(w - lw) > 4) { lw = w; drawFed(F); } }).observe($('vmo-chf')); }
+    function mxf(host, M) {
+      host.appendChild(mk('div', 'h')); ['Fed đang tăng', 'Fed giữ nguyên', 'Fed đang cắt'].forEach(function (t) { host.appendChild(mk('div', 'h', t)); });
+      M.forEach(function (row, i) {
+        var pr = F.ten_hang[i].split(' · '), rl = mk('div', 'r', pr[0]); rl.appendChild(mk('small', '', pr[1])); host.appendChild(rl);
+        row.forEach(function (c, j) {
+          var now = h.hang === i && h.cot === j, d = mk('div', 'c ' + (now ? 'now ' : ''));
+          if (!c.n) { d.className += 'n3'; d.textContent = 'chưa từng'; }
+          else {
+            var v = [c.tang, c.giu, c.cat], mi = v.indexOf(Math.max.apply(null, v)), strong = v[mi] >= 70;
+            d.className += mi === 0 ? (strong ? 'r4' : 'r3') : mi === 2 ? (strong ? 'g4' : 'g3') : (strong ? 'n4' : 'n3');
+            d.appendChild(mk('b', '', v.join(' / '))); d.appendChild(document.createElement('br')); d.appendChild(mk('small', '', 'n = ' + c.n));
+            d.title = 'Sau thời hạn: tăng ' + c.tang + '% · giữ ' + c.giu + '% · cắt ' + c.cat + '% (n = ' + c.n + ' tháng)';
+          }
+          host.appendChild(d);
+        });
+      });
+    }
+    mxf($('vmo-m3'), F.ma_tran3); mxf($('vmo-m6'), F.ma_tran6);
+    var rf = $('vmo-rf'); rf.textContent = '';
+    (F.ket_luan.dong || []).forEach(function (t) { rf.appendChild(mk('p', '', t)); });
+    var kl = mk('p', 'kl'); (F.ket_luan.du_bao || []).forEach(function (t, i) { if (i) kl.appendChild(document.createElement('br')); var b = mk(i === 0 ? 'b' : 'span', i === 0 ? 'n' : '', (i + 1) + ') ' + t); kl.appendChild(b); });
+    rf.appendChild(kl);
+    var cu = cuTxt(F); if (cu) rf.appendChild(mk('p', 'vm-foot', cu));
+  }
+  function drawFed(F) {
+    var host = $('vmo-chf'); host.textContent = '';
+    var W = Math.round(host.clientWidth); if (W < 260) return;
+    var small = W < 560, pl = small ? 32 : 40, pr = 12, H = small ? 250 : 300, pt = 10, pb = 20, h = F.hien_tai;
+    var t0 = Date.UTC(2017, 0, 1), t1 = Date.UTC(2029, 5, 1), ymax = 6;
+    var X = function (ms) { return pl + (ms - t0) / (t1 - t0) * (W - pl - pr); }, Y = function (v) { return pt + (1 - v / ymax) * (H - pt - pb); };
+    var svg = se('svg', { viewBox: '0 0 ' + W + ' ' + (H + 40), role: 'img', 'aria-label': 'Lãi suất Fed, dot plot và kỳ vọng thị trường' }, host);
+    for (var v = 0; v <= ymax; v++) { se('line', { x1: pl, x2: W - pr, y1: Y(v), y2: Y(v), stroke: 'currentColor', 'stroke-opacity': .14 }, svg); se('text', { x: pl - 4, y: Y(v) + 3.5, 'text-anchor': 'end' }, svg, v + '%'); }
+    for (var yr = 2017; yr <= 2028; yr++) { if (small && yr % 2) continue; se('text', { x: X(Date.UTC(yr, 6, 1)), y: H - 6, 'text-anchor': 'middle' }, svg, yr); }
+    var today = Date.parse(F.cap_nhat + 'T00:00:00Z'), pts = F.buoc.map(function (b) { return [Date.parse(b[0] + 'T00:00:00Z'), b[1]]; }), v0 = pts[0][1], d = '';
+    pts.forEach(function (p) { if (p[0] <= t0) v0 = p[1]; });
+    d = 'M' + X(t0).toFixed(1) + ' ' + Y(v0).toFixed(1); pts.forEach(function (p) { if (p[0] > t0) d += 'H' + X(p[0]).toFixed(1) + 'V' + Y(p[1]).toFixed(1); }); d += 'H' + X(today).toFixed(1);
+    se('path', { d: d, fill: 'none', stroke: 'var(--vm-ok)', 'stroke-width': 2.1, 'stroke-linejoin': 'round' }, svg);
+    /* dot plot */
+    if (F.dot) {
+      var yrs = Object.keys(F.dot.nam).filter(function (k) { return k !== 'DAIHAN'; }).sort();
+      yrs.forEach(function (k) {
+        var x = X(Date.UTC(+k, 11, 31));
+        F.dot.nam[k].forEach(function (z) {
+          var r = 4 + 2.3 * Math.sqrt(z.n), c = se('circle', { cx: x, cy: Y(z.muc - .125), r: r, fill: 'var(--vm-bad)', 'fill-opacity': .38, stroke: 'var(--vm-bad)', 'stroke-opacity': .8 }, svg);
+          se('title', {}, c, z.n + ' thành viên dự lãi suất cuối ' + k + ' ở ' + khoang(z.muc));
+          if (r >= 8.5) se('text', { x: x, y: Y(z.muc - .125) + 3.5, 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 700, style: 'fill:var(--color-fg)' }, svg, z.n);
+        });
+        se('text', { x: x, y: Y(ymax) + 4, 'text-anchor': 'middle', 'font-size': 9.5 }, svg, 'cuối ' + k);
+      });
+    }
+    /* thị trường */
+    var path = [[today, h.fed]], hop = (F.fw && F.fw.hop) || [];
+    if (hop.length) { var q = hop[0]; path.push([Date.parse(q.ngay + 'T00:00:00Z'), q.muc_sau]); }
+    var lsv = (F.fw && F.fw.ls) || {}; Object.keys(lsv).sort().forEach(function (k) { var a = k.split('-'), ms = Date.UTC(+a[0], +a[1], 0); if (ms > path[path.length - 1][0]) path.push([ms, lsv[k].muc]); });
+    if (path.length > 1) {
+      se('path', { d: path.map(function (p, i) { return (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1); }).join(''), fill: 'none', stroke: 'var(--vm-warn)', 'stroke-width': 2.3 }, svg);
+      path.forEach(function (p, i) { if (i) se('circle', { cx: X(p[0]), cy: Y(p[1]), r: 3.6, fill: 'var(--vm-warn)' }, svg); });
+    }
+    if (hop.length) {
+      var q2 = hop[0], px = X(path[1][0]), py = Y(path[1][1]), dd = q2.ngay.split('-'), KQ = { TANG50: 'tăng 50 điểm', TANG25: 'tăng', GIU: 'giữ nguyên', CAT25: 'cắt 25 điểm', CAT50: 'cắt 50 điểm' };
+      var txt = 'Họp ' + (+dd[2]) + '/' + (+dd[1]) + ': ~' + q2.top_pct + '% ' + KQ[q2.top] + (q2.muc_sau !== h.fed ? ' lên ' + khoang(q2.muc_sau) : '');
+      var ly = Y(5.55), ax = Math.min(W - pr, px + 40);
+      se('line', { x1: px, y1: py - 5, x2: px, y2: ly + 4, stroke: 'var(--vm-warn)', 'stroke-width': 1, 'stroke-opacity': .7 }, svg);
+      se('text', { x: ax, y: ly, 'text-anchor': 'end', 'font-size': 11, 'font-weight': 700, style: 'fill:var(--vm-warn)' }, svg, txt);
+    }
+    var hx = X(today), hy = Y(h.fed), ty = Y(Math.max(0.6, h.fed - 1.6));
+    se('line', { x1: hx, y1: hy + 5, x2: hx, y2: ty - 11, stroke: 'var(--vm-ok)', 'stroke-width': 1, 'stroke-opacity': .7 }, svg);
+    se('circle', { cx: hx, cy: hy, r: 4, fill: 'var(--vm-ok)', stroke: 'var(--color-bg)', 'stroke-width': 1.2 }, svg);
+    se('text', { x: hx, y: ty, 'text-anchor': 'end', 'font-size': 11, 'font-weight': 700, style: 'fill:var(--vm-ok)' }, svg, 'Hiện tại: ' + khoang(h.fed));
+    /* dải trạng thái kinh tế */
+    var sy = H + 8, sh = 14;
+    se('text', { x: pl, y: sy - 2, 'font-size': 10, style: 'fill:var(--color-fg)' }, svg, 'Trạng thái kinh tế Mỹ theo tháng');
+    var COL = [['var(--vm-ok)', 'var(--vm-warn)'], ['#e8883a', 'var(--vm-bad)']], mw = (W - pl - pr) / ((t1 - t0) / (30.44 * 864e5));
+    F.dai.forEach(function (m) { var a = m.t.split('-'), x = X(Date.UTC(+a[0], +a[1] - 1, 1)); se('rect', { x: x, y: sy + 2, width: mw + .4, height: sh, fill: COL[m.pmi][m.u], opacity: .55 }, svg); });
+    se('text', { x: pl, y: sy + sh + 16, 'font-size': 9.5 }, svg, 'Số PMI và thất nghiệp trễ 1 tháng; từ 2017.');
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+</script>
       <div class="atl-card atl-wide" id="card-dgdb" hidden>
         <style>
 .dgdb-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem 1.4rem}
@@ -3487,63 +3899,63 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
       </script>
       <div class="atl-card atl-wide" id="card-dg-ls" hidden>
         <style>
-#card-dg-ls{--dl-xv:#d9a066;--dl-all:#a98456;--dl-tp:#6fa8dc;--dl-up:rgba(240,113,107,.14);--dl-dn:rgba(76,195,138,.14);--dl-ok:#4cc38a;--dl-bad:#f0716b;--dl-ke:#f0716b;--dl-y:#e0b04a}
-@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) #card-dg-ls{--dl-xv:#8a4f12;--dl-all:#c49a62;--dl-tp:#2f6aa3;--dl-up:rgba(200,60,50,.10);--dl-dn:rgba(40,150,100,.12);--dl-ok:#1f8f5f;--dl-bad:#c0392b;--dl-ke:#c0392b;--dl-y:#b98a1c}}
-:root[data-theme="light"] #card-dg-ls{--dl-xv:#8a4f12;--dl-all:#c49a62;--dl-tp:#2f6aa3;--dl-up:rgba(200,60,50,.10);--dl-dn:rgba(40,150,100,.12);--dl-ok:#1f8f5f;--dl-bad:#c0392b;--dl-ke:#c0392b;--dl-y:#b98a1c}
-#card-dg-ls .dl-blk{padding:.9rem 0 .2rem;border-top:1px solid var(--color-border-line);margin-top:.9rem}
-#card-dg-ls .dl-blk:first-of-type{border-top:0;margin-top:0;padding-top:.2rem}
-#card-dg-ls .dl-cap{font-size:var(--cds-font-size-caption);letter-spacing:.06em;text-transform:uppercase;color:var(--color-fg-muted);display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
-#card-dg-ls .dl-big{font-size:1.45rem;font-weight:700;line-height:1.25;margin:.15rem 0 .1rem;font-variant-numeric:tabular-nums}
-#card-dg-ls .dl-big small{font-size:.95rem;font-weight:500;color:var(--color-fg-muted)}
-#card-dg-ls .dl-sub{font-size:.9rem;line-height:1.45;color:var(--color-fg-muted);margin:0 0 .35rem}
-#card-dg-ls .dl-top{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:flex-start;justify-content:space-between}
-#card-dg-ls .dl-i{cursor:pointer;color:var(--color-fg-muted);font-weight:400;border:0;background:none;padding:0 2px;font:inherit;letter-spacing:0;text-transform:none}
-#card-dg-ls .dl-i:focus-visible{outline:2px solid var(--color-fg-muted);outline-offset:2px;border-radius:3px}
-#card-dg-ls .dl-note{font-size:.85rem;line-height:1.5;color:var(--color-fg-muted);margin:.4rem 0 .5rem;padding:.6rem .8rem;border:1px solid var(--color-border-line);border-radius:var(--cds-radius)}
-#card-dg-ls .dl-note p{margin:0 0 .45rem}#card-dg-ls .dl-note p:last-child{margin:0}
-#card-dg-ls .dl-leg{display:flex;flex-wrap:wrap;gap:.2rem .9rem;font-size:.82rem;color:var(--color-fg-muted);margin:.1rem 0 .3rem}
-#card-dg-ls .dl-leg i{display:inline-block;width:16px;height:0;border-top:3px solid;vertical-align:middle;margin-right:5px}
-#card-dg-ls .dl-leg i.d{border-top:2px dashed var(--color-fg-muted)}#card-dg-ls .dl-leg i.d2{border-top-width:2px;border-top-style:dashed}#card-dg-ls .dl-leg i.b{height:10px;border:0;width:12px;border-radius:2px;vertical-align:-1px}
-#card-dg-ls .dl-seg{display:inline-flex;border:1px solid var(--color-border-line);border-radius:8px;overflow:hidden}
-#card-dg-ls .dl-seg button{font:inherit;font-size:.82rem;padding:5px 12px;border:0;background:none;color:var(--color-fg-muted);cursor:pointer}
-#card-dg-ls .dl-seg button[aria-pressed="true"]{background:var(--color-fg);color:var(--color-bg);font-weight:600}
-#card-dg-ls .dl-ch{position:relative;width:100%;touch-action:pan-y}
-#card-dg-ls .dl-ch svg{display:block;width:100%;height:auto}
-#card-dg-ls .dl-ax{font-size:10px;fill:var(--color-fg-muted)}
-#card-dg-ls .dl-gr{stroke:var(--cds-chart-grid);stroke-width:1}
-#card-dg-ls .dl-tx{font-size:11px;font-variant-numeric:tabular-nums}
-#card-dg-ls .dl-tip{position:absolute;top:0;z-index:2;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);border-radius:6px;box-shadow:var(--cds-shadow-popover);padding:6px 8px;font-size:12px;line-height:1.45;white-space:nowrap}
-#card-dg-ls .dl-tip b{font-variant-numeric:tabular-nums}
-#card-dg-ls .dl-2{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem 1.6rem}
-#card-dg-ls .dl-tg{display:none}#card-dg-ls .dl-pn{display:block!important}#card-dg-ls .dl-tip.fx{position:fixed;top:auto;z-index:50;white-space:normal;max-width:min(22rem,86vw)}#card-dg-ls .dl-tip small{display:block;color:var(--color-fg-muted);margin-top:2px}
-#card-dg-ls .dl-pn[hidden]{display:none!important}
-#card-dg-ls .dl-row{display:grid;grid-template-columns:minmax(0,9.8rem) minmax(0,1fr) 3.2rem;align-items:center;gap:6px 8px;padding:4px 0;cursor:pointer;font-size:.86rem}
-#card-dg-ls .dl-row .n{text-align:right;color:var(--color-fg);line-height:1.2}
-#card-dg-ls .dl-row .t{position:relative;height:16px;background:transparent}
-#card-dg-ls .dl-row .t b{position:absolute;left:0;top:2px;height:12px;border-radius:2px;background:var(--cds-chart-muted);opacity:.55}
-#card-dg-ls .dl-row.ok .t b{background:var(--dl-ok);opacity:.85}
-#card-dg-ls .dl-row .t u{position:absolute;top:-1px;width:2px;height:18px;background:var(--dl-ke);text-decoration:none}
-#card-dg-ls .dl-row .t s{position:absolute;top:2px;width:8px;height:8px;background:var(--color-fg);transform:translateX(-4px) rotate(45deg);text-decoration:none;margin-top:2px}
-#card-dg-ls .dl-row .t i.rf{position:absolute;top:-4px;height:24px;border-left:1.5px dashed var(--color-fg);opacity:.55}
-#card-dg-ls .dl-row .v{text-align:left;font-weight:600;font-variant-numeric:tabular-nums}
-#card-dg-ls .dl-row.ok .v{color:var(--dl-ok)}
-#card-dg-ls .dl-row:hover .n{text-decoration:underline dotted}
-#card-dg-ls .dl-dt{grid-column:1/-1;font-size:.82rem;line-height:1.5;color:var(--color-fg-muted);padding:2px 0 6px 0;border-bottom:1px dashed var(--color-border-line)}
-#card-dg-ls .dl-dt b{color:var(--color-fg)}
-#card-dg-ls .dl-lt{display:grid;grid-template-columns:14px minmax(0,1fr) minmax(8.5rem,38%);gap:2px 12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--color-border-line)}
-#card-dg-ls .dl-lt:last-of-type{border-bottom:0}
-#card-dg-ls .dl-lt .dot{width:11px;height:11px;border-radius:50%;background:var(--cds-chart-muted)}
-#card-dg-ls .dl-lt .dot.y{background:var(--dl-y)}#card-dg-ls .dl-lt .dot.g{background:var(--dl-ok)}
-#card-dg-ls .dl-lt .nm{font-weight:600;font-size:.95rem;line-height:1.25}
-#card-dg-ls .dl-lt .ng{font-size:.8rem;color:var(--color-fg-muted);line-height:1.35}
-#card-dg-ls .dl-lt .vl{text-align:right;font-weight:600;font-size:.92rem;font-variant-numeric:tabular-nums;line-height:1.3}
-#card-dg-ls .dl-lt .vl small{display:block;font-weight:400;font-size:.76rem;color:var(--color-fg-muted)}
-#card-dg-ls .dl-lt .pg{grid-column:3;display:flex;align-items:center;gap:8px}
-#card-dg-ls .dl-lt .pg span{flex:1;height:7px;border-radius:4px;background:var(--cds-chart-grid);overflow:hidden}
-#card-dg-ls .dl-lt .pg span i{display:block;height:100%;background:var(--cds-chart-muted)}
-#card-dg-ls .dl-lt .pg span i.y{background:var(--dl-y)}#card-dg-ls .dl-lt .pg span i.g{background:var(--dl-ok)}
-#card-dg-ls .dl-lt .pg em{font-style:normal;font-size:.8rem;font-weight:600;width:2.6rem;text-align:right;font-variant-numeric:tabular-nums}
-@media (max-width:560px){#card-dg-ls .dl-lt{grid-template-columns:14px minmax(0,1fr);}#card-dg-ls .dl-lt .vl{grid-column:2;text-align:left;margin-top:2px}#card-dg-ls .dl-lt .pg{grid-column:2}#card-dg-ls .dl-big{font-size:1.2rem}#card-dg-ls .dl-row{grid-template-columns:minmax(0,6.2rem) minmax(0,1fr) 2.9rem;font-size:.8rem}}
+#card-dg-ls,#card-vimo{--dl-xv:#d9a066;--dl-all:#a98456;--dl-tp:#6fa8dc;--dl-up:rgba(240,113,107,.14);--dl-dn:rgba(76,195,138,.14);--dl-ok:#4cc38a;--dl-bad:#f0716b;--dl-ke:#f0716b;--dl-y:#e0b04a}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) #card-dg-ls,:root:not([data-theme="dark"]) #card-vimo{--dl-xv:#8a4f12;--dl-all:#c49a62;--dl-tp:#2f6aa3;--dl-up:rgba(200,60,50,.10);--dl-dn:rgba(40,150,100,.12);--dl-ok:#1f8f5f;--dl-bad:#c0392b;--dl-ke:#c0392b;--dl-y:#b98a1c}}
+:root[data-theme="light"] #card-dg-ls,:root[data-theme="light"] #card-vimo{--dl-xv:#8a4f12;--dl-all:#c49a62;--dl-tp:#2f6aa3;--dl-up:rgba(200,60,50,.10);--dl-dn:rgba(40,150,100,.12);--dl-ok:#1f8f5f;--dl-bad:#c0392b;--dl-ke:#c0392b;--dl-y:#b98a1c}
+#card-dg-ls .dl-blk,#card-vimo .dl-blk{padding:.9rem 0 .2rem;border-top:1px solid var(--color-border-line);margin-top:.9rem}
+#card-dg-ls .dl-blk:first-of-type,#card-vimo .dl-blk:first-of-type{border-top:0;margin-top:0;padding-top:.2rem}
+#card-dg-ls .dl-cap,#card-vimo .dl-cap{font-size:var(--cds-font-size-caption);letter-spacing:.06em;text-transform:uppercase;color:var(--color-fg-muted);display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+#card-dg-ls .dl-big,#card-vimo .dl-big{font-size:1.45rem;font-weight:700;line-height:1.25;margin:.15rem 0 .1rem;font-variant-numeric:tabular-nums}
+#card-dg-ls .dl-big small,#card-vimo .dl-big small{font-size:.95rem;font-weight:500;color:var(--color-fg-muted)}
+#card-dg-ls .dl-sub,#card-vimo .dl-sub{font-size:.9rem;line-height:1.45;color:var(--color-fg-muted);margin:0 0 .35rem}
+#card-dg-ls .dl-top,#card-vimo .dl-top{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:flex-start;justify-content:space-between}
+#card-dg-ls .dl-i,#card-vimo .dl-i{cursor:pointer;color:var(--color-fg-muted);font-weight:400;border:0;background:none;padding:0 2px;font:inherit;letter-spacing:0;text-transform:none}
+#card-dg-ls .dl-i:focus-visible,#card-vimo .dl-i:focus-visible{outline:2px solid var(--color-fg-muted);outline-offset:2px;border-radius:3px}
+#card-dg-ls .dl-note,#card-vimo .dl-note{font-size:.85rem;line-height:1.5;color:var(--color-fg-muted);margin:.4rem 0 .5rem;padding:.6rem .8rem;border:1px solid var(--color-border-line);border-radius:var(--cds-radius)}
+#card-dg-ls .dl-note p,#card-vimo .dl-note p{margin:0 0 .45rem}#card-dg-ls .dl-note p:last-child,#card-vimo .dl-note p:last-child{margin:0}
+#card-dg-ls .dl-leg,#card-vimo .dl-leg{display:flex;flex-wrap:wrap;gap:.2rem .9rem;font-size:.82rem;color:var(--color-fg-muted);margin:.1rem 0 .3rem}
+#card-dg-ls .dl-leg i,#card-vimo .dl-leg i{display:inline-block;width:16px;height:0;border-top:3px solid;vertical-align:middle;margin-right:5px}
+#card-dg-ls .dl-leg i.d,#card-vimo .dl-leg i.d{border-top:2px dashed var(--color-fg-muted)}#card-dg-ls .dl-leg i.d2,#card-vimo .dl-leg i.d2{border-top-width:2px;border-top-style:dashed}#card-dg-ls .dl-leg i.b,#card-vimo .dl-leg i.b{height:10px;border:0;width:12px;border-radius:2px;vertical-align:-1px}
+#card-dg-ls .dl-seg,#card-vimo .dl-seg{display:inline-flex;border:1px solid var(--color-border-line);border-radius:8px;overflow:hidden}
+#card-dg-ls .dl-seg button,#card-vimo .dl-seg button{font:inherit;font-size:.82rem;padding:5px 12px;border:0;background:none;color:var(--color-fg-muted);cursor:pointer}
+#card-dg-ls .dl-seg button[aria-pressed="true"],#card-vimo .dl-seg button[aria-pressed="true"]{background:var(--color-fg);color:var(--color-bg);font-weight:600}
+#card-dg-ls .dl-ch,#card-vimo .dl-ch{position:relative;width:100%;touch-action:pan-y}
+#card-dg-ls .dl-ch svg,#card-vimo .dl-ch svg{display:block;width:100%;height:auto}
+#card-dg-ls .dl-ax,#card-vimo .dl-ax{font-size:10px;fill:var(--color-fg-muted)}
+#card-dg-ls .dl-gr,#card-vimo .dl-gr{stroke:var(--cds-chart-grid);stroke-width:1}
+#card-dg-ls .dl-tx,#card-vimo .dl-tx{font-size:11px;font-variant-numeric:tabular-nums}
+#card-dg-ls .dl-tip,#card-vimo .dl-tip{position:absolute;top:0;z-index:2;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);border-radius:6px;box-shadow:var(--cds-shadow-popover);padding:6px 8px;font-size:12px;line-height:1.45;white-space:nowrap}
+#card-dg-ls .dl-tip b,#card-vimo .dl-tip b{font-variant-numeric:tabular-nums}
+#card-dg-ls .dl-2,#card-vimo .dl-2{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem 1.6rem}
+#card-dg-ls .dl-pn,#card-vimo .dl-pn{display:block!important}#card-dg-ls .dl-tip.fx,#card-vimo .dl-tip.fx{position:fixed;top:auto;z-index:50;white-space:normal;max-width:min(22rem,86vw)}#card-dg-ls .dl-tip small,#card-vimo .dl-tip small{display:block;color:var(--color-fg-muted);margin-top:2px}
+#card-dg-ls .dl-pn[hidden],#card-vimo .dl-pn[hidden]{display:none!important}
+#card-dg-ls .dl-row,#card-vimo .dl-row{display:grid;grid-template-columns:minmax(0,9.8rem) minmax(0,1fr) 3.2rem;align-items:center;gap:6px 8px;padding:4px 0;cursor:pointer;font-size:.86rem}
+#card-dg-ls .dl-row .n,#card-vimo .dl-row .n{text-align:right;color:var(--color-fg);line-height:1.2}
+#card-dg-ls .dl-row .t,#card-vimo .dl-row .t{position:relative;height:16px;background:transparent}
+#card-dg-ls .dl-row .t b,#card-vimo .dl-row .t b{position:absolute;left:0;top:2px;height:12px;border-radius:2px;background:var(--cds-chart-muted);opacity:.55}
+#card-dg-ls .dl-row.ok .t b,#card-vimo .dl-row.ok .t b{background:var(--dl-ok);opacity:.85}
+#card-dg-ls .dl-row .t u,#card-vimo .dl-row .t u{position:absolute;top:-1px;width:2px;height:18px;background:var(--dl-ke);text-decoration:none}
+#card-dg-ls .dl-row .t s,#card-vimo .dl-row .t s{position:absolute;top:2px;width:8px;height:8px;background:var(--color-fg);transform:translateX(-4px) rotate(45deg);text-decoration:none;margin-top:2px}
+#card-dg-ls .dl-row .t i.rf,#card-vimo .dl-row .t i.rf{position:absolute;top:-4px;height:24px;border-left:1.5px dashed var(--color-fg);opacity:.55}
+#card-dg-ls .dl-row .v,#card-vimo .dl-row .v{text-align:left;font-weight:600;font-variant-numeric:tabular-nums}
+#card-dg-ls .dl-row.ok .v,#card-vimo .dl-row.ok .v{color:var(--dl-ok)}
+#card-dg-ls .dl-row:hover .n,#card-vimo .dl-row:hover .n{text-decoration:underline dotted}
+#card-dg-ls .dl-dt,#card-vimo .dl-dt{grid-column:1/-1;font-size:.82rem;line-height:1.5;color:var(--color-fg-muted);padding:2px 0 6px 0;border-bottom:1px dashed var(--color-border-line)}
+#card-dg-ls .dl-dt b,#card-vimo .dl-dt b{color:var(--color-fg)}
+#card-dg-ls .dl-lt,#card-vimo .dl-lt{display:grid;grid-template-columns:14px minmax(0,1fr) minmax(8.5rem,38%);gap:2px 12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--color-border-line)}
+#card-dg-ls .dl-lt:last-of-type,#card-vimo .dl-lt:last-of-type{border-bottom:0}
+#card-dg-ls .dl-lt .dot,#card-vimo .dl-lt .dot{width:11px;height:11px;border-radius:50%;background:var(--cds-chart-muted)}
+#card-dg-ls .dl-lt .dot.y,#card-vimo .dl-lt .dot.y{background:var(--dl-y)}#card-dg-ls .dl-lt .dot.g,#card-vimo .dl-lt .dot.g{background:var(--dl-ok)}
+#card-dg-ls .dl-lt .nm,#card-vimo .dl-lt .nm{font-weight:600;font-size:.95rem;line-height:1.25}
+#card-dg-ls .dl-lt .ng,#card-vimo .dl-lt .ng{font-size:.8rem;color:var(--color-fg-muted);line-height:1.35}
+#card-dg-ls .dl-lt .vl,#card-vimo .dl-lt .vl{text-align:right;font-weight:600;font-size:.92rem;font-variant-numeric:tabular-nums;line-height:1.3}
+#card-dg-ls .dl-lt .vl small,#card-vimo .dl-lt .vl small{display:block;font-weight:400;font-size:.76rem;color:var(--color-fg-muted)}
+#card-dg-ls .dl-lt .pg,#card-vimo .dl-lt .pg{grid-column:3;display:flex;align-items:center;gap:8px}
+#card-dg-ls .dl-lt .pg span,#card-vimo .dl-lt .pg span{flex:1;height:7px;border-radius:4px;background:var(--cds-chart-grid);overflow:hidden}
+#card-dg-ls .dl-lt .pg span i,#card-vimo .dl-lt .pg span i{display:block;height:100%;background:var(--cds-chart-muted)}
+#card-dg-ls .dl-lt .pg span i.y,#card-vimo .dl-lt .pg span i.y{background:var(--dl-y)}#card-dg-ls .dl-lt .pg span i.g,#card-vimo .dl-lt .pg span i.g{background:var(--dl-ok)}
+#card-dg-ls .dl-lt .pg em,#card-vimo .dl-lt .pg em{font-style:normal;font-size:.8rem;font-weight:600;width:2.6rem;text-align:right;font-variant-numeric:tabular-nums}
+@media (max-width:560px){#card-dg-ls .dl-lt,#card-vimo .dl-lt{grid-template-columns:14px minmax(0,1fr);}#card-dg-ls .dl-lt .vl,#card-vimo .dl-lt .vl{grid-column:2;text-align:left;margin-top:2px}#card-dg-ls .dl-lt .pg,#card-vimo .dl-lt .pg{grid-column:2}#card-dg-ls .dl-big,#card-vimo .dl-big{font-size:1.2rem}#card-dg-ls .dl-row,#card-vimo .dl-row{grid-template-columns:minmax(0,6.2rem) minmax(0,1fr) 2.9rem;font-size:.8rem}}
         </style>
         <details class="mua-fold" id="mua-f4" open>
           <summary><span class="atl-h">Định giá so với lãi suất</span><span class="mua-gist" id="dl-gist"></span><span class="mua-tog"></span></summary>
@@ -3558,20 +3970,12 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
             <div class="dl-ch" id="dl-gap" style="margin-top:.2rem"></div>
           </div>
           <div class="dl-blk" id="dl-b" hidden>
-            <div class="dl-top"><div class="dl-cap">E/P ngành so với chi phí vốn chủ sở hữu <button type="button" class="dl-i" id="dl-ib" aria-label="Giải thích E/P ngành và bản đồ ngành" aria-expanded="false">ⓘ</button></div>
-              <div class="dl-seg dl-tg" id="dl-tg" role="group" aria-label="Kiểu xem"><button type="button" data-v="cot" aria-pressed="true">Cột</button><button type="button" data-v="map" aria-pressed="false">Bản đồ</button></div></div>
+            <div class="dl-top"><div class="dl-cap">E/P ngành so với chi phí vốn chủ sở hữu <button type="button" class="dl-i" id="dl-ib" aria-label="Giải thích E/P ngành" aria-expanded="false">ⓘ</button></div>
+</div>
             <div class="dl-note" id="dl-nb" hidden></div>
             <div class="dl-2">
               <div class="dl-pn" id="dl-pc"><p class="dl-sub" id="dl-sb"></p><div class="dl-leg"><span><i class="b" style="background:var(--dl-ok)"></i>E/P vượt chi phí vốn</span><span><i class="b" style="background:var(--cds-chart-muted);opacity:.6"></i>Chưa vượt</span><span><i style="border-color:var(--dl-ke);border-top-width:0;border-left:2px solid var(--dl-ke);height:11px;width:0"></i>Chi phí vốn chủ sở hữu</span><span><i class="b" style="background:var(--color-fg);transform:rotate(45deg) scale(.7)"></i>Trung vị E/P 5 năm</span><span><i class="d" style="border-top-color:var(--color-fg)"></i>Mức tham chiếu (TPCP + 8 điểm %)</span></div><div class="dl-ch" id="dl-cols"></div><div id="dl-bars"></div></div>
-              <div class="dl-pn" id="dl-pm" hidden><p class="dl-sub" id="dl-sm">Bản đồ ngành: E/P (trục dọc) và tăng trưởng lợi nhuận 4 quý (trục ngang). Chấm vàng là ngành chu kỳ, dễ “rẻ giả” khi lợi nhuận ở đỉnh.</p><div class="dl-ch" id="dl-map"></div><div class="dl-dt" id="dl-mdt" hidden></div></div>
             </div>
-          </div>
-          <div class="dl-blk" id="dl-c" hidden>
-            <div class="dl-cap">Tín hiệu đảo chiều lãi suất <button type="button" class="dl-i" id="dl-ic" aria-label="Giải thích đèn đảo chiều lãi suất" aria-expanded="false">ⓘ</button></div>
-            <div class="dl-big" id="dl-hc"></div><p class="dl-sub" id="dl-sc"></p>
-            <div class="dl-note" id="dl-nc" hidden></div>
-            <div id="dl-lts"></div>
-            <p class="dl-sub" id="dl-ftc" style="margin-top:.5rem"></p>
           </div>
         </details>
       </div>
@@ -3798,35 +4202,9 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
     if (window.ResizeObserver) { var cw = 0; new ResizeObserver(function () { var w = $('dl-pc').clientWidth; if (w && Math.abs(w - cw) > 4) { cw = w; drawCols(); } }).observe($('dl-pc')); }
     note($('dl-ib'), $('dl-nb'), [
       'E/P ngành = tổng lợi nhuận cổ đông công ty mẹ 4 quý ÷ tổng vốn hoá các mã trong ngành (cộng cả mã lỗ). Chỉ hiện ngành chiếm từ 1% vốn hoá trở lên.',
-      'Chi phí vốn chủ sở hữu của ngành (vạch đỏ) = lợi suất TPCP 10 năm + beta ngành × 7% (phần bù rủi ro giả định, dùng chung với mô hình định giá). E/P vượt chi phí vốn nghĩa là lợi nhuận hiện tại đã đủ bù mức lợi suất nhà đầu tư đòi hỏi, chưa cần tăng trưởng. ◆ là trung vị E/P của chính ngành trong 20 quý. Đường đứt là mức tham chiếu cố định: TPCP 10 năm + 8 điểm %, không phải số tính riêng cho từng ngành. Rê chuột vào ngành để xem các mã thuộc ngành; chạm vào từng dòng (điện thoại) để xem P/B so với P/B hợp lý, tăng trưởng lợi nhuận và danh sách mã. Dầu khí (PVD, PLX, BSR) được gộp vào nhóm Điện, nước & xăng dầu khí đốt vì chỉ có 3 mã.',
-      'Bản đồ ngành thay cho PEG: PEG chia cho tăng trưởng của một năm nên rất nhiễu, và ngành chu kỳ thường vừa có E/P cao vừa tăng trưởng mạnh đúng lúc lợi nhuận ở đỉnh. Ô xanh là vùng “rẻ và lợi nhuận tăng nhanh”: E/P từ trung vị các ngành trở lên và tăng trưởng từ 20%. Bất động sản gồm nhóm Vin; tăng trưởng vượt 120% được vẽ ở mép phải.'
+      'Chi phí vốn chủ sở hữu của ngành (vạch đỏ) = lợi suất TPCP 10 năm + beta ngành × 7% (phần bù rủi ro giả định, dùng chung với mô hình định giá). E/P vượt chi phí vốn nghĩa là lợi nhuận hiện tại đã đủ bù mức lợi suất nhà đầu tư đòi hỏi, chưa cần tăng trưởng. ◆ là trung vị E/P của chính ngành trong 20 quý. Đường đứt là mức tham chiếu cố định: TPCP 10 năm + 8 điểm %, không phải số tính riêng cho từng ngành. Rê chuột vào ngành để xem các mã thuộc ngành; chạm vào từng dòng (điện thoại) để xem P/B so với P/B hợp lý, tăng trưởng lợi nhuận và danh sách mã. Dầu khí (PVD, PLX, BSR) được gộp vào nhóm Điện, nước & xăng dầu khí đốt vì chỉ có 3 mã.'
     ]);
-    var pc = $('dl-pc'), pm = $('dl-pm'); pc.hidden = false; pm.hidden = false;
-    var medEP = (function () { var a = N.map(function (r) { return r.ep; }).sort(function (x, y) { return x - y; }); return a[Math.floor(a.length / 2)]; })();
-    function drawMap() {
-      var box = $('dl-map'); box.textContent = ''; var W = box.clientWidth || 480; if (W < 50) return; var H = W < 420 ? 280 : 340, p = { l: 34, r: 14, t: 14, b: 34 };
-      var xmin = -30, xmax = 120, ymin = Math.floor(Math.min.apply(null, N.map(function (r) { return r.ep; })) - 1), ymax = Math.ceil(Math.max.apply(null, N.map(function (r) { return r.ep; })) + 1);
-      var X = function (v) { return p.l + (Math.max(xmin, Math.min(xmax, v)) - xmin) / (xmax - xmin) * (W - p.l - p.r); }, Y = function (v) { return p.t + (1 - (v - ymin) / (ymax - ymin)) * (H - p.t - p.b); };
-      var svg = se('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Bản đồ ngành: E/P và tăng trưởng lợi nhuận' });
-      svg.appendChild(se('rect', { x: X(20), y: Y(ymax), width: X(xmax) - X(20), height: Y(medEP) - Y(ymax), fill: 'var(--dl-ok)', opacity: .1 }));
-      var qt = se('text', { x: W - p.r - 4, y: p.t + 11, 'text-anchor': 'end', 'class': 'dl-ax', fill: 'var(--dl-ok)', 'font-weight': 700 }); qt.textContent = 'Rẻ và lợi nhuận tăng nhanh'; svg.appendChild(qt);
-      for (var gv = Math.ceil(ymin / 2) * 2; gv <= ymax; gv += 2) { svg.appendChild(se('line', { x1: p.l, x2: W - p.r, y1: Y(gv), y2: Y(gv), 'class': 'dl-gr' })); var ty = se('text', { x: p.l - 5, y: Y(gv) + 3, 'text-anchor': 'end', 'class': 'dl-ax' }); ty.textContent = gv + '%'; svg.appendChild(ty); }
-      [0, 20, 40, 60, 80, 100].forEach(function (xv) { var tx = se('text', { x: X(xv), y: H - 16, 'text-anchor': 'middle', 'class': 'dl-ax' }); tx.textContent = (xv > 0 ? '+' : '') + xv + '%'; svg.appendChild(tx); });
-      svg.appendChild(se('line', { x1: X(0), x2: X(0), y1: p.t, y2: H - p.b, stroke: 'var(--color-fg-muted)', 'stroke-width': 1, opacity: .6 }));
-      var ax = se('text', { x: (p.l + W - p.r) / 2, y: H - 3, 'text-anchor': 'middle', 'class': 'dl-ax' }); ax.textContent = 'Tăng trưởng lợi nhuận 4 quý so với cùng kỳ →'; svg.appendChild(ax);
-      var mv = Math.max.apply(null, N.map(function (r) { return r.vh_ty; })), pts = [];
-      N.forEach(function (r) { if (r.tt_ln == null) return; var rad = 5 + 10 * Math.sqrt(r.vh_ty / mv), cx = X(r.tt_ln), cy = Y(r.ep);
-        var c = se('circle', { cx: cx, cy: cy, r: rad, fill: r.chu_ky ? 'var(--dl-y)' : 'var(--dl-tp)', opacity: .65, stroke: 'var(--color-bg)', 'stroke-width': 1, style: 'cursor:pointer' });
-        c.addEventListener('click', function () { var d = $('dl-mdt'); d.hidden = false; d.innerHTML = detail(r); }); c.addEventListener('pointermove', function (ev) { tipShow(r, ev); }); c.addEventListener('pointerleave', tipHide); svg.appendChild(c); pts.push({ r: r, cx: cx, cy: cy, rad: rad }); });
-      var used = [];
-      pts.sort(function (a, b) { return b.rad - a.rad; }).forEach(function (q) { var w = nm(q.r.ten).length * 5.2, lx = q.cx + q.rad + 3, anchor = 'start'; if (lx + w > W - p.r) { lx = q.cx - q.rad - 3; anchor = 'end'; }
-        var ly = q.cy + 3; for (var k = 0; k < 6; k++) { var hit = used.some(function (u) { return Math.abs(u.y - ly) < 11 && lx < u.x1 && lx + w > u.x0 || false; }); if (!hit) break; ly += (k % 2 ? -1 : 1) * 11 * (k + 1) / 2 + 0; }
-        used.push({ x0: anchor === 'start' ? lx : lx - w, x1: anchor === 'start' ? lx + w : lx, y: ly });
-        var t = se('text', { x: lx, y: ly, 'text-anchor': anchor, 'class': 'dl-ax', fill: 'var(--color-fg)' }); t.textContent = nm(q.r.ten); svg.appendChild(t); });
-      box.appendChild(svg);
-    }
-    drawMap();
-    if (window.ResizeObserver) { var lw = 0; new ResizeObserver(function () { var w = $('dl-map').clientWidth; if (w && Math.abs(w - lw) > 4) { lw = w; drawMap(); } }).observe($('dl-map')); }
+    $('dl-pc').hidden = false;
     $('dl-b').hidden = false;
   }
 
