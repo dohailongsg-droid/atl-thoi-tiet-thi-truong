@@ -69,6 +69,9 @@ python3 dinh_gia_thi_truong.py || echo "dinh_gia_thi_truong.py lỗi, bỏ qua"
 # v120: E/P so với lãi suất (toàn thị trường, trừ Vin, từng ngành) và đèn đảo chiều lãi suất theo % (cần lai_suat.json và vn_prices_chart; lỗi không làm dừng pipeline)
 python3 ep_thi_truong.py || echo "ep_thi_truong.py lỗi, bỏ qua"
 python3 den_lai_suat.py || echo "den_lai_suat.py lỗi, bỏ qua"
+# v121: thời tiết vĩ mô dự VN-Index và bảng dự Fed (cần Sheet Vi_mo cho PMI, FedWatch, dot plot; lỗi không làm dừng pipeline)
+python3 vi_mo_du_bao.py || echo "vi_mo_du_bao.py lỗi, bỏ qua"
+python3 fed_du_bao.py || echo "fed_du_bao.py lỗi, bỏ qua"
 # tiền chờ mua (tiền gửi nhà đầu tư tại công ty chứng khoán) + vòng quay tiền theo quý, cho biểu đồ VN-Index (lỗi không làm dừng pipeline)
 python3 tien_cho_mua.py || echo "tien_cho_mua.py lỗi, bỏ qua"
 # lịch sự kiện 45 ngày: đáo hạn phái sinh, cổ tức, phát hành, họp cổ đông (lỗi không làm dừng pipeline)
