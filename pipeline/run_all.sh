@@ -58,6 +58,8 @@ python3 tpcp10.py || echo "tpcp10.py lỗi, bỏ qua"
 python3 lai_suat.py || echo "lai_suat.py lỗi, bỏ qua"
 python3 ln_toan_tt.py || echo "ln_toan_tt.py lỗi, bỏ qua"
 # dòng vốn khối ngoại châu Á quy USD (VN, Đài Loan; Nhật/Ấn Độ đang thử nghiệm; lỗi không làm dừng pipeline)
+# MIDF Weekly Fund Flow (8 thị trường châu Á): tải PDF mới, lưu bản chữ vào state/midf để đối chiếu (giai đoạn 1; lỗi không làm dừng pipeline)
+python3 midf_tuan.py || echo "midf_tuan.py lỗi, bỏ qua"
 python3 dong_von_ngoai.py || echo "dong_von_ngoai.py lỗi, bỏ qua"
 # danh mục mô phỏng ATL (vốn 1 tỷ, theo tín hiệu trong nhật ký; lỗi không làm dừng pipeline)
 python3 mo_phong.py || echo "mo_phong.py lỗi, bỏ qua"
