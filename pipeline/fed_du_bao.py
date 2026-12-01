@@ -236,11 +236,17 @@ def main():
     if fwj["hop"]:
         h = fwj["hop"][0]
         d = dt.date.fromisoformat(h["ngay"])
-        du.append("Họp kế tiếp %d/%d: %s (~%d%%)" % (d.day, d.month, KQ_TXT[h["top"]], h["top_pct"]))
+        du.append("Thị trường kỳ vọng %d%% %s ở họp %d/%d (CME FedWatch)" % (h["top_pct"], KQ_TXT[h["top"]], d.day, d.month))
     if cur["hang"] is not None and cur["cot"] is not None:
         c3, c6 = mats[3][cur["hang"]][cur["cot"]], mats[6][cur["hang"]][cur["cot"]]
         if c3["n"]:
-            du.append("3–6 tháng: lịch sử ô này, %d%% số tháng lãi suất cao hơn sau 3 tháng, %d%% sau 6 tháng (n=%d)" % (c3["tang"], c6["tang"] if c6["n"] else 0, c3["n"]))
+            pm = "PMI ≥ 50" if cur["hang"] < 2 else "PMI < 50"
+            tn = "thất nghiệp ổn" if cur["hang"] % 2 == 0 else "thất nghiệp tăng"
+            fd = ["Fed đang tăng", "Fed đang giữ", "Fed đang cắt"][cur["cot"]] if cur["cot"] in (0, 1, 2) else "Fed"
+            t = "Lịch sử tương tự (%s, %s, %s): sau 3 tháng %d%% lãi suất cao hơn, %d%% giữ nguyên, %d%% thấp hơn" % (pm, tn, fd, c3["tang"], c3["giu"], c3["cat"])
+            if c6["n"]:
+                t += "; sau 6 tháng %d%% cao hơn" % c6["tang"]
+            du.append(t)
     du.append("Đổi hướng khi: PMI xuống dưới 50 hoặc thất nghiệp tăng trên 0,3 điểm so với 12 tháng trước")
     kl["du_bao"] = du
     out = {"cap_nhat": today.isoformat(), "tre": "PMI, thất nghiệp trễ 1 tháng", "hien_tai": cur, "ten_hang": ten_hang, "ma_tran3": mats[3], "ma_tran6": mats[6],
