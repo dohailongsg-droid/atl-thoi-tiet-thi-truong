@@ -1,0 +1,260 @@
+URL: https://www.midf.com.my/sites/corporate/files/2026-11/weekly_fund_flow-week_ended_6_november-mbsbr-101126.pdf
+
+=== trang 1 ===
+FUND FLOW REPORT
+(Week ended 6 November 2026)
+BBrreenntt RReettrreeaattss;; GGlloobbaall BBuussiinneessss AAccttiivviittyy SSoofftteennss
+MBSB EQUITY STRATEGY | 11 NOVEMBER 2026
+=== trang 2 ===
+FUND FLOW REPORT
+11 NOVEMBER 2026 | Strategy - Weekly Fund Flow MBSB Research
+research@mbsb.com
+Brent Retreats; Global Business Activity Softens
+Weekly Performance of Global
+Table 1
+Benchmark Indices (%)
+A. MARKET SNAPSHOT
+Index Last Price Change (%)
+Sensex 81,028.02 8.82
+• The US labour market strengthened in Oct-26, with nonfarm payrolls
+rising by 165k (Sep-26: +60k), well above market expectations of Hang Seng 24,481.86 5.10
+65k and the prior 12-month monthly average of 48k. Employment
+CAC 40 8,139.00 2.13
+gains were led by professional and business services, healthcare,
+transportation and warehousing, and manufacturing, while Aug- Shenzhen CSI 300 4,054.28 1.73
+26 and Sep-26 payrolls were revised higher by a combined 84k. PSEi 5,761.95 1.44
+Meanwhile, the unemployment rate eased to 4.1% (Sep-26: 4.2%),
+ASX 200 9,020.80 1.26
+below expectations of 4.2%, as employment increased by 463k and
+labour force participation edged higher to 61.9%. However, the Stoxx Europe 600 648.33 0.24
+broader U-6 unemployment rate rose to 7.9% (Sep-26: 7.6%).
+FBM KLCI 1,616.58 0.06
+• US manufacturing activity expanded in Oct-26, although the S&P
+Global Manufacturing PMI eased to 54.9 (Sep-26: 55.9), revised DAX 40 25,820.36 0.01
+from 56.0. Output grew for a seventeenth consecutive month, while
+JCI 5,050.43 -0.13
+new orders posted their slowest growth since Mar-26 amid tariff
+pressures on international sales. Higher input costs lifted selling FTSE 100 10,673.94 -0.52
+price inflation to its strongest since Sep-22. Supply delays and rising
+Ho Chi Minh VSE 1,725.36 -0.93
+backlogs prompted the fastest employment growth in five and a half
+years. Dow Jones 51,285.73 -0.94
+• US consumer sentiment improved in early Nov-26, with the S&P 500 7,376.86 -2.68
+University of Michigan index rising to 51.0 (Oct-26: 48.0), exceeding
+Nasdaq 24,579.42 -3.37
+expectations of 48.0. Gains were led mainly by independent
+voters, while confidence improved among lower- and middle- SET 1,465.70 -3.48
+wealth households. However, sentiment remained 10% below
+Straits Times 5,179.17 -3.67
+Feb-26 levels amid persistent cost-of-living pressures. Year-ahead
+inflation expectations eased to 4.3% (Oct-26: 4.7%), while long-run Nikkei 225 57,434.77 -9.25
+expectations edged down to 3.4% (Oct-26: 3.5%).
+KOSPI 5,059.69 -11.71
+• 9 out of the 20 major indices we monitored closed higher last week,
+TAIEX 39,701.64 -12.19
+with gains led by India’s Sensex (+8.8%), Hong Kong’s Hang Seng
+(+5.1%), and France’s CAC 40 (+2.1%). Meanwhile, the top three Source: Bloomberg
+laggards were Taiwan’s TAIEX (-12.2%), South Korea’s KOSPI (-11.7%),
+and Japan’s Nikkei 225 (-9.3%).
+• Eurozone private-sector activity expanded at a slower pace in Oct-26, with the S&P Global Composite PMI easing to 51.7
+(Sep-26: 53.1), below the preliminary estimate of 51.9 and marking its weakest growth in four months. Both manufacturing
+and services lost momentum, while new business nearly stagnated following three months of solid growth. Employment
+declined and business confidence fell to its lowest since May-26. Meanwhile, input cost inflation accelerated to a five-month
+high, although selling price inflation moderated.
+• UK private-sector activity strengthened in Oct-26, with the S&P Global Composite PMI rising to 52.9 (Sep-26: 52.0), slightly
+below the preliminary estimate of 53.1 but reaching its highest since Feb-26. Manufacturing activity improved, while services
+output recorded its fastest growth since Sep-24. New business rose at its strongest pace in nine months, bolstered by
+renewed export growth. Firmer demand expectations prompted the first rise in employment in 25 months. However, higher
+fuel and transportation costs pushed input cost inflation to its fastest since Jun-26.
+• Japan’s manufacturing activity moderated in Oct-26, with the S&P Global Manufacturing PMI easing to 53.3 (Sep-26: 54.1),
+matching the preliminary estimate and marking its softest expansion since Mar-26. Output and new orders grew at their
+slowest pace in seven months, although hiring remained among the strongest in a decade. Suppliers’ delivery times lengthened
+substantially, while input cost inflation accelerated for the first time in five months. Selling price inflation nevertheless eased
+to a six-month low, while business sentiment edged higher.
+• China’s business activity weakened in Oct-26, with the NBS Composite PMI Output Index falling to 49.7 (Sep-26: 50.7),
+marking the fifth contraction in overall activity so far this year. The Manufacturing PMI declined to 49.3 (Sep-26: 50.1),
+below market expectations of 50.0, as output, new orders, export orders and purchasing activity weakened amid subdued
+domestic and external demand. The Non-Manufacturing PMI also fell to 49.7 (Sep-26: 50.2), below expectations of 50.5,
+reflecting weaker construction and services activity. While high-tech manufacturing remained resilient amid AI-related
+demand, broader activity was also affected by seasonal disruptions following the Golden Week holiday.
+• China’s industrial profits rose +15.5%yoy to CNY6.03tr in 9M26, easing slightly from +15.7%yoy in 8M26, with growth remaining
+supported by high-tech and AI-related manufacturing despite subdued domestic demand. Mining profits surged +38.2%yoy,
+2 NOVEMBER 2026
+=== trang 3 ===
+FUND FLOW REPORT
+while manufacturing profits increased +17.0%, led by computers and Net Foreign Fund Flows into Equity in
+Chart 1
+communications, non-ferrous metals, coal mining and chemicals. In 8 Asian Markets Since May-24 (USD'm)
+Sep-26 alone, industrial profits rose +14.4%yoy, accelerating sharply
+from +4.2% in Aug-26 and marking the strongest increase since Jun-26. 10,000
+• BNM kept the OPR unchanged at 2.75% at its final meeting of the year
+5,000
+in Nov-26, in line with our expectations and market consensus. The
+central bank expects 2026 GDP growth to exceed +5.0%, underpinned
+by solid exports and sustained domestic demand following continued 0
+growth momentum in 3QCY26. We see upside to our +5.1% growth
+forecast, potentially reaching +5.3%-5.4%. Our base case remains for -5,000
+the OPR to stay unchanged through 2027, or at least 1H27, given steady
+economic fundamentals and contained price pressures. -10,000
+• Malaysia’s S&P Global Manufacturing PMI rose to 51.0 in Oct-26 (Sep-
+26: 49.9), returning to expansion and marking its strongest reading -15,000
+since Apr-26. Output and new orders resumed growth, with new order
+growth among the fastest in four-and-a-half years, bolstered by firmer
+overseas demand. Manufacturers expanded hiring and purchasing
+activity, while delivery times lengthened for an eleventh consecutive Sources: Bloomberg & MBSBR
+month. Higher transport and material costs linked to the Middle East
+conflict accelerated input cost inflation, prompting firms to raise selling
+YTD Performance of Asian Benchmark
+prices. However, business confidence fell to its lowest since Apr-26 amid Chart 2
+Indices (%)
+economic and geopolitical uncertainty.
+• The US dollar appreciated against the Ringgit last week by +0.01%,
+closing at RM4.0588. Meanwhile, Brent crude oil decreased -16.4% to
+USD98.32 per barrel, while crude palm oil declined -9.0% to RM4,258.00
+per tonne.
+B. TRACKING MONEY FLOW - ASIA
+• Across the eight Asian markets we monitor, foreign investors extended
+their net selling streak to six consecutive weeks, with total net foreign
+outflows amounting to -USD19.54b. Net inflows were led by India,
+Sources: Bloomberg & MBSBR
+followed by Malaysia and the Philippines, while net outflows were led
+by Taiwan, South Korea, Thailand, Vietnam and Indonesia.
+• India extended its net foreign buying streak to three consecutive weeks, recording USD4.11b in net inflows, ~3x more than
+the previous week of inflows. This came as India’s HSBC Composite PMI rose to 56.2 in Oct-26 (Sep-26: 55.9), marking the
+fastest expansion in private-sector activity since Jun-26 as stronger services activity offset slower manufacturing growth. The
+Services PMI increased to 55.8 from 55.2, while the Manufacturing PMI eased to 54.7 from 55.1. New orders remained resilient
+and export demand strengthened, while overall input-cost and output-price pressures continued to moderate.
+• The Philippines returned to net foreign buying after 13 consecutive weeks of outflows, recording USD28.1m in net inflows.
+This followed manufacturing production expansion of +12.7%yoy in Sep-26 (Aug-26: +10.0%), marking the fastest growth since
+Jun-26. The acceleration was driven by stronger output of coke and refined petroleum products, basic metals, transport
+equipment, and rubber and plastic products, although growth in computer, electronic and optical products moderated. In
+9M26, manufacturing output increased +9.3%yoy.
+• Taiwan extended its net foreign selling streak to six consecutive weeks, recording -USD15.70b in net outflows, close to 3x the
+outflows recorded the previous week. Meanwhile, Taiwan’s inflation eased to +2.33%yoy in Oct-26 (Sep-26: +2.74%), although
+it remained above the central bank’s 2% target for a sixth consecutive month. Price growth moderated across food, clothing,
+housing and education and entertainment, while transportation and communication inflation accelerated. On a seasonally
+adjusted monthly basis, consumer prices rose +0.2%mom, the strongest increase since May-26.
+• South Korea extended its net foreign selling streak to 12 consecutive weeks, recording -USD7.89b in net outflows. On the
+macroeconomic front, headline inflation eased to +2.8%yoy in Oct-26 (Sep-26: +2.9%), below market expectations of +2.9%
+but remaining above the Bank of Korea’s 2% target. Energy-related price pressures remained elevated, with gasoline and
+diesel prices rising +11.6%yoy and +19.7%yoy, respectively. Core inflation stood at +2.8%yoy, while consumer prices increased
+NOVEMBER 2026 3
+42-peS 42-voN 52-naJ 52-raM 52-yaM 52-luJ 52-peS 52-voN 62-naJ 62-raM 62-yaM 62-luJ
+37.1
+20.1
+16.4 14.1 11.5
+-3.3 -3.8 -4.5 -4.8 -4.9
+-12.4
+-41.6
+nawiaT aeroK
+htuoS
+dnaliahT napaJ eropagniS manteiV aisyalaM gnoK
+gnoH
+senippilihP aidnI anihC aisenodnI
+=== trang 4 ===
+FUND FLOW REPORT
++0.2%mom, below expectations of +0.3%.
+Net Foreign Fund Flows into North Asia
+Chart 3
+• Thailand returned to net foreign selling after three consecutive and India Since May-24 (USD'm)
+weeks of inflows, recording -USD149.2m in net outflows. This was
+as headline inflation surged to +3.9%yoy in Oct-26 (Sep-26: +2.82%), 40,000.0
+exceeding market expectations of +3.33% and breaching the Bank of
+20,000.0
+Thailand’s 1%-3% target range for the first time in more than three
+years. The increase was driven largely by higher oil prices and flood-
+0.0
+related food costs, while core inflation edged higher to +1.58%yoy
+from +1.50%. -20,000.0
+• Vietnam extended its net foreign selling streak to seven consecutive
+-40,000.0
+weeks, recording -USD33.6m in net outflows. Headline inflation
+edged higher to +5.09%yoy in Oct-26 (Sep-26: +5.08%), marking
+its highest level since May-26. Price growth accelerated for
+transportation, housing and utilities, alcoholic beverages and
+tobacco, and healthcare, while core inflation eased to +4.04%yoy
+Sources: Bloomberg & MBSBR
+from +4.45%, its lowest since Mar-26. On a monthly basis, consumer
+Net Foreign Fund Flows into Southeast
+prices rose +0.2%mom, slowing from +0.62% in Sep-26. Chart 4
+Asia Since May-24 (USD'm)
+• Indonesia extended its net foreign selling streak to nine consecutive
+weeks, recording -USD9.2m in net outflows, though this was
+around 18x less outflows than the previous week. Indonesia’s
+economy expanded +5.47%yoy in 3Q26 (2Q26: +5.29%), exceeding
+market expectations of +5.2% and supported by resilient private
+consumption alongside stronger manufacturing, accommodation,
+transportation and communication activity. On a quarterly basis, GDP
+grew +1.59%qoq, slowing from +3.73% in 2Q26 but remaining above
+market expectations of +1.3%. In 9M26, the economy expanded
++5.45%yoy.
+Sources: Bloomberg & MBSBR
+Table 2 Net Foreign Fund Flows into Equity by Market (USD’m)
+Period India Indo Korea M'sia Phil Taiwan Thai Viet Total
+Oct-26 -3,598.8 -935.6 -14,576.2 -211.2 -235.8 -31,783.7 -196.8 -927.1 -52,465.2
+3Q26 1,477.4 -417.5 -31,865.2 -826.8 -290.8 -16,562.9 -67.0 -691.9 -49,244.7
+2Q26 -15,082.2 -2,300.6 -57,803.3 -1,376.8 -383.5 -1,448.1 240.7 -1,818.4 -79,972.1
+1Q26 -14,202.9 -1,947.7 -37,013.5 678.0 138.5 -18,912.0 640.0 -1,164.3 -71,783.8
+4Q25 -1,283.9 2,244.4 -3,679.1 -1,052.7 -231.2 -15,233.5 -330.6 -1,038.1 -20,604.6
+3Q25 -8,747.9 -70.3 8,561.8 -1,332.1 -57.0 13,362.9 -544.1 -2,231.7 8,941.8
+CY25 -18,908.8 -1,062.9 -4,484.9 -5,204.8 -882.6 -7,799.8 -3,211.4 -4,826.7 -46,382.0
+Source: Respective stock exchange statistics as reported on Bloomberg. These figures are subject to revisions.
+4 NOVEMBER 2026
+42-peS 42-voN 52-naJ 52-raM 52-yaM 52-luJ 52-peS 52-voN 62-naJ 62-raM 62-yaM 62-luJ
+India Korea Taiwan
+3,000.0
+0.0
+-3,000.0
+-6,000.0
+-9,000.0
+-12,000.0
+42-peS 42-voN 52-naJ 52-raM 52-yaM 52-luJ 52-peS 52-voN 62-naJ 62-raM 62-yaM 62-luJ
+Indonesia Malaysia Phillipines Thailand Vietnam
+
+--- bảng (trang 2) ---
+ |  |  | MBSB Research research@mbsb.com |  |  | 
+ | Table 1 | Weekly Performance of Global Benchmark Indices (%) |  |  |  | 
+ | Index |  |  | Last Price | Change (%) | 
+ | Sensex |  |  | 81,028.02 | 8.82 | 
+ | Hang Seng |  |  | 24,481.86 | 5.10 | 
+ | CAC 40 |  |  | 8,139.00 | 2.13 | 
+ | Shenzhen CSI 300 |  |  | 4,054.28 | 1.73 | 
+ | PSEi |  |  | 5,761.95 | 1.44 | 
+ | ASX 200 |  |  | 9,020.80 | 1.26 | 
+ | Stoxx Europe 600 |  |  | 648.33 | 0.24 | 
+ | FBM KLCI |  |  | 1,616.58 | 0.06 | 
+ | DAX 40 |  |  | 25,820.36 | 0.01 | 
+ | JCI |  |  | 5,050.43 | -0.13 | 
+ | FTSE 100 |  |  | 10,673.94 | -0.52 | 
+ | Ho Chi Minh VSE |  |  | 1,725.36 | -0.93 | 
+ | Dow Jones |  |  | 51,285.73 | -0.94 | 
+ | S&P 500 |  |  | 7,376.86 | -2.68 | 
+ | Nasdaq |  |  | 24,579.42 | -3.37 | 
+ | SET |  |  | 1,465.70 | -3.48 | 
+ | Straits Times |  |  | 5,179.17 | -3.67 | 
+ | Nikkei 225 |  |  | 57,434.77 | -9.25 | 
+ | KOSPI |  |  | 5,059.69 | -11.71 | 
+ | TAIEX |  |  | 39,701.64 | -12.19 | 
+ | Source: Bloomberg |  |  |  |  | 
+--- bảng (trang 4) ---
+ |  |  |  |  |  |  | Net Foreign Fund Flows into North Asia Chart 3 and India Since May-24 (USD'm) 40,000.0 20,000.0 0.0 -20,000.0 -40,000.0 42-peS 42-voN 52-naJ 52-raM 52-yaM 52-luJ 52-peS 52-voN 62-naJ 62-raM 62-yaM 62-luJ India Korea Taiwan Sources: Bloomberg & MBSBR |  |  |  |  |  |  | 
++0.2%mom, below expectations of +0.3%. Net Foreign Fund Flows into North Asia Chart 3 • Thailand returned to net foreign selling after three consecutive and India Since May-24 (USD'm) weeks of inflows, recording -USD149.2m in net outflows. This was as headline inflation surged to +3.9%yoy in Oct-26 (Sep-26: +2.82%), 40,000.0 exceeding market expectations of +3.33% and breaching the Bank of 20,000.0 Thailand’s 1%-3% target range for the first time in more than three years. The increase was driven largely by higher oil prices and flood- 0.0 related food costs, while core inflation edged higher to +1.58%yoy from +1.50%. -20,000.0 • Vietnam extended its net foreign selling streak to seven consecutive -40,000.0 weeks, recording -USD33.6m in net outflows. Headline inflation 42-peS 42-voN 52-naJ 52-raM 52-yaM 52-luJ 52-peS 52-voN 62-naJ 62-raM 62-yaM 62-luJ edged higher to +5.09%yoy in Oct-26 (Sep-26: +5.08%), marking its highest level since May-26. Price growth accelerated for India Korea Taiwan transportation, housing and utilities, alcoholic beverages and tobacco, and healthcare, while core inflation eased to +4.04%yoy Sources: Bloomberg & MBSBR from +4.45%, its lowest since Mar-26. On a monthly basis, consumer Net Foreign Fund Flows into Southeast prices rose +0.2%mom, slowing from +0.62% in Sep-26. Chart 4 Asia Since May-24 (USD'm) • Indonesia extended its net foreign selling streak to nine consecutive weeks, recording -USD9.2m in net outflows, though this was 3,000.0 around 18x less outflows than the previous week. Indonesia’s 0.0 economy expanded +5.47%yoy in 3Q26 (2Q26: +5.29%), exceeding -3,000.0 market expectations of +5.2% and supported by resilient private -6,000.0 consumption alongside stronger manufacturing, accommodation, transportation and communication activity. On a quarterly basis, GDP -9,000.0 grew +1.59%qoq, slowing from +3.73% in 2Q26 but remaining above -12,000.0 42-peS 42-voN 52-naJ 52-raM 52-yaM 52-luJ 52-peS 52-voN 62-naJ 62-raM 62-yaM 62-luJ market expectations of +1.3%. In 9M26, the economy expanded +5.45%yoy. Indonesia Malaysia Phillipines Thailand Vietnam Sources: Bloomberg & MBSBR |  |  |  |  |  |  |  | Chart 3 |  | Net Foreign Fund Flows into North Asia and India Since May-24 (USD'm) |  |  |  | 
+ |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+ |  |  |  |  |  |  |  | 40,000.0 20,000.0 0.0 -20,000.0 -40,000.0 42-peS 42-voN 52-naJ 52-raM 52-yaM 52-luJ 52-peS 52-voN 62-naJ 62-raM 62-yaM 62-luJ India Korea Taiwan |  |  |  |  |  | 
+ |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+ |  |  |  |  |  |  |  | Sources: Bloomberg & MBSBR |  |  |  |  |  | 
+ |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+ |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+ |  |  |  |  |  |  | Net Foreign Fund Flows into Southeast Chart 4 Asia Since May-24 (USD'm) 3,000.0 0.0 -3,000.0 -6,000.0 -9,000.0 -12,000.0 42-peS 42-voN 52-naJ 52-raM 52-yaM 52-luJ 52-peS 52-voN 62-naJ 62-raM 62-yaM 62-luJ Indonesia Malaysia Phillipines Thailand Vietnam Sources: Bloomberg & MBSBR | Chart 4 |  | Net Foreign Fund Flows into Southeast Asia Since May-24 (USD'm) |  |  |  | 
+ |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+ |  |  |  |  |  |  |  | 3,000.0 0.0 -3,000.0 -6,000.0 -9,000.0 -12,000.0 42-peS 42-voN 52-naJ 52-raM 52-yaM 52-luJ 52-peS 52-voN 62-naJ 62-raM 62-yaM 62-luJ Indonesia Malaysia Phillipines Thailand Vietnam |  |  |  |  |  | 
+ |  |  |  |  |  |  |  | Sources: Bloomberg & MBSBR |  |  |  |  |  | 
+Table 2 |  | Net Foreign Fund Flows into Equity by Market (USD’m) |  |  |  |  |  |  |  |  |  |  |  | 
+Period | India |  | Indo | Korea | M'sia | Phil |  |  | Taiwan |  | Thai | Viet | Total | 
+Oct-26 | -3,598.8 |  | -935.6 | -14,576.2 | -211.2 | -235.8 |  |  | -31,783.7 |  | -196.8 | -927.1 | -52,465.2 | 
+3Q26 | 1,477.4 |  | -417.5 | -31,865.2 | -826.8 | -290.8 |  |  | -16,562.9 |  | -67.0 | -691.9 | -49,244.7 | 
+2Q26 | -15,082.2 |  | -2,300.6 | -57,803.3 | -1,376.8 | -383.5 |  |  | -1,448.1 |  | 240.7 | -1,818.4 | -79,972.1 | 
+1Q26 | -14,202.9 |  | -1,947.7 | -37,013.5 | 678.0 | 138.5 |  |  | -18,912.0 |  | 640.0 | -1,164.3 | -71,783.8 | 
+4Q25 | -1,283.9 |  | 2,244.4 | -3,679.1 | -1,052.7 | -231.2 |  |  | -15,233.5 |  | -330.6 | -1,038.1 | -20,604.6 | 
+3Q25 | -8,747.9 |  | -70.3 | 8,561.8 | -1,332.1 | -57.0 |  |  | 13,362.9 |  | -544.1 | -2,231.7 | 8,941.8 | 
+CY25 | -18,908.8 |  | -1,062.9 | -4,484.9 | -5,204.8 | -882.6 |  |  | -7,799.8 |  | -3,211.4 | -4,826.7 | -46,382.0 | 

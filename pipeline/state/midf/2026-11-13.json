@@ -1,0 +1,31 @@
+{
+ "url": "https://www.midf.com.my/sites/corporate/files/2026-11/weekly_fund_flow-week_ended_13_november-mbsbr-161126.pdf",
+ "tuan": "2026-11-13",
+ "dong": {
+  "IN": [
+   {
+    "dong": "India’s +6.0% upper tolerance limit. Food inflation climbed to +9.0%yoy",
+    "so": [
+     6.0,
+     9.0
+    ]
+   }
+  ],
+  "ID": [],
+  "KR": [
+   {
+    "dong": "Korea added 139,000 jobs in Oct-26, marking the fourth consecutive month of gains above 100,000. The unemployment rate",
+    "so": [
+     139000.0,
+     -26.0,
+     100000.0
+    ]
+   }
+  ],
+  "MY": [],
+  "PH": [],
+  "TW": [],
+  "TH": [],
+  "VN": []
+ }
+}

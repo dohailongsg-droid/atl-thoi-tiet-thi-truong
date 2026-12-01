@@ -1,130 +1,126 @@
 {
-"ngay": "2026-11-30",
+"ngay": "2026-12-01",
 "nguong": 5.0,
 "ma": {
 "AAS": {
 "san": "UPCOM",
-"tb20": 7.4
+"tb20": 8.1
 },
 "ABB": {
 "san": "UPCOM",
-"tb20": 14.5
+"tb20": 14.2
 },
 "ACV": {
 "san": "UPCOM",
-"tb20": 21.7
+"tb20": 20.2
 },
 "BVS": {
 "san": "HNX",
-"tb20": 17.1
+"tb20": 16.7
 },
 "CEO": {
 "san": "HNX",
-"tb20": 101.4
+"tb20": 97.9
 },
 "CLI": {
 "san": "UPCOM",
-"tb20": 5.8
+"tb20": 5.9
 },
 "DDV": {
 "san": "UPCOM",
-"tb20": 5.7
+"tb20": 5.1
 },
 "DRI": {
 "san": "UPCOM",
-"tb20": 8.8
+"tb20": 7.6
 },
 "F88": {
 "san": "UPCOM",
-"tb20": 5.6
+"tb20": 5.3
 },
 "HNG": {
 "san": "UPCOM",
-"tb20": 8.7
+"tb20": 8.4
 },
 "HUT": {
 "san": "HNX",
-"tb20": 38.1
+"tb20": 38.3
 },
 "IDC": {
 "san": "HNX",
-"tb20": 26.8
+"tb20": 27.3
 },
 "KSF": {
 "san": "HNX",
-"tb20": 5.1
-},
-"KSV": {
-"san": "HNX",
-"tb20": 4.3
+"tb20": 5.0
 },
 "MBS": {
 "san": "HNX",
-"tb20": 59.7
+"tb20": 58.9
 },
 "MSR": {
 "san": "UPCOM",
-"tb20": 93.3
+"tb20": 85.3
 },
 "MST": {
 "san": "HNX",
-"tb20": 8.3
+"tb20": 8.9
 },
 "NTP": {
 "san": "HNX",
-"tb20": 7.7
+"tb20": 7.1
 },
 "NVB": {
 "san": "HNX",
-"tb20": 15.5
+"tb20": 15.1
 },
 "OIL": {
 "san": "UPCOM",
-"tb20": 16.3
+"tb20": 15.9
 },
 "PHP": {
 "san": "UPCOM",
-"tb20": 19.0
+"tb20": 18.1
 },
 "PVC": {
 "san": "HNX",
-"tb20": 3.9
+"tb20": 3.8
 },
 "PVS": {
 "san": "HNX",
-"tb20": 73.1
+"tb20": 71.1
 },
 "QNS": {
 "san": "UPCOM",
-"tb20": 5.1
+"tb20": 5.4
 },
 "SHS": {
 "san": "HNX",
-"tb20": 143.4
+"tb20": 138.3
 },
 "TIG": {
 "san": "HNX",
-"tb20": 13.8
+"tb20": 13.7
 },
 "TNG": {
 "san": "HNX",
-"tb20": 11.0
+"tb20": 10.0
 },
 "TVN": {
 "san": "UPCOM",
-"tb20": 5.0
+"tb20": 4.4
 },
 "VC3": {
 "san": "HNX",
-"tb20": 32.0
+"tb20": 30.9
 },
 "VCP": {
 "san": "UPCOM",
-"tb20": 13.7
+"tb20": 13.9
 },
 "VEA": {
 "san": "UPCOM",
-"tb20": 17.5
+"tb20": 17.2
 },
 "VFS": {
 "san": "HNX",
@@ -132,19 +128,15 @@
 },
 "VGI": {
 "san": "UPCOM",
-"tb20": 11.1
+"tb20": 10.6
 },
 "VGS": {
 "san": "HNX",
-"tb20": 8.4
-},
-"VGT": {
-"san": "UPCOM",
-"tb20": 3.5
+"tb20": 7.9
 },
 "VTZ": {
 "san": "HNX",
-"tb20": 13.9
+"tb20": 13.6
 }
 }
 }
