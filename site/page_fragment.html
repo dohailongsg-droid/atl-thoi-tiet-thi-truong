@@ -3297,6 +3297,15 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
             </div>
             <div class="vm-read" id="vmo-rf" style="margin-top:.8rem"></div>
           </div>
+          <div class="dl-blk" id="dl-m" hidden>
+            <div class="dl-cap">Áp lực tiền tệ trong nước <button type="button" class="dl-i" id="dl-im" aria-label="Giải thích áp lực tiền tệ trong nước" aria-expanded="false">ⓘ</button></div>
+            <div class="dl-big" id="dl-hm"></div><p class="dl-sub" id="dl-sm"></p>
+            <div class="dl-note" id="dl-nm" hidden></div>
+            <div id="dl-ltm"></div>
+            <p class="ap-kl" id="dl-klm"></p>
+            <table class="ap-tb"><thead><tr><th>Điểm lịch sử</th><th>Số tuần</th><th>VN-Index 26 tuần sau</th><th>Sụt tối đa</th><th>Xác suất sụt ≥ 10%</th></tr></thead><tbody id="dl-tbm"></tbody></table>
+            <p class="dl-sub" id="dl-ftm" style="margin-top:.5rem"></p>
+          </div>
           <div class="dl-blk" id="dl-c" hidden>
             <div class="dl-cap">Tín hiệu đảo chiều lãi suất <button type="button" class="dl-i" id="dl-ic" aria-label="Giải thích đèn đảo chiều lãi suất" aria-expanded="false">ⓘ</button></div>
             <div class="dl-big" id="dl-hc"></div><p class="dl-sub" id="dl-sc"></p>
@@ -3422,7 +3431,7 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
     /* đọc tín hiệu */
     var rd = $('vmo-rd'); rd.textContent = '';
     function sig(bad, tx) { var p = mk('p', 'sg'), e = mk('em', bad ? 'x' : 't', bad ? 'XẤU' : 'TỐT'); p.appendChild(e); p.appendChild(mk('span', '', tx)); rd.appendChild(p); }
-    sig(h.x_cpi, 'CPI Mỹ ' + mmY(h.ky_cpi) + ' ' + vn(h.cpi_yoy, 2) + '% so cùng kỳ, ' + (h.x_cpi ? 'cao hơn' : 'không cao hơn') + ' 6 tháng trước (' + vn(h.cpi_6t, 2) + '%)');
+    sig(h.x_cpi, 'CPI Mỹ ' + mmY(h.ky_cpi) + ' ' + vn(h.cpi_yoy, 2) + '% so cùng kỳ, ' + (h.x_cpi ? 'cao hơn' : 'không cao hơn') + ' 6 tháng trước (' + vn(h.cpi_6t, 2) + '%)' + (h.cpi_cho ? ' · CPI tháng mới chưa công bố, tạm dùng kỳ trước' : ''));
     sig(h.x_dau, 'Brent ~' + vn(h.brent, 0) + ' USD, ' + sg(h.brent_yoy, 0) + '% so cùng kỳ (ngưỡng +20%)');
     sig(h.x_pmi, h.pmi < 50 ? 'PMI ' + vn(h.pmi, 1) + ' (' + mmY(h.ky_pmi) + ') dưới 50' : 'PMI ' + vn(h.pmi, 1) + ' (' + mmY(h.ky_pmi) + ') ' + (h.x_pmi ? 'từ 50 trở lên nhưng không cao hơn 6 tháng trước (' + vn(h.pmi_6t, 1) + ')' : 'từ 50 trở lên và đang lên so với 6 tháng trước (' + vn(h.pmi_6t, 1) + ')'));
     var cc = J.ma_tran[h.n_xau][col], p3 = mk('p', 'st');
@@ -3963,6 +3972,16 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
 #card-dg-ls .dl-lt .pg span,#card-vimo .dl-lt .pg span{flex:1;height:7px;border-radius:4px;background:var(--cds-chart-grid);overflow:hidden}
 #card-dg-ls .dl-lt .pg span i,#card-vimo .dl-lt .pg span i{display:block;height:100%;background:var(--cds-chart-muted)}
 #card-dg-ls .dl-lt .pg span i.y,#card-vimo .dl-lt .pg span i.y{background:var(--dl-y)}#card-dg-ls .dl-lt .pg span i.g,#card-vimo .dl-lt .pg span i.g{background:var(--dl-ok)}
+#card-dg-ls .ap-kl,#card-vimo .ap-kl{margin:.7rem 0 .6rem;padding:.65rem .85rem;border:1px solid var(--dl-y);border-radius:var(--cds-radius);background:rgba(224,176,74,.10);font-size:.92rem;line-height:1.5}
+#card-dg-ls .ap-kl.t,#card-vimo .ap-kl.t{border-color:var(--dl-ok);background:rgba(76,195,138,.10)}#card-dg-ls .ap-kl.r,#card-vimo .ap-kl.r{border-color:var(--dl-bad);background:rgba(240,113,107,.10)}
+#card-dg-ls .ap-tb,#card-vimo .ap-tb{width:100%;border-collapse:collapse;font-size:.86rem;font-variant-numeric:tabular-nums}
+#card-dg-ls .ap-tb th,#card-vimo .ap-tb th{font-weight:400;color:var(--color-fg-muted);text-align:right;padding:5px 6px;border-bottom:1px solid var(--color-border-line);font-size:.8rem}
+#card-dg-ls .ap-tb td,#card-vimo .ap-tb td{text-align:right;padding:6px;border-bottom:1px solid var(--color-border-line)}
+#card-dg-ls .ap-tb th:first-child,#card-vimo .ap-tb th:first-child,#card-dg-ls .ap-tb td:first-child,#card-vimo .ap-tb td:first-child{text-align:left}
+#card-dg-ls .ap-tb tr.now td,#card-vimo .ap-tb tr.now td{font-weight:700;background:rgba(224,176,74,.12);box-shadow:inset 0 1px 0 var(--dl-y),inset 0 -1px 0 var(--dl-y)}
+#card-dg-ls .ap-tb .p,#card-vimo .ap-tb .p{color:var(--dl-ok)}#card-dg-ls .ap-tb .m,#card-vimo .ap-tb .m{color:var(--dl-bad)}
+#card-dg-ls .dl-lt .dot.r,#card-vimo .dl-lt .dot.r{background:var(--dl-bad)}#card-dg-ls .dl-lt .pg span i.r,#card-vimo .dl-lt .pg span i.r{background:var(--dl-bad)}
+@media (max-width:560px){#card-dg-ls .ap-tb,#card-vimo .ap-tb{font-size:.76rem}#card-dg-ls .ap-tb th,#card-vimo .ap-tb th{font-size:.7rem}}
 #card-dg-ls .dl-lt .pg em,#card-vimo .dl-lt .pg em{font-style:normal;font-size:.8rem;font-weight:600;width:2.6rem;text-align:right;font-variant-numeric:tabular-nums}
 @media (max-width:560px){#card-dg-ls .dl-lt,#card-vimo .dl-lt{grid-template-columns:14px minmax(0,1fr);}#card-dg-ls .dl-lt .vl,#card-vimo .dl-lt .vl{grid-column:2;text-align:left;margin-top:2px}#card-dg-ls .dl-lt .pg,#card-vimo .dl-lt .pg{grid-column:2}#card-dg-ls .dl-big,#card-vimo .dl-big{font-size:1.2rem}#card-dg-ls .dl-row,#card-vimo .dl-row{grid-template-columns:minmax(0,6.2rem) minmax(0,1fr) 2.9rem;font-size:.8rem}}
         </style>
@@ -4006,13 +4025,14 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
   function spread(labs, gap, lo, hi) { labs.sort(function (a, b) { return a.y - b.y; }); labs.forEach(function (l, i) { l.ly = Math.max(l.y, i ? labs[i - 1].ly + gap : lo); }); for (var i = labs.length - 1; i >= 0; i--) { if (labs[i].ly > hi) labs[i].ly = hi; if (i < labs.length - 1 && labs[i].ly > labs[i + 1].ly - gap) labs[i].ly = labs[i + 1].ly - gap; } }
   function note(btn, box, paras) { btn.addEventListener('click', function () { var o = box.hidden; box.hidden = !o; btn.setAttribute('aria-expanded', o ? 'true' : 'false'); if (o && !box.dataset.f) { box.dataset.f = '1'; paras.forEach(function (t) { box.appendChild(mk('p', '', t)); }); } }); }
   function lsRange() { try { return localStorage.getItem('atl-dgls-r') === '1' ? 1 : 0; } catch (e) { return 0; } }
-  Promise.all([gj('data/ep_thi_truong.json'), gj('data/den_lai_suat.json')]).then(function (R) {
-    var E = R[0], D = R[1], any = false;
+  Promise.all([gj('data/ep_thi_truong.json'), gj('data/den_lai_suat.json'), gj('data/ap_luc_tien_te.json')]).then(function (R) {
+    var E = R[0], D = R[1], M = R[2], any = false;
     var XV = E && E.ep_xvin && E.ep_xvin.hien_tai != null && E.ep_xvin.q && E.ep_xvin.q.length > 4 ? E.ep_xvin : null;
     var EA = E && E.ep_all && E.ep_all.v && E.ep_all.v.length > 100 ? E.ep_all : null;
     if (EA) { any = true; blockA(E, XV); }
     if (E && E.nganh && E.nganh.length >= 3) { any = true; blockB(E); }
     if (D && D.chi_bao && D.chi_bao.length) { any = true; blockC(D); }
+    if (M && M.chi_bao && M.chi_bao.length) { any = true; blockM(M); }
     if (!any) return;
     card.hidden = false;
     var f = $('mua-f4'); if (f && !f.dataset.b) { f.dataset.b = '1';
@@ -4215,6 +4235,40 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
     ]);
     $('dl-pc').hidden = false;
     $('dl-b').hidden = false;
+  }
+
+  /* ---------- áp lực tiền tệ ---------- */
+  function blockM(M) {
+    function sgn(x, d) { return (x > 0 ? '+' : x < 0 ? '−' : '') + vn(Math.abs(x), d); }
+    function ky(s) { return /Q\d$/.test(s) ? 'Q' + s.slice(-1) + '/' + s.slice(0, 4) : dmy(s); }
+    $('dl-hm').innerHTML = 'Áp lực tiền tệ: <b>' + M.diem + '%</b>';
+    $('dl-sm').textContent = M.phu + (M.cu ? ' · bảng lịch sử chưa cập nhật' : '');
+    var host = $('dl-ltm'); host.textContent = '';
+    M.chi_bao.forEach(function (r) {
+      var p = Math.round(r.td * 100), cls = r.mau === 'do' ? 'r' : r.mau === 'vang' ? 'y' : 'g';
+      var it = mk('div', 'dl-lt'); it.appendChild(mk('div', 'dot ' + cls));
+      var l = mk('div'); l.appendChild(mk('div', 'nm', r.ten)); l.appendChild(mk('div', 'ng', r.mo_ta)); it.appendChild(l);
+      var vl = mk('div', 'vl', r.gt); vl.appendChild(mk('small', '', ky(r.ky))); it.appendChild(vl);
+      var pg = mk('div', 'pg'), sp = mk('span'), bi = mk('i', cls); bi.style.width = p + '%'; sp.appendChild(bi); pg.appendChild(sp); pg.appendChild(mk('em', '', p + '%')); it.appendChild(pg);
+      host.appendChild(it);
+    });
+    var k = $('dl-klm'); k.textContent = M.ket_luan.replace(/(\d)\.(\d)/g, '$1,$2'); k.className = 'ap-kl' + (M.diem < 40 ? ' t' : M.diem >= 80 ? ' r' : '');
+    var tb = $('dl-tbm'); tb.textContent = '';
+    (M.bang || []).forEach(function (r) {
+      var tr = mk('tr', r.hien_tai ? 'now' : ''); tr.appendChild(mk('td', '', r.vung + (r.hien_tai ? ' ← đang ở đây' : '')));
+      tr.appendChild(mk('td', '', String(r.n)));
+      var a = mk('td', r.f26 != null && r.f26 < 0 ? 'm' : 'p', r.f26 != null ? sgn(r.f26, 1) + '%' : '—'); tr.appendChild(a);
+      tr.appendChild(mk('td', 'm', r.mdd != null ? sgn(r.mdd, 1) + '%' : '—'));
+      tr.appendChild(mk('td', r.p10 != null && r.p10 >= 50 ? 'm' : '', r.p10 != null ? r.p10 + '%' : '—'));
+      tb.appendChild(tr);
+    });
+    $('dl-ftm').textContent = M.ghi_chu;
+    note($('dl-im'), $('dl-nm'), [
+      'Cách tính: bốn chỉ báo, mỗi chỉ báo có tiến độ 0–100% (đạt ngưỡng là 100%); điểm chung là trung bình bốn chỉ báo. Lãi suất: lấy mức căng lớn hơn giữa liên ngân hàng 3 tháng tăng trong 13 tuần (đủ ở +1,0 điểm) và qua đêm trung bình 4 tuần so với trung bình 26 tuần (đủ ở +1,0). TPCP 10 năm: tăng trong 26 tuần (đủ ở +0,5 điểm). Vòng quay tiền chờ mua: (vòng quay − 5) ÷ 2,5 lần. Tiền nhà đầu tư tại CTCK: giảm so với quý trước, đủ ở mức giảm 10%. Số liệu quý được dùng sau khi quý kết thúc 35 ngày.',
+      'Bảng lịch sử: các tuần từ 6/2018, chia theo điểm số của tuần đó, xem VN-Index 26 tuần sau và mức sụt sâu nhất trong 26 tuần. Nền là trung bình mọi tuần.',
+      'Giới hạn: ngưỡng được chọn sau khi xem dữ liệu, mẫu chỉ khoảng 4–5 đợt độc lập. Điểm cao cũng xuất hiện ở đáy 11/2022 và 3/2026 nên đây là đồng hồ áp lực tiền tệ để chỉnh margin và tỷ trọng, không phải tín hiệu đỉnh hay đáy.'
+    ]);
+    $('dl-m').hidden = false;
   }
 
   /* ---------- 1d ---------- */
