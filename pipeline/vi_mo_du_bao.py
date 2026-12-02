@@ -152,7 +152,17 @@ def main():
     # độ trễ công bố: CPI, PMI của tháng t-1
     cpiL, pmiL = cpi_yoy.shift(1), p.shift(1)
     cpi6 = cpiL - cpiL.shift(6)
+    # đầu tháng CPI tháng t-1 chưa công bố (thường ~10–15 hằng tháng): tạm dùng tín hiệu CPI của kỳ trước thay vì để cả ô "chưa có số"
+    cpi_cho = False
+    if len(cpiL) > 1 and pd.isna(cpiL.iloc[-1]) and pd.notna(cpiL.iloc[-2]):
+        cpiL.iloc[-1], cpi6.iloc[-1], cpi_cho = cpiL.iloc[-2], cpi6.iloc[-2], True
     pmi6 = pmiL - pmiL.shift(6)
+    # tương tự cho PMI và Brent: chưa có số của kỳ mới nhất thì dùng số kỳ liền trước (đầu tháng)
+    pmi_cho = dau_cho = False
+    if len(pmiL) > 1 and pd.isna(pmiL.iloc[-1]) and pd.notna(pmiL.iloc[-2]):
+        pmiL.iloc[-1], pmi6.iloc[-1], pmi_cho = pmiL.iloc[-2], pmi6.iloc[-2], True
+    if len(brent_yoy) > 1 and pd.isna(brent_yoy.iloc[-1]) and pd.notna(brent_yoy.iloc[-2]):
+        brent_yoy.iloc[-1], dau_cho = brent_yoy.iloc[-2], True
     ok_c, ok_d, ok_p = cpi6.notna(), brent_yoy.notna(), pmi6.notna()
     x_cpi, x_dau = cpi6 > 0, brent_yoy > 20
     x_pmi = (pmiL >= 50) & (pmi6 <= 0)
@@ -186,8 +196,8 @@ def main():
     # tháng hiện tại: dòng cuối có đủ tín hiệu
     L = D.iloc[-1]
     ct = D.index[-1]
-    ht = {"thang": str(ct), "cpi_yoy": r(L.cpi_yoy), "cpi_6t": r(cpiL.shift(6).loc[ct]), "cpi_tang_toc": r(L.cpi6), "ky_cpi": str(ct - 1),
-          "brent": r(b.loc[ct], 1), "brent_yoy": r(L.brent_yoy, 1), "pmi": r(L.pmi, 1), "pmi_6t": r(pmiL.shift(6).loc[ct], 1), "pmi6": r(L.pmi6, 1), "ky_pmi": str(ct - 1),
+    ht = {"thang": str(ct), "cpi_yoy": r(L.cpi_yoy), "cpi_6t": r(cpiL.shift(6).loc[ct - 1] if cpi_cho else cpiL.shift(6).loc[ct]), "cpi_tang_toc": r(L.cpi6), "ky_cpi": str(ct - (2 if cpi_cho else 1)), "cpi_cho": cpi_cho, "pmi_cho": pmi_cho, "dau_cho": dau_cho,
+          "brent": r(b.loc[ct] if pd.notna(b.loc[ct]) else b.loc[ct - 1], 1), "brent_yoy": r(L.brent_yoy, 1), "pmi": r(L.pmi, 1), "pmi_6t": r(pmiL.shift(6).loc[ct - 1] if pmi_cho else pmiL.shift(6).loc[ct], 1), "pmi6": r(L.pmi6, 1), "ky_pmi": str(ct - (2 if pmi_cho else 1)),
           "x_cpi": bool(x_cpi.loc[ct]), "x_dau": bool(x_dau.loc[ct]), "x_pmi": bool(x_pmi.loc[ct]),
           "n_xau": None if pd.isna(L.n) else int(L.n), "dd": r(L.dd, 1), "vung_day": bool(L.vung), "vni": r(L.vni, 1)}
     ht["trang_thai"] = None if ht["n_xau"] is None else TEN[ht["n_xau"]]

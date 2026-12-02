@@ -76,6 +76,8 @@ python3 vi_mo_du_bao.py || echo "vi_mo_du_bao.py lỗi, bỏ qua"
 python3 fed_du_bao.py || echo "fed_du_bao.py lỗi, bỏ qua"
 # tiền chờ mua (tiền gửi nhà đầu tư tại công ty chứng khoán) + vòng quay tiền theo quý, cho biểu đồ VN-Index (lỗi không làm dừng pipeline)
 python3 tien_cho_mua.py || echo "tien_cho_mua.py lỗi, bỏ qua"
+# v123: áp lực tiền tệ trong nước (lãi suất, TPCP 10 năm, vòng quay tiền, tiền nhà đầu tư tại CTCK; cần tien_cho.json ở trên; lỗi không làm dừng pipeline)
+python3 ap_luc_tien_te.py || echo "ap_luc_tien_te.py lỗi, bỏ qua"
 # lịch sự kiện 45 ngày: đáo hạn phái sinh, cổ tức, phát hành, họp cổ đông (lỗi không làm dừng pipeline)
 python3 su_kien.py || echo "su_kien.py lỗi, bỏ qua"
 # lá chắn giữ lại: ẩn tín hiệu MUA trong cửa sổ nghỉ khỏi "Đang giữ" ở trang (chạy SAU mô phỏng để mô phỏng vẫn tính luật gốc; lỗi không làm dừng pipeline)
