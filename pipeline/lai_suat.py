@@ -64,9 +64,25 @@ def fetch(since):
     got, page, last = [], 1, 1
     while page <= last and page < 40:
         url = API + "?" + urllib.parse.urlencode({"filter": flt, "pageSize": 100, "page": page, "sort": "datePublished:asc"}, quote_via=urllib.parse.quote)
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"})
-        with urllib.request.urlopen(req, timeout=60) as r:
-            j = json.loads(r.read().decode("utf-8"))
+        hdr = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+               "Accept": "application/json, text/plain, */*", "Accept-Language": "vi-VN,vi;q=0.9,en;q=0.8",
+               "Referer": "https://sbv.gov.vn/", "Origin": "https://sbv.gov.vn"}
+        j, lastE = None, None
+        for k in range(3):
+            try:
+                with urllib.request.urlopen(urllib.request.Request(url, headers=hdr), timeout=60) as r:
+                    raw = r.read()
+                    st, ct = r.status, r.headers.get("Content-Type")
+                try:
+                    j = json.loads(raw.decode("utf-8-sig"))
+                    break
+                except ValueError:
+                    lastE = "trả về không phải JSON (mã %s, %s, %d byte): %r" % (st, ct, len(raw), raw[:160])
+            except Exception as e:
+                lastE = "%s: %s" % (type(e).__name__, str(e)[:120])
+            time.sleep(2 * (k + 1))
+        if j is None:
+            raise RuntimeError(lastE)
         last = j.get("lastPage", 1) or 1
         for it in j.get("items", []):
             p = parse(it)
