@@ -294,6 +294,15 @@ window.atlLoadTH=function(cb){if(window.ATLTH)return cb();var q=window.__thq||(w
 .lv-k .k{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
 .lv-k .v{font-family:var(--font-anthropic-sans);font-weight:600;font-size:1.15rem;font-variant-numeric:tabular-nums;white-space:nowrap}
 .lv-k .s{font-size:11px;color:var(--color-fg-muted);line-height:1.4}
+.lv-k .v small{font-size:11px;font-weight:600;margin-left:6px}
+.lv-k .s b{color:var(--color-fg);font-weight:600}
+.lv-k .s.nw{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:10.5px}
+@media(max-width:520px){.lv-kpis .lv-k{padding:10px}}
+.lv-m{display:grid;grid-template-columns:2.6rem 1fr 2.4rem;align-items:center;gap:6px;font-size:11px;line-height:1.7;font-variant-numeric:tabular-nums}
+.lv-m>span:first-child{color:var(--color-fg-muted)}.lv-m>span:last-child{text-align:right;font-weight:600}
+.lv-mb{height:4px;border-radius:2px;background:color-mix(in srgb,var(--color-fg) 12%,transparent);position:relative}
+.lv-mb i{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:var(--c)}
+.lv-mb:after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--color-fg-muted);opacity:.6}
 .lv-up{color:var(--sem-up)} .lv-dn{color:var(--sem-down)}
 .lv-tgw{margin:calc(-1 * var(--cds-gap-sm)) 0 var(--cds-gap-md)}
 .lv-tgh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 4px;font-size:11px;color:var(--color-fg-muted)}
@@ -1142,6 +1151,27 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
   }
   function kpi(k,v,s,c){var d=el('div','lv-k');d.appendChild(el('span','k',k));var vv=el('span','v'+(c?' '+c:''),v);d.appendChild(vv);if(s)d.appendChild(el('span','s',s));return d;}
   function box(title){var b=el('div','lv-box');b.appendChild(el('h3',null,title));return b;}
+  var CTc=null,CTt=0;
+  function getCT(){
+    if(Date.now()-CTt<600000)return Promise.resolve(CTc);
+    return fetch('data/cau_truc_thi_truong.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}).then(function(j){CTc=j;CTt=Date.now();return j;});
+  }
+  function kpi2(k,v,pct,l1,l2,c){
+    var d=el('div','lv-k');d.appendChild(el('span','k',k));
+    var vv=el('span','v'+(c?' '+c:''),v);if(pct)vv.appendChild(el('small',null,pct));d.appendChild(vv);
+    [l1,l2].forEach(function(t){if(t==null)return;var s=el('span','s nw');if(typeof t==='string')s.textContent=t;else{s.appendChild(document.createTextNode(t[0]));var b=document.createElement('b');b.textContent=t[1];if(t[3])b.className=t[3];s.appendChild(b);if(t[2])s.appendChild(document.createTextNode(t[2]));}d.appendChild(s);});
+    return d;
+  }
+  function kpiMA(ct){
+    var d=el('div','lv-k');d.appendChild(el('span','k','% mã trên MA'));
+    if(!ct||ct.tren_ma20==null){d.appendChild(el('span','s','Chưa có dữ liệu'));return d;}
+    [['MA20',ct.tren_ma20],['MA50',ct.tren_ma50],['MA200',ct.tren_ma200]].forEach(function(x){
+      var r=el('div','lv-m'),b=el('div','lv-mb'),i=document.createElement('i'),c=x[1]>=60?'var(--sem-up)':x[1]<40?'var(--sem-down)':'var(--color-fg-muted)';
+      i.style.width=Math.max(0,Math.min(100,x[1]))+'%';i.style.setProperty('--c',c);b.appendChild(i);
+      r.appendChild(el('span',null,x[0]));r.appendChild(b);var v=el('span',null,Math.round(x[1])+'%');v.style.color=c;r.appendChild(v);d.appendChild(r);});
+    d.title='Tỷ lệ mã HOSE (GTGD TB20 ≥ 3 tỷ) có giá đóng cửa trên đường trung bình. Dữ liệu cuối phiên '+ct.ngay.slice(8)+'/'+ct.ngay.slice(5,7)+' (không đổi trong phiên).';
+    return d;
+  }
   function trongGio(){var n=new Date(),v=new Date(n.getTime()+(n.getTimezoneOffset()+420)*60000),m=v.getHours()*60+v.getMinutes(),w=v.getDay();return w>=1&&w<=5&&m>=540&&m<=905;}
   var KPc=null,KPt=0;
   function getKP(){
@@ -1328,16 +1358,16 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
     if(d.dang_giao_dich&&age>=25&&d.phien.indexOf('Nghỉ')<0&&trongGio()){warn.hidden=false;warn.textContent='Dữ liệu đang trễ khoảng '+Math.round(age)+' phút so với giờ hiện tại (lịch chạy tự động của GitHub có thể bị chậm).';}else{warn.hidden=true;}
     var cs={};(d.chi_so||[]).forEach(function(x){cs[x.ma]=x;});
     var k=el('div','lv-kpis');
-    if(cs.VNINDEX)k.appendChild(kpi('VN-Index',n1(cs.VNINDEX.gia),sg(cs.VNINDEX.pct,2)+'%',cl(cs.VNINDEX.pct)));
-    if(cs.VN30)k.appendChild(kpi('VN30',n1(cs.VN30.gia),sg(cs.VN30.pct,2)+'%',cl(cs.VN30.pct)));
-    var r=d.do_rong||{};
-    k.appendChild(kpi('Độ rộng',(r.tang||0)+' ↑ / '+(r.giam||0)+' ↓',(r.dung||0)+' đứng giá'));
-    k.appendChild(kpi('Trần / Sàn',(r.tran||0)+' / '+(r.san||0),'ngưỡng ±6,5%'));
-    var tk=d.thanh_khoan||{};
-    k.appendChild(kpi(trongGio()?'GTGD đến giờ':'GTGD cả phiên',n0(tk.gtgd_ty)+' tỷ',tk.ty_le!=null?(Math.round(tk.ty_le*100)+'% so với TB20 ('+n0(tk.tb20_ty)+' tỷ)'):null));
+    var r=d.do_rong||{},tk=d.thanh_khoan||{},v30=d.vn30_info||{},vin=d.vin,ps=d.phai_sinh;
+    var gh=trongGio()?'GTGD ':'GTGD ';
+    if(cs.VNINDEX)k.appendChild(kpi2('VN-Index',n1(cs.VNINDEX.gia),sg(cs.VNINDEX.pct,2)+'%',(r.tang||0)+'↑ '+(r.giam||0)+'↓ · trần '+(r.tran||0)+' sàn '+(r.san||0),[gh,n0(tk.gtgd_ty)+' tỷ',tk.ty_le!=null?(' · '+Math.round(tk.ty_le*100)+'% TB20'):''],cl(cs.VNINDEX.pct)));
+    if(cs.VN30)k.appendChild(kpi2('VN30',n1(cs.VN30.gia),sg(cs.VN30.pct,2)+'%',cs.VN30.tang!=null?(cs.VN30.tang+'↑ '+cs.VN30.giam+'↓ · '+(cs.VN30.dung||0)+' đứng giá'):null,v30.gtgd_ty!=null?[gh,n0(v30.gtgd_ty)+' tỷ',v30.ty_le_hose!=null?(' · '+Math.round(v30.ty_le_hose*100)+'% HOSE'):'']:null,cl(cs.VN30.pct)));
+    if(vin)k.appendChild(kpi2('VN-Index loại Vin','≈ '+sg(vin.pct,2)+'%',null,['Vin kéo ',sg(vin.diem_vin,0)+' điểm',''],[gh,n0(vin.gtgd_loai_ty)+' tỷ',''],cl(vin.pct)));
+    if(ps)k.appendChild(kpi2('VN30F1M',n1(ps.gia),ps.pct!=null?sg(ps.pct,2)+'%':null,['Basis ',sg(ps.basis,2),ps.basis<0?' · chiết khấu':' · premium',cl(ps.basis)],'KL '+n0(ps.kl)+' hợp đồng',cl(ps.pct)));
     var kn=d.khoi_ngoai||{};
     var kpk=knOk(kp,d),kkh=kpk?kp.tong.khop.rong:0,kgo=kpk?kp.tong.gop.rong:0;
     k.appendChild(kpi('Khối ngoại ròng',sg(kn.rong_ty,0)+' tỷ',kpk?('KL '+sg(kkh,0)+' · TT '+sg(kgo-kkh,0)):('Mua '+n0(kn.mua_ty)+' · bán '+n0(kn.ban_ty)),cl(kn.rong_ty)));
+    k.appendChild(kpiMA(CTc));
     body.appendChild(k);
     var tgw=el('div','lv-tgw');tgw.id='lv-tg';body.appendChild(tgw);fillTG();
     var pm=d.vni_phut||[],s1=chart('VN-Index trong ngày',pm.map(function(p){return p[1];}),pm.map(function(p){return p[0];}),d.vni_ref,null);
@@ -1372,7 +1402,7 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
     fetch(URL_LIVE+'?t='+Math.floor(Date.now()/60000),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(d){
       busy=false;
       if(!d){if(!body.childNodes.length){stat.textContent='Chưa có dữ liệu trong phiên';body.appendChild(el('p','lv-note','Mục này sẽ hiện khi workflow trong phiên chạy lần đầu (giờ giao dịch, thứ Hai–thứ Sáu).'));}return;}
-      return getKP().then(function(kp){render(d,kp);});
+      return Promise.all([getKP(),getCT()]).then(function(a){render(d,a[0]);});
     }).catch(function(){busy=false;if(!body.childNodes.length){stat.textContent='Chưa tải được dữ liệu trong phiên';}});
   }
   load();setInterval(load,60000);document.addEventListener('visibilitychange',load);
