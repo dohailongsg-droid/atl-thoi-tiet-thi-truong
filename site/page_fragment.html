@@ -1155,7 +1155,7 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
   var VXc=null,VXt=0;
   function getVX(){
     if(Date.now()-VXt<600000)return Promise.resolve(VXc);
-    return fetch('data/vin_loai_tru.json?v='+new Date().toISOString().slice(0,13),{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}).then(function(j){VXc=(j&&j.ngay&&j.ngay.length&&j.ex&&j.ex.length)?{ngay:j.ngay[j.ngay.length-1],ex:j.ex[j.ex.length-1]}:null;VXt=Date.now();return VXc;});
+    return fetch('data/vin_loai_tru.json?v='+new Date().toISOString().slice(0,13),{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}).then(function(j){VXc=(j&&j.ngay&&j.ngay.length&&j.ex&&j.ex.length)?{ngay:j.ngay,ex:j.ex}:null;VXt=Date.now();return VXc;});
   }
   function getCT(){
     if(Date.now()-CTt<600000)return Promise.resolve(CTc);
@@ -1410,7 +1410,7 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
       if(!d){if(!body.childNodes.length){stat.textContent='Chưa có dữ liệu trong phiên';body.appendChild(el('p','lv-note','Mục này sẽ hiện khi workflow trong phiên chạy lần đầu (giờ giao dịch, thứ Hai–thứ Sáu).'));}return;}
       return Promise.all([getKP(),getCT(),getVX()]).then(function(a){
       var vx=a[2];
-      if(d.vin&&d.vin.diem==null&&vx&&vx.ex&&vx.ngay<d.ngay&&(Date.parse(d.ngay)-Date.parse(vx.ngay))<=5*86400000)d.vin.diem=Math.round(vx.ex*(1+d.vin.pct/100)*10)/10;
+      if(d.vin&&d.vin.diem==null&&vx){var vi=-1;for(var q=vx.ngay.length-1;q>=0;q--){if(vx.ngay[q]<d.ngay&&vx.ex[q]!=null){vi=q;break;}}if(vi>=0&&(Date.parse(d.ngay)-Date.parse(vx.ngay[vi]))<=5*86400000)d.vin.diem=Math.round(vx.ex[vi]*(1+d.vin.pct/100)*10)/10;}
       render(d,a[0]);
     });
     }).catch(function(){busy=false;if(!body.childNodes.length){stat.textContent='Chưa tải được dữ liệu trong phiên';}});
