@@ -8102,6 +8102,13 @@ render();if(!sec.hidden)show();
         p.title = 'E/P = lợi nhuận 4 quý / vốn hoá (= 1 / P/E). E/P càng cao thì càng rẻ. Xanh: cao hơn E/P ngành' + (nm ? ' ' + nm : '') + '; đỏ: thấp hơn. TB 5 năm là trung vị E/P 20 quý của chính mã (lợi nhuận 4 quý đến quý trước / vốn hoá cuối quý)' + (med != null && ep > 0 ? '; hiện ' + (ep >= med ? 'cao hơn, tức rẻ hơn lịch sử' : 'thấp hơn, tức đắt hơn lịch sử') : '') + '. Lợi nhuận ở đỉnh chu kỳ làm E/P cao giả.';
         tk.appendChild(p);
       });
+      // Tài sản nhẹ: tài sản / doanh thu 4 quý <= 1,3 (chỉ thông tin, không phải tín hiệu mua)
+      (window.__tsJ = window.__tsJ || fetch('data/tai_san_nhe.json', { cache: 'no-cache' }).then((x) => x.ok ? x.json() : null).catch(() => null)).then((T) => {
+        const q = T && T.ma && T.ma[r.ma]; if (!q || tk.dataset.ma !== r.ma || q[0] > (T.nguong || 1.3)) return;
+        const p = el('span', 'atl-pill', 'Tài sản nhẹ');
+        p.title = 'Tài sản nhẹ: tài sản/doanh thu ' + q[0].toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' (tổng tài sản quý gần nhất / doanh thu 4 quý; nhẹ khi ≤ ' + (T.nguong || 1.3).toLocaleString('vi-VN') + '; BCTC ' + q[1].replace('Q', ' quý ') + '). Ít vốn đầu tư để tạo ra doanh thu. Chỉ để mô tả: thử trên giá 2020–nay, nhóm rẻ + tài sản nhẹ tốt hơn nhóm rẻ riêng nhưng mẫu chủ yếu 2022–2023, chưa đủ để coi là tín hiệu mua.';
+        tk.appendChild(p);
+      });
       const z = pc < 30 ? 0 : pc < 50 ? 1 : pc < 70 ? 2 : 3;
       const hz = xauT && pc >= 50 ? 4 : z;
       const LBH = ['Yếu', 'Trung bình', 'Khá', 'Mạnh', 'Cảnh báo'];
