@@ -1,130 +1,134 @@
 {
-"ngay": "2026-12-01",
+"ngay": "2026-12-03",
 "nguong": 5.0,
 "ma": {
 "AAS": {
 "san": "UPCOM",
-"tb20": 8.1
+"tb20": 9.5
 },
 "ABB": {
 "san": "UPCOM",
-"tb20": 14.2
+"tb20": 11.8
 },
 "ACV": {
 "san": "UPCOM",
-"tb20": 20.2
+"tb20": 19.2
 },
 "BVS": {
 "san": "HNX",
-"tb20": 16.7
+"tb20": 15.1
 },
 "CEO": {
 "san": "HNX",
-"tb20": 97.9
+"tb20": 89.5
 },
 "CLI": {
 "san": "UPCOM",
-"tb20": 5.9
+"tb20": 6.0
 },
 "DDV": {
 "san": "UPCOM",
-"tb20": 5.1
+"tb20": 4.9
 },
 "DRI": {
 "san": "UPCOM",
-"tb20": 7.6
+"tb20": 7.4
 },
 "F88": {
 "san": "UPCOM",
-"tb20": 5.3
+"tb20": 4.7
 },
 "HNG": {
 "san": "UPCOM",
-"tb20": 8.4
+"tb20": 8.3
 },
 "HUT": {
 "san": "HNX",
-"tb20": 38.3
+"tb20": 37.1
 },
 "IDC": {
 "san": "HNX",
-"tb20": 27.3
+"tb20": 26.7
 },
 "KSF": {
 "san": "HNX",
-"tb20": 5.0
+"tb20": 4.8
 },
 "MBS": {
 "san": "HNX",
-"tb20": 58.9
+"tb20": 51.9
 },
 "MSR": {
 "san": "UPCOM",
-"tb20": 85.3
+"tb20": 81.6
 },
 "MST": {
 "san": "HNX",
-"tb20": 8.9
+"tb20": 8.5
 },
 "NTP": {
 "san": "HNX",
-"tb20": 7.1
+"tb20": 6.3
 },
 "NVB": {
 "san": "HNX",
-"tb20": 15.1
+"tb20": 15.5
 },
 "OIL": {
 "san": "UPCOM",
-"tb20": 15.9
+"tb20": 13.4
+},
+"PCB": {
+"san": "UPCOM",
+"tb20": 5.5
 },
 "PHP": {
 "san": "UPCOM",
-"tb20": 18.1
+"tb20": 15.2
 },
 "PVC": {
 "san": "HNX",
-"tb20": 3.8
+"tb20": 3.9
 },
 "PVS": {
 "san": "HNX",
-"tb20": 71.1
+"tb20": 72.4
 },
 "QNS": {
 "san": "UPCOM",
-"tb20": 5.4
+"tb20": 6.1
 },
 "SHS": {
 "san": "HNX",
-"tb20": 138.3
+"tb20": 124.2
 },
 "TIG": {
 "san": "HNX",
-"tb20": 13.7
+"tb20": 13.1
 },
 "TNG": {
 "san": "HNX",
-"tb20": 10.0
+"tb20": 9.5
 },
 "TVN": {
 "san": "UPCOM",
-"tb20": 4.4
+"tb20": 3.7
 },
 "VC3": {
 "san": "HNX",
-"tb20": 30.9
+"tb20": 29.6
 },
 "VCP": {
 "san": "UPCOM",
-"tb20": 13.9
+"tb20": 13.4
 },
 "VEA": {
 "san": "UPCOM",
-"tb20": 17.2
+"tb20": 16.3
 },
 "VFS": {
 "san": "HNX",
-"tb20": 5.9
+"tb20": 6.7
 },
 "VGI": {
 "san": "UPCOM",
@@ -132,11 +136,11 @@
 },
 "VGS": {
 "san": "HNX",
-"tb20": 7.9
+"tb20": 7.5
 },
 "VTZ": {
 "san": "HNX",
-"tb20": 13.6
+"tb20": 13.5
 }
 }
 }

@@ -1,27 +1,27 @@
 {
-  "ngay": "2026-12-01",
+  "ngay": "2026-12-03",
   "nhiet_ke": {
-    "ngay": "2026-12-01",
-    "diem": 49.0,
-    "tb7": 42.0,
+    "ngay": "2026-12-03",
+    "diem": 35.0,
+    "tb7": 41.4,
     "vung": 1.0,
-    "do_rong": 55.4,
+    "do_rong": 24.4,
     "tran_san": 45.0,
-    "thanh_khoan": 42.2,
-    "hukt": 48.7
+    "thanh_khoan": 45.7,
+    "hukt": 32.4
   },
-  "gtgd_tb20": 10697.8,
+  "gtgd_tb20": 10352.0,
   "top10_hom_qua": [
-    "SSB",
-    "TCB",
-    "GVR",
-    "BFC",
-    "STB",
-    "VIC",
-    "HVN",
+    "CMG",
     "KLB",
-    "MSN",
-    "MZG"
+    "ELC",
+    "BWE",
+    "VTP",
+    "VPI",
+    "NVL",
+    "DGC",
+    "VNM",
+    "CTR"
   ],
   "ff": {
     "AAA": 196871365,
@@ -339,7 +339,7 @@
     "SVT": 5193293,
     "SZC": 71994345,
     "SZL": 9639776,
-    "TAL": 201599883,
+    "TAL": 205599883,
     "TBC": 6350000,
     "TCB": 5846145546,
     "TCH": 601987684,
