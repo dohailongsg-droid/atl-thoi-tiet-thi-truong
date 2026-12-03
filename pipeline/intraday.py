@@ -271,6 +271,14 @@ def main():
             vin = {"pct": round(d_pts / base * 100, 2), "diem_vin": round(c_vin, 1),
                    "gtgd_ty": round(sum(x["gt"] for x in rows if x["ma"] in VIN), 0), "uoc_tinh": True}
             vin["gtgd_loai_ty"] = round(gt_hose - vin["gtgd_ty"], 0)
+            # mức điểm: cùng thang với đường "VN-Index trừ VIC, VHM, VRE, VPL" ở tab Thị trường (vin_loai_tru.json, đóng cửa phiên trước) x % ước tính hôm nay
+            try:
+                vj = json.load(open(os.path.join(HERE, "..", "site", "data", "vin_loai_tru.json"), encoding="utf-8"))
+                dv = dt.date.fromisoformat(vj["ngay"][-1])
+                if dv < dt.date.fromisoformat(today) and (dt.date.fromisoformat(today) - dv).days <= 5 and vj["ex"][-1]:
+                    vin["diem"] = round(vj["ex"][-1] * (1 + vin["pct"] / 100), 1)
+            except Exception:
+                pass
     except Exception as e:
         canh_bao.append(f"loại Vin: {str(e)[:60]}")
     try:
