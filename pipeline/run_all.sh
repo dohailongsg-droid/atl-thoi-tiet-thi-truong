@@ -70,6 +70,7 @@ python3 cau_truc.py || echo "cau_truc.py lỗi, bỏ qua"
 python3 dinh_gia_thi_truong.py || echo "dinh_gia_thi_truong.py lỗi, bỏ qua"
 # v120: E/P so với lãi suất (toàn thị trường, trừ Vin, từng ngành) và đèn đảo chiều lãi suất theo % (cần lai_suat.json và vn_prices_chart; lỗi không làm dừng pipeline)
 python3 ep_thi_truong.py || echo "ep_thi_truong.py lỗi, bỏ qua"
+python3 tai_san_nhe.py || echo "tai_san_nhe.py lỗi, bỏ qua"
 python3 den_lai_suat.py || echo "den_lai_suat.py lỗi, bỏ qua"
 # v121: thời tiết vĩ mô dự VN-Index và bảng dự Fed (cần Sheet Vi_mo cho PMI, FedWatch, dot plot; lỗi không làm dừng pipeline)
 python3 vi_mo_du_bao.py || echo "vi_mo_du_bao.py lỗi, bỏ qua"
