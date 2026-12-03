@@ -251,6 +251,43 @@ def main():
             tac_dong = {"tang_diem": round(sum(t[1] for t in ups), 2), "giam_diem": round(sum(t[1] for t in dns), 2),
                         "ds": [[t[0], round(t[1], 2), round(t[2], 2), t[3]] for t in ups[:9] + dns[-9:]]}
 
+    # --- ô chỉ số: GTGD VN30, VN-Index loại Vin (ước tính), phái sinh VN30F1M. Lỗi phần nào thì bỏ phần đó, không làm hỏng file ---
+    gt_hose = sum(x["gt"] for x in rows)
+    vn30_info = vin = phai_sinh = None
+    try:
+        v30 = {d["symbol"] for d in call(f"{BASE}/price/symbols/getByGroup?group=VN30")}
+        if len(v30) >= 25:
+            vn30_info = {"gtgd_ty": round(sum(x["gt"] for x in rows if x["ma"] in v30), 0), "ty_le_hose": None}
+            if gt_hose > 0:
+                vn30_info["ty_le_hose"] = round(vn30_info["gtgd_ty"] / gt_hose, 3)
+    except Exception as e:
+        canh_bao.append(f"VN30: {str(e)[:60]}")
+    try:
+        VIN = ("VIC", "VHM", "VRE", "VPL")
+        if tac_dong is not None and all(m in ff for m in VIN):
+            c_vin = sum(vref * ff[x["ma"]] * (x["gia"] - x["ref"]) / tot_ff for x in traded if x["ma"] in VIN)
+            base = vref * (1 - sum(ff[x["ma"]] * x["ref"] for x in rows if x["ma"] in VIN) / tot_ff)
+            d_pts = (vni["price"] - vref) - c_vin
+            vin = {"pct": round(d_pts / base * 100, 2), "diem_vin": round(c_vin, 1),
+                   "gtgd_ty": round(sum(x["gt"] for x in rows if x["ma"] in VIN), 0), "uoc_tinh": True}
+            vin["gtgd_loai_ty"] = round(gt_hose - vin["gtgd_ty"], 0)
+    except Exception as e:
+        canh_bao.append(f"loại Vin: {str(e)[:60]}")
+    try:
+        fl = [d["symbol"] for d in call(f"{BASE}/price/symbols/getByGroup?group=FUTURES")]
+        fb = call(f"{BASE}/price/symbols/getList", {"symbols": fl})
+        f1 = next((it for it in fb if (it.get("listingInfo") or {}).get("mappingSymbol") == "VN30F1M"), None)
+        v30i = next((x for x in idx if x["symbol"] == "VN30"), None)
+        if f1 and v30i and v30i.get("price"):
+            mp1 = f1.get("matchPrice") or {}
+            fp, fr = mp1.get("matchPrice") or 0, (f1.get("listingInfo") or {}).get("refPrice") or mp1.get("referencePrice") or 0
+            if fp:
+                phai_sinh = {"gia": fp, "pct": round((fp / fr - 1) * 100, 2) if fr else None,
+                             "basis": round(fp - v30i["price"], 2), "kl": int(mp1.get("accumulatedVolume") or 0),
+                             "hd": (f1.get("listingInfo") or {}).get("symbol")}
+    except Exception as e:
+        canh_bao.append(f"phái sinh: {str(e)[:60]}")
+
     grp = {}
     for x in traded:
         n = sec_map.get(x["ma"])
@@ -283,7 +320,8 @@ def main():
     chi_so = []
     for x in idx:
         if x["symbol"] in ("VNINDEX", "VN30", "HNXIndex") and x.get("price"):
-            chi_so.append({"ma": x["symbol"], "gia": x["price"], "pct": round(x.get("changePercent") or 0, 2)})
+            chi_so.append({"ma": x["symbol"], "gia": x["price"], "pct": round(x.get("changePercent") or 0, 2),
+                           "tang": x.get("totalStockIncrease"), "giam": x.get("totalStockDecline"), "dung": x.get("totalStockNoChange")})
 
     # đường VN-Index theo từng phút + GTGD lũy kế HOSE của hôm nay và phiên liền trước (không phụ thuộc lịch chạy)
     vni_phut, gt_phut = [], None
@@ -347,6 +385,7 @@ def main():
     out = {"ngay": today, "cap_nhat": now_utc.isoformat(timespec="seconds"), "gio": gio,
            "phien": label, "dang_giao_dich": live,
            "chi_so": chi_so, "vni_ref": vni.get("refPrice"), "vni_phut": vni_phut, "gt_phut": gt_phut, "tac_dong": tac_dong,
+           "vn30_info": vn30_info, "vin": vin, "phai_sinh": phai_sinh,
            "do_rong": {"tang": tang, "giam": giam, "dung": dung, "tran": tran, "san": san},
            "nhiet_ke": {"diem_tam": diem, "thanh_phan": tp, "trong_so_dung": w,
                         "hukt_tb_pct": None if hukt_n is None else round(hukt_n, 2),
