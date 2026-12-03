@@ -1395,7 +1395,8 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
     var gh=trongGio()?'GTGD ':'GTGD ';
     if(cs.VNINDEX)k.appendChild(kpi2('VN-Index',n1(cs.VNINDEX.gia),sg(cs.VNINDEX.pct,2)+'%',(r.tang||0)+'↑ '+(r.giam||0)+'↓ · trần '+(r.tran||0)+' sàn '+(r.san||0),[gh,n0(tk.gtgd_ty)+' tỷ',tk.ty_le!=null?(' · '+Math.round(tk.ty_le*100)+'% TB20'):''],cl(cs.VNINDEX.pct)));
     if(cs.VN30)k.appendChild(kpi2('VN30',n1(cs.VN30.gia),sg(cs.VN30.pct,2)+'%',cs.VN30.tang!=null?(cs.VN30.tang+'↑ '+cs.VN30.giam+'↓ · '+(cs.VN30.dung||0)+' đứng giá'):null,v30.gtgd_ty!=null?[gh,n0(v30.gtgd_ty)+' tỷ',v30.ty_le_hose!=null?(' · '+Math.round(v30.ty_le_hose*100)+'% HOSE'):'']:null,cl(cs.VN30.pct)));
-    if(vin)k.appendChild(kpi2('VN-Index loại Vin','≈ '+sg(vin.pct,2)+'%',null,['Vin kéo ',sg(vin.diem_vin,0)+' điểm',''],[gh,n0(vin.gtgd_loai_ty)+' tỷ',''],cl(vin.pct)));
+    if(vin)k.appendChild(kpi2('VN-Index loại Vin',vin.diem!=null?n1(vin.diem):'≈ '+sg(vin.pct,2)+'%',vin.diem!=null?sg(vin.pct,2)+'%':null,['Vin kéo ',sg(vin.diem_vin,0)+' điểm',''],[gh,n0(vin.gtgd_loai_ty)+' tỷ',''],cl(vin.pct)));
+    if(vin&&k.lastChild)k.lastChild.title='Ước tính: mức điểm cùng thang với đường "VN-Index trừ VIC, VHM, VRE, VPL" ở tab Thị trường (đóng cửa phiên trước), nhân với % thay đổi hôm nay tính theo tác động của 4 mã Vin lên VN-Index.';
     if(ps)k.appendChild(kpi2('VN30F1M',n1(ps.gia),ps.pct!=null?sg(ps.pct,2)+'%':null,['Basis ',sg(ps.basis,2),ps.basis<0?' · chiết khấu':' · premium',cl(ps.basis)],'KL '+n0(ps.kl)+' hợp đồng',cl(ps.pct)));
     var kn=d.khoi_ngoai||{};
     var kpk=knOk(kp,d),kkh=kpk?kp.tong.khop.rong:0,kgo=kpk?kp.tong.gop.rong:0;
