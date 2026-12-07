@@ -641,7 +641,35 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
     <div class="tin-view" id="tin-view" hidden><div class="tin-lab">Góc nhìn</div><p id="tin-gocnhin"></p></div>
     <p class="tin-foot" id="tin-foot"></p>
   </div>
+  <div id="lv-tm-hold" hidden>
+    <div class="atl-card" id="card-ban-do">
+      <h2 class="atl-h">Bản đồ nhiệt HOSE</h2>
+      <p class="atl-note" id="tm-note">Mỗi ô là một mã có GTGD trung bình 20 phiên ≥ 3 tỷ, nhóm theo ngành ICB. Ô càng to, GTGD trong khung đã chọn (1 phiên, TB 10 hoặc TB 20 phiên) càng lớn. Chạm vào ô để xem chi tiết.</p>
+      <div class="atl-controls">
+        <label class="atl-lab">Khung</label>
+        <div class="atl-seg" role="group" aria-label="Khung thời gian">
+          <button type="button" id="tm-w1" aria-pressed="true">1 phiên</button>
+          <button type="button" id="tm-w10" aria-pressed="false">10 phiên</button>
+          <button type="button" id="tm-w20" aria-pressed="false">20 phiên</button>
+        </div>
+        <label class="atl-lab">Màu theo</label>
+        <div class="atl-seg" role="group" aria-label="Màu theo">
+          <button type="button" id="tm-mg" aria-pressed="true">% giá</button>
+          <button type="button" id="tm-ctk" aria-pressed="false">Thanh khoản</button>
+          <button type="button" id="tm-kn" aria-pressed="false" style="display:none">Khối ngoại ròng</button>
+        </div>
+        <div class="atl-seg" role="group" aria-label="Xem theo">
+          <button type="button" id="tm-bm" aria-pressed="true">Theo mã</button>
+          <button type="button" id="tm-bn" aria-pressed="false">Theo ngành</button>
+        </div>
+      </div>
+      <div class="atl-scale" id="tm-scale"></div>
+      <div class="atl-tm" id="ch-tm" data-source="ban_do_nhiet hom_nay xep_hang"></div>
+      <p class="atl-note">Nhãn góc ô: <b>MUA</b> · <b>GIỮ</b> · <b>TD</b> (theo dõi) theo bộ lọc; <b>CC</b> cạn cung; <b>BT</b> bán tháo (khung 10 phiên).</p>
+    </div>
+  </div>
   <div id="lv-news-slot"></div>
+  <div id="lv-kv-slot"></div>
   <p class="lv-note">Nguồn: bảng giá Vietcap, tự động cập nhật khoảng 5 phút một lần trong giờ giao dịch (có thể chậm). Chỉ mang tính tham khảo, không phải khuyến nghị đầu tư.</p>
 </div></div>
 </section>
@@ -1428,8 +1456,9 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
     var b3=box('Giao dịch lớn nhất');b3.appendChild(tbl(d.top_gtgd||[],function(x){return [{t:x.ma},{t:n1(x.gia/1000)},{t:sg(x.pct,2)+'%',c:cl(x.pct)},{t:n0(x.gtgd_ty)+' tỷ'}];}));g.appendChild(b3);
     g.appendChild(knBox(kn,kp,d));
     body.appendChild(g);
+    var tmc=window.__tmCard||document.getElementById('card-ban-do');if(tmc){window.__tmCard=tmc;tmc.style.marginTop='var(--cds-gap-md)';body.appendChild(tmc);if(window.atlRedraw)setTimeout(window.atlRedraw,0);}
     var tv=document.getElementById('tin-view')||window.__tinView;if(tv){window.__tinView=tv;tv.classList.add('tin-view-lv');body.appendChild(tv);}
-    window.__atlKN=(kn.top_mua||[]).map(function(x){return x.ma;});if(window.atlHotMount)window.atlHotMount(body);
+    window.__atlKN=(kn.top_mua||[]).map(function(x){return x.ma;});if(window.atlHotMount)window.atlHotMount(document.getElementById('lv-kv-slot')||body);
     if((d.tin_moi||[]).length){
       var bt=box('Tin mới (tiêu đề từ RSS, chưa qua AI)');
       var ul=el('ul','lv-news');d.tin_moi.forEach(function(t){var li=el('li');li.appendChild(el('span','tm',t.luc));var w=el('div');var a=el('a',null,t.tieu_de);a.href=t.link;a.target='_blank';a.rel='noopener';w.appendChild(a);w.appendChild(el('span','sr',t.nguon));li.appendChild(w);ul.appendChild(li);});
@@ -2954,7 +2983,7 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
       var blk=/^(DIV|P|LI|H1|H2|H3|TR|SECTION|UL|TABLE)$/.test(tg);for(var i=0;i<n.childNodes.length;i++)w(n.childNodes[i],false);if(blk)out.push('\n');})(root,true);
     var s=out.join(' ').replace(/ ?\n ?/g,'\n').replace(/\n+/g,'\n');
     return s.length>lim?s.slice(0,lim)+'\n[đã cắt bớt phần cuối]':s;}
-  var TABS=[['ss','so-sanh','SO SÁNH MÃ (bảng chỉ số và tổng hợp xu hướng 12 quý của các mã đang so; đây là nguồn chính khi hỏi so sánh)'],['tp','trong-phien','BẢNG GIÁ TRONG PHIÊN (VN-Index, độ rộng, trần/sàn, khối ngoại, top tăng giảm, ngành trong phiên; có thể là số giữa phiên, chưa chốt)'],['ho','ho-so','HỒ SƠ MÃ'],['hn','hom-nay','HÔM NAY MUA GÌ (nhiệt kế, tín hiệu bộ lọc, chế độ Trứng rồng)'],['dt','dong-tien','THỊ TRƯỜNG (VN-Index theo mùa, cấu trúc thị trường, thị trường thế giới, theo tháng)'],['ng','nganh','NGÀNH VÀ DÒNG TIỀN (ngành vs VN-Index, bản đồ nhiệt, vòng quay RRG, thanh khoản, long đầu và xếp hạng trong nhóm: long đầu, nhãn giá, tam tài)'],['dm','danh-muc','DANH MỤC MÔ PHỎNG ATL (mã đang giữ, lệnh gần đây)']];
+  var TABS=[['ss','so-sanh','SO SÁNH MÃ (bảng chỉ số và tổng hợp xu hướng 12 quý của các mã đang so; đây là nguồn chính khi hỏi so sánh)'],['tp','trong-phien','BẢNG GIÁ TRONG PHIÊN (VN-Index, độ rộng, trần/sàn, khối ngoại, top tăng giảm, ngành trong phiên, bản đồ nhiệt HOSE; có thể là số giữa phiên, chưa chốt)'],['ho','ho-so','HỒ SƠ MÃ'],['hn','hom-nay','HÔM NAY MUA GÌ (nhiệt kế, tín hiệu bộ lọc, chế độ Trứng rồng)'],['dt','dong-tien','THỊ TRƯỜNG (VN-Index theo mùa, cấu trúc thị trường, thị trường thế giới, theo tháng)'],['ng','nganh','NGÀNH VÀ DÒNG TIỀN (ngành vs VN-Index, vòng quay RRG, thanh khoản, long đầu và xếp hạng trong nhóm: long đầu, nhãn giá, tam tài)'],['dm','danh-muc','DANH MỤC MÔ PHỎNG ATL (mã đang giữ, lệnh gần đây)']];
   var LIM_G={ss:14000,tp:5000,ho:16000,hn:6000,dt:5500,ng:12000,dm:4000},LIM_Q={ss:2500,tp:700,ho:3400,hn:1400,dt:600,ng:1500,dm:500};
   function collect(keys){// keys: danh sách tab cần đọc (mặc định tất cả). Tab đang xem đọc thẳng; tab khác mở lần lượt (đồng bộ, không kịp vẽ ra màn hình) để được dựng nội dung rồi mới đọc
     var cur0=window.atlTab||'hom-nay',o={},y=window.pageYOffset||0,bd=document.body,h=document.documentElement.scrollHeight;
@@ -4605,7 +4634,6 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
         <button type="button" data-v="all" aria-pressed="true">Xem tất cả</button>
         <button type="button" data-v="xh" aria-pressed="false">Long đầu &amp; xếp hạng</button>
         <button type="button" data-v="nh" aria-pressed="false">Ngành vs VN-Index</button>
-        <button type="button" data-v="tm" aria-pressed="false">Bản đồ nhiệt</button>
         <button type="button" data-v="rrg" aria-pressed="false">RRG ngành &amp; mã</button>
         <button type="button" data-v="tk" aria-pressed="false">Thanh khoản &amp; giá</button>
       </div>
@@ -4717,34 +4745,6 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
           <p class="atl-note" id="nh-foot">—</p>
         </div>
       </div>
-    </div>
-    <div class="atl-dv" data-view="tm">
-      <h2 class="atl-dvh">Bản đồ nhiệt</h2>
-    <div class="atl-card" id="card-ban-do">
-      <h2 class="atl-h">Bản đồ nhiệt HOSE</h2>
-      <p class="atl-note" id="tm-note">Mỗi ô là một mã có GTGD trung bình 20 phiên ≥ 3 tỷ, nhóm theo ngành ICB. Ô càng to, GTGD trong khung đã chọn (1 phiên, TB 10 hoặc TB 20 phiên) càng lớn. Chạm vào ô để xem chi tiết.</p>
-      <div class="atl-controls">
-        <label class="atl-lab">Khung</label>
-        <div class="atl-seg" role="group" aria-label="Khung thời gian">
-          <button type="button" id="tm-w1" aria-pressed="false">1 phiên</button>
-          <button type="button" id="tm-w10" aria-pressed="true">10 phiên</button>
-          <button type="button" id="tm-w20" aria-pressed="false">20 phiên</button>
-        </div>
-        <label class="atl-lab">Màu theo</label>
-        <div class="atl-seg" role="group" aria-label="Màu theo">
-          <button type="button" id="tm-mg" aria-pressed="true">% giá</button>
-          <button type="button" id="tm-ctk" aria-pressed="false">Thanh khoản</button>
-          <button type="button" id="tm-kn" aria-pressed="false" style="display:none">Khối ngoại ròng</button>
-        </div>
-        <div class="atl-seg" role="group" aria-label="Xem theo">
-          <button type="button" id="tm-bm" aria-pressed="true">Theo mã</button>
-          <button type="button" id="tm-bn" aria-pressed="false">Theo ngành</button>
-        </div>
-      </div>
-      <div class="atl-scale" id="tm-scale"></div>
-      <div class="atl-tm" id="ch-tm" data-source="ban_do_nhiet hom_nay xep_hang"></div>
-      <p class="atl-note">Nhãn góc ô: <b>MUA</b> · <b>GIỮ</b> · <b>TD</b> (theo dõi) theo bộ lọc; <b>CC</b> cạn cung; <b>BT</b> bán tháo (khung 10 phiên).</p>
-    </div>
     </div>
     <div class="atl-dv" data-view="rrg">
       <h2 class="atl-dvh">Vòng quay ngành (RRG)</h2>
@@ -6836,10 +6836,10 @@ render();if(!sec.hidden)show();
   };
   tabs.forEach((t) => t.addEventListener('click', () => { window.atlShow(t.dataset.sec); dash.setLink(t.dataset.sec); }));
   window.atlTab = 'trong-phien';
-  const VSEC = { mua: 'dong-tien', tg: 'dong-tien', th: 'dong-tien', nh: 'nganh', tm: 'nganh', rrg: 'nganh', tk: 'nganh', xh: 'nganh' };
+  const VSEC = { mua: 'dong-tien', tg: 'dong-tien', th: 'dong-tien', nh: 'nganh', rrg: 'nganh', tk: 'nganh', xh: 'nganh' };
   const dvState = { 'dong-tien': 'all', nganh: 'all' };
   try { const o = JSON.parse(localStorage.getItem('atl-dv2') || '{}'); Object.keys(dvState).forEach((k) => { if (o[k] === 'all' || VSEC[o[k]] === k) dvState[k] = o[k]; }); } catch (e) {}
-  window.atlVis = (v) => { const s = VSEC[v]; return (window.atlTab === s || window.atlDocked === s) && (dvState[s] === 'all' || dvState[s] === v); };
+  window.atlVis = (v) => { if (v === 'tm') return window.atlTab === 'trong-phien' || window.atlDocked === 'trong-phien'; const s = VSEC[v]; return (window.atlTab === s || window.atlDocked === s) && (dvState[s] === 'all' || dvState[s] === v); };
   window.atlDV = (v, scroll, sec) => {
     sec = VSEC[v] || sec; if (!sec) return;
     dvState[sec] = v;
@@ -7778,7 +7778,7 @@ render();if(!sec.hidden)show();
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
-  const st = { w: 10, m: 'gia', c: 'gia10', s: 'gtgd10', by: 'ma' };
+  const st = { w: 1, m: 'gia', c: 'gia1', s: 'gtgd1', by: 'ma' };
   const sync = () => { st.c = (st.m === 'gia' ? 'gia' : st.m === 'kn' ? 'kn' : 'tk') + st.w; st.s = 'gtgd' + st.w; };
   const C = { neg2: '#b5403a', neg1: '#6e3a37', zero: '#6b5f2e', pos1: '#2d6a4d', pos2: '#25a066', lo2: '#3c6f9c', lo1: '#3b5266', hi1: '#7a5a2c', hi2: '#c9862f' };
   const modes = {
