@@ -1,27 +1,27 @@
 {
-  "ngay": "2026-12-04",
+  "ngay": "2026-12-07",
   "nhiet_ke": {
-    "ngay": "2026-12-04",
-    "diem": 54.0,
-    "tb7": 44.9,
+    "ngay": "2026-12-07",
+    "diem": 49.0,
+    "tb7": 48.3,
     "vung": 1.0,
-    "do_rong": 50.8,
-    "tran_san": 42.5,
-    "thanh_khoan": 44.1,
-    "hukt": 71.8
+    "do_rong": 41.7,
+    "tran_san": 55.0,
+    "thanh_khoan": 39.4,
+    "hukt": 58.4
   },
-  "gtgd_tb20": 10119.3,
+  "gtgd_tb20": 9734.0,
   "top10_hom_qua": [
-    "FRT",
+    "TLG",
     "KLB",
-    "CMG",
-    "ANV",
-    "HDG",
-    "KDH",
-    "DPG",
     "MCH",
-    "ELC",
-    "BWE"
+    "CSV",
+    "LPS",
+    "HAH",
+    "PC1",
+    "SZC",
+    "BVH",
+    "ANV"
   ],
   "ff": {
     "AAA": 196871365,
