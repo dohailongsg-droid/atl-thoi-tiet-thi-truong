@@ -429,7 +429,10 @@ def dinh_gia_v2(ma, cp, st, inc, price, shares, fin, is_bank, roe, bvps, ln4, ep
     if len(inc) >= 4 and not fin:
         q_cu = f(inc[-4], "isa22") or 0
         cs_earn = earns[1]
+        # v122: dat_lo_trinh_ty = quý cũ × (LN năm cơ sở / LN 4 quý): quý tới đi đúng lộ trình tăng trưởng của kịch bản cơ sở.
+        # dat_co_so_ty (cũ) dồn cả phần tăng trưởng một năm vào một quý nên thường bất khả thi; giữ lại làm mốc phụ "đạt cả năm".
         out["moc_quy_toi"] = {"giu_ttm_ty": round(q_cu / 1e9, 1), "dat_co_so_ty": round(max(0, cs_earn - (ln4 - q_cu)) / 1e9, 1),
+                               "dat_lo_trinh_ty": round(q_cu * cs_earn / ln4 / 1e9, 1) if ln4 and ln4 > 0 and q_cu > 0 else None,
                                "quy_cu": qlabel(inc[-4]["yearReport"], inc[-4]["lengthReport"])}
     # E/P so với lãi suất
     out["ep"] = r1(eps_ttm / price * 100, 2) if eps_ttm > 0 else None
@@ -558,7 +561,9 @@ def chat_luong(ma, st, inc, last_ky, bs=None, cf=None):
     nd = (debt - cash) / eq if eq and eq > 0 else None
     add("Vay ròng không quá 1 lần vốn chủ (hoặc dư tiền ròng)", None if nd is None else nd <= 1, "—" if nd is None else (f"vay ròng {nd:.2f} lần vốn chủ" if nd > 0 else "dư tiền ròng"))
     cfo_ln = (cfo4 / ln4) if (cfo4 is not None and ln4 > 0) else None
-    add("Dòng tiền kinh doanh 4 quý từ 80% lợi nhuận trở lên", None if cfo_ln is None else cfo_ln >= 0.8, "—" if cfo_ln is None else f"{cfo_ln * 100:.0f}% lợi nhuận")
+    # v122: trên 200% lợi nhuận là bất thường (thường do khách trả trước, thu hồi công nợ): không chấm đạt/không đạt
+    add("Dòng tiền kinh doanh 4 quý từ 80% lợi nhuận trở lên", None if cfo_ln is None or cfo_ln > 2 else cfo_ln >= 0.8,
+        "—" if cfo_ln is None else f"{cfo_ln * 100:.0f}% lợi nhuận" + (" (bất thường, thường do khách trả trước: cần kiểm tra)" if cfo_ln > 2 else ""))
     gm0, gm1 = st[-1].get("grossMargin"), st[-5].get("grossMargin") if len(st) >= 5 else None
     add("Biên gộp không giảm quá 2 điểm so với cùng kỳ", None if (gm0 is None or gm1 is None) else (float(gm0) - float(gm1)) * 100 >= -2,
         "—" if (gm0 is None or gm1 is None) else f"{float(gm0) * 100:.1f}% so với {float(gm1) * 100:.1f}%")
