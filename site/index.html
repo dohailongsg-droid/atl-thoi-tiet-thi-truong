@@ -3384,7 +3384,7 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
         </div>
       </div>
       <div class="atl-card atl-wide" id="card-lich-su">
-        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between"><h2 class="atl-h" style="margin:0">VN-Index</h2><div class="atl-seg" id="mua-rng" role="group" aria-label="Khung thời gian"><button type="button" data-v="all" aria-pressed="true">Từ 2020</button><button type="button" data-v="ytd" aria-pressed="false" title="Từ đầu năm; tháng 1–3 hiển thị 3 tháng gần nhất">YTD</button></div></div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between"><h2 class="atl-h" style="margin:0">VN-Index</h2><div class="atl-seg" id="mua-rng" role="group" aria-label="Khung thời gian"><button type="button" data-v="all" aria-pressed="false">Từ 2020</button><button type="button" data-v="ytd" aria-pressed="true" title="Từ đầu năm; tháng 1–3 hiển thị 3 tháng gần nhất">YTD</button></div></div>
         <div class="atl-legend" id="lg-mua"></div><div id="mua-hv" style="display:flex;flex-wrap:wrap;align-content:flex-start;row-gap:2px;min-height:2.9em;margin:2px 0 4px;font-size:.8125rem;color:var(--color-fg)" aria-live="off"></div>
         <div class="atl-chart" id="ch-lich-su" data-source="nhiet_ke" style="min-height:38rem"></div>
       </div>
@@ -3437,7 +3437,7 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
         <details class="mua-fold" id="mua-f5" open>
           <summary><span class="atl-h">Vĩ mô</span><span class="mua-gist" id="vmo-gist"></span><span class="mua-tog"></span></summary>
           <div class="vm-blk" id="vmo-a" hidden>
-            <div class="vm-cap">Thời tiết vĩ mô dự VN-Index <button type="button" class="vm-i" id="vmo-ia" aria-label="Giải thích thời tiết vĩ mô" aria-expanded="false">ⓘ</button></div>
+            <div class="vm-cap">Thời tiết vĩ mô dự VN-Index <button type="button" class="vm-i" id="vmo-ia" aria-label="Giải thích thời tiết vĩ mô" aria-expanded="false">ⓘ</button><div class="atl-seg" id="vmo-rng" role="group" aria-label="Khung thời gian" style="margin-left:auto;text-transform:none;letter-spacing:0"><button type="button" data-v="all" aria-pressed="false">Từ 2017</button><button type="button" data-v="ytd" aria-pressed="true" title="Từ đầu năm; đầu năm hiển thị tối thiểu 6 tháng gần nhất">YTD</button></div></div>
             <div class="vm-note" id="vmo-na" hidden></div>
             <div class="vm-leg" id="vmo-lg"></div>
             <div class="vm-ch" id="vmo-ch"></div>
@@ -3573,6 +3573,7 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
       'Đáy VN-Index lấy theo quy tắc giảm từ 15% rồi hồi từ 10%: chấm xanh = đáy giữ được, dấu ✕ đỏ = đáy bị thủng bởi đáy thấp hơn trong 12 tháng sau; ▼ = đỉnh trước đó.',
       'Ma trận tính lại mỗi lần cập nhật từ 1/2017: lợi nhuận trung bình của VN-Index sau 12 tháng và % số tháng có lãi. Chỉ có khoảng 5 chu kỳ độc lập và các tháng liên tiếp chồng lấn nhau, nên đây là tham chiếu, không phải dự báo. Ô GIÔNG khi VN-Index chỉnh mới có rất ít tháng. PMI giai đoạn 2015–2024 lấy từ nguồn thứ cấp, chưa đối chiếu với ISM.'
     ]);
+    var rg = $('vmo-rng'); if (rg) { var sy = function () { rg.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === VMR ? 'true' : 'false'); }); }; sy(); rg.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; VMR = b.dataset.v; sy(); try { localStorage.setItem('atl-vmo-rng', VMR); } catch (er) {} drawVN(J); }); }
     drawVN(J);
     if (window.ResizeObserver) { var lw = 0; new ResizeObserver(function () { var w = $('vmo-ch').clientWidth; if (w && Math.abs(w - lw) > 4) { lw = w; drawVN(J); } }).observe($('vmo-ch')); }
     /* ma trận */
@@ -3615,10 +3616,12 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
     L.forEach(function (t, i) { if (i) kl.appendChild(document.createElement('br')); var b = mk('b', i ? '' : 'n', t); if (!i) kl.appendChild(b); else kl.appendChild(document.createTextNode(t)); });
     rd.appendChild(kl);
   }
+  var VMR = 'ytd'; try { var v1 = localStorage.getItem('atl-vmo-rng'); if (v1 === 'all' || v1 === 'ytd') VMR = v1; } catch (er) {}
+  function vmCut(C0) { if (VMR === 'all' || C0.length < 7) return C0; var yr = C0[C0.length - 1].t.slice(0, 4), a = C0.filter(function (c) { return c.t.slice(0, 4) === yr; }); return a.length >= 6 ? a : C0.slice(-6); }
   function drawVN(J) {
     var host = $('vmo-ch'); host.textContent = '';
     var W = Math.round(host.clientWidth); if (W < 260) return;
-    var C = J.chuoi, n = C.length, small = W < 560, pl = small ? 34 : 44, pr = small ? 38 : 52, gap = small ? 18 : 20;
+    var C = vmCut(J.chuoi), n = C.length, small = W < 560, pl = small ? 34 : 44, pr = small ? 38 : 52, gap = small ? 18 : 20;
     var hs = small ? [150, 66, 60, 66] : [200, 84, 72, 84], tp = [], y = 2;
     hs.forEach(function (hh) { y += gap; tp.push(y); y += hh; });
     var H = y + 22, st = (W - pl - pr) / n;
@@ -3650,7 +3653,7 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
     var cl = Math.min.apply(null, cv) - .4, ch = Math.max.apply(null, cv) + .4, Y2 = function (v) { return tp[1] + (1 - (v - cl) / (ch - cl)) * hs[1]; };
     title(1, small ? 'CPI Mỹ: đường % · cột tăng tốc 6T' : 'CPI Mỹ: đường % so cùng kỳ · cột tăng tốc so 6 tháng trước');
     grid(1, Y2, ticks(cl, ch, 3), function (v) { return vn(v, 0); }, true);
-    var bw = Math.max(1, st * .72);
+    var bw = Math.min(22, Math.max(1, st * .72));
     C.forEach(function (c, i) { if (c.cpi6 == null) return; var a = Y2(0), b = Y2(c.cpi6); se('rect', { x: X(i) - bw / 2, y: Math.min(a, b), width: bw, height: Math.max(.8, Math.abs(a - b)), fill: c.cpi6 > 0 ? 'var(--vm-bad)' : 'var(--vm-ok)', opacity: .75 }, svg); });
     d = ''; pen = false; C.forEach(function (c, i) { if (c.cpi == null) { pen = false; return; } d += (pen ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y2(c.cpi).toFixed(1); pen = true; });
     se('path', { d: d, fill: 'none', stroke: 'var(--vm-warn)', 'stroke-width': 1.7 }, svg);
@@ -3672,7 +3675,8 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
     se('path', { d: d, fill: 'none', stroke: 'var(--color-fg)', 'stroke-width': 1.6 }, svg);
     if (lc.pmi != null) se('text', { x: X(n - 1) + 5, y: Y4(lc.pmi - 50) + 3.5, 'font-weight': 700, style: 'fill:var(--color-fg)' }, svg, vn(lc.pmi, 1));
     /* trục năm */
-    C.forEach(function (c, i) { if (c.t.slice(5) === '01') { var yr = +c.t.slice(0, 4); if (small && yr % 2) return; se('text', { x: X(i), y: yBot + 14, 'text-anchor': 'middle' }, svg, yr); se('line', { x1: X(i), x2: X(i), y1: yBot, y2: yBot + 3, stroke: 'currentColor', 'stroke-opacity': .5 }, svg); } });
+    if (VMR === 'ytd') C.forEach(function (c, i) { if (small && n > 8 && i % 2) return; se('text', { x: X(i), y: yBot + 14, 'text-anchor': 'middle' }, svg, c.t.slice(5, 7) + (i === 0 || c.t.slice(5) === '01' ? '/' + c.t.slice(2, 4) : '')); se('line', { x1: X(i), x2: X(i), y1: yBot, y2: yBot + 3, stroke: 'currentColor', 'stroke-opacity': .5 }, svg); });
+    else C.forEach(function (c, i) { if (c.t.slice(5) === '01') { var yr = +c.t.slice(0, 4); if (small && yr % 2) return; se('text', { x: X(i), y: yBot + 14, 'text-anchor': 'middle' }, svg, yr); se('line', { x1: X(i), x2: X(i), y1: yBot, y2: yBot + 3, stroke: 'currentColor', 'stroke-opacity': .5 }, svg); } });
     /* rê chuột / chạm */
     var guide = se('line', { y1: yTop, y2: yBot, stroke: 'currentColor', 'stroke-opacity': .6, 'stroke-dasharray': '2 2', visibility: 'hidden' }, svg);
     var tip = mk('div', 'vm-tip'); tip.hidden = true; host.appendChild(tip);
@@ -7039,9 +7043,9 @@ render();if(!sec.hidden)show();
     box.replaceChildren(svg.node());
   }
 
-  const EX = { lai: null, ln: null, seed: null, vin: null, tc: null, rng: 'all' };
+  const EX = { lai: null, ln: null, seed: null, vin: null, tc: null, rng: 'ytd' };
   let HR = null;
-  try { if (localStorage.getItem('atl-mua-rng2') === 'ytd') EX.rng = 'ytd'; } catch (er) {}
+  try { const v0 = localStorage.getItem('atl-mua-rng2'); if (v0 === 'all' || v0 === 'ytd') EX.rng = v0; } catch (er) {}
   (function () {
     const hr = new Date().toISOString().slice(0, 13);
     [['lai', 'lai_suat'], ['ln', 'ln_toan_tt'], ['seed', 'nhiet_ke_2020'], ['vin', 'vin_loai_tru'], ['tc', 'tien_cho']].forEach(([k, f]) => {
