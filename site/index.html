@@ -2385,7 +2385,7 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
       case 'roic':return (xv>=12?'Tốt (từ 12%)':xv>=8?'Trung bình':'Thấp')+': mỗi 100đ vốn đầu tư tạo '+n1(xv)+'đ lợi nhuận; trung bình 12 quý '+n1(S.avg)+'%.';
       case 'roa':case 'nim':case 'casa':case 'cir':case 'ldr':case 'baophu':case 'npl':
         return c!=null?pt(xv,c)+' so với cùng kỳ; trung bình 12 quý '+n1(S.avg)+'%.':'';
-      case 'cfo_ln':if(s.v2[li]>0){var rr=xv/s.v2[li];return 'Dòng tiền KD bằng '+Math.round(rr*100)+'% lợi nhuận 4 quý'+(rr<0.8?' (dưới 80%: lãi chưa về hết thành tiền)':' (lợi nhuận đi kèm tiền thật)');}return '';
+      case 'cfo_ln':if(s.v2[li]>0){var rr=xv/s.v2[li];return 'Dòng tiền KD bằng '+Math.round(rr*100)+'% lợi nhuận 4 quý'+(rr<0.8?' (dưới 80%: lãi chưa về hết thành tiền)':rr>2?' (cao bất thường so với lợi nhuận: thường do khách trả trước hoặc thu hồi công nợ, cần kiểm tra)':' (lợi nhuận đi kèm tiền thật)');}return '';
       case 'fcf':var np=v.filter(function(z){return z!=null&&z>0;}).length,nn=v.filter(function(z){return z!=null;}).length;return (xv>=0?'Dương: tiền làm ra đủ cho đầu tư':'Âm: chi đầu tư lớn hơn tiền kinh doanh làm ra')+'; dương '+np+'/'+nn+' quý.';
       case 'tien_vay':if(s.v2[li]!=null){var dd=xv-s.v2[li],d0=li>=4&&v[li-4]!=null&&s.v2[li-4]!=null?v[li-4]-s.v2[li-4]:null;return (dd>=0?'Tiền ròng ':'Vay ròng ')+n0(Math.abs(dd))+' tỷ'+(d0!=null?' (cùng kỳ '+(d0>=0?'tiền ròng ':'vay ròng ')+n0(Math.abs(d0))+' tỷ)':'')+'.';}return '';
       case 'ngay':return 'Thu tiền '+n0(xv)+' ngày'+(c!=null?' (cùng kỳ '+n0(c)+')':'')+' · tồn kho '+n0(s.v2[li])+' ngày'+(c!=null&&xv>c*1.25?': khách trả chậm hơn rõ':'')+'.';
@@ -2410,7 +2410,7 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
       var lv=rv>=15&&rv>=ra-1?'tot':rv>=12?'tb':'xau';
       return [lv,'ROE '+n1(rv)+'% ('+(rv>ra+1?'cải thiện so với':rv<ra-1?'thấp hơn':'quanh')+' trung bình 12 quý '+n1(ra)+'%)'+(bv!=null&&bc!=null?'; '+(b.id==='nim'?'NIM ':'biên gộp ')+pt(bv,bc)+' cùng kỳ':'')+'.'];}
     if(g==='Dòng tiền & an toàn'){var cf=get('cfo_ln'),tv=get('tien_vay'),fc=get('fcf'),i=cf?lastOf(cf.v):-1,rr=i>=0&&cf.v2[i]>0?cf.v[i]/cf.v2[i]:null,j=tv?lastOf(tv.v):-1,nc=j>=0&&tv.v2[j]!=null?tv.v[j]-tv.v2[j]:null,f=L(fc);
-      var bad=[],good=[];if(rr!=null)(rr>=0.8?good:bad).push('dòng tiền KD '+Math.round(rr*100)+'% lợi nhuận');if(nc!=null)(nc>=0?good:bad).push((nc>=0?'tiền ròng ':'vay ròng ')+n0(Math.abs(nc))+' tỷ');if(f!=null)(f>=0?good:bad).push('dòng tiền tự do '+(f>=0?'dương':'âm'));
+      var bad=[],good=[];if(rr!=null)(rr>=0.8&&rr<=2?good:bad).push('dòng tiền KD '+Math.round(rr*100)+'% lợi nhuận'+(rr>2?' (bất thường, cần kiểm tra)':''));if(nc!=null)(nc>=0?good:bad).push((nc>=0?'tiền ròng ':'vay ròng ')+n0(Math.abs(nc))+' tỷ');if(f!=null)(f>=0?good:bad).push('dòng tiền tự do '+(f>=0?'dương':'âm'));
       if(!good.length&&!bad.length)return null;return [bad.length?(good.length?'tb':'xau'):'tot',(bad.length?(good.length?'Cần theo dõi: ':'Yếu: '):'An toàn: ')+good.concat(bad).join(', ')+'.'];}
     if(g==='Chất lượng tài sản & huy động'){var np=get('npl'),bp=get('baophu');if(!np)return null;var nv=L(np),nyy=lastOf(np.v)>=4?np.v[lastOf(np.v)-4]:null;
       return [nv<=1.5&&(nyy==null||nv<=nyy)?'tot':nv<=3?'tb':'xau','Nợ xấu '+n1(nv)+'%'+(nyy!=null?' ('+pt(nv,nyy)+' cùng kỳ)':'')+(bp&&L(bp)!=null?', bao phủ '+n0(L(bp))+'%':'')+'.'];}
@@ -2571,7 +2571,7 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
     /* 1. các ô có sao */
     var stars=[];FC.ids.forEach(function(id){var q=ch.filter(function(z){return z.id===id;})[0];if(!q)return;var li=lastOf(q.v);if(li<0)return;
       var M=SS_META[id],dir=M?M[0]:0,c=ssCmp(x,id,T),cur=q.v[li],c4=li>=4?q.v[li-4]:null,tr=0;
-      if(q.v2&&id==='cfo_ln'){var rr=q.v2[li]>0?cur/q.v2[li]:null;tr=rr==null?0:rr>=0.8?1:-1;}
+      if(q.v2&&id==='cfo_ln'){var rr=q.v2[li]>0?cur/q.v2[li]:null;tr=rr==null||rr>2?0:rr>=0.8?1:-1;}
       else if(q.v2&&id==='tien_vay'){var d1=q.v2[li]!=null?cur-q.v2[li]:null;tr=d1==null?0:d1>=0?1:-1;}
       else if(id==='dt'||id==='ln'){tr=q.yoy==null?0:q.yoy>=10?1:q.yoy<0?-1:0;}
       else if(c4!=null&&dir){var df=(cur-c4)*dir,th=Math.abs(c4)*0.05;tr=df>th?1:df<-th?-1:0;}
@@ -2910,7 +2910,7 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
     renderQL(x);
     // ---- xu hướng 12 quý, chia nhóm ----
     renderTrend(x);if(x.loai==='ngan_hang'&&!NG.d)ngLoad(function(){if(window.__dgCur===x)renderTrend(x);});
-    renderTong(x);ttLoad(function(){if(window.__dgCur===x)renderTong(x);});
+    renderTong(x);ttLoad(function(){if(window.__dgCur===x)renderTong(x);});if(window.atlKhRe)window.atlKhRe();
     $('dg-foot').textContent=(x.canh_bao||[]).join('. ')+'.';}
   (function(){var b=$('dg-pdf');if(!b)return;// xuất báo cáo đầy đủ (kỹ thuật + cơ bản): mở cửa sổ ngay trong lúc bấm (tránh bị chặn pop-up), rồi tải bộ dựng báo cáo
     var LB='⬇ Xuất báo cáo PDF';
@@ -2920,7 +2920,7 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
       w.document.write('<p style="font:16px Arial;padding:24px">Đang dựng báo cáo '+ma+'…</p>');
       var x=window.__dgCur&&window.__dgCur.ma===ma?window.__dgCur:null;
       var run=function(){ttLoad(function(){try{window.atlBaoCao(x,w,ma);}catch(e){w.document.body.textContent='Không dựng được báo cáo: '+e.message;}});};
-      var go=function(){if(window.atlBaoCao)run();else{var sc=document.createElement('script');sc.src='bao-cao.js?v=114';sc.onload=run;sc.onerror=function(){w.document.body.textContent='Không tải được bao-cao.js';};document.head.appendChild(sc);}};
+      var go=function(){if(window.atlBaoCao)run();else{var sc=document.createElement('script');sc.src='bao-cao.js?v=122';sc.onload=run;sc.onerror=function(){w.document.body.textContent='Không tải được bao-cao.js';};document.head.appendChild(sc);}};
       if(x||(ma in cache))go();
       else fetch('data/cb/'+encodeURIComponent(ma)+'.json?v='+(new Date().toISOString().slice(0,10)),{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}).then(function(j){x=j&&j.ma===ma?j:null;go();});});})();
   function mtDs(dg){var a=[];if(dg.vci)a.push('Vietcap '+n0(dg.vci.gia));(dg.ctck||[]).forEach(function(c){a.push(c.cty+' '+n0(c.gia));});return 'mục tiêu 12 tháng: '+a.join(' · ');}
@@ -8134,9 +8134,9 @@ render();if(!sec.hidden)show();
       const xauT = xr && (xr.dong_tien === 'Hết thời' || xr.tk_gia === 'TK tăng · giá giảm');
       S.filter((q) => q.s !== 0).forEach((q) => { const p = el('span', 'atl-pill' + (q.s < 0 ? ' neg' : ''), (q.s > 0 ? '✓ ' : '✕ ') + q.txt); tk.appendChild(p); });
       // E/P của mã so với ngành và lịch sử (dữ liệu thẻ "Định giá so với lãi suất")
-      tk.dataset.ma = r.ma;
+      tk.dataset.ma = r.ma; const tkTok = String(Math.random()); tk.dataset.tok = tkTok;
       (window.__epJ = window.__epJ || fetch('data/ep_thi_truong.json', { cache: 'no-cache' }).then((x) => x.ok ? x.json() : null).catch(() => null)).then((E) => {
-        const q = E && E.ma_ep && E.ma_ep[r.ma]; if (!q || tk.dataset.ma !== r.ma) return;
+        const q = E && E.ma_ep && E.ma_ep[r.ma]; if (!q || tk.dataset.tok !== tkTok) return;
         const f1 = (v) => (Math.round(v * 10) / 10).toLocaleString('vi-VN'), ep = q[0], med = q[1], ng = q[2], ne = ng && E.ng_ep ? E.ng_ep[ng] : null;
         const nm = { 'Điện, nước & xăng dầu khí đốt': 'Điện, nước, xăng dầu', 'Hàng & Dịch vụ Công nghiệp': 'Hàng & DV công nghiệp', 'Xây dựng và Vật liệu': 'Xây dựng & VL', 'Thực phẩm và đồ uống': 'Thực phẩm & đồ uống', 'Tài nguyên Cơ bản': 'Tài nguyên cơ bản', 'Công nghệ Thông tin': 'Công nghệ thông tin', 'Bất động sản': 'Bất động sản' }[ng] || ng;
         let txt, cls = 'atl-pill', st = '';
@@ -8151,7 +8151,7 @@ render();if(!sec.hidden)show();
       });
       // Tài sản nhẹ: tài sản / doanh thu 4 quý <= 1,3 (chỉ thông tin, không phải tín hiệu mua)
       (window.__tsJ = window.__tsJ || fetch('data/tai_san_nhe.json', { cache: 'no-cache' }).then((x) => x.ok ? x.json() : null).catch(() => null)).then((T) => {
-        const q = T && T.ma && T.ma[r.ma]; if (!q || tk.dataset.ma !== r.ma || q[0] > (T.nguong || 1.3)) return;
+        const q = T && T.ma && T.ma[r.ma]; if (!q || tk.dataset.tok !== tkTok || q[0] > (T.nguong || 1.3)) return;
         const p = el('span', 'atl-pill', 'Tài sản nhẹ');
         p.title = 'Tài sản nhẹ: tài sản/doanh thu ' + q[0].toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' (tổng tài sản quý gần nhất / doanh thu 4 quý; nhẹ khi ≤ ' + (T.nguong || 1.3).toLocaleString('vi-VN') + '; BCTC ' + q[1].replace('Q', ' quý ') + '). Ít vốn đầu tư để tạo ra doanh thu. Chỉ để mô tả: thử trên giá 2020–nay, nhóm rẻ + tài sản nhẹ tốt hơn nhóm rẻ riêng nhưng mẫu chủ yếu 2022–2023, chưa đủ để coi là tín hiệu mua.';
         tk.appendChild(p);
@@ -8345,7 +8345,184 @@ render();if(!sec.hidden)show();
     nt.textContent = 'Cách đọc khi ba góc nhìn mâu thuẫn: mỗi góc nhìn một khung thời gian. Minervini (các đường MA50, MA150, MA200) trả lời có đang ở xu hướng tăng dài hạn không; Wyckoff trả lời cổ phiếu đang tích luỹ, tăng giá, phân phối hay giảm giá; Triền Luận trả lời vào ở đâu và sai ở đâu. Quy tắc: khung lớn quyết định hướng, khung nhỏ quyết định thời điểm; tín hiệu rủi ro (phân phối, mất MA50, điểm Bán) được xét trước tín hiệu mua. Kiểm định trên HOSE cho thấy không góc nhìn nào tự nó dự báo tốt 20 phiên sau, nên kết luận này để đọc cấu trúc giá; tỷ trọng vẫn do mùa thị trường quyết định. Tham khảo, không phải khuyến nghị đầu tư.';
     if (window.__hsIdx) nt.textContent = nt.textContent.replace(/cổ phiếu/g, 'chỉ số');
     box.append(nt);
+    if (window.atlKhDraw) window.atlKhDraw(box, r);
   };
+  /* ===== v122: Kế hoạch theo mùa (dùng chung cho thẻ Kết luận kỹ thuật và báo cáo PDF) =====
+     Kiểm định 2020–10/2026 (claude/kiem-dinh-test-lai-va-ket-luan-kt.md): mã dưới MA50 chỉ có mẫu "lấy lại MA50 rồi test lại MA50" lời hơn
+     cổ phiếu trung bình ở cả hai giai đoạn; test MA10/MA20 lỗ từ 7/2023; xu hướng tăng sẵn thì chỉnh về MA không có lợi thế (dùng bộ lọc RS>80 + dải dưới).
+     Nến xác nhận và lọc khối lượng thấp không cải thiện ổn định nên không bắt buộc. */
+  (function () {
+    var MUA = { 1: ['Nghỉ đông', 'lạnh, ít cổ phiếu tăng giá', '10–30%'], 2: ['Giáp hạt', 'giằng co, giai đoạn khó có lãi nhất', 'tối đa 30%'], 7: ['Đầu xuân', 'bắt đầu ấm lên từ đáy', 'tối đa 30%'],
+      3: ['Ra hoa', 'cổ phiếu tăng giá lan rộng dần', 'tối đa 50%'], 4: ['Đầu hạ', 'tăng mạnh và lan rộng', '80–100%, không vay ký quỹ'], 5: ['Đầu thu', 'tăng nóng', 'giữ nguyên, không mua thêm'], 6: ['Cuối thu', 'hưng phấn quá mức', 'hạ dần về khoảng 40%'] };
+    var SZ = { 1: [2, 5], 2: [3, 8], 7: [3, 8], 3: [4, 12], 4: [5, 15], 5: [0, 0], 6: [0, 0] };
+    var T = function (v) { return v === true || v === 'true'; };
+    var num = function (v) { return v == null || v === '' || !isFinite(+v) ? null : +v; };
+    var d0 = function (v) { return Math.round(v).toLocaleString('vi-VN'); };
+    var gia = function (v) { return d0(Math.round(v / 10) * 10) + 'đ'; };
+    var k1 = function (v) { return (Math.round(v / 100) / 10).toLocaleString('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1 }); };
+    var p1 = function (v) { return (Math.round(v * 10) / 10).toLocaleString('vi-VN'); };
+    var dmy = function (s) { return s ? s.slice(8, 10) + '/' + s.slice(5, 7) : ''; };
+    function actOf(K) {
+      if (!K) return null;
+      return /^Ba góc nhìn đồng thuận tăng|^Chớm vào xu hướng tăng/.test(K.ten) ? 'mua' : /^Đang hồi hoặc tạo nền/.test(K.ten) ? 'tham_do' : 'khong';
+    }
+    function lvOf(K) {
+      var t = K.ten; return /^Ba góc nhìn đồng thuận tăng/.test(t) ? 4 : /^Chớm vào/.test(t) ? 3 : /^Ba góc nhìn nghiêng về giảm/.test(t) ? 0 : /^Có tín hiệu bán|^Xu hướng dài hạn đang gãy/.test(t) ? 1 : 2;
+    }
+    function yoyOf(x, ten) {
+      var c = x && x.xu_huong && (x.xu_huong.chuoi || []).filter(function (q) { return q.ten === ten; })[0]; if (!c || !c.v) return null;
+      var v = c.v, n = v.length; return n >= 5 && v[n - 5] > 0 && v[n - 1] != null ? (v[n - 1] / v[n - 5] - 1) * 100 : null;
+    }
+    /* r: dòng ho_so (nghìn đồng) · rows: gia_ngay của mã (nghìn đồng) · x: data/cb/<MÃ>.json (đồng, có thể null) · nk: dòng nhiệt kế mới nhất · o: {rs, P} */
+    window.atlKeHoach = function (r, rows, x, nk, o) {
+      if (!r) return null; o = o || {};
+      var K = window.atlKtSum ? window.atlKtSum(r) : null, act = actOf(K);
+      var P = o.P || +r.gia * 1000, z = nk ? Math.round(+nk.vung) : null, mu = MUA[z] || null, sz = SZ[z] || null;
+      var ma20 = num(r.ma20), ma50 = num(r.ma50), ma200 = num(r.ma200), bl = num(r.bb_duoi), bu = num(r.bb_tren);
+      ma20 = ma20 && ma20 * 1000; ma50 = ma50 && ma50 * 1000; ma200 = ma200 && ma200 * 1000; bl = bl && bl * 1000; bu = bu && bu * 1000;
+      var zd = num(r.tl_zd), zg = num(r.tl_zg); zd = zd && zd * 1000; zg = zg && zg * 1000;
+      /* cơ bản */
+      var m = x && x.dinh_gia && x.dinh_gia.v2 || null, sk = (x && x.sk) || {}, flags = (x && x.chat_luong && x.chat_luong.co) || [];
+      var growthN = ['c1', 'c2', 'c3', 'c5', 'c6'].filter(function (k) { return T(sk[k]); }).length;
+      var val = !!(m && m.mos != null && m.mos >= 20), gro = growthN >= 3;
+      var yq = yoyOf(x, 'Lợi nhuận cổ đông công ty mẹ'), y4 = yoyOf(x, 'Lợi nhuận 4 quý cộng dồn');
+      var trap = val && yq != null && y4 != null && yq < 0 && y4 < 0;
+      var label = !x ? null : trap ? 'Giá trị · rủi ro Bẫy giá trị (Value trap)' : val && gro ? 'Giá trị + Tăng trưởng' : val ? 'Giá trị' : gro ? 'Tăng trưởng' : 'Theo xu hướng giá';
+      var red = flags.some(function (c) { return c.muc === 'do'; });
+      var lo = m && m.kich_ban ? Math.min.apply(null, m.kich_ban.map(function (a) { return a.gia; })) : null;
+      /* khuyến nghị */
+      var rec;
+      if (z === 5 || z === 6) rec = act === 'mua' ? (z === 6 ? 'CHỐT LỜI DẦN' : 'NẮM GIỮ') : 'THEO DÕI';
+      else if (act === 'mua') rec = x && (val || gro) && !trap && !(m && m.mos < 0) ? 'MUA CÓ ĐIỀU KIỆN' : 'GIAO DỊCH THEO XU HƯỚNG';
+      else if (act === 'tham_do' && x && (val || gro) && !trap) rec = 'THĂM DÒ';
+      else rec = 'THEO DÕI';
+      var redNote = '';
+      if (red && (rec === 'MUA CÓ ĐIỀU KIỆN' || rec === 'THĂM DÒ')) { rec = 'THEO DÕI'; redNote = ' Báo cáo tài chính có điểm bất thường cần kiểm chứng thêm.'; }
+      var why = trap ? 'Giá rẻ theo mô hình nhưng lợi nhuận đang giảm cả quý lẫn 4 quý: rủi ro Bẫy giá trị (Value trap), chờ lợi nhuận ngừng giảm.'
+        : rec === 'MUA CÓ ĐIỀU KIỆN' ? 'Doanh nghiệp đạt tiêu chí ' + label.toLowerCase() + ' và xu hướng giá đang ủng hộ.'
+        : rec === 'THĂM DÒ' ? 'Doanh nghiệp đạt tiêu chí ' + label.toLowerCase() + ', giá đang tạo nền nhưng xu hướng lớn chưa tăng: chỉ mua phần nhỏ.'
+        : rec === 'GIAO DỊCH THEO XU HƯỚNG' ? 'Xu hướng giá ủng hộ nhưng ' + (!x ? 'chưa có dữ liệu tài chính' : m && m.mos < 0 ? 'giá đã cao hơn giá hợp lý' : 'doanh nghiệp chưa đạt tiêu chí giá trị hay tăng trưởng') + ': chỉ giao dịch theo diễn biến giá, có điểm bán rõ ràng.'
+        : rec === 'NẮM GIỮ' ? 'Xu hướng còn tăng nhưng thị trường đang tăng nóng: giữ lệnh đang có, không mua thêm.'
+        : rec === 'CHỐT LỜI DẦN' ? 'Thị trường hưng phấn quá mức: chốt lời từng phần.'
+        : (val || gro) ? 'Doanh nghiệp đạt tiêu chí ' + label.toLowerCase() + ' nhưng xu hướng giá chưa ủng hộ: chờ giá xác nhận trước khi mua.'
+        : x ? 'Doanh nghiệp chưa đạt tiêu chí giá trị hay tăng trưởng và xu hướng giá chưa ủng hộ.' : 'Xu hướng giá chưa ủng hộ.';
+      why += redNote;
+      /* đáy gần nhất (60 phiên) */
+      var R = (rows || []).filter(function (q) { return +q.l > 0; }).slice(-60), D = null, Dn = '';
+      R.forEach(function (q) { if (D == null || +q.l < D) { D = +q.l; Dn = q.ngay; } }); if (D != null) D *= 1000;
+      if (D == null && num(r.tl_m1_cat)) { D = num(r.tl_m1_cat) * 1000; Dn = r.tl_m1_ngay || ''; }
+      if (D != null && P < D * 0.999) { D = P; Dn = ''; }   /* giá đã thủng đáy trong dữ liệu ngày: lấy giá hiện tại làm đáy */
+      var dLab = D != null ? (Dn ? 'đáy ngày ' + dmy(Dn) : 'đáy hiện tại') + ' (' + gia(D) + ')' : null;
+      /* vị trí giá */
+      var below50 = ma50 != null && P < ma50, above200 = ma200 != null && P > ma200, recl = false;
+      if (ma50 != null && R.length > 16) for (var i = R.length - 1; i >= Math.max(1, R.length - 15); i--) { var a = R[i], b = R[i - 1]; if (+a.ma50 && +b.ma50 && +a.c > +a.ma50 && +b.c <= +b.ma50) { recl = true; break; } }
+      var cs = below50 ? 'A' : above200 && recl ? 'B' : above200 ? 'C' : 'A2';
+      var F = ma50 != null ? Math.round(ma50 * 0.98 / 10) * 10 : null, s1 = sz ? sz[0] : null, s2 = sz ? sz[1] : null;
+      var szT = function (v) { return v == null ? '' : v + '%'; };
+      var steps = [], zones = [];
+      if (z === 5 || z === 6) {
+        steps.push({ k: 'giu', n: z === 6 ? 'Chốt lời' : 'Nắm giữ', c: z === 6 ? 'Bán dần từng phần, đưa tổng cổ phiếu về khoảng 40%' : 'Không mua mới trong mùa này; giữ lệnh đang có', s: '—', x: ma20 ? 'Bán nếu đóng cửa dưới MA20 (' + gia(ma20) + ')' : 'Bán nếu lỗ 7%' });
+      } else if (cs === 'A' || cs === 'A2') {
+        if (D != null) { var newLow = !Dn || (R.length && R.slice(-3).some(function (q) { return q.ngay === Dn; })); steps.push({ k: 'td', n: 'Thăm dò', c: newLow ? 'Giá đang lập đáy mới (' + gia(D) + '): chờ ngừng giảm rồi tạo đáy cao hơn mức này' : 'Giá tạo đáy cao hơn ' + dLab + ' và không thủng lại', s: szT(s1), x: 'Bán nếu đóng cửa dưới ' + gia(D) }); if (P > D) zones.push([D, Math.max(P, D * 1.02), 'td']); }
+        if (ma50 != null) { steps.push({ k: 'tang', n: 'Tăng tỷ trọng', c: (cs === 'A' ? 'Giá lấy lại MA50 (' + gia(ma50) + ') rồi chỉnh về sát MA50' : 'Giá đã trên MA50 (' + gia(ma50) + '): mua khi chỉnh về sát MA50') + ', không đóng cửa dưới ' + gia(F) + '. Mua khi chạm, không chờ phiên tăng xác nhận', s: s2 != null ? 'lên ' + s2 + '%' : '', x: 'Bán phần thêm nếu đóng cửa dưới ' + gia(F) }); zones.push([F, ma50 * 1.013, 'tang']); }
+      } else if (cs === 'B') {
+        steps.push({ k: 'td', n: 'Thăm dò', c: 'Giá vừa lấy lại MA50: mua khi chỉnh về MA20 (' + gia(ma20) + ') hoặc MA50 (' + gia(ma50) + '), không đóng cửa thủng mốc quá 2%', s: szT(s1), x: 'Bán nếu đóng cửa dưới ' + gia(F) });
+        steps.push({ k: 'tang', n: 'Tăng tỷ trọng', c: 'Khi lệnh đầu có lãi và giá giữ trên MA50', s: s2 != null ? 'lên ' + s2 + '%' : '', x: 'Bán phần thêm nếu đóng cửa dưới ' + gia(F) });
+        zones.push([Math.min(ma20, ma50) * 0.98, Math.max(ma20, ma50) * 1.01, 'td']);
+      } else {
+        var rs = o.rs != null ? +o.rs : null;
+        steps.push({ k: 'td', n: 'Thăm dò', c: 'Mua khi bộ lọc ATL báo MUA: sức mạnh giá trên 80 và giá đóng cửa dưới dải dưới' + (bl ? ' (' + gia(bl) + ')' : '') + (rs != null ? '; sức mạnh giá hiện ' + Math.round(rs) + (rs > 80 ? '' : ', chưa đạt') : '') + '. Chỉnh về MA20, MA50 đơn thuần không có lợi thế', s: szT(s1), x: 'Bán nếu lỗ 7% hoặc đóng cửa dưới MA50 (' + gia(ma50) + ')' });
+        steps.push({ k: 'tang', n: 'Tăng tỷ trọng', c: 'Khi lệnh đầu có lãi và giá giữ trên MA50', s: s2 != null ? 'lên ' + s2 + '%' : '', x: 'Bán phần thêm nếu đóng cửa dưới MA50' });
+        if (bl) zones.push([bl * 0.985, bl * 1.015, 'td']);
+      }
+      /* thoát + hỗ trợ kế tiếp */
+      var base = cs === 'C' || cs === 'B' ? ma50 : D, baseN = cs === 'C' || cs === 'B' ? 'MA50 (' + gia(ma50) + ')' : D != null ? gia(D) : null;
+      var sup = [[lo, 'giá bất tử'], [x && x.thap_1n, 'đáy 1 năm'], [bl, 'dải dưới'], [zd, 'cận dưới vùng cân bằng'], [ma200, 'MA200'], [D, 'đáy gần nhất']].filter(function (q) { return q[0] && base && q[0] < base * 0.995; }).sort(function (a, b) { return b[0] - a[0]; }).slice(0, 2);
+      var supT = sup.length ? gia(sup[0][0]) + ' (' + sup[0][1] + ')' + (sup[1] ? ', sau đó ' + gia(sup[1][0]) + ' (' + sup[1][1] + ')' : '') : '';
+      if (z !== 5 && z !== 6 && baseN) steps.push({ k: 'thoat', n: 'Thoát', c: (cs === 'C' || cs === 'B' ? 'Đóng cửa dưới ' + baseN + ' thì thoát hết' : 'Thủng ' + baseN + ' thì thoát hết') + (supT ? '; tham khảo hỗ trợ kế tiếp ' + supT : ''), s: 'về 0', x: 'Lỗ 7% so với giá mua là mức chặn cuối' });
+      /* chốt lời */
+      var res = [[bu, 'dải trên'], [ma50, 'MA50'], [ma200, 'MA200'], [zg, 'cận trên vùng cân bằng']].filter(function (q) { return q[0] && q[0] > P * 1.005; }).sort(function (a, b) { return a[0] - b[0]; }).slice(0, 2);
+      var hl = m && m.gia_tb;
+      steps.push({ k: 'loi', n: 'Chốt lời', c: (res.length ? 'Cản gần: ' + res.map(function (q) { return q[1] + ' ' + gia(q[0]); }).join(', ') : 'Không còn cản kỹ thuật gần') + (hl && hl > P ? '; giá hợp lý ' + gia(hl) + ' là mốc giảm dần vị thế' : ''), s: '—', x: 'Có lãi thì dời điểm bán theo MA20' });
+      /* mốc lợi nhuận quý tới: đi đúng lộ trình kịch bản cơ sở */
+      var mq = m && m.moc_quy_toi, gb = m && m.info && m.info.tang_truong_co_so != null ? +m.info.tang_truong_co_so : null, rv = null;
+      if (mq && mq.giu_ttm_ty) {
+        var tg = mq.dat_lo_trinh_ty != null ? mq.dat_lo_trinh_ty : gb != null ? mq.giu_ttm_ty * (1 + gb / 100) : null;
+        rv = { dat: tg, giu: mq.giu_ttm_ty, g: gb, quy: mq.quy_cu };
+        steps.push({ k: 'xem', n: 'Xem lại', c: 'Lợi nhuận quý tới: ' + (tg != null ? 'từ ' + d0(tg) + ' tỷ' + (gb != null ? ' (+' + p1(gb) + '% cùng kỳ)' : '') + ' là đúng kịch bản cơ sở; ' : '') + 'dưới ' + d0(mq.giu_ttm_ty) + ' tỷ (thấp hơn ' + mq.quy_cu + ') là lợi nhuận 4 quý bắt đầu giảm. Hoặc khi mùa thị trường đổi', s: '', x: '' });
+      } else steps.push({ k: 'xem', n: 'Xem lại', c: 'Khi doanh nghiệp công bố báo cáo quý tới, hoặc khi mùa thị trường đổi', s: '', x: '' });
+      /* điều kiện mua ngắn (dùng cho trang bìa) */
+      var trig = cs === 'A' && ma50 ? 'giá lấy lại MA50 (' + gia(ma50) + ') rồi chỉnh về sát MA50 mà giữ được' : cs === 'A2' && ma50 ? 'giá chỉnh về sát MA50 (' + gia(ma50) + ') mà giữ được' : cs === 'B' ? 'giá chỉnh về MA20 hoặc MA50 mà giữ được' : 'bộ lọc ATL báo MUA (sức mạnh giá trên 80, giá dưới dải dưới)';
+      var maxLoss = s1 && D && P > D && (cs === 'A' || cs === 'A2') ? s1 * (P - D) / P : s1 ? s1 * 0.07 : null;
+      /* các mốc cho thang giá */
+      var mk = [];
+      var add = function (v, t, c) { if (v && isFinite(v)) mk.push({ v: v, t: t, c: c }); };
+      if (D != null) add(D, dmy(Dn) ? 'Đáy ' + dmy(Dn) : 'Đáy gần nhất', 'bad');
+      add(lo, 'Giá bất tử', 'mut');
+      if (cs === 'B' || cs === 'C') add(ma20, 'MA20', 'mut');
+      if (cs === 'C') add(bl, 'Dải dưới', 'mut'); else if (bu && bu < (ma50 || 0)) add(bu, 'Dải trên', 'mut');
+      add(ma50, 'MA50', 'nav'); add(ma200, 'MA200', 'mut');
+      if (m && m.vung_an_toan) add(m.vung_an_toan, 'Vùng mua ≤', 'ok');
+      add(hl, 'Giá hợp lý', 'ok');
+      return { K: K, act: act, lv: K ? lvOf(K) : null, P: P, z: z, mua: mu, sz: sz, rec: rec, why: why, label: label, val: val, gro: gro, growthN: growthN, trap: trap, red: red,
+        cs: cs, D: D, Dn: Dn, dLab: dLab, ma20: ma20, ma50: ma50, ma200: ma200, F: F, steps: steps, zones: zones, marks: mk, band: zd && zg ? [zd, zg] : null, trig: trig, maxLoss: maxLoss, rv: rv, hl: hl, lo: lo, k1: k1 };
+    };
+    /* thang giá: SVG kéo hết chiều ngang; o.pdf = màu cố định cho báo cáo in */
+    window.atlLadderSvg = function (H, o) {
+      if (!H || !H.marks.length) return '';
+      o = o || {}; var W = o.W || 720, fs = o.fs || 9, pdf = !!o.pdf;
+      var C = pdf ? { bad: '#B3402F', mut: '#6B7585', nav: '#12305A', ok: '#2E7D5B', acc: '#1F6FB2', td: '#2E7D5B', tang: '#1F6FB2', grid: '#E3E7ED', band: '#C9A227' }
+        : { bad: 'var(--color-bad,#e5534b)', mut: 'var(--color-fg-muted,#9aa0a6)', nav: 'var(--color-fg,#e6e6e6)', ok: 'var(--color-ok,#3fb27f)', acc: '#4f9be8', td: 'var(--color-ok,#3fb27f)', tang: '#4f9be8', grid: 'var(--color-border-line,#3a3d42)', band: '#C9A227' };
+      var vs = H.marks.map(function (q) { return q.v; }).concat([H.P]), lo = Math.min.apply(null, vs) * 0.97, hiR = Math.max.apply(null, vs), cap = H.P * 2, hi = Math.min(hiR, cap) * 1.03;
+      var pl = 34, pr = 34, X = function (v) { return pl + (Math.min(v, cap) - lo) / (hi - lo) * (W - pl - pr); }, y0 = 40, rowh = 2 * fs + 6;
+      var rowsN = 1, last = {}, gap = fs * 7, items = H.marks.slice().sort(function (a, b) { return a.v - b.v; }).map(function (q) { var x = X(q.v), r = 0; while ((last[r] != null ? last[r] : -1e9) > x - gap) r++; last[r] = x; rowsN = Math.max(rowsN, r + 1); return { q: q, x: x, r: r }; });
+      var Ht = y0 + 16 + rowsN * rowh + 4, s = '<svg viewBox="0 0 ' + W + ' ' + Ht + '" width="100%" style="display:block" role="img" aria-label="Thang giá" font-family="Liberation Sans,Arial,sans-serif" font-size="' + fs + '">';
+      var lab = { td: '① Thăm dò', tang: '② Tăng tỷ trọng' };
+      H.zones.forEach(function (zn) { var a = X(zn[0]), b = X(zn[1]), c = C[zn[2]]; s += '<rect x="' + a.toFixed(1) + '" y="' + (y0 - 8) + '" width="' + Math.max(3, b - a).toFixed(1) + '" height="16" fill="' + c + '" opacity=".25"/><text x="' + ((a + b) / 2).toFixed(1) + '" y="' + (y0 - 27) + '" text-anchor="middle" fill="' + c + '" font-weight="700">' + lab[zn[2]] + '</text>'; });
+      if (H.band && H.band[0] < cap) s += '<rect x="' + X(H.band[0]).toFixed(1) + '" y="' + (y0 - 5) + '" width="' + Math.max(2, X(H.band[1]) - X(H.band[0])).toFixed(1) + '" height="10" fill="' + C.band + '" opacity=".4"/>';
+      s += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y0 + '" y2="' + y0 + '" stroke="' + C.grid + '" stroke-width="2"/>';
+      items.forEach(function (it) {
+        var c = C[it.q.c] || C.mut, x = it.x.toFixed(1), ty = y0 + 16 + it.r * rowh, off = it.q.v > cap;
+        s += '<line x1="' + x + '" x2="' + x + '" y1="' + (y0 - 6) + '" y2="' + (y0 + 6) + '" stroke="' + c + '" stroke-width="2"/>';
+        if (it.r) s += '<line x1="' + x + '" x2="' + x + '" y1="' + (y0 + 6) + '" y2="' + (ty - fs) + '" stroke="' + c + '" stroke-width=".6" opacity=".5"/>';
+        s += '<text x="' + x + '" y="' + ty + '" text-anchor="middle" fill="' + c + '" font-weight="700">' + it.q.t + (off ? ' →' : '') + '</text><text x="' + x + '" y="' + (ty + fs + 1) + '" text-anchor="middle" fill="' + C.mut + '">' + H.k1(it.q.v) + '</text>';
+      });
+      var px = X(H.P); s += '<path d="M' + (px - 5).toFixed(1) + ' ' + (y0 - 19) + ' L' + (px + 5).toFixed(1) + ' ' + (y0 - 19) + ' L' + px.toFixed(1) + ' ' + (y0 - 9) + ' Z" fill="' + C.acc + '"/><text x="' + (px - 8).toFixed(1) + '" y="' + (y0 - 11) + '" text-anchor="end" fill="' + C.acc + '" font-weight="700">Giá ' + H.k1(H.P) + '</text>';
+      return s + '</svg>';
+    };
+    /* khối "Kế hoạch theo mùa" trong thẻ Kết luận kỹ thuật */
+    var KH_CSS = '.kh{margin-top:14px;border-top:1px solid var(--color-border-line);padding-top:10px}.kh-h{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-fg-muted);margin:0 0 6px}'
+      + '.kh-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 16px;margin:0 0 6px}.kh-k>div{border-top:2px solid var(--color-accent,#3a6ea5);padding-top:4px}.kh-k small{display:block;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--color-fg-muted)}.kh-k b{display:block;font-size:17px}.kh-k em{display:block;font-style:normal;font-size:11.5px;color:var(--color-fg-muted)}'
+      + '.kh-s{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:6px}.kh-s>div{border:1px solid var(--color-border-line);border-radius:var(--cds-radius,8px);padding:8px 11px;font-size:13px;line-height:1.45}.kh-s b{display:block;margin-bottom:2px}'
+      + '.kh-p{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}.kh-p span{border:1px solid var(--color-warn,#d9a441);color:var(--color-warn,#d9a441);border-radius:999px;padding:3px 10px;font-size:12.5px}'
+      + '@media (max-width:640px){.kh-k{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}.kh-s{grid-template-columns:1fr}}';
+    var KHC = { td: 'var(--color-ok,#3fb27f)', tang: '#4f9be8', thoat: 'var(--color-bad,#e5534b)' };
+    window.atlKhDraw = function (box, r) {
+      if (!box || !r || window.__hsIdx || r.loai === 'chi_so') return;
+      if (!document.getElementById('kh-css')) { var st = document.createElement('style'); st.id = 'kh-css'; st.textContent = KH_CSS; document.head.appendChild(st); }
+      var old = box.querySelector('.kh'); if (old) old.remove();
+      var dd = function (id) { try { var d = window.dash && dash.data(id); return d && d.status === 'ok' ? d.data : []; } catch (e) { return []; } };
+      var rows = dd('gia_ngay').filter(function (q) { return q.ma === r.ma; }), nkA = dd('nhiet_ke'), nk = nkA.length ? nkA[nkA.length - 1] : null;
+      var xh = dd('xep_hang').filter(function (q) { return q.ma === r.ma; })[0] || null, x = window.__dgCur && window.__dgCur.ma === r.ma ? window.__dgCur : null;
+      var H = window.atlKeHoach(r, rows, x, nk, { rs: xh ? xh.rs60 : null }); if (!H) return;
+      var w = document.createElement('div'); w.className = 'kh'; w.dataset.ma = r.ma;
+      var h = '<p class="kh-h">Kế hoạch theo mùa</p>', pills = [];
+      if (H.trap) pills.push('⚠ Bẫy giá trị (Value trap): giá rẻ nhưng lợi nhuận giảm cả quý lẫn 4 quý');
+      var cf = x && x.xu_huong && (x.xu_huong.chuoi || []).filter(function (q) { return /^Dòng tiền kinh doanh so với lợi nhuận/.test(q.ten); })[0];
+      if (cf && cf.v && cf.v2) { var li = cf.v.length - 1; if (cf.v2[li] > 0 && cf.v[li] / cf.v2[li] > 2) pills.push('⚠ Dòng tiền ' + Math.round(cf.v[li] / cf.v2[li] * 100) + '% lợi nhuận: bất thường, thường do khách trả trước'); }
+      if (pills.length) h += '<div class="kh-p">' + pills.map(function (t) { return '<span>' + t + '</span>'; }).join('') + '</div>';
+      var recC = /MUA|THĂM DÒ|NẮM GIỮ/.test(H.rec) ? 'var(--color-ok,#3fb27f)' : H.rec === 'THEO DÕI' ? 'var(--color-bad,#e5534b)' : 'var(--color-fg)';
+      h += '<div class="kh-k"><div><small>Mùa</small><b>' + (H.mua ? H.mua[0] : '—') + '</b><em>' + (nk && nk.tb7 != null ? 'nhiệt kế ' + String(nk.tb7).replace('.', ',') : '') + '</em></div><div><small>Tổng cổ phiếu</small><b>' + (H.mua ? H.mua[2].split(',')[0] : '—') + '</b><em>tài sản</em></div>'
+        + '<div><small>Riêng mã này</small><b>' + (H.sz && H.sz[1] ? H.sz[0] + '% → ' + H.sz[1] + '%' : 'không mở mới') + '</b><em>' + (H.sz && H.sz[1] ? 'thăm dò → tối đa' : '') + '</em></div>'
+        + '<div><small>Bây giờ</small><b style="color:' + recC + '">' + H.rec.charAt(0) + H.rec.slice(1).toLowerCase() + '</b><em>' + (H.label || '') + '</em></div></div>';
+      h += window.atlLadderSvg(H, { W: 1100, fs: 11 });
+      var S = H.steps.filter(function (s) { return s.k === 'td' || s.k === 'tang' || s.k === 'thoat' || s.k === 'giu'; }).slice(0, 3), nb = { td: '①', tang: '②', thoat: '③', giu: '•' };
+      h += '<div class="kh-s">' + S.map(function (s) { return '<div><b style="color:' + (KHC[s.k] || 'var(--color-fg)') + '">' + nb[s.k] + ' ' + s.n + (s.s && s.s !== '—' && s.s !== 'về 0' ? ' ' + s.s.replace('lên ', '→ ') : '') + '</b>' + s.c + '.' + (s.x && s.k !== 'thoat' ? ' ' + s.x + '.' : '') + '</div>'; }).join('') + '</div>';
+      h += '<p class="atl-note" style="max-width:none;margin-top:8px">Kiểm định 2020–2026 trên 404 mã HOSE: mã dưới MA50 lấy lại MA50 rồi test lại MA50 lời hơn cổ phiếu trung bình khoảng 1,1% mỗi 20 phiên ở cả hai giai đoạn; test lại MA10, MA20 lỗ từ 7/2023. Tỷ trọng theo mùa của nhiệt kế ATL. Tham khảo, không phải khuyến nghị đầu tư.</p>';
+      w.innerHTML = h; box.appendChild(w);
+    };
+    window.atlKhRe = function () { var b = document.getElementById('hs-kt'), k = b && b.querySelector('.kh'); if (!k) return; var ma = k.dataset.ma; try { var d = dash.data('ho_so'), r = d && d.status === 'ok' ? d.data.filter(function (q) { return q.ma === ma; })[0] : null; if (r) window.atlKhDraw(b, r); } catch (e) {} };
+  })();
   window.atlDialPos = (r) => {
     const out = { tt: null, wy: null, tl: null };
     const tt = +r.tt_diem, g = (i) => isT(r['tt' + i]);
