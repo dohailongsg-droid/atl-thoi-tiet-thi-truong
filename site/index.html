@@ -2920,7 +2920,7 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
       w.document.write('<p style="font:16px Arial;padding:24px">Đang dựng báo cáo '+ma+'…</p>');
       var x=window.__dgCur&&window.__dgCur.ma===ma?window.__dgCur:null;
       var run=function(){ttLoad(function(){try{window.atlBaoCao(x,w,ma);}catch(e){w.document.body.textContent='Không dựng được báo cáo: '+e.message;}});};
-      var go=function(){if(window.atlBaoCao)run();else{var sc=document.createElement('script');sc.src='bao-cao.js?v=122';sc.onload=run;sc.onerror=function(){w.document.body.textContent='Không tải được bao-cao.js';};document.head.appendChild(sc);}};
+      var go=function(){if(window.atlBaoCao)run();else{var sc=document.createElement('script');sc.src='bao-cao.js?v=123';sc.onload=run;sc.onerror=function(){w.document.body.textContent='Không tải được bao-cao.js';};document.head.appendChild(sc);}};
       if(x||(ma in cache))go();
       else fetch('data/cb/'+encodeURIComponent(ma)+'.json?v='+(new Date().toISOString().slice(0,10)),{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}).then(function(j){x=j&&j.ma===ma?j:null;go();});});})();
   function mtDs(dg){var a=[];if(dg.vci)a.push('Vietcap '+n0(dg.vci.gia));(dg.ctck||[]).forEach(function(c){a.push(c.cty+' '+n0(c.gia));});return 'mục tiêu 12 tháng: '+a.join(' · ');}
@@ -8198,9 +8198,10 @@ render();if(!sec.hidden)show();
     // trend template
     const tt = $('hs-tt'); tt.replaceChildren();
     const labs = ['Giá > MA150 và > MA200', 'MA150 > MA200', 'MA200 dốc lên ≥ 1 tháng', 'MA50 > MA150 > MA200', 'Giá > MA50', 'Giá ≥ 30% trên đáy 52 tuần', 'Giá trong 25% dưới đỉnh 52 tuần', 'Mạnh hơn VN-Index 6 tháng'];
-    labs.forEach((lab, i) => { if (IX && r['tt' + (i + 1)] == null) return; const ok = isT(r['tt' + (i + 1)]); tt.append(el('span', ok ? 'y' : 'n', ok ? '✓' : '✕'), el('span', null, lab), mark(el('span', 'v', r['tt' + (i + 1) + '_gt']), 'ho_so', 'tt' + (i + 1) + '_gt', w)); });
-    const sum = $('hs-tt-sum'); sum.replaceChildren(); const n = mark(el('b', null, String(r.tt_diem)), 'ho_so', 'tt_diem', w);
-    const n8 = +r.tt_n || 8; sum.append(n, document.createTextNode('/' + n8 + ' tiêu chí · ' + (r.tt_diem === n8 ? 'đủ điều kiện xu hướng tăng (Stage 2)' : r.tt_diem >= n8 - 2 ? 'gần đủ' : 'chưa ở xu hướng tăng')));
+    const shortH = r.ma200 == null || r.ma200 === '';
+    labs.forEach((lab, i) => { if (IX && r['tt' + (i + 1)] == null) return; if (shortH && [0, 1, 2, 3, 5, 6].includes(i)) { tt.append(el('span', null, '–'), el('span', null, lab), el('span', 'v', 'chưa đủ lịch sử')); return; } const ok = isT(r['tt' + (i + 1)]); tt.append(el('span', ok ? 'y' : 'n', ok ? '✓' : '✕'), el('span', null, lab), mark(el('span', 'v', r['tt' + (i + 1) + '_gt']), 'ho_so', 'tt' + (i + 1) + '_gt', w)); });
+    const sum = $('hs-tt-sum'); sum.replaceChildren(); if (shortH) { sum.append(document.createTextNode('Chưa đủ 200 phiên để chấm các tiêu chí xu hướng dài hạn')); } else { const n = mark(el('b', null, String(r.tt_diem)), 'ho_so', 'tt_diem', w);
+    const n8 = +r.tt_n || 8; sum.append(n, document.createTextNode('/' + n8 + ' tiêu chí · ' + (r.tt_diem === n8 ? 'đủ điều kiện xu hướng tăng (Stage 2)' : r.tt_diem >= n8 - 2 ? 'gần đủ' : 'chưa ở xu hướng tăng'))); }
     const k8 = kd('trend_template'); $('hs-tt-kd').textContent = k8 ? 'Kiểm định trên HOSE: ' + k8.giai_doan + '. Từ 2020, đạt 8/8 không còn vượt thị trường; chỉ dùng để mô tả xu hướng.' : '';
 
     // wyckoff
@@ -8294,7 +8295,10 @@ render();if(!sec.hidden)show();
     const lens = [['Dài hạn · Minervini', L, dp.tt], ['Trung hạn · Wyckoff', M, dp.wy], ['Ngắn hạn · Triền Luận', S, dp.tl]].filter((q) => q[1] != null)
       .map((q) => ({ ten: q[0], st: q[1], nhan: DL[q[1]], txt: q[2][1], muc: up(q[1]) ? 'tot' : dn(q[1]) ? 'xau' : 'tb' }));
     let ten, muc, uu, vi, txt;
-    if (sell && (up(L) || wk(L))) { ten = 'Có tín hiệu bán cấu trúc trong xu hướng tăng'; muc = 'xau'; uu = 'Triền Luận';
+    if (dp.short) { ten = 'Chưa đủ lịch sử để kết luận dài hạn'; muc = 'tb'; uu = 'Triền Luận';
+      vi = 'mã mới niêm yết chưa có đủ 200 phiên nên không tính được MA150, MA200 và các tiêu chí xu hướng của Minervini';
+      txt = 'Mã này chưa có đủ 200 phiên giao dịch, vì vậy góc nhìn dài hạn chưa thể đánh giá, và đây không phải là tín hiệu xấu. Chỉ còn hai góc nhìn: ' + (M != null ? 'trung hạn (Wyckoff) ' + DL[M].toLowerCase() : 'trung hạn chưa đủ dữ liệu') + ', ngắn hạn (Triền Luận) ' + (S != null ? DL[S].toLowerCase() : 'chưa đủ dữ liệu') + '. Dùng tỷ trọng thăm dò nhỏ, đặt cắt lỗ theo cấu trúc ngắn hạn, và đánh giá lại khi đủ 200 phiên.'; }
+    else     if (sell && (up(L) || wk(L))) { ten = 'Có tín hiệu bán cấu trúc trong xu hướng tăng'; muc = 'xau'; uu = 'Triền Luận';
       vi = 'tín hiệu rủi ro luôn được xét trước tín hiệu mua, và Triền Luận là góc nhìn phản ứng sớm nhất';
       txt = 'Triền Luận vừa cho ' + sell + ' trong 10 phiên gần đây, trong khi khung dài hạn chưa xấu hẳn. Khi góc nhìn ngắn báo bán mà góc nhìn dài còn tăng, người đang giữ nên hạ tỷ trọng hoặc siết điểm thoát; không mở lệnh mới cho đến khi cấu trúc ngắn hạn dựng lại được trung tâm mới.'; }
     else if (nUp === have) { ten = 'Ba góc nhìn đồng thuận tăng'; muc = 'tot'; uu = 'Triền Luận';
@@ -8324,9 +8328,9 @@ render();if(!sec.hidden)show();
     sup.sort((a, b) => b[1] - a[1]); res.sort((a, b) => a[1] - b[1]);
     const moc = [];
     if (res.length) moc.push(['Mốc xác nhận tốt lên', 'đóng cửa trên ' + res[0][0] + ' ' + f2(res[0][1]) + (res[1] ? ', sau đó là ' + res[1][0] + ' ' + f2(res[1][1]) : '')]);
-    else moc.push(['Mốc xác nhận tốt lên', 'giá đã ở trên MA50, MA200 và trung tâm: cần giữ được các mốc này khi điều chỉnh']);
+    else moc.push(['Mốc xác nhận tốt lên', 'giá đã ở trên ' + (dp.short ? 'MA50' : 'MA50, MA200') + ' và trung tâm: cần giữ được các mốc này khi điều chỉnh']);
     if (sup.length) moc.push(['Mốc vô hiệu', 'đóng cửa dưới ' + sup[0][0] + ' ' + f2(sup[0][1]) + (sup[1] ? '; thủng tiếp ' + sup[1][0] + ' ' + f2(sup[1][1]) + ' thì cấu trúc xấu hẳn' : '')]);
-    else moc.push(['Mốc vô hiệu', 'giá đã dưới MA50, MA200 và trung tâm: không còn mốc đỡ kỹ thuật gần, chỉ còn đáy cũ']);
+    else moc.push(['Mốc vô hiệu', 'giá đã dưới ' + (dp.short ? 'MA50' : 'MA50, MA200') + ' và trung tâm: không còn mốc đỡ kỹ thuật gần, chỉ còn đáy cũ']);
     const dong = nUp + '/' + have + ' góc nhìn nghiêng tăng' + (nDn ? ', ' + nDn + ' nghiêng giảm' : '') + (nWk ? ', ' + nWk + ' tăng nhưng suy yếu' : '');
     return { ten, muc, uu, vi, txt, moc, lens, dong, buy, sell, diem: nUp - nDn - nWk * 0.5 - (sell ? 1 : 0) };
   };
@@ -8475,10 +8479,13 @@ render();if(!sec.hidden)show();
         : { bad: 'var(--color-bad,#e5534b)', mut: 'var(--color-fg-muted,#9aa0a6)', nav: 'var(--color-fg,#e6e6e6)', ok: 'var(--color-ok,#3fb27f)', acc: '#4f9be8', td: 'var(--color-ok,#3fb27f)', tang: '#4f9be8', grid: 'var(--color-border-line,#3a3d42)', band: '#C9A227' };
       var vs = H.marks.map(function (q) { return q.v; }).concat([H.P]), lo = Math.min.apply(null, vs) * 0.97, hiR = Math.max.apply(null, vs), cap = H.P * 2, hi = Math.min(hiR, cap) * 1.03;
       var pl = 34, pr = 34, X = function (v) { return pl + (Math.min(v, cap) - lo) / (hi - lo) * (W - pl - pr); }, y0 = 40, rowh = 2 * fs + 6;
+      var lab = { td: '① Thăm dò', tang: '② Tăng tỷ trọng' };
+      var zl = H.zones.map(function (zn) { var a = X(zn[0]), b = X(zn[1]), w = lab[zn[2]].length * fs * 0.62 + 8, cx = Math.max(w / 2, Math.min(W - w / 2, (a + b) / 2)); return { zn: zn, a: a, b: b, w: w, cx: cx, r: 0 }; }).sort(function (p, q) { return p.cx - q.cx; });
+      var zlast = {}, zrows = 1; zl.forEach(function (z) { var r = 0; while ((zlast[r] != null ? zlast[r] : -1e9) > z.cx - z.w / 2) r++; zlast[r] = z.cx + z.w / 2; z.r = r; zrows = Math.max(zrows, r + 1); });
+      zl.forEach(function (z) { z.rr = z.r; }); y0 = 40 + (zrows - 1) * (fs + 3);
       var rowsN = 1, last = {}, gap = fs * 7, items = H.marks.slice().sort(function (a, b) { return a.v - b.v; }).map(function (q) { var x = X(q.v), r = 0; while ((last[r] != null ? last[r] : -1e9) > x - gap) r++; last[r] = x; rowsN = Math.max(rowsN, r + 1); return { q: q, x: x, r: r }; });
       var Ht = y0 + 16 + rowsN * rowh + 4, s = '<svg viewBox="0 0 ' + W + ' ' + Ht + '" width="100%" style="display:block" role="img" aria-label="Thang giá" font-family="Liberation Sans,Arial,sans-serif" font-size="' + fs + '">';
-      var lab = { td: '① Thăm dò', tang: '② Tăng tỷ trọng' };
-      H.zones.forEach(function (zn) { var a = X(zn[0]), b = X(zn[1]), c = C[zn[2]]; s += '<rect x="' + a.toFixed(1) + '" y="' + (y0 - 8) + '" width="' + Math.max(3, b - a).toFixed(1) + '" height="16" fill="' + c + '" opacity=".25"/><text x="' + ((a + b) / 2).toFixed(1) + '" y="' + (y0 - 27) + '" text-anchor="middle" fill="' + c + '" font-weight="700">' + lab[zn[2]] + '</text>'; });
+      zl.forEach(function (z) { var c = C[z.zn[2]], ly = y0 - 27 - z.r * (fs + 3) + (zrows - 1 - 0) * 0; s += '<rect x="' + z.a.toFixed(1) + '" y="' + (y0 - 8) + '" width="' + Math.max(3, z.b - z.a).toFixed(1) + '" height="16" fill="' + c + '" opacity=".25"/><text x="' + z.cx.toFixed(1) + '" y="' + ly + '" text-anchor="middle" fill="' + c + '" font-weight="700">' + lab[z.zn[2]] + '</text>'; });
       if (H.band && H.band[0] < cap) s += '<rect x="' + X(H.band[0]).toFixed(1) + '" y="' + (y0 - 5) + '" width="' + Math.max(2, X(H.band[1]) - X(H.band[0])).toFixed(1) + '" height="10" fill="' + C.band + '" opacity=".4"/>';
       s += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y0 + '" y2="' + y0 + '" stroke="' + C.grid + '" stroke-width="2"/>';
       items.forEach(function (it) {
@@ -8526,7 +8533,8 @@ render();if(!sec.hidden)show();
   window.atlDialPos = (r) => {
     const out = { tt: null, wy: null, tl: null };
     const tt = +r.tt_diem, g = (i) => isT(r['tt' + i]);
-    if (r.tt_diem != null) {
+    out.short = r.ma200 == null || r.ma200 === '';
+    if (r.tt_diem != null && !out.short) {
       const k = [1, 2, 3, 4, 5].filter(g).length;
       out.tt = k === 5 ? [3, '5/5 tiêu chí xu hướng (' + tt + '/' + (+r.tt_n || 8) + ' tiêu chí): Stage 2 được xác nhận' + (tt < (+r.tt_n || 8) ? ', còn ' + ((+r.tt_n || 8) - tt) + ' tiêu chí về độ mạnh' : '') + '.']
         : !g(5) && g(1) && g(2) && g(3) && g(4) ? [4, 'Xu hướng dài hạn vẫn tăng nhưng giá đã dưới MA50: Stage 2 đang gãy.']

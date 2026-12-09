@@ -391,7 +391,7 @@
     var G0 = gN(NGC.ten) || {}, Lq = NGC.quy || [], K = Lq.map(function (r) { return r.k; }), LB = K.map(qlb), L = Lq[Lq.length - 1] || {}, P4 = Lq.length > 4 ? Lq[Lq.length - 5] : {};
     var sr = function (k) { return Lq.map(function (r) { return r[k] == null ? null : r[k]; }); }, day = G0.day || {}, ds = G0.ds_ma || [];
     if (NGC.ht && NGC.ht.pb != null) L = Object.assign({}, L, { pb_now: NGC.ht.pb, pe_now: NGC.ht.pe });
-    var head = '<h2><span class="no">01</span>Bối cảnh ngành ' + esc(NGC.ten) + '</h2><p class="note" style="margin:-2px 0 4px">' + (NGC.n || ds.length) + ' mã niêm yết HOSE, báo cáo tài chính đến ' + qlb(L.k || '') + ', số liệu cộng từ báo cáo gốc của cả nhóm. Ngành là bối cảnh để đọc doanh nghiệp, không phải tín hiệu mua.</p>';
+    var head = '<h2><span class="no">01</span>Bối cảnh ngành ' + esc(NGC.ten) + '</h2><p class="note" style="margin:-2px 0 4px">' + (NGC.n || ds.length) + ' mã niêm yết HOSE, báo cáo tài chính đến ' + qlb(L.k || '') + ', số liệu cộng từ báo cáo gốc của cả nhóm. Ngành là bối cảnh để đọc doanh nghiệp, không phải tín hiệu mua.</p>' + (NGC.ten === 'Bán lẻ' && window.__vcNganh && !/bán lẻ/i.test(window.__vcNganh) ? '<p class="note" style="margin:0 0 4px;color:#B3402F">Lưu ý: ' + esc(ma) + ' thuộc ngành ' + esc(window.__vcNganh.toLowerCase()) + '. Nhóm này của ATL gồm cả nhà bán lẻ và các mã tiêu dùng, nên hạng và mức so sánh biên gộp với cả nhóm chỉ mang tính tham khảo.</p>' : '');
     var out = head, I = [], tiles, charts = '', tbl = '';
     if (T === 'bank') {
       var S = BCN && BCN.ngan_hang && BCN.ngan_hang.nhom; if (!S || !S.k || !S.k.length) return '';
@@ -604,6 +604,11 @@
     if (!x && !hs) throw new Error('chưa có dữ liệu cho mã ' + ma);
     var P = x ? x.gia : hs.gia * 1000, c = { ma: ma, ngay: x ? x.ngay : (rows.length ? rows[rows.length - 1].ngay : (nk ? nk.ngay : '')), ten: x ? x.ten : hs.ten };
     if (rows.length && rows[rows.length - 1].ngay > c.ngay) c.ngay = rows[rows.length - 1].ngay;
+    /* nến cuối của biểu đồ phải khớp giá trên bìa (nến tính theo nghìn đồng): nếu bảng giá ngày chậm hơn hoặc lệch so với giá chốt của báo cáo thì cập nhật nến cuối theo giá báo cáo */
+    if (rows.length && P > 0) { var lr = rows[rows.length - 1], Pk = P / 1000;
+      if (Math.abs(Pk / lr.c - 1) < 0.1 && Math.abs(Pk / lr.c - 1) > 0.001) {
+        if (c.ngay > lr.ngay) rows.push({ ngay: c.ngay, o: lr.c, h: Math.max(lr.c, Pk), l: Math.min(lr.c, Pk), c: Pk, ma20: null, ma50: null, ma200: null, macd_cot: null, gt: null, gt20: null });
+        else if (c.ngay === lr.ngay) { lr.c = Pk; lr.h = Math.max(lr.h, Pk); lr.l = Math.min(lr.l, Pk); } } }
     var san = hs && hs.san ? hs.san : 'HOSE';
     var TK = tech(hs, xh, P), J = judge(x, hs, nk, TK, P), pages = [], pn = 0;
     if (TK && J.KH && J.KH.K) { var KK = J.KH.K; TK.lv = J.KH.lv; TK.lab = ['TIÊU CỰC', 'KÉM TÍCH CỰC', 'TRUNG TÍNH', 'KHẢ QUAN', 'TÍCH CỰC'][TK.lv]; TK.up = J.KH.act === 'mua'; TK.kt = KK; TK.sum = plainKT(KK.ten) + '. ' + plainKT(KK.txt).split('. ')[0] + '.'; }
@@ -711,11 +716,12 @@
     /* ======== trang kỹ thuật (đặt sau phần cơ bản khi có dữ liệu tài chính) ======== */
     function techPage() {
       if (!TK) return;
-      var ret = xh ? '<div class="kp"><div><small>Sức mạnh giá</small><b>' + (TK.rs != null ? n0(TK.rs) + '/99' : '—') + '</b><em>so với các cổ phiếu HOSE, 60 phiên</em></div><div><small>1 tháng</small><b style="color:' + (xh.p1t >= 0 ? GOOD : BAD) + '">' + sg(xh.p1t) + '</b><em>thay đổi giá</em></div><div><small>3 tháng</small><b style="color:' + (xh.p3t >= 0 ? GOOD : BAD) + '">' + sg(xh.p3t) + '</b><em>thay đổi giá</em></div><div><small>1 năm</small><b style="color:' + (xh.p1n >= 0 ? GOOD : BAD) + '">' + sg(xh.p1n) + '</b><em>thay đổi giá</em></div></div>' : '';
+      var shortH = hs.ma200 == null || hs.ma200 === '';
+      var ret = xh ? '<div class="kp"><div><small>Sức mạnh giá</small><b>' + (TK.rs != null ? n0(TK.rs) + '/99' : '—') + '</b><em>so với các cổ phiếu HOSE, 60 phiên</em></div><div><small>1 tháng</small><b style="color:' + (xh.p1t >= 0 ? GOOD : BAD) + '">' + sg(xh.p1t) + '</b><em>thay đổi giá</em></div><div><small>3 tháng</small><b style="color:' + (xh.p3t >= 0 ? GOOD : BAD) + '">' + sg(xh.p3t) + '</b><em>thay đổi giá</em></div><div><small>1 năm</small>' + (shortH || xh.p1n == null ? '<b style="color:' + MUT + '">chưa đủ</b><em>mã chưa đủ 1 năm giao dịch</em>' : '<b style="color:' + (xh.p1n >= 0 ? GOOD : BAD) + '">' + sg(xh.p1n) + '</b><em>thay đổi giá</em>') + '</div></div>' : '';
       used['Sức mạnh giá'] = 1; used['Vùng cân bằng giá'] = 1; used['Đường trung bình 50 phiên'] = 1; used['Đà giá'] = 1; if (hs.bb_duoi) used['Dải dao động 20 phiên'] = 1;
       var KT = window.atlKtSum ? window.atlKtSum(hs) : null;
       var vt = TK.V.map(function (v) { return '<tr><td style="width:27%"><b>' + v.ten + '</b><br><span style="color:' + MUT + ';font-size:8.8px">' + v.sub + '</span></td><td style="width:17%"><span class="vd" style="background:' + ZC[v.z] + '">' + ZL[v.z] + '</span></td><td>' + esc(v.txt) + '</td></tr>'; }).join('');
-      var ttT = hs.tt_diem != null ? '<table class="ql">' + TTL.map(function (l, i) { var ok = isT(hs['tt' + (i + 1)]); return '<tr><td style="width:14px" class="' + (ok ? 'ok' : 'no_') + '">' + (ok ? '✓' : '✗') + '</td><td>' + l + '</td></tr>'; }).join('') + '</table>' : '';
+      var ttT = hs.tt_diem != null ? '<table class="ql">' + TTL.map(function (l, i) { if (shortH && [0, 1, 2, 3, 5, 6].indexOf(i) >= 0) return '<tr><td style="width:14px" class="no_" style="color:' + MUT + '">–</td><td style="color:' + MUT + '">' + l + ' (chưa đủ 200 phiên)</td></tr>'; var ok = isT(hs['tt' + (i + 1)]); return '<tr><td style="width:14px" class="' + (ok ? 'ok' : 'no_') + '">' + (ok ? '✓' : '✗') + '</td><td>' + l + '</td></tr>'; }).join('') + '</table>' : '';
       var lvT = '<table class="tc"><tr><th>Mức giá</th><th>Giá (đ)</th><th>So với giá hiện tại</th></tr>' +
         TK.res.slice().reverse().map(function (q) { return '<tr><td>Cản trên: ' + q[0].toLowerCase() + '</td><td>' + n0(q[1]) + '</td><td class="ok">' + sg((q[1] / P - 1) * 100) + '</td></tr>'; }).join('') +
         '<tr class="hl"><td>Giá hiện tại</td><td>' + n0(P) + '</td><td></td></tr>' +
@@ -891,7 +897,7 @@
       }
       if (roic) used['ROIC'] = 1;
       var s107 = '', c107 = '';
-      if (T107 && NGC) { try { s107 = sectorPage(T107, ma, x, NGC, dcd, nNganh); c107 = s107 ? companyPage(T107, ma, x, NGC, { m: m, P: P, yoy4: yoy4, qOk: qOk, qN: qN, qlHtml: qlHtml, flags: flags, tbl4: fin ? '' : tbl4Html(m, fin) }) : ''; } catch (e) { s107 = c107 = ''; try { console.error('bao-cao v107', e); } catch (e2) {} } }
+      if (T107 && NGC) { try { window.__vcNganh = (m && m.nganh) || ''; s107 = sectorPage(T107, ma, x, NGC, dcd, nNganh); c107 = s107 ? companyPage(T107, ma, x, NGC, { m: m, P: P, yoy4: yoy4, qOk: qOk, qN: qN, qlHtml: qlHtml, flags: flags, tbl4: fin ? '' : tbl4Html(m, fin) }) : ''; } catch (e) { s107 = c107 = ''; try { console.error('bao-cao v107', e); } catch (e2) {} } }
       if (s107 && c107) { pg(s107); pg(c107); if (T107 === 'bank') used['NIM'] = used['CASA'] = used['CIR'] = used['Nợ xấu'] = 1; } else {
       var ngHtml = ngPage(); if (ngHtml) pg(ngHtml);
       pg('<h2><span class="no">02</span>Kết quả kinh doanh</h2>' + ngT +
