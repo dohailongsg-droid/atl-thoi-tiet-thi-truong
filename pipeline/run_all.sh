@@ -83,6 +83,8 @@ python3 ap_luc_tien_te.py || echo "ap_luc_tien_te.py lỗi, bỏ qua"
 python3 su_kien.py || echo "su_kien.py lỗi, bỏ qua"
 # lá chắn giữ lại: ẩn tín hiệu MUA trong cửa sổ nghỉ khỏi "Đang giữ" ở trang (chạy SAU mô phỏng để mô phỏng vẫn tính luật gốc; lỗi không làm dừng pipeline)
 python3 dash_la_chan.py || echo "dash_la_chan.py lỗi, bỏ qua"
+# tab Quỹ mở: đọc Google Sheet công khai, tính phần dài hạn, ghi site/data/quy_mo.json (lỗi thì giữ file lượt trước, không làm dừng pipeline)
+python3 quy_mo.py || echo "quy_mo.py lỗi, bỏ qua"
 # sang thư mục trang (co_ban.json cập nhật riêng theo quý nên không bị ghi đè)
 cp dash_out/*.json ../site/data/
 # bộ lọc chỉ báo cho tab Bộ lọc (chạy đúng mã chỉ báo của trang; lỗi không làm dừng pipeline)

@@ -2,7 +2,7 @@
 Ghi site/toan_bo/<tab>.txt (mỗi tab một file, đủ mọi mục con) và site/toan_bo/index.txt. Lỗi thì bỏ qua, không làm đỏ cả lượt."""
 import os, sys, time, json, threading, http.server, socketserver, functools, datetime
 HERE=os.path.dirname(os.path.abspath(__file__)); SITE=os.path.join(HERE,"..","site"); OUT=os.path.join(SITE,"toan_bo")
-TABS=[("trong-phien","Bảng giá"),("hom-nay","Hôm nay mua gì"),("dong-tien","Thị trường"),("nganh","Ngành và dòng tiền"),("ho-so","Hồ sơ mã"),("danh-muc","Danh mục")]
+TABS=[("trong-phien","Bảng giá"),("hom-nay","Hôm nay mua gì"),("dong-tien","Thị trường"),("nganh","Ngành và dòng tiền"),("ho-so","Hồ sơ mã"),("danh-muc","Danh mục"),("quy-mo","Quỹ mở")]
 JS="""(id)=>{window.atlShow(id);var s=document.getElementById(id);
  s.querySelectorAll('.atl-dv').forEach(d=>d.hidden=false); s.hidden=false;
  return window.atlRedraw&&window.atlRedraw(),new Promise(r=>setTimeout(()=>{
