@@ -263,6 +263,7 @@ window.atlLoadTH=function(cb){if(window.ATLTH)return cb();var q=window.__thq||(w
     <button class="atl-tab" role="tab" id="tab-trong-phien" data-sec="trong-phien" aria-selected="true">Bảng giá</button>
     <button class="atl-tab" role="tab" id="tab-dong-tien" data-sec="dong-tien" aria-selected="false">Thị trường</button>
     <button class="atl-tab" role="tab" id="tab-nganh" data-sec="nganh" aria-selected="false">Ngành &amp; dòng tiền</button>
+    <button class="atl-tab" role="tab" id="tab-quy-mo" data-sec="quy-mo" aria-selected="false">Quỹ mở</button>
     <button class="atl-tab" role="tab" id="tab-hom-nay" data-sec="hom-nay" aria-selected="false">Hôm nay mua gì</button>
     <button class="atl-tab" role="tab" id="tab-ho-so" data-sec="ho-so" aria-selected="false">Hồ sơ mã</button>
     <button class="atl-tab" role="tab" id="tab-so-sanh" data-sec="so-sanh" aria-selected="false">So sánh</button>
@@ -1475,6 +1476,10 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
 })();
 </script>
 
+<section class="atl-sec" id="quy-mo" role="tabpanel" aria-labelledby="tab-quy-mo" hidden>
+    <div id="qm-root"><p class="atl-note">Đang tải…</p></div>
+    <script>setTimeout(function(){if(!window.__qmLoading){window.__qmLoading=1;var sc=document.createElement('script');sc.src='quy-mo.js?v=1';document.head.appendChild(sc);}},3000);</script>
+  </section>
 <section class="atl-sec" id="so-sanh" role="tabpanel" aria-labelledby="tab-so-sanh" hidden>
     <div class="atl-grid"><div class="atl-card atl-wide">
       <h2 class="atl-h">So sánh mã</h2>
@@ -2950,8 +2955,8 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
       var blk=/^(DIV|P|LI|H1|H2|H3|TR|SECTION|UL|TABLE)$/.test(tg);for(var i=0;i<n.childNodes.length;i++)w(n.childNodes[i],false);if(blk)out.push('\n');})(root,true);
     var s=out.join(' ').replace(/ ?\n ?/g,'\n').replace(/\n+/g,'\n');
     return s.length>lim?s.slice(0,lim)+'\n[đã cắt bớt phần cuối]':s;}
-  var TABS=[['ss','so-sanh','SO SÁNH MÃ (bảng chỉ số và tổng hợp xu hướng 12 quý của các mã đang so; đây là nguồn chính khi hỏi so sánh)'],['tp','trong-phien','BẢNG GIÁ TRONG PHIÊN (VN-Index, độ rộng, trần/sàn, khối ngoại, top tăng giảm, ngành trong phiên, bản đồ nhiệt HOSE; có thể là số giữa phiên, chưa chốt)'],['ho','ho-so','HỒ SƠ MÃ'],['hn','hom-nay','HÔM NAY MUA GÌ (nhiệt kế, tín hiệu bộ lọc, chế độ Trứng rồng)'],['dt','dong-tien','THỊ TRƯỜNG (VN-Index theo mùa, cấu trúc thị trường, thị trường thế giới, theo tháng)'],['ng','nganh','NGÀNH VÀ DÒNG TIỀN (ngành vs VN-Index, vòng quay RRG, thanh khoản, long đầu và xếp hạng trong nhóm: long đầu, nhãn giá, tam tài)'],['dm','danh-muc','DANH MỤC MÔ PHỎNG ATL (mã đang giữ, lệnh gần đây)']];
-  var LIM_G={ss:14000,tp:5000,ho:16000,hn:6000,dt:5500,ng:12000,dm:4000},LIM_Q={ss:2500,tp:700,ho:3400,hn:1400,dt:600,ng:1500,dm:500};
+  var TABS=[['ss','so-sanh','SO SÁNH MÃ (bảng chỉ số và tổng hợp xu hướng 12 quý của các mã đang so; đây là nguồn chính khi hỏi so sánh)'],['tp','trong-phien','BẢNG GIÁ TRONG PHIÊN (VN-Index, độ rộng, trần/sàn, khối ngoại, top tăng giảm, ngành trong phiên, bản đồ nhiệt HOSE; có thể là số giữa phiên, chưa chốt)'],['ho','ho-so','HỒ SƠ MÃ'],['hn','hom-nay','HÔM NAY MUA GÌ (nhiệt kế, tín hiệu bộ lọc, chế độ Trứng rồng)'],['dt','dong-tien','THỊ TRƯỜNG (VN-Index theo mùa, cấu trúc thị trường, thị trường thế giới, theo tháng)'],['ng','nganh','NGÀNH VÀ DÒNG TIỀN (ngành vs VN-Index, vòng quay RRG, thanh khoản, long đầu và xếp hạng trong nhóm: long đầu, nhãn giá, tam tài)'],['dm','danh-muc','DANH MỤC MÔ PHỎNG ATL (mã đang giữ, lệnh gần đây)'],['qm','quy-mo','QUỸ MỞ (tỷ trọng cổ phiếu và tiền của các quỹ cổ phiếu, mã được các quỹ nắm giữ, mua bán theo tháng, thẻ từng quỹ và xu hướng nhiều tháng; chỉ có top 10 cổ phiếu mỗi quỹ)']];
+  var LIM_G={ss:14000,tp:5000,ho:16000,hn:6000,dt:5500,ng:12000,dm:4000,qm:9000},LIM_Q={ss:2500,tp:700,ho:3400,hn:1400,dt:600,ng:1500,dm:500,qm:1800};
   function collect(keys){// keys: danh sách tab cần đọc (mặc định tất cả). Tab đang xem đọc thẳng; tab khác mở lần lượt (đồng bộ, không kịp vẽ ra màn hình) để được dựng nội dung rồi mới đọc
     var cur0=window.atlTab||'hom-nay',o={},y=window.pageYOffset||0,bd=document.body,h=document.documentElement.scrollHeight;
     var need=TABS.filter(function(t){return !keys||keys.indexOf(t[0])>=0;});
@@ -2961,7 +2966,7 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
     finally{window.atlShow(cur0);lockSet=false;bd.style.minHeight='';window.scrollTo(0,y);}
     return o;}
   var scopeNote='',anchorTx='';
-  var TABKW={tp:/tab\s+(bảng giá|trong phiên)/i,ho:/tab\s+hồ sơ/i,hn:/tab\s+hôm nay/i,dt:/tab\s+thị trường/i,ng:/tab\s+ngành/i,dm:/tab\s+danh mục/i};
+  var TABKW={tp:/tab\s+(bảng giá|trong phiên)/i,ho:/tab\s+hồ sơ/i,hn:/tab\s+hôm nay/i,dt:/tab\s+thị trường/i,ng:/tab\s+ngành/i,dm:/tab\s+danh mục/i,qm:/tab\s+quỹ/i};
   function scopeFor(t){// trả về null = đọc tất cả tab, hoặc danh sách tab cần đọc (mặc định chỉ tab đang xem)
     if(LS.get('atl-ai-scope')==='all'||/(tất cả|toàn bộ|mọi|cả|các)\s+(6\s+|sáu\s+)?tab|đọc (hết|toàn bộ|tất cả)|toàn cảnh/i.test(t))return null;
     var id=window.atlTab,x=TABS.filter(function(q){return q[1]===id;})[0],k=[x?x[0]:'hn'];
@@ -6802,6 +6807,7 @@ render();if(!sec.hidden)show();
     tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.sec === id)));
     document.querySelectorAll('.atl-sec').forEach((s) => (s.hidden = s.id !== id));
     window.atlTab = id;
+    if (id === 'quy-mo' && !window.__qmLoading) { window.__qmLoading = 1; const sq = document.createElement('script'); sq.src = 'quy-mo.js?v=1'; document.head.appendChild(sq); }
     if (id === 'so-sanh' && !window.atlSoSanh && !window.__ssLoading) { window.__ssLoading = 1; const sc = document.createElement('script'); sc.src = 'so-sanh.js?v=71'; document.head.appendChild(sc); }
     if (window.atlRedraw) window.atlRedraw();
   };
