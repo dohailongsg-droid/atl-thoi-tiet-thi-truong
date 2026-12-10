@@ -60,8 +60,9 @@
 
   /* ---------- CSS ---------- */
   var css = '' +
-    '#quy-mo{--qm-cp:#8FB3F0;--qm-cash:#F6B26B;--qm-oth:#7A8CAD;--qm-big:#d8e3f8;--qm-mid:#5b8fd8;--qm-small:#4a5d80;--qm-top:#2fbf71;--qm-vn:#d8c35a;--qm-soft:rgba(255,255,255,.07)}' +
-    '@media(prefers-color-scheme:light){#quy-mo{--qm-cp:#1F3359;--qm-cash:#E08A3C;--qm-oth:#AAB3C2;--qm-big:#1F3359;--qm-mid:#4F79C2;--qm-small:#9DB3DA;--qm-top:#1E9E5A;--qm-vn:#9a7b00;--qm-soft:rgba(0,0,0,.06)}}' +
+    '#quy-mo{--qm-cp:#5B8DEF;--qm-cash:#F5A04A;--qm-oth:#7A8CAD;--qm-big:#A9C6FF;--qm-mid:#4F86F0;--qm-small:#5A6C94;--qm-top:#2fbf71;--qm-vn:#d8c35a;--qm-soft:rgba(255,255,255,.07)}' +
+    '@media(prefers-color-scheme:light){:root:not([data-theme="dark"]) #quy-mo{--qm-cp:#1F3359;--qm-cash:#E08A3C;--qm-oth:#AAB3C2;--qm-big:#1F3359;--qm-mid:#4F79C2;--qm-small:#9DB3DA;--qm-top:#1E9E5A;--qm-vn:#9a7b00;--qm-soft:rgba(0,0,0,.06)}}' +
+    ':root[data-theme="light"] #quy-mo{--qm-cp:#1F3359;--qm-cash:#E08A3C;--qm-oth:#AAB3C2;--qm-big:#1F3359;--qm-mid:#4F79C2;--qm-small:#9DB3DA;--qm-top:#1E9E5A;--qm-vn:#9a7b00;--qm-soft:rgba(0,0,0,.06)}' +
     '#qm-root{display:flex;flex-direction:column;gap:var(--cds-gap-lg);scroll-margin-top:calc(var(--atl-tabs-h,0px) + 8px)}' +
     '.qm-part{display:contents}.qm-part[hidden]{display:none!important}' +
     '.qm-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px}' +
@@ -71,6 +72,8 @@
     '.qm-row{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);align-items:stretch}' +
     '.qm-row>.atl-card{flex:1 1 20rem;min-width:0}.qm-row>.qm-wide{flex:2 1 30rem}' +
     '.qm-hero{flex:3 1 28rem!important;gap:12px}' +
+    '.qm-hero{background:linear-gradient(135deg,#1F3A72,#14264A)!important;border-color:#2F4F90!important;color:#fff;--color-fg:#fff;--color-fg-muted:rgba(255,255,255,.72);--qm-cp:#8FB3F0;--qm-cash:#F6B26B;--qm-oth:#6F83AB;--qm-soft:rgba(255,255,255,.16)}' +
+    '.qm-tile{border-top:3px solid var(--qm-cp)}' +
     '.qm-tiles{flex:2 1 18rem;min-width:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5rem,1fr));gap:var(--cds-gap-md)}' +
     '.qm-big{font-size:2.6rem;line-height:1.05;font-weight:600;font-variant-numeric:tabular-nums}.qm-big small{font-size:.9rem;font-weight:400;color:var(--color-fg-muted);margin-left:6px}' +
     '.qm-nums{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 28px}' +
