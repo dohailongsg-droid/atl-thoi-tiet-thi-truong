@@ -69,6 +69,11 @@ if __name__ == "__main__":
     except Exception as e:
         print("chi_so_them lỗi, bỏ qua:", e, file=sys.stderr)
     try:
+        import chi_so_the_gioi
+        chi_so_the_gioi.main()
+    except Exception as e:
+        print("chi_so_the_gioi lỗi, bỏ qua:", e, file=sys.stderr)
+    try:
         import macro_tg
         macro_tg.main()
     except Exception as e:

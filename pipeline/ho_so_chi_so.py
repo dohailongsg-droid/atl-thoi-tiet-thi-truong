@@ -15,7 +15,7 @@ import numpy as np, pandas as pd
 import wyckoff, bt_engine as bt
 
 CH = os.path.join(HERE, "..", "site", "data", "chart")
-NHOM_OK = {"Thị trường", "Phái sinh", "HNX", "Ngành HOSE", "Nhóm ngành ATL"}
+NHOM_OK = {"Thị trường", "Phái sinh", "HNX", "Ngành HOSE", "Nhóm ngành ATL", "Thế giới", "ETF"}
 N = 620
 
 
@@ -99,6 +99,14 @@ for sym, (d, C, H, L, O, V, ten, nhom) in SER.items():
     except Exception as e:
         print("ho_so_chi_so: bỏ", sym, str(e)[:150], file=sys.stderr)
 
+def _sach(x):   # NaN/inf (vd. khối lượng bằng 0 ở chỉ số thế giới) -> None để JSON hợp lệ
+    if isinstance(x, dict): return {k: _sach(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)): return [_sach(v) for v in x]
+    if isinstance(x, (np.floating, float)): return None if not np.isfinite(x) else float(x)
+    if isinstance(x, np.integer): return int(x)
+    if isinstance(x, np.bool_): return bool(x)
+    return x
+rows, pr = _sach(rows), _sach(pr)
 json.dump(rows, open("dash_out/ho_so_chi_so.json", "w"), ensure_ascii=False, allow_nan=False)
 try:
     G = json.load(open("dash_out/gia_ngay.json", encoding="utf-8"))

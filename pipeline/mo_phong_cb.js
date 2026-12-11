@@ -62,7 +62,7 @@ function main() {
   const PX = {}, TI = {}, EV = {}, SELL = {}, DG = {}; Object.keys(KIND).forEach(function (kd) { EV[kd] = []; SELL[kd] = {}; }); let fail = 0;
   const LS = RUN.indexOf('dgr') >= 0 ? (rd(path.join(SITE, 'data', 'cb', '_dinh_gia_ls.json')) || {}) : {};
   ds.forEach(function (x) {
-    const sym = x[0]; if (sym === 'VNINDEX' || / · (HNX|UPCoM)$/.test(x[2] || '')) return;
+    const sym = x[0]; if (sym === 'VNINDEX' || / · (HNX|UPCoM)$/.test(x[2] || '') || /^(Thế giới|ETF)$/.test(x[2] || '')) return;
     try {
       const j = rd(path.join(CH, sym + '.json')); if (!j || j.t.length < 120) return;
       let n = j.t.length; while (n > 0 && !okDay(j.t[n - 1])) n--;

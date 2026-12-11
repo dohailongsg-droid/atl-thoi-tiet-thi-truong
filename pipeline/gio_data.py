@@ -54,7 +54,7 @@ def one(sym):
 
 def main():
     try:
-        syms = [x[0] for x in json.load(open(DS, encoding="utf-8"))]
+        syms = [x[0] for x in json.load(open(DS, encoding="utf-8")) if not (len(x) > 2 and x[2] == "Thế giới")]
     except Exception as e:
         print("gio_data: chưa có _ds.json:", e, file=sys.stderr)
         return
