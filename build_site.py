@@ -12,24 +12,26 @@ head = """<!doctype html>
 <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="ATL">
-<meta name="theme-color" content="#14161a">
+<meta name="theme-color" content="#0F141A">
 <meta name="description" content="Nhiệt kế cảm xúc, dòng tiền và hồ sơ mã của thị trường chứng khoán Việt Nam. Chỉ để tham khảo, không phải khuyến nghị đầu tư.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;
-  --color-bg:#14161a;--color-panel:#1c1c1c;--color-fg:#eeeeee;--color-fg-muted:#999999;--color-border-line:#333333;--color-ok:#4cc38a;--color-bad:#f0716b;--color-warn:#e0b04a;
+  --color-bg:#0F141A;--color-panel:#161D26;--color-fg:#E6ECF2;--color-fg-muted:#9AA8B8;--color-border-line:#273342;--color-ok:#34C77B;--color-bad:#F2667A;--color-warn:#F3B04A;
   --cds-radius:8px;--cds-pad-xs:4px;--cds-pad-sm:8px;--cds-pad-md:12px;--cds-pad-lg:16px;--cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:12px;--cds-gap-lg:16px;
   --cds-font-size-caption:12px;--cds-font-size-body:14px;--cds-font-size-heading:15px;--cds-font-size-title:26px;--cds-font-weight-medium:600;
-  --cds-surface-popover:#222222;--cds-border:#444444;--cds-chart-grid:#2c2c2c;--cds-chart-axis:#555555;--cds-chart-muted:#777777;--cds-chart-reference:#d8c35a;
-  --cds-text-secondary:#aaaaaa;--cds-shadow-popover:0 4px 16px rgba(0,0,0,.45);--cds-dur-slow:300ms;
-  --font-anthropic-sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--font-anthropic-serif:"Noto Serif",Georgia,"Times New Roman",serif}
+  --cds-surface-popover:#1C2531;--cds-border:#33435A;--cds-chart-grid:#1F2834;--cds-chart-axis:#4A5A6E;--cds-chart-muted:#6F7F94;--cds-chart-reference:#d8c35a;
+  --cds-text-secondary:#B5C1CE;--cds-shadow-popover:0 4px 16px rgba(0,0,0,.45);--cds-dur-slow:300ms;
+  --font-anthropic-sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--font-anthropic-serif:"Noto Serif",Georgia,"Times New Roman",serif}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]){color-scheme:light;
-  --color-bg:#f6f5f2;--color-panel:#ffffff;--color-fg:#1a1a1a;--color-fg-muted:#5c5c5c;--color-border-line:#dcdad4;--color-ok:#1a7f4b;--color-bad:#c0392b;--color-warn:#9a6b00;
-  --cds-surface-popover:#ffffff;--cds-border:#cfcdc6;--cds-chart-grid:#e8e6e0;--cds-chart-axis:#b5b2aa;--cds-chart-muted:#8a877f;--cds-chart-reference:#9a7b00;--cds-text-secondary:#555555;
+  --color-bg:#F5F6F8;--color-panel:#ffffff;--color-fg:#14181F;--color-fg-muted:#5A6575;--color-border-line:#DDE2E8;--color-ok:#13874F;--color-bad:#C93545;--color-warn:#9a6b00;
+  --cds-surface-popover:#ffffff;--cds-border:#CDD4DC;--cds-chart-grid:#E8ECF0;--cds-chart-axis:#AEB7C2;--cds-chart-muted:#7F8A97;--cds-chart-reference:#9a7b00;--cds-text-secondary:#4A5563;
   --cds-shadow-popover:0 4px 16px rgba(0,0,0,.15)}}
-:root[data-theme="dark"]{color-scheme:dark;--color-bg:#14161a;--color-panel:#1c1c1c;--color-fg:#eeeeee;--color-fg-muted:#999999;--color-border-line:#333333;--color-ok:#4cc38a;--color-bad:#f0716b;--color-warn:#e0b04a;--cds-surface-popover:#222222;--cds-border:#444444;--cds-chart-grid:#2c2c2c;--cds-chart-axis:#555555;--cds-chart-muted:#777777;--cds-chart-reference:#d8c35a;
-  --cds-text-secondary:#aaaaaa;--cds-shadow-popover:0 4px 16px rgba(0,0,0,.45);--cds-dur-slow:300ms;}
-:root[data-theme="light"]{color-scheme:light;--color-bg:#f6f5f2;--color-panel:#ffffff;--color-fg:#1a1a1a;--color-fg-muted:#5c5c5c;--color-border-line:#dcdad4;--color-ok:#1a7f4b;--color-bad:#c0392b;--color-warn:#9a6b00;
-  --cds-surface-popover:#ffffff;--cds-border:#cfcdc6;--cds-chart-grid:#e8e6e0;--cds-chart-axis:#b5b2aa;--cds-chart-muted:#8a877f;--cds-chart-reference:#9a7b00;--cds-text-secondary:#555555;
+:root[data-theme="dark"]{color-scheme:dark;--color-bg:#0F141A;--color-panel:#161D26;--color-fg:#E6ECF2;--color-fg-muted:#9AA8B8;--color-border-line:#273342;--color-ok:#34C77B;--color-bad:#F2667A;--color-warn:#F3B04A;--cds-surface-popover:#1C2531;--cds-border:#33435A;--cds-chart-grid:#1F2834;--cds-chart-axis:#4A5A6E;--cds-chart-muted:#6F7F94;--cds-chart-reference:#d8c35a;
+  --cds-text-secondary:#B5C1CE;--cds-shadow-popover:0 4px 16px rgba(0,0,0,.45);--cds-dur-slow:300ms;}
+:root[data-theme="light"]{color-scheme:light;--color-bg:#F5F6F8;--color-panel:#ffffff;--color-fg:#14181F;--color-fg-muted:#5A6575;--color-border-line:#DDE2E8;--color-ok:#13874F;--color-bad:#C93545;--color-warn:#9a6b00;
+  --cds-surface-popover:#ffffff;--cds-border:#CDD4DC;--cds-chart-grid:#E8ECF0;--cds-chart-axis:#AEB7C2;--cds-chart-muted:#7F8A97;--cds-chart-reference:#9a7b00;--cds-text-secondary:#4A5563;
   --cds-shadow-popover:0 4px 16px rgba(0,0,0,.15)}
 html,body{margin:0;background:var(--color-bg);color:var(--color-fg)}
 #dash-root{max-width:1600px;margin:0 auto;padding:16px}
