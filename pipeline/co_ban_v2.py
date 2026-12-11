@@ -9,7 +9,7 @@ Giả định định giá (ghi rõ trên trang): 3 kịch bản = (COE, g) = (1
   Dải lịch sử P/E, P/B của chính mã chỉ là dòng đối chiếu, không nằm trong 3 kịch bản.
 Nguồn là API nội bộ của Vietcap IQ, không phải API công khai: có thể đổi hoặc chặn bất cứ lúc nào.
 """
-import gzip, json, math, os, re, sys, time, datetime as dt, urllib.request
+import threading, gzip, json, math, os, re, sys, time, datetime as dt, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT_DIR = os.path.join(HERE, "..", "site", "data", "cb")
@@ -527,8 +527,13 @@ def ctck_khac(ma, price):
         return []
 
 
+_RAW = {}        # v123: giữ nguyên phản hồi báo cáo tài chính (cả quý lẫn năm) để dựng bảng BCTC đầy đủ, không gọi API lần nữa
+
+
 def _fs(ma, sec):
-    rows = [r for r in iq(f"{ma}/financial-statement?section={sec}")["quarters"] if r.get("lengthReport") in (1, 2, 3, 4)]
+    raw = iq(f"{ma}/financial-statement?section={sec}")
+    _RAW[(ma, sec)] = raw
+    rows = [r for r in raw["quarters"] if r.get("lengthReport") in (1, 2, 3, 4)]
     rows.sort(key=lambda r: (r["yearReport"], r["lengthReport"]))
     return rows
 
@@ -694,7 +699,9 @@ def build(ma):
     cp = iq(ma)
     st = [r for r in iq(f"{ma}/statistics-financial") if r.get("quarter") in (1, 2, 3, 4)]
     st.sort(key=lambda r: (int(r["year"]), r["quarter"]))
-    inc = [r for r in iq(f"{ma}/financial-statement?section=INCOME_STATEMENT")["quarters"] if r.get("lengthReport") in (1, 2, 3, 4)]
+    _inc_raw = iq(f"{ma}/financial-statement?section=INCOME_STATEMENT")
+    _RAW[(ma, "INCOME_STATEMENT")] = _inc_raw
+    inc = [r for r in _inc_raw["quarters"] if r.get("lengthReport") in (1, 2, 3, 4)]
     inc.sort(key=lambda r: (r["yearReport"], r["lengthReport"]))
     ctc = cp.get("comTypeCode")
     is_bank = bool(cp.get("isBank")) or (ctc == "NH")
@@ -1095,6 +1102,75 @@ def hose_list():
     return sorted(ds)
 
 
+OUT_BCTC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site", "data", "cb", "bctc")
+_MET, _MET_LK = {}, threading.Lock()
+# chỉ tiêu quan trọng (★ trên trang)
+SAO_BCTC = {"isa3", "isa5", "isa22", "_ebit", "cfa18", "_fcf", "bsa53", "_vay", "bsa78", "isb27", "isb38", "isb39"}
+
+
+def _metrics(ma, loai):
+    with _MET_LK:
+        if loai in _MET:
+            return _MET[loai]
+    m = iq(f"{ma}/financial-statement/metrics")
+    with _MET_LK:
+        _MET[loai] = m
+    return m
+
+
+def bctc(ma, loai, ky):
+    """v123: bảng báo cáo tài chính đầy đủ cho tab Tài chính (Hồ sơ mã bản mới) -> site/data/cb/bctc/<MA>.json.
+    12 quý gần nhất + tối đa 6 năm, tỷ đồng; dòng toàn 0/trống bị bỏ; thêm dòng tính: EBIT lõi, vay nợ, dòng tiền tự do."""
+    met = _metrics(ma, loai)
+    out = {"ma": ma, "ky": ky, "quy": [], "nam": [], "bang": []}
+    fin = loai != "doanh_nghiep"
+    for sec, ten in (("INCOME_STATEMENT", "Kết quả kinh doanh"), ("BALANCE_SHEET", "Cân đối kế toán"), ("CASH_FLOW", "Lưu chuyển tiền tệ")):
+        raw = _RAW.pop((ma, sec), None) or iq(f"{ma}/financial-statement?section={sec}")
+        q = sorted([r for r in raw.get("quarters") or [] if r.get("lengthReport") in (1, 2, 3, 4)], key=lambda r: (r["yearReport"], r["lengthReport"]))[-12:]
+        y = sorted([r for r in raw.get("years") or [] if r.get("lengthReport") in (5, None, 0)], key=lambda r: r["yearReport"])[-6:]
+        if not out["quy"]:
+            out["quy"] = [f"Q{r['lengthReport']}/{str(r['yearReport'])[2:]}" for r in q]
+            out["nam"] = [str(r["yearReport"]) for r in y]
+        def val(r, f):
+            v = r.get(f)
+            return None if v is None else round(float(v) / 1e9, 1)
+        def row(f, nm, lv, fn_=None):
+            qv = [fn_(r) if fn_ else val(r, f) for r in q]
+            yv = [fn_(r) if fn_ else val(r, f) for r in y]
+            if not any(v for v in qv + yv if v):
+                return None
+            d = {"f": f, "ten": nm, "lv": lv, "q": qv, "y": yv}
+            if f in SAO_BCTC:
+                d["sao"] = 1
+            return d
+        rows = []
+        for m in met.get(sec) or []:
+            r_ = row(m["field"], m.get("titleVi") or m["field"], int(m.get("level") or 1))
+            if r_:
+                rows.append(r_)
+        g = lambda r, k: float(r.get(k) or 0) / 1e9
+        if sec == "INCOME_STATEMENT" and not fin:
+            e = row("_ebit", "EBIT lõi (LN gộp − CPBH − CPQL)", 1, lambda r: round(g(r, "isa5") + g(r, "isa9") + g(r, "isa10"), 1))
+            if e:
+                i = next((k for k, x in enumerate(rows) if x["f"] == "isa10"), len(rows) - 1)
+                rows.insert(i + 1, e)
+        if sec == "BALANCE_SHEET":
+            v = row("_vay", "Vay nợ (ngắn + dài hạn)", 1, lambda r: round(g(r, "bsa56") + g(r, "bsa71"), 1))
+            if v and not fin:
+                rows.insert(0, v)
+        if sec == "CASH_FLOW" and not fin:
+            fc = row("_fcf", "Dòng tiền tự do (KD − mua TSCĐ)", 1, lambda r: round(g(r, "cfa18") + g(r, "cfa19"), 1))
+            if fc:
+                i = next((k for k, x in enumerate(rows) if x["f"] == "cfa18"), -1)
+                rows.insert(i + 1, fc)
+        if rows:
+            out["bang"].append({"ten": ten, "dong": rows})
+    if not out["bang"]:
+        raise RuntimeError("không có dòng nào")
+    os.makedirs(OUT_BCTC, exist_ok=True)
+    json.dump(out, open(os.path.join(OUT_BCTC, ma + ".json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+
+
 def main():
     """python3 co_ban_v2.py VCB FPT   |   python3 co_ban_v2.py --all [--workers 6]
     Ghi từng mã vào site/data/cb/<MA>.json và danh mục site/data/cb/_index.json.
@@ -1120,6 +1196,13 @@ def main():
             except Exception as e:
                 print("co_ban_dai", ma, "lỗi:", str(e)[:100], file=sys.stderr)
             json.dump(d, open(os.path.join(OUT_DIR, ma + ".json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+            try:      # v123: lỗi bảng BCTC chỉ bỏ qua, không ảnh hưởng file chính
+                bctc(ma, d["loai"], d["ky_bao_cao"])
+            except Exception as e:
+                print("co_ban_bctc", ma, "lỗi:", str(e)[:100], file=sys.stderr)
+            finally:
+                for k in [k for k in list(_RAW) if k[0] == ma]:
+                    _RAW.pop(k, None)
             if d.get("sk"):
                 sk[ma] = d["sk"]
             return ma, d["ky_bao_cao"], None
