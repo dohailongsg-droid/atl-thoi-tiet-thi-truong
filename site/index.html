@@ -9192,6 +9192,8 @@ function paint(){b.innerHTML=cur()==='dark'?SUN+'Nền sáng':MOON+'Nền tối'
 b.addEventListener('click',function(){var n=cur()==='dark'?'light':'dark';R.setAttribute('data-theme',n);try{localStorage.setItem('atl-theme',n);}catch(e){}paint();window.dispatchEvent(new Event('atl-theme'));window.dispatchEvent(new Event('resize'));});
 paint();})();</script>
 
+<script src="sub-nav.js?v=1" defer></script>
+
 </div>
 </body>
 </html>
