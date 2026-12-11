@@ -1479,7 +1479,7 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
 
 <section class="atl-sec" id="quy-mo" role="tabpanel" aria-labelledby="tab-quy-mo" hidden>
     <div id="qm-root"><p class="atl-note">Đang tải…</p></div>
-    <script>setTimeout(function(){if(!window.__qmLoading){window.__qmLoading=1;var sc=document.createElement('script');sc.src='quy-mo.js?v=2';document.head.appendChild(sc);}},3000);</script>
+    <script>setTimeout(function(){if(!window.__qmLoading){window.__qmLoading=1;var sc=document.createElement('script');sc.src='quy-mo.js?v=3';document.head.appendChild(sc);}},3000);</script>
   </section>
 <section class="atl-sec" id="so-sanh" role="tabpanel" aria-labelledby="tab-so-sanh" hidden>
     <div class="atl-grid"><div class="atl-card atl-wide">
@@ -6812,7 +6812,7 @@ render();if(!sec.hidden)show();
     tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.sec === id)));
     document.querySelectorAll('.atl-sec').forEach((s) => (s.hidden = s.id !== id));
     window.atlTab = id;
-    if (id === 'quy-mo' && !window.__qmLoading) { window.__qmLoading = 1; const sq = document.createElement('script'); sq.src = 'quy-mo.js?v=2'; document.head.appendChild(sq); }
+    if (id === 'quy-mo' && !window.__qmLoading) { window.__qmLoading = 1; const sq = document.createElement('script'); sq.src = 'quy-mo.js?v=3'; document.head.appendChild(sq); }
     if (id === 'ho-so' && !window.__hsv2Loading) { window.__hsv2Loading = 1; const sh = document.createElement('script'); sh.src = 'hs-v2.js?v=1'; document.head.appendChild(sh); }
     if (id === 'so-sanh' && !window.atlSoSanh && !window.__ssLoading) { window.__ssLoading = 1; const sc = document.createElement('script'); sc.src = 'so-sanh.js?v=71'; document.head.appendChild(sc); }
     if (window.atlRedraw) window.atlRedraw();
