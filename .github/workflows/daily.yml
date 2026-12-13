@@ -105,6 +105,9 @@ jobs:
         run: |
           npx --yes wrangler@3 pages project create atl-thoi-tiet --production-branch=main 2>&1 | tail -3 || true
           npx --yes wrangler@3 pages deploy site --project-name=atl-thoi-tiet --branch=main --commit-dirty=true
+          # Bản xem công khai (không Access) cho tác vụ đọc web tuần
+          npx --yes wrangler@3 pages project create atl-view-k7q2x --production-branch=main 2>&1 | tail -3 || true
+          npx --yes wrangler@3 pages deploy site --project-name=atl-view-k7q2x --branch=main --commit-dirty=true
 
   bao_loi:
     needs: build
