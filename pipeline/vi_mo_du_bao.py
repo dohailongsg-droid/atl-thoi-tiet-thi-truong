@@ -37,8 +37,11 @@ def lay(ten, fn, cache, cu):
     """fn() -> {'YYYY-MM': giá trị}. Lỗi thì lấy bản lưu."""
     try:
         d = fn()
-        cache[ten] = d
         cu[ten] = False
+        if ten != "vni":
+            # nguồn dự phòng (Yahoo) có thể chỉ trả ~2 năm: giữ lịch sử đã lưu, chỉ ghi đè/bổ sung các tháng mới tải được
+            d = {**cache.get(ten, {}), **d}
+        cache[ten] = d
         return d
     except Exception as e:
         print("vi_mo_du_bao: nguồn %s lỗi (%s), dùng bản lưu" % (ten, str(e)[:80]))
