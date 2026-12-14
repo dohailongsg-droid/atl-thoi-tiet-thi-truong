@@ -2,15 +2,15 @@
   "ngay": "2026-12-11",
   "nhiet_ke": {
     "ngay": "2026-12-11",
-    "diem": 47.0,
-    "tb7": 48.4,
+    "diem": 46.0,
+    "tb7": 48.0,
     "vung": 1.0,
-    "do_rong": 36.0,
-    "tran_san": 57.5,
+    "do_rong": 36.1,
+    "tran_san": 55.0,
     "thanh_khoan": 41.7,
     "hukt": 52.7
   },
-  "gtgd_tb20": 9381.8,
+  "gtgd_tb20": 9382.0,
   "top10_hom_qua": [
     "CMG",
     "PNJ",
