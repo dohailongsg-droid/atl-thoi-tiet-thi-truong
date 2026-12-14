@@ -1442,6 +1442,7 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
       return Promise.all([getKP(),getCT(),getVX()]).then(function(a){
       var vx=a[2];
       if(d.vin&&d.vin.diem==null&&vx){var vi=-1;for(var q=vx.ngay.length-1;q>=0;q--){if(vx.ngay[q]<d.ngay&&vx.ex[q]!=null){vi=q;break;}}if(vi>=0&&(Date.parse(d.ngay)-Date.parse(vx.ngay[vi]))<=5*86400000)d.vin.diem=Math.round(vx.ex[vi]*(1+d.vin.pct/100)*10)/10;}
+      window.__liveTP=d;try{window.dispatchEvent(new Event('atl-live'));}catch(e){}
       render(d,a[0]);
     });
     }).catch(function(){busy=false;if(!body.childNodes.length){stat.textContent='Chưa tải được dữ liệu trong phiên';}});
@@ -7804,7 +7805,19 @@ render();if(!sec.hidden)show();
     const tag = {};
     if (H.status === 'ok') H.data.forEach((r) => { const t = { 'MUA': 'MUA', 'ĐANG GIỮ': 'GIỮ', 'THEO DÕI': 'TD', 'BÁN THÁO': 'BT' }[r.loai]; if (t && !tag[r.ma]) tag[r.ma] = t; });
     const isT = (v) => v === true || v === 'true';
-    const rows = D.data.map((r0) => { const r = withKN(r0); return { ...r, val: Math.max(+r[st.s], 0.01), cv: +r[st.c], tg: tag[r.ma] || (isT(r.ban_thao) ? 'BT' : isT(r.can_cung) ? 'CC' : '') }; });
+    /* v130: khung 1 phiên + màu % giá: lấy % giá và GTGD trực tiếp từ trong_phien.json (cùng nguồn với Bảng giá), cập nhật ~5 phút */
+    const LV = window.__liveTP; let lvm = null;
+    if (LV && st.w === 1 && st.m === 'gia') {
+      lvm = {};
+      if (LV.pct_ma) Object.keys(LV.pct_ma).forEach((m) => { const v = LV.pct_ma[m]; lvm[m] = { p: +v[0], g: +v[1], c: +v[2] }; });
+      else (LV.bang_dien || []).forEach((n) => (n.ma || []).forEach((v) => { lvm[v[0]] = { p: +v[1], g: +v[2], c: +v[3] }; }));
+      const hit = D.data.filter((r) => lvm[r.ma]).length;
+      if (hit < D.data.length * 0.5) lvm = null;
+    }
+    const live = (r0) => { const q = lvm && lvm[r0.ma]; return q && isFinite(q.p) ? { ...r0, gia1: q.p, gtgd1: isFinite(q.g) && q.g > 0 ? q.g : r0.gtgd1, gia: isFinite(q.c) && q.c > 0 ? q.c : r0.gia } : r0; };
+    if (lvm) $('tm-note').textContent += ' Đang dùng giá trực tiếp lúc ' + (LV.gio || '') + ' ngày ' + String(LV.ngay || '').split('-').reverse().join('/') + ' (cùng nguồn với Bảng giá, cập nhật ~5 phút).';
+    else if (st.w === 1 && st.m === 'gia') $('tm-note').textContent += ' Số liệu theo giá đóng cửa phiên gần nhất.';
+    const rows = D.data.map((r0) => { const r = withKN(live(r0)); return { ...r, val: Math.max(+r[st.s], 0.01), cv: +r[st.c], tg: tag[r.ma] || (isT(r.ban_thao) ? 'BT' : isT(r.can_cung) ? 'CC' : '') }; });
     if (st.m === 'kn') $('tm-note').textContent += ' Số trong ô = khối ngoại mua ròng (+) hoặc bán ròng (−) trong khung đã chọn, gồm cả giao dịch thỏa thuận. Màu = số tiền đó chia GTGD cùng kỳ (đậm hơn = khối ngoại chiếm tỷ lệ lớn hơn); ô xám = chưa có dữ liệu.';
     const color = d3.scaleLinear(M.dom, M.rng).interpolate(d3.interpolateRgb).clamp(true);
     const W = Math.max(300, box.clientWidth), Ht = W < 520 ? Math.round(W * 1.55) : Math.round(Math.min(720, W * 0.68));
@@ -7891,6 +7904,7 @@ render();if(!sec.hidden)show();
     box.replaceChildren(svg.node(), el);
   }
   window.atlDrawTM = draw;
+  window.addEventListener('atl-live', () => { if (st.w === 1 && st.m === 'gia' && !document.hidden) draw(); });
 })();
 </script>
 
