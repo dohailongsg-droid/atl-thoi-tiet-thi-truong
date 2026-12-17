@@ -1,27 +1,27 @@
 {
-  "ngay": "2026-12-16",
+  "ngay": "2026-12-17",
   "nhiet_ke": {
-    "ngay": "2026-12-16",
-    "diem": 62.0,
-    "tb7": 54.1,
+    "ngay": "2026-12-17",
+    "diem": 50.0,
+    "tb7": 55.3,
     "vung": 7.0,
-    "do_rong": 62.3,
-    "tran_san": 77.5,
-    "thanh_khoan": 43.8,
-    "hukt": 59.7
+    "do_rong": 45.6,
+    "tran_san": 60.0,
+    "thanh_khoan": 39.4,
+    "hukt": 52.7
   },
-  "gtgd_tb20": 9164.9,
+  "gtgd_tb20": 8975.1,
   "top10_hom_qua": [
-    "PNJ",
-    "GEE",
+    "HHS",
     "CSV",
+    "BVB",
+    "DGC",
+    "VAB",
+    "DXS",
+    "HT1",
+    "NAB",
     "PET",
-    "HQC",
-    "BSI",
-    "SZC",
-    "ANV",
-    "HAH",
-    "CTD"
+    "HVN"
   ],
   "ff": {
     "AAA": 196871365,
@@ -55,7 +55,7 @@
     "BFC": 17150397,
     "BHN": 1622600,
     "BIC": 30310058,
-    "BID": 550528770,
+    "BID": 550526443,
     "BKG": 50126314,
     "BMC": 7435578,
     "BMI": 49680191,
