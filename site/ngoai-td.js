@@ -38,7 +38,7 @@
   const S = { p: 'all', mf: 'all', csort: 'hs', cfil: 'all', all: false };
   const PARTS = {};
   function mount(key, fn) {
-    const d = h('div', 'nt-part'); d.setAttribute('data-p', key); PARTS[key] = { el: d, fn };
+    const d = h('div', 'nt-part'); d.setAttribute('data-p', key); PARTS[key.split(' ')[0]] = { el: d, fn };
     return d;
   }
   function paint(key) {
@@ -278,10 +278,10 @@
   function build() {
     ROOT.textContent = '';
     const sub = h('div', 'nt-sub');
-    const names = [['all', 'Tổng quan'], ['nx', 'Nhận xét'], ['ma', 'Theo mã'], ['ng', 'Ngành']]; if (C && (C.ctck || []).length) names.push(['co', 'Từng CTCK']);
+    const names = [['all', 'Tổng quan'], ['nx', 'Nhận xét'], ['ng', 'Ngành'], ['ma', 'Theo mã']]; if (C && (C.ctck || []).length) names.push(['co', 'Từng CTCK']);
     const rs = () => { sub.textContent = ''; sub.appendChild(seg(names.map((n) => ({ k: n[0], t: n[1] })), S.p, (k) => { S.p = k; rs(); vis(); }, 'Chọn khối')); };
     rs();
-    add(ROOT, [mount('head all nx ma ng co', headBlock), sub, mount('hero all', heroBlock), mount('nx all', nhanXetBlock), mount('chart all', chartBlock), mount('ma all', maBlock), mount('ng all', nganhBlock), mount('co all', ctckBlock),
+    add(ROOT, [mount('head all nx ma ng co', headBlock), sub, mount('hero all', heroBlock), mount('nx all', nhanXetBlock), mount('chart all', chartBlock), mount('ng all', nganhBlock), mount('ma all', maBlock), mount('co all', ctckBlock),
       h('div', 'qm-foot', 'Thông tin chỉ mang tính tham khảo, không phải khuyến nghị đầu tư chính thức.')]);
     for (const k in PARTS) paint(k);
   }
