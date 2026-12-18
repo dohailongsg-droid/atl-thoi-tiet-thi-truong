@@ -1423,16 +1423,17 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
   var HNq=null,QKq=null;
   function huuDuyenBox(){
     var b=box('Hữu duyên'),bd=el('div');b.appendChild(bd);
-    if(!HNq)HNq=fetch('data/hom_nay.json?v='+new Date().toISOString().slice(0,13),{cache:'no-cache'}).then(function(r){return r.ok?r.json():[];}).catch(function(){return [];});
+    var TJq=fetch('data/ho_so_tin_hieu.json?v='+new Date().toISOString().slice(0,13),{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}),BLq=fetch('data/bo_loc_ct.json?v='+new Date().toISOString().slice(0,13),{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});
     if(!QKq)QKq=fetch('que_kinh_dich.json',{cache:'force-cache'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});
-    Promise.all([HNq,QKq]).then(function(z){var L=Array.isArray(z[0])?z[0]:[],Q=z[1];
-      var moi=L.reduce(function(m,x){return x.ngay_tin_hieu&&x.ngay_tin_hieu>m?x.ngay_tin_hieu:m;},'');
-      var mua=L.filter(function(x){return (x.loai==='MUA'||x.loai==='VÉ SỐ'||x.loai==='TRỨNG RỒNG')&&x.ngay_tin_hieu===moi;});
+    Promise.all([TJq,BLq,QKq]).then(function(z){var TJ=z[0],BL=z[1],Q=z[2];
+      /* Hữu duyên: mã có >=2 tín hiệu mua phiên gần nhất (B2) và RS>80, lấy RS cao nhất; bằng RS thì ưu tiên trên MA200, rồi trên MA50. Mua = đóng cửa, cắt lỗ -7%, chốt +10% */
+      var mua=[];try{var G=(TJ&&TJ.gan)||{};(BL&&BL.ma||[]).forEach(function(r){var g=G[r.ma],nb=g?g.b.filter(function(x){return x[2]===0;}).length:0;if(nb>=2&&r.rs!=null&&r.rs>80&&r.gia>0)mua.push({ma:r.ma,nganh:r.nganh,rs:r.rs,nb:nb,gia:r.gia,t200:r.m200!=null&&r.gia>r.m200?1:0,t50:r.m50!=null&&r.gia>r.m50?1:0});});}catch(e){mua=[];}
+      mua.sort(function(a,b){return b.rs-a.rs||b.t200-a.t200||b.t50-a.t50||b.nb-a.nb;});
       var hom=new Date(Date.now()+7*3600e3).toISOString().slice(0,10),seed=0;
       hom.split('').forEach(function(ch){seed=(seed*131+ch.charCodeAt(0))%1000003;});
       var w=el('div','lv-hd'+(mua.length?'':' cho'));
-      if(mua.length){var x=mua[seed%mua.length],m=el('button','lv-hdm',x.ma);m.type='button';m.title='Mở hồ sơ '+x.ma;
-        m.addEventListener('click',function(){if(window.atlOpenProfile)window.atlOpenProfile(x.ma);});w.appendChild(m);var inf=[x.nganh,x.rs!=null?'RS '+x.rs:null,x.long_dau?'long đầu':null].filter(Boolean).join(' · ');if(inf)w.appendChild(el('div','lv-hdi',inf));var gm=x.gia_khuyen_nghi!=null?x.gia_khuyen_nghi:x.gia_hien_tai,pr=[];if(gm!=null)pr.push(['Mua',n2(gm)]);if(x.muc_tieu_1!=null)pr.push(['Chốt',n2(x.muc_tieu_1)]);if(x.cat_lo!=null)pr.push(['Cắt lỗ',n2(x.cat_lo)]);if(pr.length){var pg=el('div','lv-hdg');pr.forEach(function(q){var c=el('div');c.appendChild(el('span',null,q[0]));c.appendChild(el('b',null,q[1]));pg.appendChild(c);});w.appendChild(pg);}}
+      if(mua.length){var x=mua[0],m=el('button','lv-hdm',x.ma);m.type='button';m.title='Mở hồ sơ '+x.ma;
+        m.addEventListener('click',function(){if(window.atlOpenProfile)window.atlOpenProfile(x.ma);});w.appendChild(m);var inf=[x.nganh,'RS '+x.rs,x.nb+' tín hiệu mua'].filter(Boolean).join(' · ');w.appendChild(el('div','lv-hdi',inf));var pr=[['Mua',n2(x.gia)],['Chốt',n2(x.gia*1.10)],['Cắt lỗ',n2(x.gia*0.93)]],pg=el('div','lv-hdg');pr.forEach(function(q){var c=el('div');c.appendChild(el('span',null,q[0]));var bb=el('b',null,q[1]);if(q[0]==='Chốt')bb.style.color='';c.appendChild(bb);pg.appendChild(c);});w.appendChild(pg);}
       else w.appendChild(el('div','lv-hdx','Chưa có duyên · Quẻ chờ'));
       if(Q&&Q.q&&Q.q.length){var KEY='atl-que-'+hom,lan=0;try{lan=+(localStorage.getItem(KEY)||0)||0;}catch(e){}
         var qd=el('div','lv-qk'),qt=el('div','lv-qkt'),qc=el('div','lv-qkc'),qg=el('div','lv-qkg'),xb=el('button','lv-qkb');xb.type='button';
