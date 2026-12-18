@@ -3,7 +3,7 @@
   'use strict';
   var SEC = document.getElementById('quy-mo'), ROOT = document.getElementById('qm-root');
   if (!SEC || !ROOT || window.atlQuyMo) return;
-  var J = null, S = { view: 'main', filter: null, win: null, mode: 'nav', stock: null, detail: null };
+  var J = null, S = { view: 'main', filter: null, win: null, mode: 'nav', stock: null, detail: null, sort: 'hs' };
   var PARTS = {};
 
   /* ---------- tiện ích ---------- */
@@ -60,9 +60,9 @@
 
   /* ---------- CSS ---------- */
   var css = '' +
-    '#quy-mo{--qm-cp:#5B8DEF;--qm-cash:#F5A04A;--qm-oth:#7A8CAD;--qm-big:#A9C6FF;--qm-mid:#4F86F0;--qm-small:#5A6C94;--qm-top:#2fbf71;--qm-vn:#d8c35a;--qm-soft:rgba(255,255,255,.07);--qm-gray:#4A5A6E}' +
-    '@media(prefers-color-scheme:light){:root:not([data-theme="dark"]) #quy-mo{--qm-cp:#1F3359;--qm-cash:#E08A3C;--qm-oth:#AAB3C2;--qm-big:#1F3359;--qm-mid:#4F79C2;--qm-small:#9DB3DA;--qm-top:#1E9E5A;--qm-vn:#9a7b00;--qm-soft:rgba(0,0,0,.06);--qm-gray:#B8C1CC}}' +
-    ':root[data-theme="light"] #quy-mo{--qm-cp:#1F3359;--qm-cash:#E08A3C;--qm-oth:#AAB3C2;--qm-big:#1F3359;--qm-mid:#4F79C2;--qm-small:#9DB3DA;--qm-top:#1E9E5A;--qm-vn:#9a7b00;--qm-soft:rgba(0,0,0,.06);--qm-gray:#B8C1CC}' +
+    '#quy-mo,#ngoai-td{--qm-cp:#5B8DEF;--qm-cash:#F5A04A;--qm-oth:#7A8CAD;--qm-big:#A9C6FF;--qm-mid:#4F86F0;--qm-small:#5A6C94;--qm-top:#2fbf71;--qm-vn:#d8c35a;--qm-soft:rgba(255,255,255,.07);--qm-gray:#4A5A6E}' +
+    '@media(prefers-color-scheme:light){:root:not([data-theme="dark"]) #quy-mo,:root:not([data-theme="dark"]) #ngoai-td{--qm-cp:#1F3359;--qm-cash:#E08A3C;--qm-oth:#AAB3C2;--qm-big:#1F3359;--qm-mid:#4F79C2;--qm-small:#9DB3DA;--qm-top:#1E9E5A;--qm-vn:#9a7b00;--qm-soft:rgba(0,0,0,.06);--qm-gray:#B8C1CC}}' +
+    ':root[data-theme="light"] #quy-mo,:root[data-theme="light"] #ngoai-td{--qm-cp:#1F3359;--qm-cash:#E08A3C;--qm-oth:#AAB3C2;--qm-big:#1F3359;--qm-mid:#4F79C2;--qm-small:#9DB3DA;--qm-top:#1E9E5A;--qm-vn:#9a7b00;--qm-soft:rgba(0,0,0,.06);--qm-gray:#B8C1CC}' +
     '#qm-root{display:flex;flex-direction:column;gap:var(--cds-gap-lg);scroll-margin-top:calc(var(--atl-tabs-h,0px) + 8px)}' +
     '.qm-part{display:contents}.qm-part[hidden]{display:none!important}' +
     '.qm-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px}' +
@@ -97,6 +97,7 @@
     '.qm-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,22rem),1fr));gap:var(--cds-gap-md)}' +
     '.qm-fc{cursor:pointer;gap:10px}.qm-fc:hover{border-color:var(--color-fg-muted)}.qm-fc:focus-visible{outline:2px solid var(--color-fg);outline-offset:2px}' +
     '.qm-fc .code{font-size:1.2rem;font-weight:700}.qm-chip{display:inline-block;font-size:11px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid var(--color-border-line);color:var(--color-fg-muted);white-space:nowrap}' +
+    '.qm-chip.bad{color:var(--color-bad);border-color:var(--color-bad)}.qm-sel{font:inherit;font-size:13px;padding:5px 8px;border-radius:var(--cds-radius);border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg)}'+
     '.qm-chip.top{color:var(--qm-top);border-color:var(--qm-top)}.qm-chip.big,.qm-chip.mid{color:var(--color-fg-muted);border-color:var(--color-border-line)}' +
     '.qm-f4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;font-size:12px;color:var(--color-fg-muted)}.qm-f4 b{display:block;font-size:.98rem;color:var(--color-fg);font-variant-numeric:tabular-nums}' +
     '.qm-t10{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;border-top:1px solid var(--color-border-line);padding-top:10px}' +
@@ -117,7 +118,7 @@
     '.qm-up,b.qm-up{color:var(--color-ok)!important}.qm-dn,b.qm-dn{color:var(--color-bad)!important}.qm-wn{color:var(--qm-cash)}.qm-mu{color:var(--color-fg-muted)}' +
     '.qm-foot{font-size:12px;color:var(--color-fg-muted);line-height:1.5;border-top:1px solid var(--color-border-line);padding-top:14px}' +
     '@media(max-width:560px){.qm-big{font-size:2.1rem}.qm-f4{grid-template-columns:repeat(2,minmax(0,1fr))}.qm-t10{grid-template-columns:minmax(0,1fr)}.qm-gx{grid-template-columns:2.8rem minmax(0,1fr)}.qm-gx .r{grid-column:1/-1;text-align:left}.qm-note{flex-direction:column;gap:2px}.qm-note b{flex:none}}';
-  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+  var st = document.createElement('style'); st.id = 'qm-css'; st.textContent = css; document.head.appendChild(st);
 
   /* ---------- biểu đồ đường hai trục ---------- */
   function niceTicks(lo, hi, n) {
@@ -358,7 +359,9 @@
     var any = Q.some(hasMarks);
     wrap.appendChild(mount('fchips', function () {
       var cfg = J.cau_hinh || {}, items = [{ k: 'lon', t: 'Quỹ lớn ≥' + n0(cfg.nav_lon || 300) + ' tỷ · ' + lon.length }, { k: 'vua', t: 'Quỹ vừa ' + n0(cfg.nav_vua || 100) + '–' + n0(cfg.nav_lon || 300) + ' tỷ · ' + vua.length }, { k: 'top', t: 'Top ' + top.length + ' hiệu suất 12 tháng' }, { k: 'all', t: 'Tất cả · ' + Q.length }];
-      var d = h('div', 'qm-sech', [h('h3', 'qm-h', 'Từng quỹ'), (function () {
+      var sel = h('select', 'qm-sel', [h('option', null, 'Hiệu suất 12 tháng', { value: 'hs' }), h('option', null, 'Quy mô NAV', { value: 'nav' }), h('option', null, '% cổ phiếu', { value: 'cp' })], { 'aria-label': 'Xếp theo' });
+      sel.value = S.sort; sel.addEventListener('change', function () { S.sort = sel.value; redo('fcards'); });
+      var d = h('div', 'qm-sech', [h('h3', 'qm-h', 'Từng quỹ'), h('div', null, [h('label', 'atl-note', 'Xếp theo ', { style: 'margin-right:6px' }), sel], { style: 'display:flex;align-items:center;gap:6px' }), (function () {
         var sgm = h('div', 'atl-seg', null, { role: 'group', 'aria-label': 'Lọc quỹ' });
         items.forEach(function (it) { var b = h('button', null, it.t, { type: 'button', 'aria-pressed': String(S.filter === it.k) }); b.addEventListener('click', function () { S.filter = S.filter === it.k ? null : it.k; redo('fchips'); redo('fcards'); }); sgm.appendChild(b); });
         return sgm; })()]);
@@ -368,6 +371,8 @@
     else wrap.appendChild(h('div', 'qm-lg', h('span', null, 'Bấm vào thẻ để xem chi tiết quỹ')));
     wrap.appendChild(mount('fcards', function () {
       var f = S.filter, list = Q.filter(function (q) { return f === 'lon' ? q.nhom === 'Quỹ lớn' : f === 'vua' ? q.nhom === 'Quỹ vừa' : f === 'top' ? q.top_hieu_suat : f === 'all' ? true : q.hien_thi; });
+      var key = { hs: function (q) { return q.hs && isNum(q.hs['12T']) ? q.hs['12T'] : -1e9; }, nav: function (q) { return q.nav_ty || 0; }, cp: function (q) { return q.pct_cp || 0; } }[S.sort] || function () { return 0; };
+      list = list.slice().sort(function (a, b) { return key(b) - key(a); });
       return h('div', 'qm-cards', list.map(fundCard));
     }));
     return wrap;
@@ -382,11 +387,19 @@
     return g;
   }
   function stackBar(q) { var oth = Math.max(0, 100 - q.pct_cp - (q.pct_tien || 0)); return h('div', 'qm-stack', [h('i', null, null, { style: 'width:' + q.pct_cp + '%;background:var(--qm-cp)' }), h('i', null, null, { style: 'width:' + oth + '%;background:var(--qm-oth)' }), h('i', null, null, { style: 'width:' + (q.pct_tien || 0) + '%;background:var(--qm-cash)' })]); }
+  /* hạng hiệu suất 12 tháng trong số quỹ có số liệu; chỉ gắn khi có từ 6 quỹ trở lên */
+  function rankHS(q) {
+    var L = J.quy.filter(function (x) { return x.hs && isNum(x.hs['12T']); });
+    if (L.length < 6 || !q.hs || !isNum(q.hs['12T'])) return null;
+    L.sort(function (a, b) { return b.hs['12T'] - a.hs['12T']; });
+    return { r: L.indexOf(q) + 1, n: L.length };
+  }
   function fundCard(q) {
     var c = h('div', 'atl-card qm-fc', null, { role: 'button', tabindex: '0', 'aria-label': 'Xem chi tiết quỹ ' + q.ma_quy });
     function open() { S.view = 'detail'; S.detail = q.ma_quy; render(); }
     c.addEventListener('click', open); c.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
     var tags = [h('span', 'qm-chip ' + tierOf(q), q.nhom)]; if (q.top_hieu_suat) tags.push(h('span', 'qm-chip top', 'Top hiệu suất #' + q.hang_hs_12t));
+    var rk = rankHS(q); if (rk) tags.push(h('span', 'qm-chip ' + (rk.r <= 2 ? 'top' : rk.r > rk.n - 2 ? 'bad' : ''), '#' + rk.r + '/' + rk.n));
     var p12 = q.hs['12T'];
     add(c, h('div', null, [h('div', null, [h('div', 'code', q.ma_quy), h('div', 'atl-note', q.ctql)]), h('div', null, tags, { style: 'display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;align-items:flex-start' })], { style: 'display:flex;justify-content:space-between;gap:8px' }));
     add(c, [h('div', 'qm-f4', [h('div', null, ['NAV', h('b', null, n0(q.nav_ty) + ' tỷ')]), h('div', null, ['12 tháng', h('b', p12 > 0 ? 'qm-up' : isNum(p12) ? 'qm-dn' : '', isNum(p12) ? sg(p12) + '%' : '—')]), h('div', null, ['Cổ phiếu', h('b', null, f1(q.pct_cp) + '%')]), h('div', null, ['Tiền', h('b', 'qm-wn', f1(q.pct_tien) + '%')])]),
