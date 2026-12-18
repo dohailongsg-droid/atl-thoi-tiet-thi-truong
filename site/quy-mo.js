@@ -80,6 +80,7 @@
     '.qm-stack{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--qm-soft)}.qm-stack i{display:block;height:100%}' +
     '.qm-tile{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-md) var(--cds-pad-lg);display:flex;flex-direction:column;gap:2px;min-width:0}' +
     '.qm-tile .v{font-size:1.7rem;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.15}.qm-tile .v small{font-size:.95rem;font-weight:400;color:var(--color-fg-muted)}' +
+    '.qm-lead{font-family:var(--font-anthropic-serif);font-size:1.2rem;line-height:1.35;margin:4px 0 8px}' +
     '.qm-notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));gap:0 28px}' +
     '.qm-note{display:flex;gap:12px;padding:9px 0;border-top:1px solid var(--color-border-line);font-size:var(--cds-font-size-body);line-height:1.55}' +
     '.qm-note b{flex:0 0 5.2rem;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--color-fg-muted);padding-top:3px;font-weight:600}' +
@@ -227,12 +228,50 @@
 
   /* ---------- 3. nhận xét ---------- */
   function secNotes() {
-    var ss = tv('so_quy_so_sanh') || 0, cb = Object.keys(T).some(function (k) { return k.indexOf('cb_') === 0 && T[k] === 'CẢNH BÁO'; });
-    var L = [['Tỷ trọng', 'nhan_xet_ty_trong', 1], ['Thay đổi', 'nhan_xet_thay_doi', ss >= 5], ['PM', 'nhan_xet_pm', ss >= 1], ['Cổ phiếu', 'nhan_xet_ma', 1], ['Ngành', 'nhan_xet_nganh', 1], ['Hiệu suất', 'nhan_xet_hieu_suat', 1], ['Cảnh báo', 'nhan_xet_canh_bao', cb]];
-    var rows = L.filter(function (x) { return x[2] && T[x[1]]; }).map(function (x) { return h('div', 'qm-note', [h('b', null, x[0]), h('span', null, T[x[1]])]); });
-    if (!rows.length) return null;
-    return card('', [h('h3', 'qm-h', T.nhan_xet_tieu_de || ('Nhận xét ' + J.nhan_ky)), h('div', 'qm-notes', rows)]);
+    var ss = tv('so_quy_so_sanh') || 0, cbOn = Object.keys(T).some(function (k) { return k.indexOf('cb_') === 0 && T[k] === 'CẢNH BÁO'; });
+    var Q = J.quy || [], M = (J.ma || []).slice(), N = [];
+    function put(lbl, txt) { if (txt) N.push([lbl, txt]); }
+    if (cbOn) put('Cảnh báo', T.nhan_xet_canh_bao);
+    put('Tỷ trọng', T.nhan_xet_ty_trong);
+    if (ss >= 5) put('Thay đổi', T.nhan_xet_thay_doi);
+    if (ss >= 1) put('PM', T.nhan_xet_pm);
+    if (J.co_mua_ban) put('Mua bán', T.nhan_xet_ma);
+    // đồng thuận: mã nằm trong top 10 của nhiều quỹ nhất
+    var dt = M.filter(function (m) { return isNum(m.pct_quy_nam_giu) && m.pct_quy_nam_giu >= 0.5; }).sort(function (a, b) { return b.pct_quy_nam_giu - a.pct_quy_nam_giu; }).slice(0, 4);
+    if (dt.length) put('Đồng thuận', dt.map(function (m) { return m.ma_cp + ' ' + Math.round(m.pct_quy_nam_giu * 100) + '%'; }).join(', ') + ' số quỹ có mã này trong top 10. ' +
+      (dt.length >= 3 ? 'Ngành chung: ' + Array.from(new Set(dt.map(function (m) { return m.nganh; }))).slice(0, 2).join(', ') + '.' : ''));
+    // nắm giá trị lớn nhất
+    var gv = M.filter(function (m) { return isNum(m.gia_tri_nam_giu_ty); }).sort(function (a, b) { return b.gia_tri_nam_giu_ty - a.gia_tri_nam_giu_ty; }).slice(0, 3);
+    if (gv.length) {
+      var t = gv.map(function (m) { return m.ma_cp + ' ' + n0(m.gia_tri_nam_giu_ty) + ' tỷ (' + m.so_quy_nam_giu + ' quỹ)'; }).join(', ') + '.';
+      var tap = gv.filter(function (m) { return isNum(m.pct_quy_nam_giu) && m.pct_quy_nam_giu < 0.35; })[0];
+      if (tap) t += ' ' + tap.ma_cp + ' chỉ ' + tap.so_quy_nam_giu + ' quỹ nắm nhưng giá trị lớn: tập trung ở vài quỹ lớn.';
+      put('Nắm nhiều nhất', t);
+    }
+    put('Ngành', T.nhan_xet_nganh);
+    put('Hiệu suất', T.nhan_xet_hieu_suat);
+    // so với VN-Index (khung dài nhất có số)
+    var hv = tv('hs_vnindex') || {}, k = ['12T', '6T', '3T', '1T'].filter(function (x) { return isNum(hv[x]); })[0];
+    if (k) {
+      var hs = Q.map(function (q) { return q.hs && q.hs[k]; }).filter(isNum).sort(function (a, b) { return a - b; });
+      if (hs.length >= 5) {
+        var med = hs[Math.floor(hs.length / 2)], hon = hs.filter(function (v) { return v > hv[k]; }).length, kl = k === '1T' ? 'Tháng' : k.replace('T', ' tháng');
+        put('So với VN-Index', kl + ' qua VN-Index ' + sg(hv[k]) + '%, trung vị quỹ ' + sg(med) + '%: ' + hon + '/' + hs.length + ' quỹ hơn chỉ số' + (hon * 2 < hs.length ? ', phần lớn PM chưa thắng thị trường.' : '.'));
+      }
+    }
+    // tiền mặt: ai đang giữ sức mua
+    var cash = Q.filter(function (q) { return isNum(q.nav_ty) && isNum(q.pct_tien); }).map(function (q) { return { m: q.ma_quy, t: q.nav_ty * q.pct_tien / 100, p: q.pct_tien }; }).sort(function (a, b) { return b.t - a.t; });
+    if (cash.length >= 3) {
+      var cao = Q.filter(function (q) { return isNum(q.pct_cp) && q.pct_cp >= 90; }).length, thap = Q.filter(function (q) { return isNum(q.pct_cp) && q.pct_cp < 60; }).length;
+      put('Tiền mặt', (isNum(tv('tien_mat_ty')) ? n0(tv('tien_mat_ty')) + ' tỷ chờ giải ngân, ' : '') + 'nhiều nhất ở ' + cash.slice(0, 3).map(function (c) { return c.m + ' (' + n0(c.t) + ' tỷ)'; }).join(', ') + '. ' + cao + ' quỹ giữ ≥90% cổ phiếu, ' + thap + ' quỹ dưới 60%.');
+    }
+    if (!N.length) return null;
+    var lead = 'Quỹ giữ ' + f1(tv('pct_cp_nav')) + '% NAV ở cổ phiếu, ' + f1(tv('pct_tien_nav')) + '% tiền' + (dt.length ? '; đồng thuận cao nhất ở ' + dt.slice(0, 3).map(function (m) { return m.ma_cp; }).join(', ') : '') + '.';
+    if (ss >= 5 && isNum(tv('so_quy_nang_cp'))) lead = tv('so_quy_nang_cp') + '/' + ss + ' quỹ nâng, ' + tv('so_quy_ha_cp') + ' quỹ hạ tỷ trọng cổ phiếu; quỹ đang giữ ' + f1(tv('pct_cp_nav')) + '% NAV ở cổ phiếu.';
+    var rows = N.slice(0, 8).map(function (x) { return h('div', 'qm-note', [h('b', null, x[0]), h('span', null, x[1])]); });
+    return card('', [h('h3', 'qm-h', T.nhan_xet_tieu_de || ('Nhận xét ' + J.nhan_ky)), h('p', 'qm-lead', lead), h('div', 'qm-notes', rows)]);
   }
+
 
   /* ---------- 4. biểu đồ %CP vs VN-Index + ngành ---------- */
   function secChartSector() {

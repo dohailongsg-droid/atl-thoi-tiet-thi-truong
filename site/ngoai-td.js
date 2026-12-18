@@ -35,7 +35,7 @@
   const qlab = (q) => (q ? 'Q' + Math.ceil((q % 100) / 3) + '/' + Math.floor(q / 100) : '');
 
   let J = null, C = null;
-  const S = { p: 'all', mf: 'all', csort: 'hs', cfil: 'all', all: false };
+  const S = { p: 'all', mf: 'all', csort: 'hs', cfil: 'all', all: false, cc: 'all' };
   const PARTS = {};
   function mount(key, fn) {
     const d = h('div', 'nt-part'); d.setAttribute('data-p', key); PARTS[key.split(' ')[0]] = { el: d, fn };
@@ -73,7 +73,6 @@
     '.nt-hero .qm-up{color:#6FE3A5!important}.nt-hero .qm-dn{color:#FF9AA8!important}' +
     '.nt-t4{grid-template-columns:repeat(2,minmax(0,1fr))!important}' +
     '.nt-t4 .qm-tile{min-width:0}.nt-t4 .v{display:flex;align-items:baseline;gap:6px;font-size:1.35rem;min-width:0}.nt-t4 .v .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.nt-t4 .v small{flex:none}' +
-    '.nt-head{font-family:var(--font-anthropic-serif);font-size:1.25rem;line-height:1.35;margin:0 0 6px}' +
     '.nt-chips{display:flex;flex-wrap:wrap;gap:8px}.nt-chips .qm-chip{font-weight:500}.nt-chips b{font-weight:700;margin-left:6px}' +
     '.nt-sub{display:flex;flex-wrap:wrap;gap:8px}' +
     '.nt-scr{overflow-x:auto}.nt-scr table{min-width:36rem}' +
@@ -84,16 +83,20 @@
     '.nt-cw{font-size:9.5px;font-weight:700;padding:0 4px;border-radius:3px;margin-left:5px;vertical-align:1px;background:var(--qm-soft);color:var(--color-fg-muted)}' +
     '.nt-mk{font-size:9.5px;font-weight:700;padding:0 4px;border-radius:3px;margin-left:4px;vertical-align:1px}.nt-mk.new{background:rgba(47,191,113,.18);color:var(--color-ok)}.nt-mk.out{background:rgba(242,102,122,.16);color:var(--color-bad)}' +
     '.nt-ar{font-size:10px;margin-left:3px}' +
-    '.nt-k3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.nt-k3 span{display:block;font-size:11.5px;color:var(--color-fg-muted)}.nt-k3 b{font-size:1.05rem;font-variant-numeric:tabular-nums}.nt-k3 em{display:block;font-style:normal;font-size:11px;color:var(--color-fg-muted)}' +
+    '.nt-k3{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5rem,1fr));gap:8px}.nt-k3 span{display:block;font-size:11.5px;color:var(--color-fg-muted)}.nt-k3 b{font-size:1.05rem;font-variant-numeric:tabular-nums}.nt-k3 em{display:block;font-style:normal;font-size:11px;color:var(--color-fg-muted)}' +
     '.nt-t10{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;font-size:12px;border-top:1px solid var(--color-border-line);padding-top:10px}.nt-t10 b{display:block}.nt-t10 span{font-size:11px;font-weight:600}' +
     '.nt-more summary{cursor:pointer;color:var(--color-fg-muted);font-size:13px;padding:8px 0;border-top:1px solid var(--color-border-line)}' +
-    '@media(max-width:560px){.nt-duo{grid-template-columns:minmax(0,1fr)}.nt-vs{justify-self:start}.nt-k3{grid-template-columns:minmax(0,1fr)}.nt-t10{grid-template-columns:repeat(2,minmax(0,1fr))}.nt-ng{grid-template-columns:minmax(0,7rem) minmax(0,1fr) 3.4rem}}';
+    '.nt-cc2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:12px}.nt-ccw{display:flex;align-items:center;gap:18px;margin-top:10px;flex-wrap:wrap}' +
+    '.nt-cclg{display:grid;gap:6px;flex:1;min-width:12rem}.nt-cclg div{display:grid;grid-template-columns:10px minmax(0,1fr) auto 5.5rem;gap:8px;align-items:center;font-size:13px}.nt-cclg i{width:10px;height:10px;border-radius:2px}.nt-cclg b{font-variant-numeric:tabular-nums}.nt-cclg em{font-style:normal;color:var(--color-fg-muted);text-align:right;font-variant-numeric:tabular-nums}' +
+    '.nt-ccr{display:grid;grid-template-columns:5rem minmax(0,1fr) 3.2rem;gap:8px;align-items:center;padding:4px 0}.nt-ccr>span{text-align:right;font-size:12.5px;font-variant-numeric:tabular-nums}.nt-ccn{background:none;border:0;padding:0;text-align:left;font:inherit;font-weight:600;cursor:pointer;color:var(--color-fg)}.nt-ccr.on .nt-ccn{color:var(--qm-mid)}' +
+    '.nt-ccb{display:flex;height:12px;border-radius:3px;overflow:hidden;gap:1px;background:var(--qm-soft)}.nt-ccb i{display:block;height:100%}.nt-cd{display:flex;gap:10px;align-items:center}' +
+    '@media(max-width:760px){.nt-cc2{grid-template-columns:minmax(0,1fr)}}@media(max-width:560px){.nt-duo{grid-template-columns:minmax(0,1fr)}.nt-vs{justify-self:start}.nt-k3{grid-template-columns:minmax(0,1fr)}.nt-t10{grid-template-columns:repeat(2,minmax(0,1fr))}.nt-ng{grid-template-columns:minmax(0,7rem) minmax(0,1fr) 3.4rem}}';
   const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
 
   /* ---------- nhận xét tự động ---------- */
   function nhanXet() {
     const nn = J.ngoai, td = J.td; if (!nn || !td) return null;
-    const N = [], tong = nn.p3 + td.p3, vni3 = J.vni_3p, ma = J.ma || [];
+    const N = [], ma = J.ma || [];
     const nxn = (J.nganh || []).map((r) => ({ n: r.nganh, a: r.ngoai3 || 0, b: r.td3 || 0, t: (r.ngoai3 || 0) + (r.td3 || 0), h: r.hang_dcd }));
     let tieuDe;
     if (nn.p3 < 0 && td.p3 > 0) tieuDe = td.p3 >= -nn.p3 * 0.8 ? 'Ngoại rút, tự doanh đỡ gần hết: chưa phải rút tiền tổ chức trên diện rộng.' : 'Ngoại rút mạnh hơn phần tự doanh đỡ: áp lực tổ chức nghiêng về bán.';
@@ -102,47 +105,49 @@
     else tieuDe = 'Ngoại mua, tự doanh chốt: dòng tiền tổ chức chưa thống nhất.';
     let s = 'Ngoại ' + (nn.p3 < 0 ? 'bán' : 'mua') + ' ròng ' + n0(nn.p3) + ' tỷ trong 3 phiên';
     if (num(nn.phan_vi)) { if (nn.phan_vi <= 10) s += ', thuộc nhóm 10% bán mạnh nhất trong 1 năm'; else if (nn.phan_vi >= 90) s += ', thuộc nhóm 10% mua mạnh nhất trong 1 năm'; }
-    if (Math.abs(nn.chuoi) >= 5) s += '; đây là phiên ' + (nn.chuoi < 0 ? 'bán' : 'mua') + ' thứ ' + Math.abs(nn.chuoi) + ' liên tiếp';
-    s += '. Tự doanh ' + (td.p3 > 0 ? 'mua' : 'bán') + ' ' + n0(td.p3) + ' tỷ';
+    if (Math.abs(nn.chuoi) >= 5) s += ', phiên ' + (nn.chuoi < 0 ? 'bán' : 'mua') + ' thứ ' + Math.abs(nn.chuoi) + ' liên tiếp';
+    s += '; tự doanh ' + (td.p3 > 0 ? 'mua' : 'bán') + ' ' + n0(td.p3) + ' tỷ';
     if (nn.p3 * td.p3 < 0) s += ', bù ' + Math.round(Math.min(1, Math.abs(td.p3 / nn.p3)) * 100) + '% phần ngoại ' + (nn.p3 < 0 ? 'bán' : 'mua');
-    N.push(['Toàn cảnh', s + '.']);
-    if (num(vni3)) {
-      if (nn.p3 <= -500 && vni3 > 0.2) N.push(['So với giá', 'VN-Index vẫn ' + pc(vni3) + ' trong 3 phiên dù ngoại bán ' + n0(nn.p3) + ' tỷ: tiền trong nước đang hấp thụ được nguồn cung. Nếu ngoại bán tiếp mà chỉ số vẫn giữ được vài phiên, lực bán có thể đang cạn.']);
-      else if (tong > 0 && vni3 < -0.2) N.push(['So với giá', 'Tổ chức mua ròng ' + n0(tong) + ' tỷ nhưng VN-Index ' + pc(vni3) + ': bên bán là nhà đầu tư trong nước, tâm lý nhỏ lẻ còn yếu.']);
-      else if (tong < 0 && vni3 < -0.2) N.push(['So với giá', 'Tổ chức bán ' + n0(tong) + ' tỷ và VN-Index ' + pc(vni3) + ': giá giảm có dòng tiền lớn xác nhận, chưa nên bắt đáy.']);
-    }
+    s += '. 20 phiên: ngoại ' + fm(nn.p20) + ' tỷ, tự doanh ' + fm(td.p20) + ' tỷ.';
+    const Q = C && C.nhan_xet ? C.nhan_xet : null, qd = {};
+    if (Q) (Q.dong || []).forEach((r) => { qd[r[0]] = r[1]; });
+    if (qd['Mua bán ròng']) s += ' Danh mục ' + qlab(C.quy) + ': ' + qd['Mua bán ròng'];
+    N.push(['Toàn cảnh', s]);
+    const xn = nxn.filter((x) => x.a > 0 && x.b > 0).find((x) => x.h && x.h <= 3), lech = nxn.find((x) => x.h && x.h <= 3 && x.a < 0 && Math.abs(x.a) >= 200);
+    const dcd = [];
+    if (xn) dcd.push(xn.n + ' đứng #' + xn.h + ' Dòng chủ đạo và được cả hai khối mua.');
+    if (lech) dcd.push(lech.n + ' đứng #' + lech.h + ' Dòng chủ đạo nhưng ngoại rút ' + n0(lech.a) + ' tỷ' + (lech.b > 0 ? ', tự doanh đỡ ' + n0(lech.b) + ' tỷ' : '') + ': sóng ngành dựa vào tiền trong nước.');
+    if (dcd.length) N.push(['Dòng chủ đạo', dcd.join(' ')]);
+    const M = ma.map((r) => ({ m: r.ma, a: r.ngoai3 || 0, b: r.td3 || 0, cw: r.cw, w: r.gt3 ? ((r.ngoai3 || 0) + (r.td3 || 0)) / r.gt3 * 100 : 0, ld: r.long_dau ? (r.nganh || '') : '', nt: r.nn_truoc || 0, bb: r.bo_loc, t: (r.ngoai3 || 0) + (r.td3 || 0), a20: r.ngoai20 || 0, b20: r.td20 || 0 }));
+    const cm = M.filter((x) => x.a > 0 && x.b > 0 && x.w >= 5).sort((x, y) => y.t - x.t), cb = M.filter((x) => x.a < 0 && x.b < 0 && x.w <= -5).sort((x, y) => x.t - y.t);
+    const wt = (w) => (Math.abs(w) > 100 ? 'gấp ' + f1(Math.abs(w) / 100) + ' lần thanh khoản khớp, có thể là thỏa thuận' : f1(w) + '% thanh khoản');
+    const mm = [];
+    if (cm.length) mm.push(cm.slice(0, 2).map((x) => x.m + ' được cả hai khối mua ' + fm(x.t) + ' tỷ (' + wt(x.w) + ')' + (x.ld ? ', long đầu ' + x.ld : '')).join('; '));
+    if (cb.length) mm.push(cb.slice(0, 2).map((x) => x.m + ' bị cả hai khối bán ' + n0(x.t) + ' tỷ (' + wt(x.w) + ')').join('; '));
+    if (mm.length) N.push(['Mã 3 phiên', mm.join('. ') + '.']);
     const vao = nxn.filter((x) => x.a > 0 && x.b > 0).sort((x, y) => y.t - x.t), ra = nxn.filter((x) => x.a < 0 && x.b < 0).sort((x, y) => x.t - y.t);
     let g = '';
     if (vao.length) g += 'Cả hai khối cùng mua ' + vao.slice(0, 2).map((x) => x.n + ' (' + fm(x.t) + ')').join(', ');
     if (ra.length) g += (g ? '; cùng bán ' : 'Cả hai khối cùng bán ') + ra.slice(0, 2).map((x) => x.n + ' (' + fm(x.t) + ')').join(', ');
-    if (g) N.push(['Ngành', g + '.']);
-    const xn = vao.find((x) => x.h && x.h <= 3), lech = nxn.find((x) => x.h && x.h <= 3 && x.a < 0 && Math.abs(x.a) >= 200);
-    if (xn) N.push(['Dòng chủ đạo', xn.n + ' đang đứng #' + xn.h + ' Dòng chủ đạo và được cả hai khối mua: dòng tiền tổ chức đi cùng hướng với sóng ngành.']);
-    if (lech) N.push(['Dòng chủ đạo', lech.n + ' đứng #' + lech.h + ' Dòng chủ đạo nhưng ngoại rút ' + n0(lech.a) + ' tỷ' + (lech.b > 0 ? ', tự doanh đỡ ' + n0(lech.b) + ' tỷ' : '') + ': sóng ngành đang dựa vào tiền trong nước, cần theo dõi nếu ngoại bán tiếp.']);
-    const M = ma.map((r) => ({ m: r.ma, a: r.ngoai3 || 0, b: r.td3 || 0, cw: r.cw, w: r.gt3 ? ((r.ngoai3 || 0) + r.td3) / r.gt3 * 100 : 0, ld: r.long_dau ? (r.nganh || '') : '', nt: r.nn_truoc || 0, bb: r.bo_loc, t: (r.ngoai3 || 0) + r.td3 }));
-    const cm = M.filter((x) => x.a > 0 && x.b > 0 && x.w >= 5).sort((x, y) => y.t - x.t), cb = M.filter((x) => x.a < 0 && x.b < 0 && x.w <= -5).sort((x, y) => x.t - y.t);
-    if (cm.length) N.push(['Mã', cm.slice(0, 2).map((x) => x.m + ' được cả hai khối mua ' + fm(x.t) + ' tỷ, bằng ' + f1(x.w) + '% thanh khoản 3 phiên' + (x.ld ? ' (long đầu ' + x.ld + ')' : '')).join('; ') + '.']);
-    if (cb.length) N.push(['Mã', cb.slice(0, 2).map((x) => x.m + ' bị cả hai khối bán ' + n0(x.t) + ' tỷ (' + f1(x.w) + '% thanh khoản)').join('; ') + '.']);
-    const dc = M.filter((x) => x.nt >= 10 && x.a > 0).slice(0, 3);
-    if (dc.length) N.push(['Đổi chiều', 'Ngoại quay lại mua ' + dc.map((x) => x.m + ' (sau ' + x.nt + ' phiên bán liên tiếp)').join(', ') + '. Cần thêm 2–3 phiên để xác nhận.']);
-    const loc = M.filter((x) => x.bb && x.b > 0).slice(0, 4);
-    if (loc.length) N.push(['Bộ lọc', loc.map((x) => x.m + ' (' + x.bb + ' trong bộ lọc Bollinger) có tự doanh mua ròng ' + n0(x.b) + ' tỷ').join('; ') + '. Dòng tiền không thay tín hiệu, chỉ thêm bối cảnh.']);
+    if (!g) { const sa = nxn.slice().sort((x, y) => y.t - x.t); if (sa.length && sa[0].t > 0) g = 'Hút tiền nhất ' + sa[0].n + ' (' + fm(sa[0].t) + ')' + (sa[sa.length - 1].t < 0 ? ', bị rút nhất ' + sa[sa.length - 1].n + ' (' + fm(sa[sa.length - 1].t) + ')' : ''); }
+    if (g) N.push(['Ngành 3 phiên', g + ' tỷ.']);
+    const top = (k, sign) => M.filter((x) => sign * x[k] >= 20).sort((x, y) => sign * (y[k] - x[k])).slice(0, 3).map((x) => x.m + ' (' + fm(x[k]) + ')').join(', ');
+    const g20 = (k) => { const u = top(k, 1), d = top(k, -1); return (u ? 'gom ' + u : '') + (u && d ? '; ' : '') + (d ? 'xả ' + d : ''); };
+    const tdg = g20('b20'), ngg = g20('a20');
+    if (tdg) N.push(['Tự doanh 20 phiên', tdg.charAt(0).toUpperCase() + tdg.slice(1) + ' tỷ.']);
+    if (ngg) N.push(['Ngoại 20 phiên', ngg.charAt(0).toUpperCase() + ngg.slice(1) + ' tỷ.']);
+    if (qd['Ai mua, ai bán']) N.push(['CTCK ' + qlab(C.quy), qd['Ai mua, ai bán'].charAt(0).toUpperCase() + qd['Ai mua, ai bán'].slice(1)]);
+    if (qd['Khẩu vị']) N.push(['Khẩu vị', qd['Khẩu vị']]);
+    if (qd['Cơ cấu']) N.push(['Cơ cấu ' + qlab(C.quy), qd['Cơ cấu']]);
     const lu = [], haveCW = ma.some((r) => r.cw), tdBuy = ma.filter((r) => r.td3 > 0).reduce((a, r) => a + r.td3, 0);
-    if (haveCW && tdBuy > 0) { const share = ma.filter((r) => r.td3 > 0 && r.cw).reduce((a, r) => a + r.td3, 0) / tdBuy; if (share >= 0.5) lu.push(Math.round(share * 100) + '% lượng tự doanh mua ròng rơi vào mã có chứng quyền, phần lớn có thể là phòng hộ, không phải quan điểm.'); }
-    if (J.etf_tuan) lu.push('Tuần cơ cấu ETF: một phần ngoại bán ở các mã lớn có thể là giao dịch của quỹ ETF.');
+    if (haveCW && tdBuy > 0) { const share = ma.filter((r) => r.td3 > 0 && r.cw).reduce((a, r) => a + r.td3, 0) / tdBuy; if (share >= 0.5) lu.push(Math.round(share * 100) + '% lượng tự doanh mua ròng rơi vào mã có chứng quyền, phần lớn có thể là phòng hộ.'); }
+    if (J.etf_tuan) lu.push('Tuần cơ cấu ETF: một phần ngoại bán ở mã lớn có thể là giao dịch của quỹ ETF.');
     if (lu.length) N.push(['Lưu ý', lu.join(' ')]);
-    const dt = C && C.dong_thuan;
-    if (dt && (dt.nang || dt.ha)) {
-      const p = []; if (dt.nang) p.push(dt.nang.so + ' công ty nâng ' + dt.nang.ma); if (dt.ha) p.push(dt.ha.so + ' công ty hạ ' + dt.ha.ma);
-      N.push(['Danh mục quý', 'Trong các CTCK lớn có số liệu, ' + p.join(', ') + ' ở ' + qlab(C.quy) + ' (số liệu chậm 30–45 ngày).']);
-    }
-    const z = zone(J.nhiet_ke);
-    N.push(['Việc cần làm', (z ? 'Nhiệt kế ' + z.t + ', tỷ trọng tối đa ' + z.w + '. ' : '') + 'Dòng tiền tổ chức không đổi khung này: kiểm định chưa thấy lợi thế khi mua theo khối ngoại hay tự doanh. Dùng để hiểu ai đang mua bán, không dùng để chọn hay loại mã.']);
-    const gop = (k) => { const x = N.filter((r) => r[0] === k); if (x.length > 1) { x[0][1] = x.map((r) => r[1]).join(' '); x.slice(1).forEach((r) => N.splice(N.indexOf(r), 1)); } };
-    gop('Mã'); gop('Dòng chủ đạo');
-    const UU = { 'Toàn cảnh': 1, 'So với giá': 2, 'Dòng chủ đạo': 3, 'Mã': 4, 'Ngành': 5, 'Đổi chiều': 6, 'Lưu ý': 7, 'Bộ lọc': 8, 'Danh mục quý': 9 };
-    const cuoi = N.pop(); N.sort((a, b) => UU[a[0]] - UU[b[0]]);
-    return { tieuDe, chinh: N.slice(0, 5).concat([cuoi]), them: N.slice(5) };
+    const dc = M.filter((x) => x.nt >= 10 && x.a > 0).slice(0, 3);
+    if (dc.length) N.push(['Đổi chiều', 'Ngoại quay lại mua ' + dc.map((x) => x.m + ' (sau ' + x.nt + ' phiên bán)').join(', ') + '; cần 2–3 phiên xác nhận.']);
+    const loc = M.filter((x) => x.bb && x.b > 0).slice(0, 3);
+    if (loc.length) N.push(['Bộ lọc', loc.map((x) => x.m + ' (' + x.bb + ') có tự doanh mua ' + n0(x.b) + ' tỷ').join('; ') + '.']);
+    return { tieuDe, chinh: N.slice(0, 8) };
   }
   /* vùng nhiệt kế theo TB7 (khung v1.2 của dự án) */
   function zone(nk) {
@@ -196,8 +201,7 @@
   function nhanXetBlock() {
     const X = nhanXet(); if (!X) return null;
     const row = (r) => h('div', 'qm-note', [h('b', null, r[0]), h('span', null, r[1])]);
-    return h('div', 'atl-card', [h('div', 'atl-note', 'Nhận xét phiên ' + dmy(J.ngay)), h('p', 'nt-head', X.tieuDe), h('div', 'qm-notes', X.chinh.map(row)),
-      X.them.length ? h('details', 'nt-more', [h('summary', null, 'Xem thêm ' + X.them.length + ' ghi chú'), h('div', 'qm-notes', X.them.map(row))]) : null]);
+    return h('div', 'atl-card', [h('h3', 'qm-h', 'Nhận xét phiên ' + dmy(J.ngay) + (C && C.nhan_xet ? ' · danh mục CTCK ' + qlab(C.quy) : '')), h('p', 'qm-lead', X.tieuDe), h('div', 'qm-notes', X.chinh.map(row))]);
   }
   function chartBlock() {
     const c = J.cum60; if (!c || !c.ngay || c.ngay.length < 10) return null;
@@ -251,28 +255,77 @@
   function ctckBlock() {
     if (!C || !(C.ctck || []).length) return null;
     const all = C.ctck, hasHS = all.filter((c) => num(c.hs_quy)), ranked = hasHS.slice().sort((a, b) => b.hs_quy - a.hs_quy);
-    const key = { hs: (c) => (num(c.hs_quy) ? c.hs_quy : -1e9), lai: (c) => (num(c.lai_gv) ? c.lai_gv : -1e9), qm: (c) => c.tong_ty || 0 }[S.csort];
-    let list = all.filter((c) => S.cfil === 'all' || (S.cfil === 'nang' ? c.d_pct_cp > 0 : c.d_pct_cp < 0)).sort((a, b) => key(b) - key(a));
-    const sel = h('select', 'qm-sel', [h('option', null, 'Hiệu suất quý cao nhất', { value: 'hs' }), h('option', null, 'Lãi trên giá vốn cao nhất', { value: 'lai' }), h('option', null, 'Quy mô lớn nhất', { value: 'qm' })], { 'aria-label': 'Xếp theo' });
+    const v = (x) => (num(x) ? x : -1e9), hasMR = all.some((c) => num(c.mua_rong));
+    const OPT = [['hs', 'Hiệu suất quý cao nhất', hasHS.length], ['mr', 'Mua ròng nhiều nhất', hasMR], ['cp', 'Tỷ trọng cổ phiếu cao nhất', 1], ['lai', 'Lãi trên giá vốn cao nhất', 1], ['qm', 'Quy mô lớn nhất', 1]].filter((o) => o[2]);
+    if (!OPT.some((o) => o[0] === S.csort)) S.csort = OPT[0][0];
+    const key = { hs: (c) => v(c.hs_quy), mr: (c) => v(c.mua_rong), cp: (c) => v(c.pct_cp), lai: (c) => v(c.lai_gv), qm: (c) => c.tong_ty || 0 }[S.csort];
+    const chieu = (c) => (num(c.mua_rong) ? c.mua_rong : c.d_pct_cp);
+    let list = all.filter((c) => S.cfil === 'all' || (S.cfil === 'nang' ? chieu(c) > 0 : chieu(c) < 0)).sort((a, b) => key(b) - key(a));
+    const sel = h('select', 'qm-sel', OPT.map((o) => h('option', null, o[1], { value: o[0] })), { 'aria-label': 'Xếp theo' });
     sel.value = S.csort; sel.addEventListener('change', () => { S.csort = sel.value; paint('co'); });
-    const fil = seg([{ k: 'all', t: 'Tất cả · ' + all.length }, { k: 'nang', t: 'Nâng cổ phiếu' }, { k: 'ha', t: 'Hạ cổ phiếu' }], S.cfil, (k) => { S.cfil = k; paint('co'); }, 'Lọc công ty');
+    const fil = seg([{ k: 'all', t: 'Tất cả · ' + all.length }, { k: 'nang', t: hasMR ? 'Mua ròng' : 'Nâng cổ phiếu' }, { k: 'ha', t: hasMR ? 'Bán ròng' : 'Hạ cổ phiếu' }], S.cfil, (k) => { S.cfil = k; paint('co'); }, 'Lọc công ty');
     const MK = { up: h('span', 'nt-ar qm-up', '▲'), down: h('span', 'nt-ar qm-dn', '▼') };
     const card = (c) => {
       const rk = ranked.indexOf(c) + 1, showRk = ranked.length >= 5 && rk;
       const k3 = [];
       if (num(c.hs_quy)) k3.push(h('div', null, [h('span', null, 'Hiệu suất ' + qlab(C.quy) + ' ước tính'), h('b', cls(c.hs_quy), pc(c.hs_quy)), num(C.vn_quy) ? h('em', null, (c.hs_quy >= C.vn_quy ? 'hơn' : 'kém') + ' VN-Index ' + pc(C.vn_quy)) : null]));
-      if (num(c.lai_gv)) k3.push(h('div', null, [h('span', null, 'Lãi trên giá vốn'), h('b', cls(c.lai_gv), pc(c.lai_gv)), h('em', null, 'chưa thực hiện')]));
-      k3.push(h('div', null, [h('span', null, 'Danh mục · % cổ phiếu'), h('b', null, num(c.tong_ty) ? n0(c.tong_ty) + ' tỷ' : '—'), h('em', null, (num(c.pct_cp) ? f1(c.pct_cp) + '%' : '') + (num(c.d_pct_cp) ? ' · ' + (c.d_pct_cp >= 0 ? 'nâng' : 'hạ') + ' ' + f1(c.d_pct_cp) + ' điểm' : ''))]));
+      const nho = num(c.cp_ty) && c.cp_ty < 50;   // gần như không giữ cổ phiếu: % lãi và mua ròng không có ý nghĩa
+      if (!nho && num(c.mua_rong)) k3.push(h('div', null, [h('span', null, 'Mua/bán ròng ' + qlab(C.quy)), h('b', cls(c.mua_rong), fm(c.mua_rong) + ' tỷ'), h('em', null, 'theo giá vốn')]));
+      if (!nho && num(c.lai_gv)) k3.push(h('div', null, [h('span', null, 'Lãi trên giá vốn'), h('b', cls(c.lai_gv), pc(c.lai_gv)), h('em', null, num(c.lai_gv_truoc) ? 'quý trước ' + pc(c.lai_gv_truoc) : 'chưa thực hiện')]));
+      k3.push(h('div', null, [h('span', null, 'Danh mục tự doanh'), h('b', null, num(c.tong_ty) ? n0(c.tong_ty) + ' tỷ' : '—'), h('em', null, 'cổ phiếu, trái phiếu, CCTG…')]));
       const t10 = (c.top10 || []).map((m) => h('div', null, [h('b', null, [m.ma, m.mk === 'new' ? h('span', 'nt-mk new', 'MỚI') : MK[m.mk] ? MK[m.mk].cloneNode(true) : null]), n0(m.gt) + ' ', num(m.lai) ? h('span', cls(m.lai), pc(m.lai)) : null]));
-      return h('div', 'atl-card', [h('div', null, [h('span', null, c.ten, { style: 'font-weight:700;font-size:1.1rem' }), showRk ? h('span', 'qm-chip ' + (rk <= 2 ? 'top' : rk > ranked.length - 2 ? 'bad' : ''), 'Hiệu suất #' + rk + '/' + ranked.length) : null], { style: 'display:flex;justify-content:space-between;align-items:baseline;gap:8px' }),
+      if (num(c.cp_ty)) k3.push(h('div', null, [h('span', null, 'Cổ phiếu niêm yết'), h('b', null, n0(c.cp_ty) + ' tỷ'), h('em', null, nho ? 'gần như không giữ cổ phiếu' : (num(c.pct_cp) ? f1(c.pct_cp) + '% danh mục' : '') + (num(c.d_pct_cp) ? ' · ' + (c.d_pct_cp >= 0 ? 'nâng' : 'hạ') + ' ' + f1(c.d_pct_cp) + ' điểm' : ''))]));
+      const md = c.co_cau && ccSum(c.co_cau) > 0 ? donut(c.co_cau, 46) : null;
+      return h('div', 'atl-card', [h('div', null, [h('span', 'nt-cd', [md, h('span', null, [h('span', null, c.ten, { style: 'font-weight:700;font-size:1.1rem;display:block' }), md ? h('span', 'atl-note', n0(ccSum(c.co_cau)) + ' tỷ đầu tư và tiền') : null])]), showRk ? h('span', 'qm-chip ' + (rk <= 2 ? 'top' : rk > ranked.length - 2 ? 'bad' : ''), 'Hiệu suất #' + rk + '/' + ranked.length) : null], { style: 'display:flex;justify-content:space-between;align-items:baseline;gap:8px' }),
         h('div', 'nt-k3', k3),
-        t10.length ? h('div', null, [h('div', 'atl-note', ['Top 10 cổ phiếu · tỷ đồng · % lãi/lỗ ', (c.ban_het || []).length ? h('span', 'nt-mk out', 'Bán hết: ' + c.ban_het.join(', ')) : null], { style: 'font-weight:600;margin-bottom:6px' }), h('div', 'nt-t10', t10)]) : null]);
+        t10.length ? h('div', null, [h('div', 'atl-note', ['Mã nêu tên trong BCTC · tỷ đồng · lãi/lỗ trên giá vốn ', (c.ban_het || []).length ? h('span', 'nt-mk out', 'Bán hết: ' + c.ban_het.join(', ')) : null], { style: 'font-weight:600;margin-bottom:6px' }), h('div', 'nt-t10', t10),
+          num(c.khac_ty) ? h('div', 'atl-note', ['Mã khác (không nêu tên): ' + n0(c.khac_ty) + ' tỷ', num(c.khac_lai) ? ' · ' : null, num(c.khac_lai) ? h('span', cls(c.khac_lai), pc(c.khac_lai)) : null], { style: 'margin-top:6px' }) : null])
+          : (!nho && num(c.cp_ty) ? h('div', 'atl-note', 'BCTC quý không nêu tên mã cổ phiếu đang nắm.') : null)]);
     };
     return h('div', null, [h('div', 'qm-sech', [h('div', null, [h('h3', 'qm-h', 'Từng CTCK · cổ phiếu niêm yết cuối ' + qlab(C.quy)), h('div', 'atl-note', 'Các công ty có danh mục tự doanh lớn · số liệu từ báo cáo quý, chậm 30–45 ngày')]),
       h('div', null, [h('label', 'atl-note', 'Xếp theo ', { style: 'margin-right:6px' }), sel], { style: 'display:flex;align-items:center;gap:6px' })]),
-      h('div', 'qm-lg', [h('span', null, [h('b', 'qm-up', '▲ '), 'mua thêm (giá vốn tăng ≥10%)']), h('span', null, [h('b', 'qm-dn', '▼ '), 'bán bớt (giá vốn giảm ≥10%)']), h('span', null, [h('span', 'nt-mk new', 'MỚI'), ' mới vào top 10'])]),
+      all.some((c) => (c.top10 || []).length) ? h('div', 'qm-lg', [h('span', null, [h('b', 'qm-up', '▲ '), 'giá vốn tăng ≥10% so quý trước']), h('span', null, [h('b', 'qm-dn', '▼ '), 'giá vốn giảm ≥10%']), h('span', null, [h('span', 'nt-mk new', 'MỚI'), ' mới vào top 10'])]) : null,
       h('div', null, fil, { style: 'margin:8px 0' }), h('div', 'qm-cards', list.map(card)),
       h('div', 'atl-note', C.han_che || '', { style: 'margin-top:8px' })]);
+  }
+
+  /* ---------- cơ cấu danh mục: tròn + thanh 100% ---------- */
+  const CC = [['cp', 'Cổ phiếu niêm yết', 'var(--qm-cp)'], ['tp', 'Trái phiếu', '#3BA889'], ['tg', 'Tiền gửi & CCTG', '#9B7FD1'], ['tien', 'Tiền mặt', 'var(--qm-cash)'], ['khac', 'Khác', 'var(--qm-gray)']];
+  const ccSum = (cc) => CC.reduce((a, k) => a + (cc[k[0]] || 0), 0);
+  function donut(cc, size, mid, sub) {
+    const tot = ccSum(cc), R = 42, w = size >= 120 ? 14 : 16, Cf = 2 * Math.PI * R;
+    const g = sv('svg', { viewBox: '0 0 100 100', width: size, height: size, role: 'img', 'aria-label': CC.map((k) => k[1] + ' ' + f1((cc[k[0]] || 0) / tot * 100) + '%').join(', ') });
+    add(g, sv('circle', { cx: 50, cy: 50, r: R, fill: 'none', stroke: 'var(--qm-soft)', 'stroke-width': w }));
+    let off = 0;
+    CC.forEach((k) => { const v = (cc[k[0]] || 0) / (tot || 1) * Cf; if (v <= 0) return;
+      add(g, sv('circle', { cx: 50, cy: 50, r: R, fill: 'none', stroke: k[2], 'stroke-width': w, 'stroke-dasharray': Math.max(v - 0.6, 0) + ' ' + Cf, 'stroke-dashoffset': -off, transform: 'rotate(-90 50 50)' })); off += v; });
+    if (mid) add(g, [sv('text', { x: 50, y: sub ? 49 : 54, 'text-anchor': 'middle', 'font-size': sub ? 15 : 17, 'font-weight': 700, fill: 'var(--color-fg)' }, mid), sub ? sv('text', { x: 50, y: 63, 'text-anchor': 'middle', 'font-size': 8.5, fill: 'var(--color-fg-muted)' }, sub) : null]);
+    return g;
+  }
+  function coCauBlock() {
+    const L = ((C && C.ctck) || []).filter((c) => c.co_cau && ccSum(c.co_cau) > 0); if (L.length < 3) return null;
+    const all = {}; CC.forEach((k) => { all[k[0]] = L.reduce((a, c) => a + (c.co_cau[k[0]] || 0), 0); });
+    const cvAll = L.reduce((a, c) => a + (c.cho_vay_ty || 0), 0);
+    const cur = S.cc === 'all' ? null : L.find((c) => c.ten === S.cc); const cc = cur ? cur.co_cau : all, tot = ccSum(cc), cv = cur ? cur.cho_vay_ty : cvAll;
+    const legend = h('div', 'nt-cclg', CC.map((k) => h('div', null, [h('i', null, null, { style: 'background:' + k[2] }), h('span', null, k[1]), h('b', null, f1((cc[k[0]] || 0) / tot * 100) + '%'), h('em', null, n0(cc[k[0]] || 0) + ' tỷ')])));
+    const pick = h('select', 'qm-sel', [h('option', null, 'Toàn bộ ' + L.length + ' công ty', { value: 'all' })].concat(L.slice().sort((a, b) => ccSum(b.co_cau) - ccSum(a.co_cau)).map((c) => h('option', null, c.ten, { value: c.ten }))), { 'aria-label': 'Chọn công ty' });
+    pick.value = cur ? cur.ten : 'all'; pick.addEventListener('change', () => { S.cc = pick.value; paint('quy'); });
+    const left = h('div', 'atl-card', [h('div', null, [h('h3', 'qm-h', 'Cơ cấu danh mục ' + qlab(C.quy)), pick], { style: 'display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap' }),
+      h('div', 'atl-note', 'Đầu tư tài chính và tiền, chưa gồm cho vay'),
+      h('div', 'nt-ccw', [donut(cc, 170, n0(tot), 'tỷ đồng'), legend]),
+      h('div', 'atl-note', 'Khác: cổ phiếu chưa niêm yết, ủy thác đầu tư, chứng chỉ quỹ, cổ phiếu phòng hộ chứng quyền.', { style: 'margin-top:8px' }),
+      num(cv) && cv > 0 ? h('div', 'atl-note', ['Cho vay margin, ứng trước: ', h('b', null, n0(cv) + ' tỷ'), ' (' + f1(cv / tot * 100) + '% so với khối trên)'], { style: 'margin-top:8px' }) : null]);
+    const rows = L.slice().sort((a, b) => b.co_cau.cp / ccSum(b.co_cau) - a.co_cau.cp / ccSum(a.co_cau)).map((c) => {
+      const t = ccSum(c.co_cau);
+      return h('div', 'nt-ccr' + (S.cc === c.ten ? ' on' : ''), [h('button', 'nt-ccn', c.ten, { type: 'button' }), h('div', 'nt-ccb', CC.map((k) => (c.co_cau[k[0]] || 0) > 0 ? h('i', null, null, { style: 'width:' + c.co_cau[k[0]] / t * 100 + '%;background:' + k[2], title: k[1] + ' ' + f1(c.co_cau[k[0]] / t * 100) + '%' }) : null)), h('span', null, f1(c.co_cau.cp / t * 100) + '%')]);
+    });
+    rows.forEach((r, i) => r.querySelector('button').addEventListener('click', () => { const n = r.querySelector('button').textContent; S.cc = S.cc === n ? 'all' : n; paint('quy'); }));
+    const right = h('div', 'atl-card', [h('h3', 'qm-h', 'Từng công ty'), h('div', 'atl-note', 'Xếp theo tỷ trọng cổ phiếu niêm yết · bấm tên để xem tròn'), h('div', null, rows, { style: 'margin-top:8px' }),
+      h('div', 'qm-lg', CC.map((k) => h('span', null, [h('i', null, null, { style: 'background:' + k[2] }), k[1]])))]);
+    const mr = ((C && C.ctck) || []).filter((c) => num(c.mua_rong) && Math.abs(c.mua_rong) >= 1).sort((a, b) => b.mua_rong - a.mua_rong), mx = Math.max.apply(null, mr.map((c) => Math.abs(c.mua_rong)).concat([1]));
+    const bars = mr.length >= 3 ? h('div', 'atl-card', [h('h3', 'qm-h', 'Mua/bán ròng cổ phiếu ' + qlab(C.quy)), h('div', 'atl-note', 'Tỷ đồng · ước tính theo thay đổi giá vốn cổ phiếu niêm yết'),
+      h('div', null, mr.map((c) => h('div', 'qm-bar', [h('span', null, c.ten), h('div', 't', h('i', null, null, { style: 'width:' + Math.abs(c.mua_rong) / mx * 100 + '%;background:var(' + (c.mua_rong > 0 ? '--qm-top' : '--color-bad') + ')' })), h('span', 'v ' + cls(c.mua_rong), fm(c.mua_rong))], { style: '--c1:4.6rem' })), { style: 'margin-top:8px' })]) : null;
+    return h('div', null, [h('div', 'nt-cc2', [left, right]), bars ? h('div', null, bars, { style: 'margin-top:12px' }) : null]);
   }
 
   function build() {
@@ -281,7 +334,7 @@
     const names = [['all', 'Tổng quan'], ['nx', 'Nhận xét'], ['ng', 'Ngành'], ['ma', 'Theo mã']]; if (C && (C.ctck || []).length) names.push(['co', 'Từng CTCK']);
     const rs = () => { sub.textContent = ''; sub.appendChild(seg(names.map((n) => ({ k: n[0], t: n[1] })), S.p, (k) => { S.p = k; rs(); vis(); }, 'Chọn khối')); };
     rs();
-    add(ROOT, [mount('head all nx ma ng co', headBlock), sub, mount('hero all', heroBlock), mount('nx all', nhanXetBlock), mount('chart all', chartBlock), mount('ng all', nganhBlock), mount('ma all', maBlock), mount('co all', ctckBlock),
+    add(ROOT, [mount('head all nx ma ng co', headBlock), sub, mount('hero all', heroBlock), mount('nx all', nhanXetBlock), mount('quy co', coCauBlock), mount('chart all', chartBlock), mount('ng all', nganhBlock), mount('ma all', maBlock), mount('co all', ctckBlock),
       h('div', 'qm-foot', 'Thông tin chỉ mang tính tham khảo, không phải khuyến nghị đầu tư chính thức.')]);
     for (const k in PARTS) paint(k);
   }
@@ -290,7 +343,7 @@
   function getJ(u) { return fetch(u, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null); }
   function ready(cb) {
     if (document.getElementById('qm-css')) return cb();
-    if (!window.__qmLoading) { window.__qmLoading = 1; const sc = document.createElement('script'); sc.src = 'quy-mo.js?v=4'; document.head.appendChild(sc); }
+    if (!window.__qmLoading) { window.__qmLoading = 1; const sc = document.createElement('script'); sc.src = 'quy-mo.js?v=5'; document.head.appendChild(sc); }
     let t = 0; const iv = setInterval(() => { if (document.getElementById('qm-css') || ++t > 100) { clearInterval(iv); cb(); } }, 100);
   }
   Promise.all([getJ('data/ngoai_td.json'), getJ('data/td_ctck.json')]).then((a) => {
