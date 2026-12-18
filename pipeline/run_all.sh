@@ -52,6 +52,10 @@ python3 bao_cao_nganh.py || echo "bao_cao_nganh.py lỗi, bỏ qua"
 python3 nn_lich_su.py || echo "nn_lich_su.py lỗi, bỏ qua"
 # top khối ngoại mua/bán ròng 5-10-20 phiên (cần chart/x của bước trên; lỗi không làm dừng pipeline)
 python3 khoi_ngoai_top.py || echo "khoi_ngoai_top.py lỗi, bỏ qua"
+# tự doanh theo mã (cộng dồn td_lich_su.csv.gz), số liệu cho tab Khối ngoại & Tự doanh, danh mục CTCK theo quý (đọc Google Sheet công khai); lỗi không làm dừng pipeline
+python3 td_lich_su.py || echo "td_lich_su.py lỗi, bỏ qua"
+python3 td_tong_hop.py || echo "td_tong_hop.py lỗi, bỏ qua"
+python3 td_ctck.py || echo "td_ctck.py lỗi, bỏ qua"
 # thị trường thế giới: chỉ số, hàng hóa, bitcoin (lỗi không làm dừng pipeline)
 python3 the_gioi.py || echo "the_gioi.py lỗi, bỏ qua"
 python3 tpcp10.py || echo "tpcp10.py lỗi, bỏ qua"
