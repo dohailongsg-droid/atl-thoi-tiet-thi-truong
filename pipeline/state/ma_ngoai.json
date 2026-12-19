@@ -1,30 +1,30 @@
 {
-"ngay": "2026-12-17",
+"ngay": "2026-12-19",
 "nguong": 5.0,
 "ma": {
 "AAS": {
 "san": "UPCOM",
-"tb20": 20.8
+"tb20": 22.3
 },
 "ABB": {
 "san": "UPCOM",
-"tb20": 12.7
+"tb20": 13.6
 },
 "ACV": {
 "san": "UPCOM",
-"tb20": 14.4
+"tb20": 14.0
 },
 "BVS": {
 "san": "HNX",
-"tb20": 7.7
+"tb20": 7.3
 },
 "CEO": {
 "san": "HNX",
-"tb20": 61.8
+"tb20": 60.5
 },
 "CLI": {
 "san": "UPCOM",
-"tb20": 4.3
+"tb20": 3.8
 },
 "DDV": {
 "san": "UPCOM",
@@ -32,59 +32,59 @@
 },
 "DRI": {
 "san": "UPCOM",
-"tb20": 5.8
+"tb20": 6.2
 },
 "F88": {
 "san": "UPCOM",
-"tb20": 4.7
+"tb20": 4.8
 },
 "HNG": {
 "san": "UPCOM",
-"tb20": 4.2
+"tb20": 3.7
 },
 "HUT": {
 "san": "HNX",
-"tb20": 28.4
+"tb20": 23.8
 },
 "IDC": {
 "san": "HNX",
-"tb20": 40.1
+"tb20": 41.2
 },
 "KSF": {
 "san": "HNX",
-"tb20": 4.8
+"tb20": 4.9
 },
 "MBS": {
 "san": "HNX",
-"tb20": 31.0
+"tb20": 30.7
 },
 "MSR": {
 "san": "UPCOM",
-"tb20": 52.9
+"tb20": 52.0
 },
 "MST": {
 "san": "HNX",
-"tb20": 10.4
+"tb20": 10.2
 },
 "NTP": {
 "san": "HNX",
-"tb20": 7.0
+"tb20": 6.9
 },
 "NVB": {
 "san": "HNX",
-"tb20": 33.3
+"tb20": 35.7
 },
 "OIL": {
 "san": "UPCOM",
-"tb20": 8.8
+"tb20": 9.5
 },
 "PCB": {
 "san": "UPCOM",
-"tb20": 10.4
+"tb20": 11.0
 },
 "PHP": {
 "san": "UPCOM",
-"tb20": 8.2
+"tb20": 7.8
 },
 "PVC": {
 "san": "HNX",
@@ -92,51 +92,51 @@
 },
 "PVS": {
 "san": "HNX",
-"tb20": 74.0
+"tb20": 78.5
 },
 "QNS": {
 "san": "UPCOM",
-"tb20": 6.6
+"tb20": 6.9
 },
 "SHS": {
 "san": "HNX",
-"tb20": 81.5
+"tb20": 85.2
 },
 "TIG": {
 "san": "HNX",
-"tb20": 7.1
+"tb20": 6.6
 },
 "TNG": {
 "san": "HNX",
-"tb20": 8.7
+"tb20": 9.0
 },
 "VC3": {
 "san": "HNX",
-"tb20": 26.1
+"tb20": 26.5
 },
 "VCP": {
 "san": "UPCOM",
-"tb20": 10.9
+"tb20": 10.6
 },
 "VEA": {
 "san": "UPCOM",
-"tb20": 7.8
+"tb20": 7.4
 },
 "VFS": {
 "san": "HNX",
-"tb20": 7.5
+"tb20": 7.4
 },
 "VGI": {
 "san": "UPCOM",
-"tb20": 15.8
+"tb20": 15.5
 },
 "VGS": {
 "san": "HNX",
-"tb20": 7.0
+"tb20": 7.1
 },
 "VTZ": {
 "san": "HNX",
-"tb20": 16.1
+"tb20": 10.8
 }
 }
 }
