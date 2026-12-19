@@ -1363,8 +1363,8 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
   var LSq=null;
   function laiSuatBox(){
     var b=box('Vĩ mô & tiền của quỹ'),bd=el('div');b.appendChild(bd);
-    if(!LSq)LSq=Promise.all(['lai_suat.json','quy_mo.json','vi_mo_du_bao.json'].map(function(f){return fetch('data/'+f+'?v='+new Date().toISOString().slice(0,10),{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});}));
-    LSq.then(function(z){var ls=z[0],qm=z[1],vm=z[2]&&z[2].hien_tai;bd.textContent='';var any=false;
+    if(!LSq)LSq=Promise.all(['lai_suat.json','quy_mo.json','vi_mo_du_bao.json','dinh_gia_thi_truong.json'].map(function(f){return fetch('data/'+f+'?v='+new Date().toISOString().slice(0,10),{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});}));
+    LSq.then(function(z){var ls=z[0],qm=z[1],vm=z[2]&&z[2].hien_tai,cvm=z[3]&&z[3].cho_vay;bd.textContent='';var any=false;
       if(ls&&ls.hien_tai){var H=ls.hien_tai,td=H.tuan_doi||{};any=true;
         if(H.can){var tg=el('span','lv-tag lv-can','Lãi suất căng');b.querySelector('h3').appendChild(tg);}
         [['Liên ngân hàng 3 tháng','m3','d_m3','h_m3',td.m3||4],['Qua đêm (TB 4 tuần)','on4','d_on','h_on',td.on||4],['TPCP 10 năm','y10','d_y10','h_y10',td.y10||6]].forEach(function(q){
@@ -1378,6 +1378,12 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
         r.title='USD/VND cao hơn mức thấp nhất 13 tuần '+n2(vm.tg_up)+'%. Áp lực (đỏ) khi từ '+n1(ng)+'% trở lên, mốc hiện tại ~'+Number(vm.tg_moc).toLocaleString('vi-VN')+'. Lớp phụ của bảng vĩ mô (tab Thị trường › Vĩ mô).';
         bd.appendChild(r);
         if(hot){var h3=b.querySelector('h3');if(h3)h3.appendChild(el('span','lv-tag lv-can','Tỷ giá căng'));}}
+      /* v126: margin theo số phiên giao dịch (dư nợ / GTGD bình quân 20 phiên); cột phải = thay đổi so với cuối quý của dư nợ đó (đỏ = tăng, căng hơn) */
+      var PH=cvm&&cvm.phien,QL=cvm&&cvm.quy&&cvm.quy.length?cvm.quy[cvm.quy.length-1]:null;
+      if(PH&&PH.so_phien&&QL&&QL.gtgd20_ty){any=true;var tt=PH.so_phien_tt!=null,now=tt?PH.so_phien_tt:PH.so_phien,ty=tt?PH.tt_ty:QL.cho_vay_ty,base=ty/(QL.gtgd20_ty/20),dl=now-base,qq=(tt?PH.tt_quy:QL.quy).replace(/^\d{2}(\d{2})Q(\d)$/,'Q$2/$1');
+        var r3=el('div','lv-lsr');r3.appendChild(el('span',null,'Margin'+(tt?' (toàn TT)':'')));r3.appendChild(el('b',null,n1(now)+' phiên'));
+        r3.appendChild(el('span',dl>0.05?'lv-dn':(dl<-0.05?'lv-up':'lv-mu'),sg(dl,1)+' · từ '+qq));
+        r3.title='Dư nợ margin '+qq+' ('+(ty/1000).toLocaleString('vi-VN',{maximumFractionDigits:1})+' nghìn tỷ) chia giá trị giao dịch HOSE bình quân 20 phiên gần nhất. Cột phải: so với lúc cuối quý ('+n1(base)+' phiên); tăng = thanh khoản co lại so với dư nợ. Chi tiết: tab Thị trường › Định giá & đòn bẩy.';bd.appendChild(r3);}
       if(vm&&vm.cpi_yoy!=null){any=true;var r2=el('div','lv-lsr'),ky=vm.ky_cpi?vm.ky_cpi.slice(5).replace(/^0/,'')+'/'+vm.ky_cpi.slice(2,4):'';
         r2.appendChild(el('span',null,'CPI Mỹ'+(ky?' ('+ky+')':'')));r2.appendChild(el('b',null,n2(vm.cpi_yoy)+'%'));
         r2.appendChild(el('span',vm.cpi_tang_toc>0?'lv-dn':(vm.cpi_tang_toc<0?'lv-up':'lv-mu'),vm.cpi_tang_toc!=null?sg(vm.cpi_tang_toc,2)+' · 6 tháng':''));
