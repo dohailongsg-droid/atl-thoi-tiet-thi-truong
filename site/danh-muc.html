@@ -42,6 +42,18 @@
   .fa-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}
   @media (max-width:560px){ .fa-tiles{grid-template-columns:repeat(2,minmax(0,1fr));} }
   .fa-wrap{overflow-x:auto;}
+  .fa-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;}
+  @media (max-width:640px){ .fa-two{grid-template-columns:minmax(0,1fr);} }
+  .fa-cmp{width:100%;border-collapse:collapse;font-size:12.5px;}
+  .fa-cmp th{font-size:11px;color:var(--text-dim);font-weight:500;text-align:right;padding:5px 6px;border-bottom:1px solid var(--border);white-space:nowrap;}
+  .fa-cmp th.g{color:var(--gain);text-align:left;font-weight:600;}
+  .fa-cmp td{padding:7px 6px;border-bottom:1px solid var(--border);text-align:right;}
+  .fa-cmp td:first-child{text-align:left;}
+  .fa-cmp td.d{font-family:'IBM Plex Mono',monospace;font-weight:700;white-space:nowrap;}
+  .fa-cmp td.v{font-family:'IBM Plex Mono',monospace;color:var(--text-dim);white-space:nowrap;}
+  .fa-i{color:var(--text-dim);font-size:11px;cursor:help;}
+  .fa-cov{font-size:9.5px;color:var(--text-dim);font-weight:400;margin-left:3px;vertical-align:super;}
+  .fa-sub{font-size:11px;color:var(--text-dim);margin:14px 0 8px;letter-spacing:.05em;text-transform:uppercase;}
   .fa-tbl .sans{font-family:'Be Vietnam Pro',-apple-system,sans-serif;}
   .fa-t{border:1px solid var(--border);border-radius:10px;padding:9px 10px;background:var(--panel-2);}
   .fa-t .l{font-size:11px;color:var(--text-dim);}
@@ -1158,11 +1170,14 @@ document.addEventListener('focusout', e=>{
 function readPrice(id, ref){ const el = document.getElementById(id); if(!el) return null; return parsePrice(el.value, ref!=null ? ref : (parseFloat(el.dataset.ref)||0)).v; }
 
 // ================= DỮ LIỆU ATL (giá, RS, nhiệt kế, tín hiệu) =================
-const MK = {loaded:false, gia:{}, ngay:'', bl:{}, nk:null, ts:{}, xh:{}, chart:{}, tt:{}, beta:{}};
+const MK = {loaded:false, gia:{}, ngay:'', bl:{}, nk:null, ts:{}, xh:{}, chart:{}, tt:{}, beta:{}, ev:{}, cp:{}};
 async function loadMarket(){
   const get = async u => { try{ const r = await fetch(u+'?v='+new Date().toISOString().slice(0,10)); return r.ok ? await r.json() : null; }catch(e){ return null; } };
-  const [g, b, n, t, x, tt] = await Promise.all([get('data/gia_hose.json'), get('data/bo_loc_ct.json'), get('data/nhiet_ke.json'), get('data/ho_so_tin_hieu.json'), get('data/xep_hang.json'), get('data/cb/_tom_tat.json')]);
+  const [g, b, n, t, x, tt, cb] = await Promise.all([get('data/gia_hose.json'), get('data/bo_loc_ct.json'), get('data/nhiet_ke.json'), get('data/ho_so_tin_hieu.json'), get('data/xep_hang.json'), get('data/cb/_tom_tat.json'), get('data/co_ban.json')]);
   if(tt) MK.tt = tt;
+  MK.mktFA = undefined;
+  try{ const ls = await get('data/lai_suat.json'); if(ls && ls.hien_tai && ls.hien_tai.y10>0) MK.rf = ls.hien_tai.y10/100; }catch(e){}
+  if(Array.isArray(cb)) cb.forEach(r=>{ if(r && r.ma && r.cp_trieu) MK.cp[r.ma] = r.cp_trieu*1e6; });
   if(g){ MK.gia = g.gia||{}; MK.ngay = g.ngay||''; MK.vni = g.vni||{}; }
   if(b && Array.isArray(b.ma)) b.ma.forEach(r=>{ MK.bl[r.ma] = r; });
   if(Array.isArray(n) && n.length) MK.nk = n[n.length-1];
@@ -1488,9 +1503,38 @@ async function watchDel(id){
 
 // ================= ĐỊNH GIÁ & CHẤT LƯỢNG DANH MỤC =================
 // Beta lấy từ hồ sơ từng mã (data/cb/<MA>.json → dinh_gia.v2.beta), chỉ tải cho mã đang giữ.
-async function loadBetas(){
-  const need = (state.positions||[]).map(p=>String(p.ticker).toUpperCase()).filter(m=>MK.beta[m]===undefined);
+// EV/EBIT tính ngay trên trình duyệt từ bảng BCTC của Hồ sơ mã (data/cb/bctc/<MA>.json, đơn vị tỷ đồng), cùng định nghĩa backtest 2/12:
+// EBIT lõi 4 quý (_ebit) · EV = vốn hoá + vay (_vay) − tiền (bsa2) − đầu tư ngắn hạn (bsa5). Bỏ ngân hàng/CK/BH và EBIT ≤ 0.
+async function loadEV(){
+  const need = (state.positions||[]).map(p=>String(p.ticker).toUpperCase()).filter(m=>{
+    const t = MK.tt[m]||{}; return MK.ev[m]===undefined && !(t.ss && t.ss.ev_ebit!=null) && t.loai==='doanh_nghiep';
+  });
   if(!need.length) return false;
+  await Promise.all(need.map(async m=>{
+    MK.ev[m] = null;
+    try{
+      const r = await fetch('data/cb/bctc/'+encodeURIComponent(m)+'.json'); if(!r.ok) return;
+      const c = await r.json(), all = [].concat(...(c.bang||[]).map(b=>b.dong||[]));
+      const q = f => { const x = all.find(d=>d.f===f); return x && Array.isArray(x.q) ? x.q : null; };
+      const last = a => { if(!a) return 0; for(let i=a.length-1;i>=0;i--) if(a[i]!=null) return +a[i]; return 0; };
+      const eb = q('_ebit'); if(!eb || eb.length<4) return;
+      const ebit4 = eb.slice(-4).reduce((a,b)=>a+(+b||0),0);
+      const px = (MK.gia[m] || 0)*1000, cp = MK.cp[m];
+      let mc = null;
+      if(px>0 && cp>0) mc = px*cp/1e9;                                            // tỷ đồng
+      else { const t = MK.tt[m]||{}, eq = last(q('bsa78')); if(t.ss && t.ss.pb>0 && eq>0) mc = t.ss.pb*eq*((px && t.gia) ? px/t.gia : 1); }
+      if(!(mc>0) || !(ebit4>0)) return;
+      const ev = mc + last(q('_vay')) - last(q('bsa2')) - last(q('bsa5'));
+      if(ev>0) MK.ev[m] = Math.round(ev/ebit4*10)/10;
+    }catch(e){}
+  }));
+  return true;
+}
+async function loadBetas(){
+  const rkDone = await loadRisk();
+  const evDone = (await loadEV()) || rkDone;
+  const need = (state.positions||[]).map(p=>String(p.ticker).toUpperCase()).filter(m=>MK.beta[m]===undefined);
+  if(!need.length) return evDone;
   await Promise.all(need.map(async m=>{
     MK.beta[m] = null;
     try{ const r = await fetch('data/cb/'+encodeURIComponent(m)+'.json'); if(r.ok){ const c = await r.json(); const v = c && c.dinh_gia && c.dinh_gia.v2 && c.dinh_gia.v2.beta; if(v!=null) MK.beta[m] = +v; } }catch(e){}
@@ -1498,57 +1542,141 @@ async function loadBetas(){
   return true;
 }
 // Bình quân theo giá trị thị trường. P/E, P/B, EV/EBIT dùng bình quân điều hoà (= tổng vốn hoá / tổng lợi nhuận),
-// đúng như cách tính P/E của một chỉ số; mã lỗ (P/E ≤ 0) không đưa vào P/E. ROE và Beta: bình quân gia quyền thường.
-function portfolioFA(d){
-  const rows = d.positions.filter(p=>p.marketValue>0).map(p=>{
-    const m = String(p.ticker).toUpperCase(), t = MK.tt[m] || {}, ss = t.ss || {};
-    const px = (MK.gia[m] || p.currentPrice) * 1000;                 // giá hiện tại, đồng
-    const up = t.hl > 0 && px > 0 ? (t.hl/px - 1)*100 : null;          // tiềm năng tới giá hợp lý ATL (Hồ sơ mã)
-    const g = t.ln_yoy!=null && isFinite(t.ln_yoy) ? Math.max(-100, Math.min(100, t.ln_yoy)) : null;  // chặn ±100% để mã đột biến không kéo lệch
-    const gt = MK.bl[m] && MK.bl[m].gt20;                               // GTGD bình quân 20 phiên, tỷ đồng
-    const days = gt > 0 ? (p.marketValue*1000) / (0.2*gt*1e9) : null;   // số phiên để bán hết nếu mỗi phiên chỉ bán ≤ 20% GTGD
-    return {m, w:p.marketValue, pe:ss.pe, pb:ss.pb, roe:ss.roe, ev:ss.ev_ebit, beta:MK.beta[m], up, g, hl:t.hl, days, bank: t.loai==='ngan_hang' || t.loai==='chung_khoan' || t.loai==='bao_hiem'};
-  });
+// đúng như cách tính P/E của một chỉ số; mã lỗ (P/E ≤ 0) không đưa vào P/E. ROE, Beta, cổ tức: bình quân gia quyền thường.
+function faAgg(rows){
   const inv = rows.reduce((a,r)=>a+r.w,0);
   const harm = k => { const ok = rows.filter(r=>r[k]>0); const W = ok.reduce((a,r)=>a+r.w,0); if(!W) return null; return {v: W/ok.reduce((a,r)=>a+r.w/r[k],0), cov: W/inv}; };
   const avg = k => { const ok = rows.filter(r=>r[k]!=null && isFinite(r[k])); const W = ok.reduce((a,r)=>a+r.w,0); if(!W) return null; return {v: ok.reduce((a,r)=>a+r.w*r[k],0)/W, cov: W/inv}; };
-  const evRows = rows.filter(r=>!r.bank);
-  const evW = evRows.reduce((a,r)=>a+r.w,0), evOk = evRows.filter(r=>r.ev>0), evOkW = evOk.reduce((a,r)=>a+r.w,0);
-  const ev = evOkW ? {v: evOkW/evOk.reduce((a,r)=>a+r.w/r.ev,0), cov: evOkW/inv} : null;
-  const beta = avg('beta');
-  const g = avg('g'), up = avg('up'), pe = harm('pe');
-  const nUnder = rows.filter(r=>r.up!=null && r.up>0).length, nUp = rows.filter(r=>r.up!=null).length;
-  const liq = rows.filter(r=>r.days!=null).sort((a,b)=>b.days-a.days)[0] || null;
-  return {rows, inv, pe, pb:harm('pb'), roe:avg('roe'), beta, ev, g, up, nUnder, nUp, liq,
+  return {inv, harm, avg};
+}
+function faRow(m, w, pxDong){
+  const t = MK.tt[m] || {}, ss = t.ss || {};
+  const bank = t.loai==='ngan_hang' || t.loai==='chung_khoan' || t.loai==='bao_hiem';
+  const dy = ss.cotuc!=null && ss.pe>0 ? ss.cotuc/ss.pe : null;      // lợi suất cổ tức ≈ tỷ lệ chi trả ÷ P/E (%)
+  return {m, w, t, ss, bank, pe:ss.pe, pb:ss.pb, roe:ss.roe, dy};
+}
+function portfolioFA(d){
+  const rows = d.positions.filter(p=>p.marketValue>0).map(p=>{
+    const m = String(p.ticker).toUpperCase(), px = (MK.gia[m] || p.currentPrice) * 1000;
+    const r = faRow(m, p.marketValue, px), t = r.t;
+    r.up = t.hl > 0 && px > 0 ? (t.hl/px - 1)*100 : null;              // tiềm năng tới giá hợp lý ATL (Hồ sơ mã)
+    r.g = t.ln_yoy!=null && isFinite(t.ln_yoy) ? Math.max(-100, Math.min(100, t.ln_yoy)) : null;  // chặn ±100%
+    const gt = MK.bl[m] && MK.bl[m].gt20;                                // GTGD bình quân 20 phiên, tỷ đồng
+    r.days = gt > 0 ? (p.marketValue*1000) / (0.2*gt*1e9) : null;       // số phiên để bán hết nếu mỗi phiên chỉ bán ≤ 20% GTGD
+    r.ev = r.ss.ev_ebit!=null ? r.ss.ev_ebit : MK.ev[m];
+    r.beta = MK.beta[m];
+    return r;
+  });
+  const A = faAgg(rows), inv = A.inv;
+  const evOk = rows.filter(r=>!r.bank && r.ev>0), evW = evOk.reduce((a,r)=>a+r.w,0);
+  const pe = A.harm('pe'), g = A.avg('g'), beta = A.avg('beta');
+  const top3 = rows.map(r=>r.w).sort((a,b)=>b-a).slice(0,3).reduce((a,b)=>a+b,0);
+  return {rows, inv, pe, pb:A.harm('pb'), roe:A.avg('roe'), dy:A.avg('dy'), beta, g, up:A.avg('up'),
+    ev: evW ? {v: evW/evOk.reduce((a,r)=>a+r.w/r.ev,0), cov: evW/inv} : null,
+    nUnder: rows.filter(r=>r.up!=null && r.up>0).length, nUp: rows.filter(r=>r.up!=null).length,
+    liq: rows.filter(r=>r.days!=null).sort((a,b)=>b.days-a.days)[0] || null,
+    top3: d.totalNAV>0 ? top3/d.totalNAV*100 : null,
     peg: pe && g && g.v>0 ? pe.v/g.v : null, betaAdj: beta ? beta.v*d.investedPct/100 : null};
+}
+// "VN-Index": cùng cách tính, áp cho toàn bộ mã HOSE có số liệu, trọng số = vốn hoá (giá × số cổ phiếu).
+function marketFA(){
+  if(MK.mktFA !== undefined) return MK.mktFA;
+  const rows = [];
+  Object.keys(MK.tt||{}).forEach(m=>{
+    const cp = MK.cp[m], t = MK.tt[m]; const px = MK.gia[m] ? MK.gia[m]*1000 : (t && t.gia);
+    if(cp>0 && px>0) rows.push(faRow(m, cp*px));
+  });
+  if(rows.length < 50){ MK.mktFA = null; return null; }
+  const A = faAgg(rows);
+  MK.mktFA = {n: rows.length, pe:A.harm('pe'), pb:A.harm('pb'), roe:A.avg('roe'), dy:A.avg('dy')};
+  return MK.mktFA;
+}
+// Rủi ro ước tính: giả định đã nắm danh mục hiện tại (đúng tỷ trọng hôm nay) suốt 1 năm qua.
+async function loadRisk(){
+  const ms = ['VNINDEX', ...(state.positions||[]).map(p=>String(p.ticker).toUpperCase())].filter(m=>MK.px && MK.px[m]===undefined || !MK.px);
+  MK.px = MK.px || {};
+  const need = ms.filter(m=>MK.px[m]===undefined);
+  if(!need.length) return false;
+  await Promise.all(need.map(async m=>{
+    MK.px[m] = null;
+    try{ const r = await fetch('data/chart/'+encodeURIComponent(m)+'.json'); if(r.ok){ const c = await r.json(); const o = {}; c.t.forEach((t,i)=>{ if(c.c[i]>0) o[t] = c.c[i]; }); MK.px[m] = o; } }catch(e){}
+  }));
+  return true;
+}
+function riskStats(series){            // series: mảng lợi nhuận ngày (số thập phân)
+  const n = series.length; if(n < 120) return null;
+  const mean = series.reduce((a,b)=>a+b,0)/n;
+  const sd = Math.sqrt(series.reduce((a,b)=>a+(b-mean)*(b-mean),0)/(n-1)) * Math.sqrt(250);
+  let nav = 1, pk = 1, mdd = 0;
+  series.forEach(r=>{ nav *= 1+r; pk = Math.max(pk, nav); mdd = Math.min(mdd, nav/pk-1); });
+  const ret = Math.pow(nav, 250/n) - 1;
+  const rf = MK.rf!=null ? MK.rf : 0.045;
+  return {sd: sd*100, ret: ret*100, sharpe: sd>0 ? (ret-rf)/sd : null, mdd: mdd*100, n};
+}
+function portfolioRisk(d){
+  const V = MK.px && MK.px.VNINDEX; if(!V) return null;
+  const dates = Object.keys(V).sort().slice(-251);
+  const pos = d.positions.filter(p=>p.marketValue>0), inv = pos.reduce((a,p)=>a+p.marketValue,0);
+  if(!inv) return null;
+  const vr = [], pr = [];
+  let covW = 0;
+  pos.forEach(p=>{ const s = MK.px[String(p.ticker).toUpperCase()]; if(s && Object.keys(s).length>120) covW += p.marketValue; });
+  for(let i=1;i<dates.length;i++){
+    const a = dates[i-1], b = dates[i];
+    vr.push(V[b]/V[a]-1);
+    let r = 0, W = 0;
+    pos.forEach(p=>{ const s = MK.px[String(p.ticker).toUpperCase()]; if(s && s[a] && s[b]){ r += p.marketValue*(s[b]/s[a]-1); W += p.marketValue; } });
+    pr.push(W ? r/W : 0);
+  }
+  return {p: riskStats(pr), v: riskStats(vr), cov: covW/inv};
 }
 function renderFA(d){
   if(!d.positions.length || !MK.loaded) return '';
-  const f = portfolioFA(d);
+  const f = portfolioFA(d), M = marketFA() || {}, R = portfolioRisk(d);
   if(!f.pe && !f.pb && !f.roe && !f.beta) return '';
-  const cov = x => x && x.cov < 0.995 ? `<div class="s">${fmtPct(x.cov*100,0)}% có số liệu</div>` : '';
-  const t = (lb, x, fmt, sub) => x ? `<div class="fa-t"><div class="l">${lb}</div><div class="v">${fmt(x.v)}</div>${sub?`<div class="s">${sub}</div>`:''}${cov(x)}</div>` : '';
   const n1 = v => v.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
   const n2 = v => v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-  const bsub = f.beta ? (f.beta.v>1.1 ? 'biến động mạnh hơn VN-Index' : f.beta.v<0.9 ? 'phòng thủ hơn VN-Index' : 'gần như VN-Index') : '';
+  const cov = x => x && x.cov < 0.995 ? `<span class="fa-cov" title="Phần danh mục có số liệu">${fmtPct(x.cov*100,0)}%</span>` : '';
+  const row = (lb, a, b, tip) => `<tr><td>${lb}${tip?` <span class="fa-i" title="${tip}">ⓘ</span>`:''}</td><td class="d">${a}</td><td class="v">${b}</td></tr>`;
+  const P = R && R.p, Vs = R && R.v;
+  const t = (lb, val, sub, cls) => val!=null ? `<div class="fa-t"><div class="l">${lb}</div><div class="v ${cls||''}">${val}</div>${sub?`<div class="s">${sub}</div>`:''}</div>` : '';
+  // nhận xét tự sinh
+  const nx = [];
+  if(f.pe && M.pe){ const k = (f.pe.v/M.pe.v-1)*100; nx.push(Math.abs(k)<5 ? 'định giá <b>tương đương thị trường</b> (P/E)' : `<b class="${k<0?'c-g':'c-w'}">${k<0?'rẻ':'đắt'} hơn thị trường ~${Math.abs(k).toFixed(0)}%</b> (P/E)`); }
+  if(f.roe && M.roe) nx.push(f.roe.v > M.roe.v+1 ? '<b class="c-g">sinh lời tốt hơn</b> (ROE)' : f.roe.v < M.roe.v-1 ? '<b class="c-w">sinh lời kém hơn</b> (ROE)' : 'sinh lời tương đương (ROE)');
+  if(P && Vs) nx.push(P.sd > Vs.sd*1.1 ? '<b class="c-w">biến động mạnh hơn</b> (độ lệch chuẩn)' : P.sd < Vs.sd*0.9 ? '<b class="c-g">biến động êm hơn</b> (độ lệch chuẩn)' : 'biến động tương đương (độ lệch chuẩn)');
+  if(P && Vs && P.sharpe!=null && Vs.sharpe!=null) nx.push(P.sharpe > Vs.sharpe ? '<b class="c-g">hiệu quả trên rủi ro cao hơn</b> (Sharpe)' : '<b class="c-w">hiệu quả trên rủi ro thấp hơn</b> (Sharpe)');
   const open = !!ui.showFA;
-  return `<div class="section-label" style="display:flex;justify-content:space-between;align-items:center;"><span>Định giá & chất lượng danh mục</span><button class="link-btn" onclick="ui.showFA=!ui.showFA;render()">${open?'Ẩn chi tiết ▴':'Chi tiết từng mã ▾'}</button></div>
+  return `<div class="section-label" style="display:flex;justify-content:space-between;align-items:center;"><span>Định giá & rủi ro danh mục</span><button class="link-btn" onclick="ui.showFA=!ui.showFA;render()">${open?'Ẩn chi tiết ▴':'Chi tiết từng mã ▾'}</button></div>
   <div class="card">
-    <div class="fa-tiles">
-      ${t('P/E', f.pe, n1, 'bình quân điều hoà')}
-      ${t('P/B', f.pb, n2, '')}
-      ${t('ROE', f.roe, v=>n1(v)+'%', 'gia quyền')}
-      ${t('Beta', f.beta, n2, bsub)}
-      ${t('EV/EBIT', f.ev, n1, 'trừ ngân hàng, CK')}
-      ${t('Tăng trưởng LN', f.g, v=>(v>=0?'+':'')+n1(v)+'%', f.peg!=null ? 'PEG '+n2(f.peg)+(f.peg<1?' · rẻ':f.peg>2?' · đắt':'') : '4 quý so cùng kỳ')}
-      ${f.liq ? `<div class="fa-t"><div class="l">Thanh khoản thoát</div><div class="v ${f.liq.days>5?'c-w':''}">${f.liq.days<1?'< 1':n1(f.liq.days)} phiên</div><div class="s">${f.liq.days<1?'bán hết trong 1 phiên':'chậm nhất: '+tmask(f.liq.m)}</div></div>` : ''}
-      ${f.up ? `<div class="fa-t"><div class="l">Tiềm năng (giá hợp lý)</div><div class="v ${f.up.v>=0?'c-g':'c-l'}">${(f.up.v>=0?'+':'')+n1(f.up.v)}%</div><div class="s">${f.nUnder}/${f.nUp} mã dưới giá hợp lý</div>${cov(f.up)}</div>` : ''}
+    <div class="fa-two">
+      <table class="fa-cmp"><thead><tr><th class="g">Chỉ số tài chính</th><th>Danh mục</th><th>VN-Index</th></tr></thead><tbody>
+        ${row('P/E', f.pe?n1(f.pe.v)+cov(f.pe):'—', M.pe?n1(M.pe.v):'—', 'Giá ÷ lợi nhuận 4 quý, bình quân điều hoà theo giá trị nắm giữ. Thấp hơn = rẻ hơn.')}
+        ${row('P/B', f.pb?n2(f.pb.v)+cov(f.pb):'—', M.pb?n2(M.pb.v):'—', 'Giá ÷ giá trị sổ sách.')}
+        ${row('ROE', f.roe?n1(f.roe.v)+'%'+cov(f.roe):'—', M.roe?n1(M.roe.v)+'%':'—', 'Lợi nhuận ÷ vốn chủ, 4 quý. Cao hơn = sinh lời tốt hơn.')}
+        ${row('Cổ tức', f.dy?n1(f.dy.v)+'%'+cov(f.dy):'—', M.dy?n1(M.dy.v)+'%':'—', 'Lợi suất cổ tức ước tính = tỷ lệ chi trả ÷ P/E. Ngân hàng thường thiếu số liệu.')}
+        ${row('Số mã', String(f.rows.length), Object.keys(MK.gia||{}).length?'≈'+Object.keys(MK.gia).length:'—')}
+      </tbody></table>
+      <table class="fa-cmp"><thead><tr><th class="g">Hệ số rủi ro</th><th>Danh mục</th><th>VN-Index</th></tr></thead><tbody>
+        ${row('Beta', f.beta?n2(f.beta.v)+cov(f.beta):'—', '1.00', 'Mức đi theo VN-Index: 1,2 nghĩa là VN-Index ±10% thì phần cổ phiếu ±12%.')}
+        ${row('Độ lệch chuẩn', P?n1(P.sd)+'%':'—', Vs?n1(Vs.sd)+'%':'—', 'Mức dao động lợi nhuận một năm quanh mức trung bình. Thấp hơn = êm hơn. Ước tính bằng giá 1 năm qua với tỷ trọng hiện tại.')}
+        ${row('Sharpe', P&&P.sharpe!=null?n2(P.sharpe):'—', Vs&&Vs.sharpe!=null?n2(Vs.sharpe):'—', 'Lợi nhuận vượt lãi suất phi rủi ro (TPCP 10 năm) trên mỗi đơn vị độ lệch chuẩn. Cao hơn = hiệu quả hơn. Ước tính theo giá 1 năm qua, không phải kết quả thực của bạn.')}
+        ${row('Sụt giảm tối đa', P?n1(P.mdd)+'%':'—', Vs?n1(Vs.mdd)+'%':'—', 'Mức giảm lớn nhất từ đỉnh xuống đáy trong 1 năm qua (ước tính với tỷ trọng hiện tại).')}
+        ${row('Thoát vị thế', f.liq?(f.liq.days<1?'&lt; 1':n1(f.liq.days)):'—', 'phiên', 'Số phiên để bán hết mã kém thanh khoản nhất nếu mỗi phiên chỉ bán ≤ 20% GTGD bình quân 20 phiên.')}
+      </tbody></table>
     </div>
-    ${f.betaAdj!=null ? `<div class="perf-sub" style="margin-top:8px;">Tính cả tiền mặt (cổ phiếu ${fmtPct(d.investedPct,0)}% NAV): nếu VN-Index giảm 10%, NAV ước giảm khoảng <b style="color:var(--text)">${n1(f.betaAdj*10)}%</b>.</div>` : ''}
-    ${open ? `<div class="fa-wrap"><table class="fa-tbl"><thead><tr><th>Mã</th><th>% CP</th><th>P/E</th><th>P/B</th><th>ROE</th><th>Beta</th>${f.ev?'<th>EV/EBIT</th>':''}${f.g?'<th>LN</th>':''}${f.up?'<th>Tiềm năng</th>':''}</tr></thead><tbody>
-      ${f.rows.slice().sort((a,b)=>b.w-a.w).map(r=>`<tr><td><b>${tmask(r.m)}</b></td><td>${fmtPct(r.w/f.inv*100,0)}%</td><td>${r.pe>0?n1(r.pe):r.pe!=null?'<span class="sans">lỗ</span>':'—'}</td><td>${r.pb!=null?n2(r.pb):'—'}</td><td>${r.roe!=null?n1(r.roe)+'%':'—'}</td><td>${r.beta!=null?n2(r.beta):'—'}</td>${f.ev?`<td>${r.bank?'—':r.ev>0?n1(r.ev):'—'}</td>`:''}${f.g?`<td>${r.g!=null?(r.g>=0?'+':'')+r.g.toFixed(0)+'%':'—'}</td>`:''}${f.up?`<td class="${r.up==null?'':r.up>=0?'c-g':'c-l'}">${r.up!=null?(r.up>=0?'+':'')+r.up.toFixed(0)+'%':'—'}</td>`:''}</tr>`).join('')}
-    </tbody></table></div>
-    <div class="perf-sub" style="margin-top:6px;">Số liệu theo báo cáo quý gần nhất trên Hồ sơ mã; tiềm năng = giá hợp lý ATL so giá hiện tại; tăng trưởng LN chặn ±100%; thanh khoản thoát = số phiên bán hết mã chậm nhất nếu mỗi phiên chỉ bán ≤ 20% GTGD bình quân 20 phiên; bình quân theo giá trị đang nắm giữ. Chỉ để tham khảo.</div>` : ''}
+    <div class="perf-sub" style="margin-top:10px;line-height:1.55;">${nx.length?'Danh mục '+nx.join(', ')+'. ':''}${f.betaAdj!=null?`Tính cả tiền mặt (cổ phiếu ${fmtPct(d.investedPct,0)}% NAV): VN-Index giảm 10% thì NAV ước giảm <b style="color:var(--text)">${n1(f.betaAdj*10)}%</b>.`:''}</div>
+    <div class="fa-sub">Góc nhìn ATL</div>
+    <div class="fa-tiles">
+      ${t('EV/EBIT', f.ev?n1(f.ev.v):null, 'trừ ngân hàng, CK'+(f.ev&&f.ev.cov<0.995?' · '+fmtPct(f.ev.cov*100,0)+'% có số liệu':''))}
+      ${t('Tăng trưởng LN', f.g?(f.g.v>=0?'+':'')+n1(f.g.v)+'%':null, f.peg!=null ? 'PEG '+n2(f.peg)+(f.peg<1?' · rẻ':f.peg>2?' · đắt':'') : '4 quý so cùng kỳ')}
+      ${t('Tiềm năng', f.up?(f.up.v>=0?'+':'')+n1(f.up.v)+'%':null, f.nUnder+'/'+f.nUp+' mã dưới giá hợp lý', f.up&&f.up.v>=0?'c-g':'c-l')}
+      ${t('Tập trung top 3', f.top3!=null?n1(f.top3)+'%':null, 'NAV · trần '+POSITION_CEIL+'%/mã', f.top3>60?'c-w':'')}
+    </div>
+    ${open ? `<div class="fa-wrap"><table class="fa-tbl"><thead><tr><th>Mã</th><th>% CP</th><th>P/E</th><th>P/B</th><th>ROE</th><th>Cổ tức</th><th>Beta</th>${f.ev?'<th>EV/EBIT</th>':''}${f.g?'<th>LN</th>':''}${f.up?'<th>Tiềm năng</th>':''}</tr></thead><tbody>
+      ${f.rows.slice().sort((a,b)=>b.w-a.w).map(r=>`<tr><td><b>${tmask(r.m)}</b></td><td>${fmtPct(r.w/f.inv*100,0)}%</td><td>${r.pe>0?n1(r.pe):r.pe!=null?'<span class="sans">lỗ</span>':'—'}</td><td>${r.pb!=null?n2(r.pb):'—'}</td><td>${r.roe!=null?n1(r.roe)+'%':'—'}</td><td>${r.dy!=null?n1(r.dy)+'%':'—'}</td><td>${r.beta!=null?n2(r.beta):'—'}</td>${f.ev?`<td>${r.bank?'—':r.ev>0?n1(r.ev):'—'}</td>`:''}${f.g?`<td>${r.g!=null?(r.g>=0?'+':'')+r.g.toFixed(0)+'%':'—'}</td>`:''}${f.up?`<td class="${r.up==null?'':r.up>=0?'c-g':'c-l'}">${r.up!=null?(r.up>=0?'+':'')+r.up.toFixed(0)+'%':'—'}</td>`:''}</tr>`).join('')}
+    </tbody></table></div>` : ''}
+    <div class="perf-sub" style="margin-top:8px;">Cột VN-Index: P/E, P/B, ROE, cổ tức tính cùng cách cho ${M.n?M.n+' ':''}mã vốn hoá lớn nhất HOSE (chiếm phần lớn VN-Index), trọng số theo vốn hoá; rủi ro tính từ chính VN-Index. Rủi ro (độ lệch chuẩn, Sharpe, sụt giảm) ước tính theo giá 1 năm qua với tỷ trọng hôm nay${R&&R.cov<0.995?' ('+fmtPct(R.cov*100,0)+'% danh mục có đủ lịch sử giá)':''}. Lãi suất phi rủi ro ${fmtPct((MK.rf!=null?MK.rf:0.045)*100,2)}%. Chỉ để tham khảo.</div>
   </div>`;
 }
 
