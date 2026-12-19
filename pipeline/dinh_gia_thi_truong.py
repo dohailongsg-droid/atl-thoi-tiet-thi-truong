@@ -114,6 +114,18 @@ def ctck_quarters():
         if len(dd) >= 20 and rows:
             tb = sum(x for _, x in dd[-20:]) / 20
             phien = {"ngay": dd[-1][0].isoformat(), "tb20_ty": round(tb, 0), "so_phien": round(rows[-1]["cho_vay_ty"] / tb, 1), "quy": rows[-1]["quy"]}
+            # dư nợ toàn thị trường (FiinTrade, ~78 CTCK) chép tay/tác vụ định kỳ vào Sheet Vi_mo, chỉ tiêu MARGIN_TT (tỷ đồng, ky = tháng cuối quý)
+            try:
+                import den_lai_suat as dls
+                mt = dls.vi_mo().get("MARGIN_TT") or []
+                if mt:
+                    d0, v0 = mt[-1]
+                    qtt = "%dQ%d" % (d0.year, (d0.month - 1) // 3 + 1)
+                    if qtt >= rows[-1]["quy"]:
+                        phien.update({"tt_quy": qtt, "tt_ty": round(v0, 0), "so_phien_tt": round(v0 / tb, 1)})
+                        print("dinh_gia_thi_truong: margin toàn thị trường %s = %.0f tỷ = %.1f phiên" % (qtt, v0, v0 / tb))
+            except Exception as e:
+                print("dinh_gia_thi_truong: không đọc được MARGIN_TT từ Sheet Vi_mo:", str(e)[:100])
             print("dinh_gia_thi_truong: margin = %.1f phiên (dư nợ %s / GTGD TB20 %.0f tỷ, %s)" % (phien["so_phien"], rows[-1]["quy"], tb, phien["ngay"]))
     except Exception as e:
         print("dinh_gia_thi_truong: GTGD HOSE lỗi, bỏ tỷ lệ thanh khoản:", str(e)[:150])
