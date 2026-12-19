@@ -486,7 +486,8 @@ window.atlLoadTH=function(cb){if(window.ATLTH)return cb();var q=window.__thq||(w
 .lv-lg i{display:inline-block;width:8px;height:8px;border-radius:2px}
 .lv-tn{color:var(--color-fg-muted)}.lv-tnh{display:flex;justify-content:space-between;align-items:baseline;font-size:10.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;margin:6px 0 1px}.lv-tnh:first-child{margin-top:0}.lv-tnh b{font-size:12.5px;letter-spacing:0;text-transform:none;font-variant-numeric:tabular-nums}.lv-tns{width:100%;display:block}
 .lv-tag{display:inline-block;font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px;margin-right:4px;letter-spacing:0;text-transform:none;vertical-align:1px}.lv-can{background:rgba(224,138,60,.18);color:#d9822b;margin-left:8px}.lv-td{background:rgba(70,120,200,.16);color:#5b8fd9}.lv-mua{background:rgba(46,125,91,.18);color:var(--sem-up)}.lv-ld{background:rgba(201,162,39,.18);color:#b8901f}
-.lv-lsr{display:grid;grid-template-columns:1fr auto 6.5rem;gap:8px;font-size:13px;padding:5px 0;border-bottom:1px solid var(--color-border-line);align-items:baseline}.lv-lsr b{font-variant-numeric:tabular-nums}.lv-lsr span:last-child{font-size:11.5px;text-align:right}.lv-mu{color:var(--color-fg-muted);font-size:11.5px}
+.lv-lsr{display:grid;grid-template-columns:1fr auto 7.8rem;gap:8px;font-size:13px;padding:5px 0;border-bottom:1px solid var(--color-border-line);align-items:baseline}.lv-lsr b{font-variant-numeric:tabular-nums}.lv-lsr span:last-child{font-size:11.5px;text-align:right}.lv-mu{color:var(--color-fg-muted);font-size:11.5px}
+.lv-wn{color:#d9a441}
 .lv-lsq{font-size:11px;color:var(--color-fg-muted);margin:10px 0 4px}.lv-qbar{display:flex;height:9px;border-radius:3px;overflow:hidden;background:var(--color-border-line);margin-bottom:4px}.lv-qbar i{display:block;height:100%}
 .lv-ms{display:grid;grid-template-columns:3rem 1fr auto;gap:8px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--color-border-line);padding:7px 0;font:inherit;color:inherit;cursor:pointer}.lv-ms:hover .lv-msm{text-decoration:underline}.lv-msm{font-size:15px}.lv-msp{font-variant-numeric:tabular-nums;font-size:14px}
 .lv-hd{display:block;width:100%;text-align:center;font:inherit;color:inherit;border:1px solid rgba(201,162,39,.45);background:linear-gradient(160deg,rgba(201,162,39,.14),rgba(201,162,39,.03));border-radius:10px;padding:12px 14px;margin-bottom:8px}.lv-hd.cho{border-style:dashed;border-color:var(--color-border-line);background:none}
@@ -1402,15 +1403,28 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
   /* ---- lãi suất & tiền của quỹ ---- */
   var LSq=null;
   function laiSuatBox(){
-    var b=box('Lãi suất & tiền của quỹ'),bd=el('div');b.appendChild(bd);
-    if(!LSq)LSq=Promise.all(['lai_suat.json','quy_mo.json'].map(function(f){return fetch('data/'+f+'?v='+new Date().toISOString().slice(0,10),{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});}));
-    LSq.then(function(z){var ls=z[0],qm=z[1];bd.textContent='';var any=false;
+    var b=box('Vĩ mô & tiền của quỹ'),bd=el('div');b.appendChild(bd);
+    if(!LSq)LSq=Promise.all(['lai_suat.json','quy_mo.json','vi_mo_du_bao.json'].map(function(f){return fetch('data/'+f+'?v='+new Date().toISOString().slice(0,10),{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});}));
+    LSq.then(function(z){var ls=z[0],qm=z[1],vm=z[2]&&z[2].hien_tai;bd.textContent='';var any=false;
       if(ls&&ls.hien_tai){var H=ls.hien_tai,td=H.tuan_doi||{};any=true;
         if(H.can){var tg=el('span','lv-tag lv-can','Lãi suất căng');b.querySelector('h3').appendChild(tg);}
         [['Liên ngân hàng 3 tháng','m3','d_m3','h_m3',td.m3||4],['Qua đêm (TB 4 tuần)','on4','d_on','h_on',td.on||4],['TPCP 10 năm','y10','d_y10','h_y10',td.y10||6]].forEach(function(q){
           if(H[q[1]]==null)return;var r=el('div','lv-lsr');r.appendChild(el('span',null,q[0]));r.appendChild(el('b',null,n2(H[q[1]])+'%'));
           var dv=H[q[2]];r.appendChild(el('span',H[q[3]]>0?'lv-dn':(H[q[3]]<0?'lv-up':'lv-mu'),dv!=null?sg(dv,2)+' · '+q[4]+' tuần':''));bd.appendChild(r);});
-        if(ls.ngay_cuoi)bd.appendChild(el('p','lv-note','Theo tuần, đến '+ls.ngay_cuoi.slice(8)+'/'+ls.ngay_cuoi.slice(5,7)+'. Đỏ = đang tăng, xanh = đang giảm.'));}
+      }
+      /* v124: tỷ giá (áp lực = USD/VND cao hơn đáy 13 tuần ≥ 1,5%) và CPI Mỹ (tăng tốc so 6 tháng trước) — cùng quy ước đỏ = căng */
+      if(vm&&vm.tg_gia){any=true;var ng=vm.tg_nguong||1.5,hot=vm.tg_up>=ng,r=el('div','lv-lsr');
+        r.appendChild(el('span',null,'Tỷ giá USD/VND'));r.appendChild(el('b',null,Number(vm.tg_gia).toLocaleString('vi-VN')));
+        r.appendChild(el('span',hot?'lv-dn':(vm.tg_up>=ng*0.6?'lv-wn':'lv-mu'),(hot?'▲ ':vm.tg_up>=ng*0.6?'△ ':'')+sg(vm.tg_up,2)+'% · đáy 13T'));
+        r.title='USD/VND cao hơn mức thấp nhất 13 tuần '+n2(vm.tg_up)+'%. Áp lực (đỏ) khi từ '+n1(ng)+'% trở lên, mốc hiện tại ~'+Number(vm.tg_moc).toLocaleString('vi-VN')+'. Lớp phụ của bảng vĩ mô (tab Thị trường › Vĩ mô).';
+        bd.appendChild(r);
+        if(hot){var h3=b.querySelector('h3');if(h3)h3.appendChild(el('span','lv-tag lv-can','Tỷ giá căng'));}}
+      if(vm&&vm.cpi_yoy!=null){any=true;var r2=el('div','lv-lsr'),ky=vm.ky_cpi?vm.ky_cpi.slice(5).replace(/^0/,'')+'/'+vm.ky_cpi.slice(2,4):'';
+        r2.appendChild(el('span',null,'CPI Mỹ'+(ky?' ('+ky+')':'')));r2.appendChild(el('b',null,n2(vm.cpi_yoy)+'%'));
+        r2.appendChild(el('span',vm.cpi_tang_toc>0?'lv-dn':(vm.cpi_tang_toc<0?'lv-up':'lv-mu'),vm.cpi_tang_toc!=null?sg(vm.cpi_tang_toc,2)+' · 6 tháng':''));
+        r2.title='CPI Mỹ so cùng kỳ; cột phải = thay đổi so với 6 tháng trước (dương = lạm phát tăng tốc, 1 trong 3 tín hiệu xấu của bảng vĩ mô).';bd.appendChild(r2);}
+      if(ls&&ls.hien_tai){
+        if(ls.ngay_cuoi)bd.appendChild(el('p','lv-note','Lãi suất theo tuần, đến '+ls.ngay_cuoi.slice(8)+'/'+ls.ngay_cuoi.slice(5,7)+'. Đỏ = đang tăng (căng), xanh = đang giảm; tỷ giá đỏ khi cao hơn đáy 13 tuần ≥ 1,5%.'));}
       var T=qm&&qm.tong;
       if(T&&T.pct_cp_nav!=null){any=true;
         bd.appendChild(el('div','lv-lsq','Quỹ cổ phiếu '+(T.nhan_ky||'')+(T.so_quy?' · '+T.so_quy+' quỹ':'')+' · theo NAV'));
@@ -3726,6 +3740,7 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
       'Ba tín hiệu, mỗi cái XẤU hoặc TỐT. CPI Mỹ tăng tốc (XẤU): CPI so cùng kỳ của tháng mới nhất cao hơn CPI so cùng kỳ 6 tháng trước. Dầu (XẤU): giá Brent bình quân tháng cao hơn cùng kỳ năm trước hơn 20%. PMI vùng xấu (XẤU): PMI sản xuất ISM từ 50 trở lên nhưng không cao hơn 6 tháng trước; PMI dưới 50 hoặc đang đi lên đều tính TỐT.',
       'Số tín hiệu xấu: 0 = NẮNG, 1 = MÂY, 2 = GIÔNG, 3 = TAM HỎA. Vùng đáy (nền xanh) = VN-Index thấp hơn đỉnh 12 tháng từ 10% trở lên và có tối đa 1 tín hiệu xấu, tức ít nhất 2/3 tín hiệu tốt.',
       'CPI và PMI công bố đầu tháng sau nên mỗi tháng chỉ dùng số của tháng trước. Cột CPI = CPI so cùng kỳ hiện tại trừ 6 tháng trước; cột PMI = PMI trừ PMI 6 tháng trước, đường PMI vẽ PMI − 50; cột Brent = % so cùng kỳ năm trước.',
+      'Áp lực tỷ giá (biểu đồ cuối, lớp phụ, KHÔNG tính vào số tín hiệu xấu): cột tuần = USD/VND cao hơn mức thấp nhất 13 tuần bao nhiêu %. Cột đỏ khi từ 1,5% trở lên, tức tỷ giá nhích nhanh. Mức tỷ giá cao kỷ lục không phải tín hiệu; tốc độ nhích mới là tín hiệu. Kiểm định 2017–2026: thêm tỷ giá làm tín hiệu thứ 4 làm ma trận kém đi nên chỉ dùng làm lớp phụ; khi vĩ mô GIÔNG/TAM HỎA và tỷ giá nhích nhanh cùng lúc, VN-Index 3 tháng sau trung bình −6,3%, 18% số tháng có lãi (mẫu nhỏ, chủ yếu 2018 và 2022).',
       'Đáy VN-Index lấy theo quy tắc giảm từ 15% rồi hồi từ 10%: chấm xanh = đáy giữ được, dấu ✕ đỏ = đáy bị thủng bởi đáy thấp hơn trong 12 tháng sau; ▼ = đỉnh trước đó.',
       'Ma trận tính lại mỗi lần cập nhật từ 1/2017: lợi nhuận trung bình của VN-Index sau 12 tháng và % số tháng có lãi. Chỉ có khoảng 5 chu kỳ độc lập và các tháng liên tiếp chồng lấn nhau, nên đây là tham chiếu, không phải dự báo. Ô GIÔNG khi VN-Index chỉnh mới có rất ít tháng. PMI giai đoạn 2015–2024 lấy từ nguồn thứ cấp, chưa đối chiếu với ISM.'
     ]);
@@ -3752,6 +3767,12 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
     sig(h.x_cpi, 'CPI Mỹ ' + mmY(h.ky_cpi) + ' ' + vn(h.cpi_yoy, 2) + '% so cùng kỳ, ' + (h.x_cpi ? 'cao hơn' : 'không cao hơn') + ' 6 tháng trước (' + vn(h.cpi_6t, 2) + '%)' + (h.cpi_cho ? ' · CPI tháng mới chưa công bố, tạm dùng kỳ trước' : ''));
     sig(h.x_dau, 'Brent ~' + vn(h.brent, 0) + ' USD, ' + sg(h.brent_yoy, 0) + '% so cùng kỳ (ngưỡng +20%)');
     sig(h.x_pmi, h.pmi < 50 ? 'PMI ' + vn(h.pmi, 1) + ' (' + mmY(h.ky_pmi) + ') dưới 50' : 'PMI ' + vn(h.pmi, 1) + ' (' + mmY(h.ky_pmi) + ') ' + (h.x_pmi ? 'từ 50 trở lên nhưng không cao hơn 6 tháng trước (' + vn(h.pmi_6t, 1) + ')' : 'từ 50 trở lên và đang lên so với 6 tháng trước (' + vn(h.pmi_6t, 1) + ')'));
+    if (h.tg_gia) {
+      var pt = mk('p', 'sg'), dn = h.tg_ngay ? h.tg_ngay.slice(8, 10).replace(/^0/, '') + '/' + h.tg_ngay.slice(5, 7).replace(/^0/, '') : '';
+      pt.appendChild(mk('em', h.tg_bat ? 'x' : 't', h.tg_bat ? 'NHÍCH' : 'ỔN'));
+      pt.appendChild(mk('span', '', 'Phụ · tỷ giá USD/VND ' + vn(h.tg_gia, 0) + (dn ? ' (' + dn + ')' : '') + ', ' + sg(h.tg_up, 2) + '% so đáy 13 tuần (' + vn(h.tg_day13, 0) + ')' + (h.tg_bat ? ': đang nhích nhanh' : '; bật khi vượt ~' + vn(h.tg_moc, 0)) + '. Không tính vào số tín hiệu xấu.'));
+      rd.appendChild(pt);
+    }
     var cc = J.ma_tran[h.n_xau][col], p3 = mk('p', 'st');
     p3.appendChild(document.createTextNode('→ '));
     p3.appendChild(mk('b', 'n', h.vung_day ? 'VÙNG ĐÁY' : TEN[h.n_xau] + ' (' + h.n_xau + ' xấu)'));
@@ -3769,6 +3790,7 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
       L.push('Vùng đáy bật khi chỉ còn 1 tín hiệu xấu' + (col === 1 ? '' : ' và VN-Index chỉnh ≥10% từ đỉnh') + ': ' + cond.join(' hoặc ') + '.');
     } else if (col === 0) L.push('Vĩ mô tương đối thuận; chưa phải vùng đáy vì VN-Index chưa chỉnh ≥10% từ đỉnh.');
     else L.push('Vĩ mô thuận.');
+    if (h.tg_bat && h.n_xau >= 2 && !h.vung_day) L.push('Tỷ giá đang nhích nhanh cùng lúc vĩ mô xấu: rủi ro 3–6 tháng cao hơn (lịch sử: VN-Index 3 tháng sau trung bình −6,3%, 18% số tháng có lãi; mẫu nhỏ). Không tăng tỷ trọng, không dùng margin.');
     L.forEach(function (t, i) { if (i) kl.appendChild(document.createElement('br')); var b = mk('b', i ? '' : 'n', t); if (!i) kl.appendChild(b); else kl.appendChild(document.createTextNode(t)); });
     rd.appendChild(kl);
   }
@@ -3778,12 +3800,14 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
     var host = $('vmo-ch'); host.textContent = '';
     var W = Math.round(host.clientWidth); if (W < 260) return;
     var C = vmCut(J.chuoi), n = C.length, small = W < 560, pl = small ? 34 : 44, pr = small ? 38 : 52, gap = small ? 18 : 20;
+    var TG = (J.tg || []).filter(function (w) { return w[2] != null; }), hasTG = TG.length > 0;
     var hs = small ? [150, 66, 60, 66] : [200, 84, 72, 84], tp = [], y = 2;
+    if (hasTG) hs.push(small ? 58 : 70);
     hs.forEach(function (hh) { y += gap; tp.push(y); y += hh; });
     var H = y + 22, st = (W - pl - pr) / n;
-    var svg = se('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'VN-Index, CPI Mỹ, giá dầu Brent và PMI theo tháng, tô nền theo số tín hiệu xấu' }, host);
+    var svg = se('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'VN-Index, CPI Mỹ, giá dầu Brent, PMI và áp lực tỷ giá theo tháng, tô nền theo số tín hiệu xấu' }, host);
     var X = function (i) { return pl + (i + .5) * st; };
-    var yTop = tp[0] - gap + 4, yBot = tp[3] + hs[3];
+    var yTop = tp[0] - gap + 4, yBot = tp[hs.length - 1] + hs[hs.length - 1];
     [[function (c) { return c.n === 2; }, 'var(--vm-warn)', .18], [function (c) { return c.n === 3; }, 'var(--vm-bad)', .26], [function (c) { return c.vung; }, 'var(--vm-ok)', .20]].forEach(function (s) {
       runs(C, s[0]).forEach(function (r) { se('rect', { x: pl + r[0] * st, y: yTop, width: (r[1] - r[0] + 1) * st, height: yBot - yTop, fill: s[1], opacity: s[2] }, svg); });
     });
@@ -3830,6 +3854,25 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
     d = ''; pen = false; C.forEach(function (c, i) { if (c.pmi == null) { pen = false; return; } d += (pen ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y4(c.pmi - 50).toFixed(1); pen = true; });
     se('path', { d: d, fill: 'none', stroke: 'var(--color-fg)', 'stroke-width': 1.6 }, svg);
     if (lc.pmi != null) se('text', { x: X(n - 1) + 5, y: Y4(lc.pmi - 50) + 3.5, 'font-weight': 700, style: 'fill:var(--color-fg)' }, svg, vn(lc.pmi, 1));
+    /* 5. Áp lực tỷ giá (v124, lớp phụ): cột tuần đặt theo vị trí trong tháng */
+    var tgM = {};
+    if (hasTG) {
+      var NG = (J.hien_tai && J.hien_tai.tg_nguong) || 1.5, tmax = NG + 1;
+      TG.forEach(function (w) { if (ix[w[0].slice(0, 7)] != null) tmax = Math.max(tmax, w[2]); });
+      tmax = Math.min(tmax + .3, 8);
+      var Y5 = function (v) { return tp[4] + (1 - Math.max(0, Math.min(tmax, v)) / tmax) * hs[4]; };
+      title(4, small ? 'Tỷ giá: % trên đáy 13 tuần (đỏ ≥ ' + vn(NG, 1) + '%)' : 'Áp lực tỷ giá: USD/VND cao hơn đáy 13 tuần (%) · đỏ = nhích nhanh ≥ ' + vn(NG, 1) + '% (lớp phụ, không tính vào số tín hiệu)');
+      grid(4, Y5, ticks(0, tmax, 3), function (v) { return vn(v, 0) + '%'; }, true);
+      se('line', { x1: pl, x2: W - pr, y1: Y5(NG), y2: Y5(NG), stroke: 'var(--vm-bad)', 'stroke-dasharray': '4 3', 'stroke-width': 1 }, svg);
+      var ww = Math.max(1, Math.min(10, st / 4.6 * .8)), lw = null;
+      TG.forEach(function (w) {
+        var k = w[0].slice(0, 7), i = ix[k]; if (i == null) return;
+        var dd = +w[0].slice(8, 10), dm = new Date(+k.slice(0, 4), +k.slice(5, 7), 0).getDate(), x = pl + (i + (dd - .5) / dm) * st, hot = w[2] >= NG;
+        se('rect', { x: x - ww / 2, y: Y5(w[2]), width: ww, height: Math.max(.8, Y5(0) - Y5(w[2])), fill: hot ? 'var(--vm-bad)' : 'currentColor', opacity: hot ? .8 : .35 }, svg);
+        var m = tgM[k] || (tgM[k] = { mx: -1e9, u: null }); m.mx = Math.max(m.mx, w[2]); m.u = w[1]; lw = { x: x, w: w };
+      });
+      if (lw) se('text', { x: X(n - 1) + 5, y: Y5(lw.w[2]) + 3.5, 'font-weight': 700, style: 'fill:' + (lw.w[2] >= NG ? 'var(--vm-bad)' : 'currentColor') }, svg, vn(lw.w[2], 1) + '%');
+    }
     /* trục năm */
     if (VMR === 'ytd') C.forEach(function (c, i) { if (small && n > 8 && i % 2) return; se('text', { x: X(i), y: yBot + 14, 'text-anchor': 'middle' }, svg, c.t.slice(5, 7) + (i === 0 || c.t.slice(5) === '01' ? '/' + c.t.slice(2, 4) : '')); se('line', { x1: X(i), x2: X(i), y1: yBot, y2: yBot + 3, stroke: 'currentColor', 'stroke-opacity': .5 }, svg); });
     else C.forEach(function (c, i) { if (c.t.slice(5) === '01') { var yr = +c.t.slice(0, 4); if (small && yr % 2) return; se('text', { x: X(i), y: yBot + 14, 'text-anchor': 'middle' }, svg, yr); se('line', { x1: X(i), x2: X(i), y1: yBot, y2: yBot + 3, stroke: 'currentColor', 'stroke-opacity': .5 }, svg); } });
@@ -3846,6 +3889,7 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
       row('CPI Mỹ ' + (c.cpi != null ? vn(c.cpi, 1) + '%' : '—') + (c.cpi6 != null ? ' · tăng tốc ' + sg(c.cpi6, 1) : ''));
       row('Brent ' + (c.dau != null ? sg(c.dau, 0) + '% so cùng kỳ' : '—'));
       row('PMI ' + (c.pmi != null ? vn(c.pmi, 1) : '—') + (c.pmi6 != null ? ' · đổi 6T ' + sg(c.pmi6, 1) : ''));
+      if (tgM[c.t]) row('USD/VND ' + vn(tgM[c.t].u, 0) + ' · cao nhất ' + vn(tgM[c.t].mx, 1) + '% trên đáy 13 tuần' + (tgM[c.t].mx >= ((J.hien_tai && J.hien_tai.tg_nguong) || 1.5) ? ' (nhích nhanh)' : ''));
       row(c.n == null ? 'Chưa đủ số liệu' : TEN[c.n] + ' (' + c.n + ' xấu)' + (c.vung ? ' · vùng đáy' : ''));
       tip.hidden = false; var hr = host.getBoundingClientRect(), tw = tip.offsetWidth, x = ev.clientX - hr.left + 14; if (x + tw > hr.width - 4) x = ev.clientX - hr.left - tw - 14;
       tip.style.left = Math.max(2, x) + 'px'; tip.style.top = Math.max(2, ev.clientY - hr.top - tip.offsetHeight - 8) + 'px';
