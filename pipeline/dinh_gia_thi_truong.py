@@ -127,6 +127,18 @@ def ctck_quarters():
             ql = [r for r in rows if r.get("ty_le_khop")][-4:]
             if ql:
                 print("dinh_gia_thi_truong: khớp lệnh / tổng GTGD 4 quý gần nhất: " + ", ".join("%s %d%%" % (r["quy"], r["ty_le_khop"]) for r in ql))
+            # v131: chuỗi khớp lệnh tự cộng từ giá đã điều chỉnh và chỉ gồm mã còn niêm yết, nên các năm xa thấp hơn thực rất nhiều (2019 có thể chỉ còn 1/3)
+            # → chỉ dùng trực tiếp cho 4 quý gần nhất; quý cũ hơn = tổng GTGD × tỷ lệ khớp lệnh trung vị của 4 quý gần nhất (giới hạn 60–100%)
+            if ql:
+                sh = sorted(r["ty_le_khop"] for r in ql)[len(ql) // 2] / 100
+                sh = min(1.0, max(0.6, sh))
+                gan = {r["quy"] for r in ql}
+                for r in rows:
+                    if r["quy"] in gan or not r.get("gtgd20_ty"):
+                        continue
+                    kh = r["gtgd20_ty"] / 20 * sh
+                    r["khop20_ty"] = round(kh, 0); r["so_phien"] = round(r["cho_vay_ty"] / kh, 1); r["do"] = "uoc"
+                print("dinh_gia_thi_truong: quý trước %s ước khớp lệnh = %.0f%% tổng GTGD" % (min(gan), sh * 100))
             if (gtgd_days := _GTGD.get("days")) and (gtgd_days[-1][0] - kl[-1][0]).days > 4:
                 print("dinh_gia_thi_truong: dữ liệu khớp lệnh cũ (%s), dùng tổng GTGD cho số hằng ngày" % kl[-1][0]); kl = []
         # v125: số phiên thanh khoản theo từng phiên = dư nợ quý gần nhất đã công bố / GTGD bình quân 20 phiên gần nhất
