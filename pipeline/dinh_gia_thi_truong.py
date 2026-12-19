@@ -101,15 +101,26 @@ def ctck_quarters():
                 r["von_hoa_ty"] = round(c, 0); r["ty_le_vh"] = round(r["cho_vay_ty"] / c * 100, 2)
     except Exception as e:
         print("dinh_gia_thi_truong: vốn hoá lỗi, bỏ tỷ lệ cho vay/vốn hoá:", str(e)[:150])
+    phien = None
     try:      # v112: dư nợ cho vay / tổng GTGD HOSE 20 phiên cuối quý (%); lỗi thì bỏ, trang tự về ô một đường
         tk = gtgd20_quy({r["quy"] for r in rows})
         for r in rows:
             g = tk.get(r["quy"])
             if g and g > 0:
                 r["gtgd20_ty"] = round(g, 0); r["ty_le_tk"] = round(r["cho_vay_ty"] / g * 100, 1)
+                r["so_phien"] = round(r["cho_vay_ty"] / (g / 20), 1)
+        # v125: số phiên thanh khoản theo từng phiên = dư nợ quý gần nhất đã công bố / GTGD bình quân 20 phiên gần nhất
+        dd = _GTGD.get("days") or []
+        if len(dd) >= 20 and rows:
+            tb = sum(x for _, x in dd[-20:]) / 20
+            phien = {"ngay": dd[-1][0].isoformat(), "tb20_ty": round(tb, 0), "so_phien": round(rows[-1]["cho_vay_ty"] / tb, 1), "quy": rows[-1]["quy"]}
+            print("dinh_gia_thi_truong: margin = %.1f phiên (dư nợ %s / GTGD TB20 %.0f tỷ, %s)" % (phien["so_phien"], rows[-1]["quy"], tb, phien["ngay"]))
     except Exception as e:
         print("dinh_gia_thi_truong: GTGD HOSE lỗi, bỏ tỷ lệ thanh khoản:", str(e)[:150])
-    return {"n_ctck_tra_cuu": len(CTCK), "quy": rows}
+    out = {"n_ctck_tra_cuu": len(CTCK), "quy": rows}
+    if phien:
+        out["phien"] = phien
+    return out
 
 
 def vni_quy():
@@ -124,6 +135,9 @@ def vni_quy():
         d = datetime.datetime.fromtimestamp(int(t) + 25200, datetime.timezone.utc).date()
         out["%dQ%d" % (d.year, (d.month - 1) // 3 + 1)] = float(c)   # ghi đè theo thứ tự → còn phiên cuối quý
     return out
+
+
+_GTGD = {}
 
 
 def gtgd20_quy(need):
@@ -141,6 +155,7 @@ def gtgd20_quy(need):
         v = float(v)
         v = v * 1e6 if v < 1e11 else v
         days.append((datetime.datetime.fromtimestamp(int(t) + 25200, datetime.timezone.utc).date(), v / 1e9))
+    _GTGD["days"] = days
     out = {}
     for i, (d, _) in enumerate(days):
         k = "%dQ%d" % (d.year, (d.month - 1) // 3 + 1)
