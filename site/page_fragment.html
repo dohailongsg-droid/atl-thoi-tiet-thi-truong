@@ -671,7 +671,7 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
   <!-- ============ DANH MỤC ============ -->
   <section class="atl-sec" id="danh-muc" role="tabpanel" aria-labelledby="tab-danh-muc" hidden>
 <style>
-.dm{width:100%;max-width:34rem;margin:0 auto;display:grid;gap:var(--cds-gap-md)}
+.dm{width:100%;max-width:none;margin:0 auto;display:grid;gap:var(--cds-gap-md)}
 .dm-nk{border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-md);background:var(--color-panel);display:grid;gap:6px;font-size:var(--cds-font-size-caption);line-height:1.55}
 .dm-nk .t{font-family:var(--font-anthropic-sans);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--color-fg-muted)}
 .dm-nk .r{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -801,9 +801,9 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
   function render(){
     box.textContent='';box.appendChild(el('span','t','Đối chiếu với nhiệt kế'));
     if(!nk){box.appendChild(el('span','n','Chưa tải được dữ liệu nhiệt kế.'));return;}
-    var z=Math.round(nk.vung),cap=CAP[z]||[null,'—'];
+    var t7=nk.tb7,z=t7==null?Math.round(nk.vung):(t7<45?1:t7<55?2:t7<65?3:t7<70?4:t7<75?5:6),cap=CAP[z]||[null,'—'];
     var d=nk.ngay.slice(8)+'/'+nk.ngay.slice(5,7);
-    var r1=el('div','r');r1.appendChild(el('span',null,'Nhiệt kế '+d+': vùng '+z+' · điểm '+fp(nk.tb7)));r1.appendChild((function(){var b=el('b',null,'Tỷ trọng tối đa '+cap[1]);return b;})());box.appendChild(r1);
+    var r1=el('div','r');r1.appendChild(el('span',null,'Nhiệt kế '+d+': điểm TB7 '+fp(nk.tb7)+' (vùng '+z+' theo v1.2)'));r1.appendChild((function(){var b=el('b',null,'Tỷ trọng tối đa '+cap[1]);return b;})());box.appendChild(r1);
     var st=readState(),pos=(st&&st.positions)||[];
     if(!st||!pos.length){box.appendChild(el('span','n','Chưa có vị thế trong trình duyệt này. Thêm vị thế bên dưới để đối chiếu.'));return;}
     var mv=0;pos.forEach(function(p){mv+=(+p.shares||0)*(+p.currentPrice||0);});
