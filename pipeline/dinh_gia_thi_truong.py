@@ -109,11 +109,31 @@ def ctck_quarters():
             if g and g > 0:
                 r["gtgd20_ty"] = round(g, 0); r["ty_le_tk"] = round(r["cho_vay_ty"] / g * 100, 1)
                 r["so_phien"] = round(r["cho_vay_ty"] / (g / 20), 1)
+        # v127: mẫu số = KHỚP LỆNH HOSE (bỏ thoả thuận, cùng cách đo với ô VN-Index và các báo cáo quỹ); thiếu dữ liệu thì giữ cách cũ (gồm thoả thuận)
+        kl = []
+        try:
+            kl = khop_ngay()
+        except Exception as e:
+            print("dinh_gia_thi_truong: khớp lệnh lỗi, dùng tổng GTGD:", str(e)[:100])
+        if kl:
+            kq = tb20_cuoi_quy(kl, {r["quy"] for r in rows})
+            for r in rows:
+                if kq.get(r["quy"]):
+                    r["khop20_ty"] = round(kq[r["quy"]], 0)
+                    r["so_phien"] = round(r["cho_vay_ty"] / kq[r["quy"]], 1)
+                    r["do"] = "khop"
+                    if r.get("gtgd20_ty"):
+                        r["ty_le_khop"] = round(kq[r["quy"]] * 20 / r["gtgd20_ty"] * 100, 0)
+            ql = [r for r in rows if r.get("ty_le_khop")][-4:]
+            if ql:
+                print("dinh_gia_thi_truong: khớp lệnh / tổng GTGD 4 quý gần nhất: " + ", ".join("%s %d%%" % (r["quy"], r["ty_le_khop"]) for r in ql))
+            if (gtgd_days := _GTGD.get("days")) and (gtgd_days[-1][0] - kl[-1][0]).days > 4:
+                print("dinh_gia_thi_truong: dữ liệu khớp lệnh cũ (%s), dùng tổng GTGD cho số hằng ngày" % kl[-1][0]); kl = []
         # v125: số phiên thanh khoản theo từng phiên = dư nợ quý gần nhất đã công bố / GTGD bình quân 20 phiên gần nhất
-        dd = _GTGD.get("days") or []
+        dd = kl or _GTGD.get("days") or []
         if len(dd) >= 20 and rows:
             tb = sum(x for _, x in dd[-20:]) / 20
-            phien = {"ngay": dd[-1][0].isoformat(), "tb20_ty": round(tb, 0), "so_phien": round(rows[-1]["cho_vay_ty"] / tb, 1), "quy": rows[-1]["quy"]}
+            phien = {"ngay": dd[-1][0].isoformat(), "tb20_ty": round(tb, 0), "so_phien": round(rows[-1]["cho_vay_ty"] / tb, 1), "quy": rows[-1]["quy"], "do": "khop" if kl else "tong"}
             # dư nợ toàn thị trường (FiinTrade, ~78 CTCK) chép tay/tác vụ định kỳ vào Sheet Vi_mo, chỉ tiêu MARGIN_TT (tỷ đồng, ky = tháng cuối quý)
             try:
                 import den_lai_suat as dls
@@ -126,7 +146,7 @@ def ctck_quarters():
                         print("dinh_gia_thi_truong: margin toàn thị trường %s = %.0f tỷ = %.1f phiên" % (qtt, v0, v0 / tb))
             except Exception as e:
                 print("dinh_gia_thi_truong: không đọc được MARGIN_TT từ Sheet Vi_mo:", str(e)[:100])
-            print("dinh_gia_thi_truong: margin = %.1f phiên (dư nợ %s / GTGD TB20 %.0f tỷ, %s)" % (phien["so_phien"], rows[-1]["quy"], tb, phien["ngay"]))
+            print("dinh_gia_thi_truong: margin = %.1f phiên (dư nợ %s / %s TB20 %.0f tỷ, %s)" % (phien["so_phien"], rows[-1]["quy"], "khớp lệnh" if kl else "GTGD gồm thoả thuận", tb, phien["ngay"]))
     except Exception as e:
         print("dinh_gia_thi_truong: GTGD HOSE lỗi, bỏ tỷ lệ thanh khoản:", str(e)[:150])
     out = {"n_ctck_tra_cuu": len(CTCK), "quy": rows}
@@ -150,6 +170,39 @@ def vni_quy():
 
 
 _GTGD = {}
+
+
+def khop_ngay():
+    """v127: [(date, tỷ đồng)] giá trị KHỚP LỆNH HOSE theo ngày = Σ giá đóng cửa × khối lượng khớp các mã (như ô VN-Index ở Bảng giá).
+    Ưu tiên vn_prices_chart.csv.gz (~10 năm, giá đã điều chỉnh nên các năm xa hơi thấp hơn thực), thiếu thì vn_prices_long.csv.gz."""
+    import vn_prices as vp
+    for f in ("vn_prices_chart.csv.gz", "vn_prices_long.csv.gz"):
+        fp = os.path.join(HERE, f)
+        if not os.path.exists(fp):
+            continue
+        try:
+            P = vp.load(fp)
+            s = P["VAL"].sum(axis=1, min_count=50).dropna()
+            out = [(d.date(), float(v)) for d, v in s.items() if v > 0]
+            if len(out) >= 40:
+                print("dinh_gia_thi_truong: khớp lệnh HOSE từ %s, %d phiên (%s → %s)" % (f, len(out), out[0][0], out[-1][0]))
+                return out
+        except Exception as e:
+            print("dinh_gia_thi_truong: đọc %s lỗi: %s" % (f, str(e)[:100]))
+    return []
+
+
+def tb20_cuoi_quy(days, need):
+    """{ 'YYYYQn': bình quân 20 phiên cuối quý (tỷ/phiên) } từ chuỗi [(date, tỷ)]."""
+    out = {}
+    for i, (d, _) in enumerate(days):
+        k = "%dQ%d" % (d.year, (d.month - 1) // 3 + 1)
+        nxt = days[i + 1][0] if i + 1 < len(days) else None
+        if nxt is None or "%dQ%d" % (nxt.year, (nxt.month - 1) // 3 + 1) != k:
+            w = days[max(0, i - 19):i + 1]
+            if len(w) == 20 and k in need:
+                out[k] = sum(x for _, x in w) / 20
+    return out
 
 
 def gtgd20_quy(need):
