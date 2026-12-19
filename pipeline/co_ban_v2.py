@@ -1012,7 +1012,20 @@ def build(ma):
         dg_ls = dinh_gia_ls(ma, st, inc, shares, fin, is_bank, cf_rows, sf_map=sf_map)
     except Exception:
         dg_ls = []
-    return {"dg_ls": dg_ls, "sk": sk, "ma": ma, "ten": cp.get("viOrganShortName") or cp.get("viOrganName") or ma, "loai": loai,
+    # v124: EV/EBIT (phi tài chính) cho trang Danh mục. EBIT lõi 4 quý = LN gộp − CPBH − CPQL (isa5+isa9+isa10, chi phí mang dấu âm);
+    # EV = vốn hoá + vay (bsa56+bsa71) − tiền & ĐTNH (bsa2+bsa5). Chỉ ghi khi EBIT > 0 và EV > 0 (cùng định nghĩa claude/ev-ebit-backtest.md).
+    ev_ebit = None
+    try:
+        if not fin and bs_rows and len(inc) >= 4:
+            g_ = lambda r, k: float(r.get(k) or 0)
+            ebit4 = sum(g_(x, "isa5") + g_(x, "isa9") + g_(x, "isa10") for x in inc[-4:])
+            b0_ = bs_rows[-1]
+            ev_ = price * shares + g_(b0_, "bsa56") + g_(b0_, "bsa71") - g_(b0_, "bsa2") - g_(b0_, "bsa5")
+            if ebit4 > 0 and ev_ > 0:
+                ev_ebit = round(ev_ / ebit4, 1)
+    except Exception:
+        ev_ebit = None
+    return {"dg_ls": dg_ls, "sk": sk, "ev_ebit": ev_ebit, "ma": ma, "ten": cp.get("viOrganShortName") or cp.get("viOrganName") or ma, "loai": loai,
             "ngay": dt.date.today().isoformat(), "ky_bao_cao": ky, "gia": round(price),
             "cao_1n": None if not hi else round(float(hi)), "thap_1n": None if not lo_ else round(float(lo_)),
             "xu_huong": {"quy": labels, "chuoi": xu_huong}, "_xu_dai": xu_dai, "chi_tieu": chi_tieu, "dinh_gia": dg, "chat_luong": cl_,
@@ -1068,6 +1081,8 @@ def tom_tat():
         c = ser.get("cotuc")
         if c and l4 and last(c["v"]) is not None and last(l4["v"]) and last(l4["v"]) > 0:
             ss["cotuc"] = r1(last(c["v"]) / last(l4["v"]) * 100, 0)
+        if d.get("ev_ebit") is not None:
+            ss["ev_ebit"] = d["ev_ebit"]
         v2 = (d.get("dinh_gia") or {}).get("v2") or {}
         rows = d.get("dg_ls") or []
         lr = rows[-1] if rows else None
