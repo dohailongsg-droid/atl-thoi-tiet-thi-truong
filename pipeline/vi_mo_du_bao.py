@@ -120,6 +120,47 @@ def bottoms(s, dn=0.15, up=0.10):
     return out
 
 
+
+# ---------------- v124: Áp lực tỷ giá (lớp phụ, KHÔNG cộng vào n_xau) ----------------
+# Cờ bật khi USD/VND (giá thị trường) cao hơn đáy 13 tuần >= 1,5%. Kiểm định 2017–12/2026 (claude/ty-gia-usdvnd-kiem-dinh.md):
+# thêm làm tín hiệu thứ 4 làm ma trận kém đi (độ chính xác 12 tháng 80% -> 77%) nên chỉ hiển thị như lớp phụ;
+# GIÔNG/TAM HỎA + cờ bật: VN-Index 3 tháng sau TB -6,3% (18% có lãi), mẫu nhỏ (~11 tháng, chủ yếu 2018 và 2022).
+TG_SEED = os.path.join(HERE, "usdvnd_seed.csv")
+TG_NGUONG = 1.5
+
+
+def ty_gia(cache):
+    """Chuỗi tuần USD/VND từ 2017: seed tuần trong repo + Yahoo VND=X (2 năm, ngày) gộp vào cache. Lỗi nguồn -> dùng seed + cache."""
+    d = {}
+    if os.path.exists(TG_SEED):
+        for r_ in csv.DictReader(open(TG_SEED, encoding="utf8")):
+            try:
+                d[r_["ngay"]] = float(r_["usdvnd"])
+            except Exception:
+                pass
+    d.update(cache.get("tg", {}))
+    moi = dls._yahoo("VND=X") or []
+    for t, v in moi:
+        if 15000 < v < 40000:                      # Yahoo có giai đoạn số lỗi (ví dụ "2") -> bỏ
+            d[t.isoformat()] = round(v, 1)
+    if moi:
+        cache["tg"] = {k: v for k, v in d.items() if k >= (dt.date.today() - dt.timedelta(days=800)).isoformat()}
+    s = pd.Series(d, dtype=float)
+    s.index = pd.to_datetime(s.index)
+    s = s.sort_index()
+    med = s.rolling(5, center=True, min_periods=3).median()
+    s = s.where((s / med - 1).abs() <= 0.005, med)   # gai 1 phiên của Yahoo -> trung vị 5 phiên
+    w = s.resample("W-FRI").last().dropna()
+    w = w[w.index >= pd.Timestamp(BAT_DAU + "-01")]
+    up = (w / w.rolling(13, min_periods=8).min() - 1) * 100
+    day13 = w.rolling(13, min_periods=8).min()
+    chuoi = [[t.strftime("%Y-%m-%d"), int(round(v)), None if pd.isna(u) else round(float(u), 2)] for t, v, u in zip(w.index, w.values, up.values)]
+    ht = {"tg_ngay": w.index[-1].strftime("%Y-%m-%d"), "tg_gia": int(round(w.iloc[-1])), "tg_up": round(float(up.iloc[-1]), 2),
+          "tg_day13": int(round(day13.iloc[-1])), "tg_moc": int(round(day13.iloc[-1] * (1 + TG_NGUONG / 100))), "tg_bat": bool(up.iloc[-1] >= TG_NGUONG),
+          "tg_nguong": TG_NGUONG, "tg_cu": not bool(moi)}
+    return chuoi, ht
+
+
 def main():
     today = dt.date.today()
     cache, cu = _cache(), {}
@@ -211,8 +252,16 @@ def main():
         giu = not (i + 1 < len(B) and B[i + 1][3] < tv and (B[i + 1][1] - tr).days <= 366)    # thủng = đáy kế tiếp thấp hơn trong 12 tháng
         day.append({"t": tr.strftime("%Y-%m"), "vni": round(float(tv), 1), "giu": giu})
         dinh.append({"t": pk.strftime("%Y-%m"), "vni": round(float(pv), 1)})
+    tg = []
+    try:
+        tg, tg_ht = ty_gia(cache)
+        ht.update(tg_ht)
+        _luu_cache(cache)
+        print("vi_mo_du_bao: tỷ giá %s = %s, %+.2f%% so đáy 13 tuần %s (mốc bật %s)%s" % (tg_ht["tg_ngay"], tg_ht["tg_gia"], tg_ht["tg_up"], tg_ht["tg_day13"], tg_ht["tg_moc"], " · Yahoo lỗi, dùng bản lưu" if tg_ht["tg_cu"] else ""))
+    except Exception as e:
+        print("vi_mo_du_bao: tỷ giá lỗi (%s), bỏ qua" % str(e)[:100])
     out = {"cap_nhat": today.isoformat(), "tre": "CPI, PMI trễ 1 tháng", "hien_tai": ht, "chuoi": chuoi, "ma_tran": mt, "theo_n": theo_n, "day": day, "dinh": dinh,
-           "cu": cu}
+           "cu": cu, "tg": tg}
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     json.dump(out, open(OUT, "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
     print("vi_mo_du_bao: %s · %s · CPI %s%% (tăng tốc %s) · Brent %s%% · PMI %s · dd %s%% · vùng đáy %s" % (
