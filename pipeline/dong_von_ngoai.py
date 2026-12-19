@@ -172,7 +172,13 @@ def kr_update(h, rate):
         req = urllib.request.Request("https://data.krx.co.kr/comm/bldAttendant/getJsonData.cmd", data=body,
                                      headers=dict(UA, **{"Referer": "https://data.krx.co.kr/contents/MDC/MDI/mdiLoader", "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"}))
         with urllib.request.urlopen(req, timeout=40) as r:
-            j = json.loads(r.read().decode("utf-8", "replace"))
+            raw = r.read().decode("utf-8", "replace")
+        try:
+            j = json.loads(raw)
+        except Exception:
+            # v124: in phần đầu trả về để biết KRX chặn kiểu gì (đòi đăng nhập / trang HTML / rỗng)
+            print("[dvn] KRX", mkt, "không phải JSON,", len(raw), "ký tự:", re.sub(r"\s+", " ", raw)[:300])
+            raise
         rows = j.get("output") or []
         print("[dvn] KRX", mkt, len(rows), "dòng; mẫu:", rows[:1], "| khoá:", sorted(rows[0].keys()) if rows else None)
         for r in rows:
@@ -315,6 +321,7 @@ def main():
         if w: rows.append(dict(ma="KR", ten="Hàn Quốc", nguon="KRX (KOSPI+KOSDAQ)", **w))
     except Exception as e:
         status["KR"] = "lỗi: " + str(e)[:150]
+        print("[dvn] KRX lỗi:", repr(e)[:300])
     try:
         th_probe(); status["TH"] = "thăm dò, xem log [dvn] TH"
     except Exception as e:
@@ -333,13 +340,32 @@ def main():
             auto_ok = a and all(a.get(k) is not None for k in ("tuan", "thang", "quy", "nam")) and a["den_ngay"] > m["den_ngay"]
             if auto_ok:
                 status[ma] = status.get(ma, "") + " | giữ số tự động (mới hơn chép tay %s)" % m["den_ngay"]; continue
+            # v124: số tự động MỚI HƠN nhưng lịch sử chưa đủ dài cho quý/năm (JP, IN mới bắt đầu tích luỹ) -> dùng số tự động,
+            # ô còn thiếu = số chép tay lũy kế đến ngày chép + phần tự động phát sinh SAU ngày đó (cùng kỳ). Trước đây số chép tay cũ đè cả dòng.
+            if a and a.get("tuan") is not None and a["den_ngay"] > m["den_ngay"]:
+                hs = {d: v for d, v in (hist.get(ma) or {}).items() if v is not None}
+                last_a = datetime.date.fromisoformat(a["den_ngay"]); md = datetime.date.fromisoformat(m["den_ngay"])
+                first_h = min(hs) if hs else None
+                cover = bool(first_h) and datetime.date.fromisoformat(first_h) <= md + datetime.timedelta(days=3)   # lịch sử tự động phải nối liền ngày chép tay (cho phép cuối tuần)
+                add = round(sum(v for d, v in hs.items() if m["den_ngay"] < d <= a["den_ngay"]), 1) if cover else None
+                same = {"thang": (md.year, md.month) == (last_a.year, last_a.month),
+                        "quy": (md.year, (md.month - 1) // 3) == (last_a.year, (last_a.month - 1) // 3),
+                        "nam": md.year == last_a.year}
+                ghep = []
+                for k in ("thang", "quy", "nam"):
+                    if a.get(k) is None and add is not None and m.get(k) is not None and same[k]:
+                        a[k] = round(m[k] + add, 1); ghep.append(k)
+                if ghep:
+                    a["nguon"] = a["nguon"] + "; " + "/".join(ghep) + " = chép tay đến " + "/".join(reversed(m["den_ngay"].split("-"))) + " + tự động sau đó"
+                status[ma] = status.get(ma, "") + " | dùng số tự động %s (ghép %s)" % (a["den_ngay"], ",".join(ghep) or "không")
+                continue
             rows[:] = [r for r in rows if r["ma"] != ma]
             ten, ng = TEN.get(ma, (ma, ma)); ng = m.get("nguon") or ng; dd = m["den_ngay"]
             if (today - datetime.date.fromisoformat(dd)).days > 14:
                 ten += " (%s)" % "/".join(str(int(x)) for x in reversed(dd.split("-")[1:]))
             rows.append(dict(ma=ma, ten=ten, nguon="%s, số đến %s" % (ng, "/".join(reversed(dd.split("-")))), den_ngay=dd,
                              tuan=m["tuan"], thang=m["thang"], quy=m["quy"], nam=m["nam"]))
-            status[ma] = "chép tay đến " + dd
+            status[ma] = (status[ma] + " | " if status.get(ma) else "") + "chép tay đến " + dd   # giữ lỗi nguồn tự động để đọc log
     except Exception as e:
         status["tay"] = "lỗi: " + str(e)[:120]
     json.dump(hist, open(HIST, "w", encoding="utf8"), ensure_ascii=False)
