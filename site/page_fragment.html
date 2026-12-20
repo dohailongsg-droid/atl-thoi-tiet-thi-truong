@@ -1403,7 +1403,7 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
   function huuDuyenBox(){
     var b=box('Hữu duyên'),bd=el('div');b.appendChild(bd);
     var TJq=fetch('data/ho_so_tin_hieu.json?v='+new Date().toISOString().slice(0,13),{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}),BLq=fetch('data/bo_loc_ct.json?v='+new Date().toISOString().slice(0,13),{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});
-    if(!QKq)QKq=fetch('que_kinh_dich.json',{cache:'force-cache'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});
+    if(!QKq)QKq=fetch('que_kinh_dich.json?v=2',{cache:'force-cache'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});
     Promise.all([TJq,BLq,QKq]).then(function(z){var TJ=z[0],BL=z[1],Q=z[2];
       /* Hữu duyên: mã có >=2 tín hiệu mua phiên gần nhất (B2) và RS>80, lấy RS cao nhất; bằng RS thì ưu tiên trên MA200, rồi trên MA50. Mua = đóng cửa, cắt lỗ -7%, chốt +10% */
       var mua=[];try{var G=(TJ&&TJ.gan)||{};(BL&&BL.ma||[]).forEach(function(r){var g=G[r.ma],nb=g?g.b.filter(function(x){return x[2]===0;}).length:0;if(nb>=2&&r.rs!=null&&r.rs>80&&r.gia>0)mua.push({ma:r.ma,nganh:r.nganh,rs:r.rs,nb:nb,gia:r.gia,t200:r.m200!=null&&r.gia>r.m200?1:0,t50:r.m50!=null&&r.gia>r.m50?1:0});});}catch(e){mua=[];}
@@ -1417,9 +1417,9 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
       if(Q&&Q.q&&Q.q.length){var KEY='atl-que-'+hom,lan=0;try{lan=+(localStorage.getItem(KEY)||0)||0;}catch(e){}
         var qd=el('div','lv-qk'),qt=el('div','lv-qkt'),qc=el('div','lv-qkc'),qg=el('div','lv-qkg'),xb=el('button','lv-qkb');xb.type='button';
         qd.appendChild(qt);qd.appendChild(qc);qd.appendChild(qg);qd.appendChild(xb);w.appendChild(qd);
-        function ve(){var k=Q.q[(seed*7+13+lan*97)%Q.q.length];qt.textContent='Quẻ '+(Q.ten[k[0]-1]||'')+(lan?' · xin lại lần '+lan:'');qc.textContent='“'+k[1]+'”';qg.textContent=k[2];
-          if(lan>=3){xb.textContent='Quẻ đã định, mai quay lại';xb.disabled=true;}else xb.textContent='Xin quẻ khác ('+(3-lan)+')';}
-        xb.addEventListener('click',function(){if(lan>=3)return;lan++;try{localStorage.setItem(KEY,String(lan));}catch(e){}ve();});ve();}
+        function ve(){var ix=(seed*7+13+Math.min(lan,1)*97)%Q.q.length,k=Q.q[ix],HAO=['Sơ','Nhị','Tam','Tứ','Ngũ','Thượng'],hh=Q.q.length===384?' · hào '+HAO[ix%6]:'';qt.textContent='Quẻ '+(Q.ten[k[0]-1]||'')+hh+(lan?' · đã xin lại':'');qc.textContent='“'+k[1]+'”';qg.textContent=k[2];
+          if(lan>=1){xb.textContent='Quẻ đã định, mai quay lại';xb.disabled=true;}else xb.textContent='Xin quẻ khác (1 lần)';}
+        xb.addEventListener('click',function(){if(lan>=1)return;lan++;try{localStorage.setItem(KEY,String(lan));}catch(e){}ve();});ve();}
       bd.appendChild(w);});
     return b;}
   function liq(d){
@@ -1451,6 +1451,23 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
     if(prv.length)tx+=' · cả phiên trước '+n0(prv[prv.length-1][1])+' tỷ';
     nt.appendChild(document.createTextNode('· '+tx.trim()));b.appendChild(nt);
     b.appendChild(el('p','lv-note','Theo biểu đồ VN-Index của Vietcap; có thể lớn hơn ô "GTGD đến giờ" do cách tính khác nhau.'));
+    /* v132: cột khối ngoại ròng toàn HOSE 20 phiên gần nhất (gồm thoả thuận), rê chuột xem mua/bán/ròng từng phiên */
+    var kw=el('div');b.appendChild(kw);
+    getKP().then(function(kp){var L=kp&&kp.lich_su;if(!L||L.length<5)return;
+      var nM=L.filter(function(a){return a[1]>0;}).length,nB=L.filter(function(a){return a[1]<0;}).length,tong=L.reduce(function(t,a){return t+a[1];},0);
+      var hd=el('div','lv-tnh');hd.style.marginTop='12px';hd.appendChild(el('span',null,'Khối ngoại ròng '+L.length+' phiên · tỷ'));hd.appendChild(el('b',tong>=0?'lv-up':'lv-dn',sg(tong,0)+' tỷ'));kw.appendChild(hd);
+      var W=300,H=64,n=L.length,mx=Math.max.apply(null,L.map(function(a){return Math.abs(a[1]);}).concat([1])),pos=L.some(function(a){return a[1]>0;}),neg=L.some(function(a){return a[1]<0;});
+      var y0=pos&&neg?H*(Math.max.apply(null,L.map(function(a){return Math.max(0,a[1]);}))/(Math.max.apply(null,L.map(function(a){return Math.max(0,a[1]);}))+Math.max.apply(null,L.map(function(a){return Math.max(0,-a[1]);}))||1)):(pos?H-2:2);
+      var sc=pos&&neg?(H-4)/(Math.max.apply(null,L.map(function(a){return Math.max(0,a[1]);}))+Math.max.apply(null,L.map(function(a){return Math.max(0,-a[1]);}))):(H-4)/mx;y0=Math.max(2,Math.min(H-2,y0));
+      var ns='http://www.w3.org/2000/svg',sv=document.createElementNS(ns,'svg');sv.setAttribute('viewBox','0 0 '+W+' '+H);sv.setAttribute('preserveAspectRatio','none');sv.style.cssText='width:100%;height:'+H+'px;display:block';
+      var bl=document.createElementNS(ns,'line');bl.setAttribute('x1',0);bl.setAttribute('x2',W);bl.setAttribute('y1',y0);bl.setAttribute('y2',y0);bl.setAttribute('stroke','currentColor');bl.setAttribute('stroke-opacity','.35');bl.setAttribute('vector-effect','non-scaling-stroke');sv.appendChild(bl);
+      var sl=W/n,bw=sl*0.66;L.forEach(function(a,i){var h=Math.max(1,Math.abs(a[1])*sc),r=document.createElementNS(ns,'rect');r.setAttribute('x',(i*sl+(sl-bw)/2).toFixed(1));r.setAttribute('width',bw.toFixed(1));r.setAttribute('y',(a[1]>=0?y0-h:y0).toFixed(1));r.setAttribute('height',h.toFixed(1));r.setAttribute('fill',a[1]>=0?'var(--sem-up)':'var(--sem-down)');r.setAttribute('opacity',i===n-1?'1':'.8');sv.appendChild(r);});
+      var kh=el('div','lv-hv');kh.appendChild(sv);kw.appendChild(kh);
+      function dmy(t){return t.slice(8)+'/'+t.slice(5,7);}
+      hover(kh,function(f){var i=Math.max(0,Math.min(n-1,Math.floor(f*n))),a=L[i],ln=[dmy(a[0])+' · '+(a[1]>=0?'mua ròng ':'bán ròng ')+n0(Math.abs(a[1]))+' tỷ','Mua '+n0(a[2])+' tỷ · bán '+n0(a[3])+' tỷ'];
+        if(a[4]!=null)ln.push('Riêng khớp lệnh: '+sg(a[4],0)+' tỷ');return {x:(i+0.5)/n,lines:ln};});
+      var ax=el('div','lv-ax');[[dmy(L[0][0]),0,'0'],[dmy(L[n-1][0]),100,'-100%']].forEach(function(q){var t=el('span',null,q[0]);t.style.left=q[1]+'%';t.style.transform='translateX('+q[2]+')';ax.appendChild(t);});kw.appendChild(ax);
+      kw.appendChild(el('p','lv-note','Mua ròng '+nM+' phiên · bán ròng '+nB+' phiên. Toàn HOSE, gồm thoả thuận; rê chuột lên cột để xem từng phiên.'));});
     return b;}
   function colChart(items,o){o=o||{};
     var w=el('div','lv-cc'),pl=el('div','pl'),H=o.h||170,pad=18;
