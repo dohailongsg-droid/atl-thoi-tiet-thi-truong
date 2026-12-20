@@ -107,11 +107,11 @@
     const dau = g('card-hs-dau'), chartBox = g('ch-hs'), lg = g('hs-lg'), more = dau && dau.querySelector('details.atl-more');
     [dau, chartBox, lg, more, g('card-hs-kt'), g('card-hs-ai'), g('dg-sec'), g('card-hs-xh'), g('card-hs-nx'), g('card-hs-cl'), g('card-hs-cb'),
       g('card-hs-dg'), g('card-hs-tt') && g('card-hs-tt').parentNode, g('card-hs-th'), g('card-hs-non'), g('card-hs-nganh'), g('card-hs-ind')].forEach(mark);
-    P.tq.append(dau, nStrip, g('card-hs-kt'), rowTQ, g('card-hs-ai'));
+    P.tq.append(dau, nStrip, nChart, g('card-hs-kt'), rowTQ, g('card-hs-ai'));   /* v2.1: biểu đồ giá nằm ngay dưới thanh tóm tắt ở Tổng quan */
     P.tc.append(g('dg-sec'), nBC, g('card-hs-xh'), g('card-hs-cl'), g('card-hs-cb'), g('card-hs-nx'));
     P.dg.append(nUp, g('card-hs-dg'));
     nChart.append(chartBox, lg);
-    P.kt.append(nChart, g('card-hs-tt').parentNode, g('card-hs-th'), g('card-hs-non'));
+    P.kt.append(g('card-hs-tt').parentNode, g('card-hs-th'), g('card-hs-non'));
     P.ng.append(g('card-hs-nganh'), nRank, g('card-hs-ind'));
     if (more) { more.open = true; nKD.appendChild(more); }
     P.kd.append(nKD);
@@ -152,6 +152,8 @@
   function showTab(k, user) {
     if (!P[k]) k = 'tq'; tab = k; store.set('atl-hs-tab', k);
     TABS.forEach(([x]) => { P[x].hidden = x !== k; });
+    /* v2.1: một biểu đồ dùng chung cho Tổng quan (dưới thanh tóm tắt) và Kỹ thuật (đầu tab) */
+    if (mode === 'moi') { if (k === 'kt') P.kt.insertBefore(nChart, P.kt.firstChild); else if (nChart.parentNode !== P.tq) nStrip.after(nChart); }
     nav.querySelectorAll('button').forEach((b) => b.setAttribute('aria-current', String(b.dataset.k === k)));
     if (user) {
       const top = nav.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--atl-tabs-h')) || 0);
