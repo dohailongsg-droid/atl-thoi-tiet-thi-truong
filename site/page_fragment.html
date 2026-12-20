@@ -238,6 +238,8 @@
 .atl-tile .v{font-size:var(--t-2xl)}.atl-tile .s{font-size:var(--t-sm)}
 @media (max-width:480px){.atl-pill{white-space:normal}}
 
+
+#tm-note,#tg-foot,#nh-foot,#rs-foot,#rrg-foot,#th-foot,#sm-cmp-foot,#cp-note,#tien-note,#dg-ind-sub,#hs-tt-kd,#hs-wy-kd,#hs-tl-kd,#hs-cb-kd{display:none!important}
 </style>
 
 <style>
@@ -660,12 +662,10 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
       </div>
       <div class="atl-scale" id="tm-scale"></div>
       <div class="atl-tm" id="ch-tm" data-source="ban_do_nhiet hom_nay xep_hang"></div>
-      <p class="atl-note">Nhãn góc ô: <b>MUA</b> · <b>GIỮ</b> · <b>TD</b> (theo dõi) theo bộ lọc; <b>CC</b> cạn cung; <b>BT</b> bán tháo (khung 10 phiên).</p>
     </div>
   </div>
   <div id="lv-news-slot"></div>
   <div id="lv-kv-slot"></div>
-  <p class="lv-note">Nguồn: bảng giá Vietcap, tự động cập nhật khoảng 5 phút một lần trong giờ giao dịch (có thể chậm). Chỉ mang tính tham khảo, không phải khuyến nghị đầu tư.</p>
 </div></div>
 </section>
 
@@ -715,7 +715,6 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
         <div class="atl-seg" id="sm-vt" role="group" aria-label="Giới hạn tỷ trọng" style="margin:0 0 var(--cds-gap-sm)"><button type="button" data-v="mo" aria-pressed="true">Không trần (tối đa 200%)</button><button type="button" data-v="tran" aria-pressed="false">Có trần theo vùng nhiệt kế</button></div>
         <div class="atl-card" id="sm-cmp-card">
           <h2 class="atl-h">So sánh bốn mô phỏng</h2>
-          <p class="atl-note" id="sm-cmp-note">Cùng vốn 1 tỷ, cùng bắt đầu 20/10/2026, cùng phí 0,3% mỗi vòng và cùng cách giới hạn tỷ trọng đang chọn ở trên. Khác nhau ở luật mua bán và cỡ lệnh: ATL 5% NAV mỗi mã (vé số 3%), Long đầu 2% mỗi mã, Dragon Code và VN Timing mua từng phần theo nhãn tổng tối đa 5% mỗi mã (Dragon Code: MÚC 3% + THÊM 2%; VN Timing: B 2% + SB, SPr, BR mỗi nhãn 1%), GMMA/Ichimoku/Keltner mua 5% một lần theo đúng luật gốc của từng chỉ báo, chỉ mã có GTGD trung bình 20 phiên từ 20 tỷ. Bấm một dòng để xem chi tiết.</p>
           <div class="atl-tablebox"><table class="sm-tbl" id="sm-cmp"><thead><tr><th>Mô phỏng</th><th class="num">Lãi/lỗ</th><th class="num">So với VN-Index</th><th class="num">Sụt giảm tối đa</th><th class="num">Lệnh</th><th class="num">Thắng / đã đóng</th><th class="num">Lãi TB lệnh đóng</th><th class="num">Tỷ trọng cổ phiếu</th></tr></thead><tbody></tbody></table></div>
           <p class="atl-note" id="sm-cmp-foot"></p>
           <div id="sm-fw" hidden style="margin-top:var(--cds-gap-md)">
@@ -763,7 +762,6 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
         </div>
         <div class="atl-card">
           <h2 class="atl-h">Những mã đã đóng</h2>
-          <p class="atl-note">Các lệnh đã bán, mỗi trang là một tháng (theo ngày đóng lệnh).</p>
           <div class="atl-pgbar" id="sm-pg"></div>
           <div class="atl-tablebox"><table class="sm-tbl" id="sm-tb2"><thead><tr><th>Mã</th><th id="sm-th-loai2">Loại</th><th>Mua</th><th class="num">Giá mua</th><th class="num">Số cp</th><th class="num">% NAV</th><th class="num">Giá bán</th><th class="num">Lãi/lỗ %</th><th class="num">Lãi/lỗ (đ)</th><th>Đóng</th></tr></thead><tbody></tbody></table></div>
         </div>
@@ -782,7 +780,6 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
           <ul class="atl-note" id="sm-bq" style="margin:0;padding-left:1.1rem"></ul>
         </div>
         <details class="atl-note"><summary style="cursor:pointer">Giả định của mô phỏng</summary><ul id="sm-ass" style="padding-left:1.1rem"></ul></details>
-        <p class="atl-note">Danh mục giả định, không phải tiền thật; chỉ để so sánh cách chạy theo hệ thống với cách bạn tự giao dịch. Không phải khuyến nghị đầu tư.</p>
       </div>
       <div id="dm-me" style="display:grid;gap:var(--cds-gap-md)">
       <div class="dm-nk" id="dm-nk"><span class="t">Đối chiếu với nhiệt kế</span><span class="n">Đang đọc…</span></div>
@@ -1389,7 +1386,7 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
         r2.appendChild(el('span',vm.cpi_tang_toc>0?'lv-dn':(vm.cpi_tang_toc<0?'lv-up':'lv-mu'),vm.cpi_tang_toc!=null?sg(vm.cpi_tang_toc,2)+' · 6 tháng':''));
         r2.title='CPI Mỹ so cùng kỳ; cột phải = thay đổi so với 6 tháng trước (dương = lạm phát tăng tốc, 1 trong 3 tín hiệu xấu của bảng vĩ mô).';bd.appendChild(r2);}
       if(ls&&ls.hien_tai){
-        if(ls.ngay_cuoi)bd.appendChild(el('p','lv-note','Lãi suất theo tuần, đến '+ls.ngay_cuoi.slice(8)+'/'+ls.ngay_cuoi.slice(5,7)+'. Đỏ = đang tăng (căng), xanh = đang giảm; tỷ giá đỏ khi cao hơn đáy 13 tuần ≥ 1,5%.'));}
+        }
       var T=qm&&qm.tong;
       if(T&&T.pct_cp_nav!=null){any=true;
         bd.appendChild(el('div','lv-lsq','Quỹ cổ phiếu '+(T.nhan_ky||'')+(T.so_quy?' · '+T.so_quy+' quỹ':'')+' · theo NAV'));
@@ -1450,7 +1447,6 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
     if(pv&&pv[1]>0){var r=(last[1]/pv[1]-1)*100;tx+=' · cùng giờ phiên trước '+n0(pv[1])+' tỷ ('+sg(r,0)+'%)';}
     if(prv.length)tx+=' · cả phiên trước '+n0(prv[prv.length-1][1])+' tỷ';
     nt.appendChild(document.createTextNode('· '+tx.trim()));b.appendChild(nt);
-    b.appendChild(el('p','lv-note','Theo biểu đồ VN-Index của Vietcap; có thể lớn hơn ô "GTGD đến giờ" do cách tính khác nhau.'));
     /* v132: cột khối ngoại ròng toàn HOSE 20 phiên gần nhất (gồm thoả thuận), rê chuột xem mua/bán/ròng từng phiên */
     var kw=el('div');b.appendChild(kw);
     getKP().then(function(kp){var L=kp&&kp.lich_su;if(!L||L.length<5)return;
@@ -1467,7 +1463,7 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
       hover(kh,function(f){var i=Math.max(0,Math.min(n-1,Math.floor(f*n))),a=L[i],ln=[dmy(a[0])+' · '+(a[1]>=0?'mua ròng ':'bán ròng ')+n0(Math.abs(a[1]))+' tỷ','Mua '+n0(a[2])+' tỷ · bán '+n0(a[3])+' tỷ'];
         if(a[4]!=null)ln.push('Riêng khớp lệnh: '+sg(a[4],0)+' tỷ');return {x:(i+0.5)/n,lines:ln};});
       var ax=el('div','lv-ax');[[dmy(L[0][0]),0,'0'],[dmy(L[n-1][0]),100,'-100%']].forEach(function(q){var t=el('span',null,q[0]);t.style.left=q[1]+'%';t.style.transform='translateX('+q[2]+')';ax.appendChild(t);});kw.appendChild(ax);
-      kw.appendChild(el('p','lv-note','Mua ròng '+nM+' phiên · bán ròng '+nB+' phiên. Toàn HOSE, gồm thoả thuận; rê chuột lên cột để xem từng phiên.'));});
+      kw.appendChild(el('p','lv-note','Mua ròng '+nM+' phiên · bán ròng '+nB+' phiên'));});
     return b;}
   function colChart(items,o){o=o||{};
     var w=el('div','lv-cc'),pl=el('div','pl'),H=o.h||170,pad=18;
@@ -1489,7 +1485,7 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
     var t=d.tac_dong;if(!t||!(t.ds||[]).length)return null;
     var b=box('Mã tác động đến VN-Index (điểm)');
     b.appendChild(colChart(t.ds.map(function(x){return {lab:x[0],sub:sg(x[2],1)+'%',subc:cl(x[2]),v:x[1],txt:sg(x[1],2),click:function(){if(window.atlOpenProfile)window.atlOpenProfile(x[0]);}};}),{cw:38}));
-    b.appendChild(el('p','lv-note','Kéo lên '+sg(t.tang_diem,2)+' · kéo xuống '+sg(t.giam_diem,2)+' điểm (cả sàn). Ước tính theo vốn hóa tự do chuyển nhượng, có thể lệch nhẹ so với số chính thức của sở.'));
+    b.appendChild(el('p','lv-note','Kéo lên '+sg(t.tang_diem,2)+' · kéo xuống '+sg(t.giam_diem,2)+' điểm'));
     return b;}
   var bdOpen=true,bdSort='gt',bdAll={};
   /* v122: chip B/S = tín hiệu chỉ báo ở phiên đóng cửa gần nhất (nguồn data/ho_so_tin_hieu.json: gan[mã] = {b:[[id,ngày,tuổi]], s:[...]}, tuổi 0 = phiên gần nhất) */
@@ -1590,7 +1586,7 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
     if((d.nganh||[]).length){
       var bn=box('Ngành trong phiên (bình quân theo GTGD)');
       bn.appendChild(colChart(d.nganh.map(function(x){return {lab:x.nganh,v:x.pct,txt:sg(x.pct,2)+'%'};}),{cw:58,sm:1}));
-      if(bt2)bn.appendChild(el('p','lv-note','% = bình quân các mã trong ngành, trọng số theo GTGD.'));
+      
       gr.appendChild(bn);}
     if(gr.childNodes.length)body.appendChild(gr);
     var g=el('div','lv-grid lv-g4');
@@ -1661,7 +1657,6 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
 <section class="atl-sec" id="so-sanh" role="tabpanel" aria-labelledby="tab-so-sanh" hidden>
     <div class="atl-grid"><div class="atl-card atl-wide">
       <h2 class="atl-h">So sánh mã</h2>
-      <p class="atl-note">Đặt 2–4 mã cạnh nhau bằng chính dữ liệu của Hồ sơ mã: kỹ thuật, tăng trưởng, sinh lời, dòng tiền, định giá và 12 quý chồng lên nhau. Hỏi AI khi đang ở tab này thì AI đọc đủ các mã đang so.</p>
       <form id="ss-form" class="ss-form" autocomplete="off">
         <input id="ss-m1" list="ss-dl" placeholder="Mã 1" maxlength="5" aria-label="Mã 1"><input id="ss-m2" list="ss-dl" placeholder="Mã 2" maxlength="5" aria-label="Mã 2"><input id="ss-m3" list="ss-dl" placeholder="Mã 3" maxlength="5" aria-label="Mã 3"><input id="ss-m4" list="ss-dl" placeholder="Mã 4" maxlength="5" aria-label="Mã 4">
         <button type="submit" class="dg-pdf">So sánh</button><button type="button" class="ai-mini" id="ss-peer">Cùng nhóm với mã đang xem</button>
@@ -1764,7 +1759,6 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
           <dt>Xác nhận</dt><dd id="mua-xn">—</dd>
           <dt>Gợi ý</dt><dd id="mua-ct" style="white-space:normal">—</dd>
         </dl>
-        <p class="atl-note">Mùa chỉ đổi khi nhiệt kế ở vùng mới đủ lâu, tránh đổi mùa theo một vài phiên đột biến. Thanh màu là thang nhiệt 0–100; tam giác là nhiệt độ hiện tại (trung bình 7 phiên), vạch mảnh là điểm phiên gần nhất.</p>
       </div>
 
       <div class="atl-card" id="card-thanh-phan">
@@ -1787,31 +1781,26 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
         <h2 class="atl-h">Hôm nay mua gì</h2>
         <p class="atl-note" id="hn-mua-note">—</p>
         <p class="atl-note" id="lc-line" style="display:none;white-space:normal;margin-top:4px"></p>
-        <p class="atl-note">Mã gắn nhãn <b>Vé số</b> hoặc <b>Trứng rồng</b> là lệnh dài: tỷ trọng nhỏ, giữ lâu, thoát khi chạm cắt lỗ hoặc ngưỡng thoát ghi trên thẻ.</p>
         <div id="hn-mua-list" data-source="hom_nay"></div>
       </div>
 
       <div class="atl-card atl-wide" id="card-la-chan" style="display:none">
         <h2 class="atl-h">Lá chắn đang giữ lại</h2>
-        <p class="atl-note">Tín hiệu MUA xuất hiện trong thời gian lá chắn chống sập bật (sau 3 lần cắt lỗ liên tiếp). Trang không tính các mã này là đang giữ và không khuyến nghị mua lúc này; số liệu trên thẻ chỉ để theo dõi nếu mua theo luật gốc. Mô phỏng ATL và sổ ghi nhận vẫn tính đủ để so luật gốc với luật có lá chắn.</p>
         <div id="hn-lc-list" data-source="hom_nay"></div>
       </div>
 
       <div class="atl-card atl-wide" id="card-dang-giu">
         <h2 class="atl-h">Đang giữ</h2>
-        <p class="atl-note">Mã đã có tín hiệu MUA, chưa chạm điểm bán hay cắt lỗ. Lãi/lỗ tính từ giá mua ATO phiên sau tín hiệu. Lệnh Vé số / Trứng rồng đang giữ cũng nằm ở đây, có nhãn riêng; lệnh đã đóng chuyển xuống Lịch sử tín hiệu.</p>
         <div id="hn-giu-list" data-source="hom_nay"></div>
       </div>
 
       <div class="atl-card atl-wide" id="card-theo-doi">
         <h2 class="atl-h">Theo dõi</h2>
-        <p class="atl-note">Mã mạnh đang điều chỉnh về gần vùng mua nhưng chưa đủ điều kiện. Chưa mua; mã sẽ chuyển sang MUA nếu đủ điều kiện ở các phiên tới. Mỗi mã được giữ trên danh sách 10 phiên kể từ lần theo dõi gần nhất. Vùng chờ là vùng đang canh, chưa phải vùng gom: chỉ mua khi đủ điều kiện mua ghi trên thẻ. Kết quả theo dõi tính theo giá lúc đưa vào danh sách.</p>
         <div id="hn-td-list" data-source="hom_nay"></div>
       </div>
 
       <div class="atl-card atl-wide" id="card-lich-su-loc">
         <h2 class="atl-h">Lịch sử tín hiệu đã chốt</h2>
-        <p class="atl-note">Các mã đã mua và đã chốt, mỗi trang là một tháng. Lãi/lỗ tính từ giá ATO (mã MUA) hoặc giá mua (Vé số, Trứng rồng). Mã còn đang giữ nằm ở phần Đang giữ phía trên.</p>
         <div class="atl-pgbar" id="ls-pg"></div>
         <div class="atl-tablebox">
           <table id="tb-ls" data-source="lich_su_loc" data-row-key="ngay,ma">
@@ -1830,7 +1819,6 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
 
       <div class="atl-card atl-wide" id="card-theo-doi-ls">
         <h2 class="atl-h">Theo dõi chưa mua</h2>
-        <p class="atl-note">Các mã từng có tín hiệu THEO DÕI nhưng chưa mua, mỗi trang là một tháng. Lãi/lỗ T+3 và T+10 tính từ giá khuyến nghị để tham khảo, không có lệnh thật. Cột Kết quả cho biết mã đã lên MUA, còn đang theo dõi hay đã hết hạn.</p>
         <div class="atl-pgbar" id="td-pg"></div>
         <div class="atl-tablebox">
           <table id="tb-td-ls">
@@ -1866,7 +1854,6 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
           <div class="atl-hs-sig-r">
             <div class="atl-ticks" id="hs-ticks" data-source="ho_so xep_hang hom_nay"></div>
             <details class="atl-more"><summary>Kiểm định từng tín hiệu</summary>
-              <p class="atl-note">Kết quả kiểm định trên toàn HOSE, không phải trên riêng mã này.</p>
               <div class="atl-checks" id="hs-checks" data-source="ho_so kiem_dinh xep_hang hom_nay"></div></details>
           </div>
         </div>
@@ -2055,7 +2042,7 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
           <div id="dg-cl"></div>
         </div>
       </div>
-      <div class="atl-wide dg-sec" id="kt-sec"><div><h2 class="atl-h" style="margin:0">Phân tích kỹ thuật</h2><span class="atl-note">Ba góc nhìn về diễn biến giá: xu hướng dài hạn (Minervini), cung cầu qua giá và giá trị giao dịch (Wyckoff), cấu trúc giá ngắn hạn (Triền Luận). Đối chiếu với biểu đồ ở đầu trang.</span></div></div>
+      <div class="atl-wide dg-sec" id="kt-sec"><div><h2 class="atl-h" style="margin:0">Phân tích kỹ thuật</h2></div></div>
       <div class="atl-wide atl-hs-row hs-tech">
       <div class="atl-card" id="card-hs-tt">
         <h2 class="atl-h">Trend Template (Minervini)</h2>
@@ -2093,7 +2080,6 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
       </div>
 <div class="atl-card atl-wide" id="card-hs-th" hidden>
   <h2 class="atl-h">Tín hiệu kỹ thuật <small class="atl-note" id="th-sea" style="font-weight:400"></small></h2>
-  <p class="atl-note">Chỉ báo nào đang cho tín hiệu MUA mà chưa có tín hiệu bán. Nhãn "thắng x%" là tỷ lệ lệnh có lãi của chính chỉ báo đó trong mùa hiện tại, giai đoạn 7/2023–nay.</p>
   <div id="th-box"></div>
   <p class="dg-note" style="margin-top:var(--cds-gap-md)">Mua giá đóng cửa phiên sau tín hiệu, bán theo luật của chỉ báo hoặc cắt lỗ −7%, phí 0,3%, T+2, GTGD ≥ 10 tỷ. Bên "Bật trước đó" giá đã chạy một đoạn nên thống kê chỉ để tham khảo. Thứ hạng chỉ báo trong quá khứ không giữ được ở kiểm định walk-forward; tỷ trọng vẫn theo mùa thị trường. <span id="th-late"></span></p>
 </div>
@@ -2189,7 +2175,6 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
           </details>
         </div>
     </div>
-    <p class="atl-note">Ba góc nhìn về cùng một cổ phiếu: Minervini hỏi "xu hướng tăng đã được xác nhận chưa?", Wyckoff hỏi "dòng tiền lớn đang tích luỹ hay phân phối?", Triền Luận hỏi "giá đang ở đâu trong cấu trúc của nó?". Điểm mua của hệ thống vẫn chỉ lấy từ bộ lọc Bollinger + RS > 80 theo vùng nhiệt kế; ba checklist chỉ để đọc cổ phiếu. Đồng hồ trong mỗi thẻ chỉ mô tả trạng thái cấu trúc giá theo logic riêng của từng trường phái (Xu hướng giảm · Đi ngang · Chớm tăng · Xu hướng tăng · Tăng suy yếu), không phải lời khuyên mua bán hay tín hiệu của hệ thống; ba đồng hồ có thể chỉ về các hướng khác nhau.</p>
   </section>
 <script>
 (function(){
@@ -3404,7 +3389,7 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
         <button type="button" data-v="tg" aria-pressed="false">Thị trường thế giới</button>
         <button type="button" data-v="th" aria-pressed="false">Theo tháng</button>
       </div>
-      <span class="atl-note">Cuộn xuống để xem lần lượt, hoặc bấm một mục để chỉ xem mục đó.</span>
+      
     </div>
     <div class="atl-dv" data-view="mua">
 <script>
@@ -4781,7 +4766,6 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
         </style>
         <details class="mua-fold" id="mua-f1" open>
           <summary><span class="atl-h">Mùa này nên làm gì</span><span class="mua-gist" id="mua-g1"></span><span class="mua-tog"></span></summary>
-          <p class="atl-note">Mỗi mùa một dòng: tỷ trọng tối đa và chiến thuật đã kiểm định trên HOSE 2020–10/2026 (đã trừ phí 0,3%, cắt lỗ 7%, tôn trọng T+2). Dòng tô sáng là mùa hiện tại. Số liệu để so sánh phương án, không phải dự báo lợi nhuận.</p>
           <div class="mua-tbw"><table class="mua-tb" id="mua-tb"></table></div>
         </details>
       </div>
@@ -4837,7 +4821,7 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
         <button type="button" data-v="rrg" aria-pressed="false">RRG ngành &amp; mã</button>
         <button type="button" data-v="tk" aria-pressed="false">Thanh khoản &amp; giá</button>
       </div>
-      <span class="atl-note">Cuộn xuống để xem lần lượt, hoặc bấm một mục để chỉ xem mục đó.</span>
+      
     </div>
     <div class="atl-dv" data-view="xh">
       <h2 class="atl-dvh">Long đầu &amp; xếp hạng trong nhóm</h2>
@@ -4877,7 +4861,6 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
             <tbody></tbody>
           </table>
         </div>
-        <p class="atl-note">Pha giá so tốc độ tăng/giảm mỗi tháng của từng giai đoạn với trung vị nhóm; chỉ mô tả xu hướng giá, không đánh giá doanh nghiệp. Bấm mã để mở hồ sơ.</p>
       </div>
       <div class="atl-card atl-wide" id="card-xh-chi-tiet" hidden style="display:none">
         <h2 class="atl-h" id="xh-ct-h">Tốc độ giá theo giai đoạn</h2>
@@ -4951,7 +4934,6 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
     <div class="atl-grid">
       <div class="atl-card atl-wide" id="card-rrg">
         <h2 class="atl-h" id="rrg-h">RRG ngành so với VN-Index</h2>
-        <p class="atl-note">Khung tuần mượt, hợp lệnh giữ vài tuần; khung ngày nhanh nhưng nhiễu. Trục ngang RS-Ratio: mạnh hơn (&gt;100) hay yếu hơn chuẩn so sánh. Trục dọc RS-Momentum: sức mạnh đó đang tăng hay giảm. Vòng thường đi Cải thiện → Dẫn dắt → Suy yếu → Tụt hậu.</p>
         <div class="atl-controls">
           <div class="atl-seg" role="group" aria-label="Xem">
             <button type="button" id="rrg-m-nganh" aria-pressed="true">Ngành</button>
@@ -5029,7 +5011,7 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
         <button type="button" id="dt-bn" aria-pressed="true">Theo ngành</button>
         <button type="button" id="dt-bm" aria-pressed="false">Theo mã</button>
       </div>
-      <span class="atl-note">So với giá trị giao dịch trung bình 60 phiên.</span>
+      
     </div>
     <div class="atl-grid">
       <div class="atl-card atl-wide" id="card-tien-gia">
@@ -5039,7 +5021,6 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
       </div>
       <div class="atl-card atl-wide" id="card-nganh">
         <h2 class="atl-h">Thanh khoản theo ngành</h2>
-        <p class="atl-note">Tỷ trọng: phần trăm tiền giao dịch toàn HOSE của nhóm, kèm thay đổi so với bình thường (xanh = được chia phần nhiều hơn). Thanh khoản nhóm: so với mức bình thường của chính nhóm. Nhãn <b>Cạn cung</b>: nhóm đi lên êm khi lực bán đã cạn; dấu hiệu để chú ý, không phải tín hiệu mua.</p>
         <div class="atl-tablebox">
           <table id="tb-nganh" data-source="dong_tien_nganh" data-row-key="nganh">
             <thead><tr>
@@ -5134,7 +5115,6 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
           <th data-k="ma">Mã</th><th data-k="nganh">Ngành</th><th class="num" data-k="gia">Giá</th><th class="num" data-k="p1">%1 phiên</th><th class="num" data-k="gt">GTGD (tỷ)</th><th class="num" data-k="rs">RS</th><th class="num" data-k="nn2">NN ròng 2 phiên</th><th class="num" data-k="sk">Stoch %K</th><th class="num" data-k="nsig">Số tín hiệu</th><th>Tín hiệu</th><th></th>
         </tr></thead><tbody></tbody></table>
       </div>
-      <p class="atl-note">Chỉ báo chạy bằng đúng mã của tab Đồ thị (VN Timing, Dragon Code, Stochastic 20-5-3, MACD phân kỳ) trên nến ngày đã chốt của từng mã HOSE, cập nhật mỗi lần chạy "Cập nhật số liệu hằng ngày". Tham khảo, không phải khuyến nghị đầu tư. T+2, biên độ ±7%: mua sai không thoát kịp.</p>
     </div>
     <script>
     (function () {
@@ -7552,7 +7532,7 @@ render();if(!sec.hidden)show();
     if (st.mode === 'nganh') {
       items = secs.map((s, i) => ({ ...s, color: dash.colors[i % dash.colors.length] }));
       title = 'RRG ngành so với VN-Index · khung ' + st.khung.toLowerCase();
-      foot = 'Chỉ số ngành = bình quân đều lợi suất các mã có GTGD TB20 ≥ 3 tỷ. Điểm cuối tính tới phiên ' + (weekRow.ngay ? d3.utcFormat('%d/%m')(new Date(weekRow.ngay + 'T00:00:00Z')) : '—') + ', đuôi ' + st.tail + (st.khung === 'Tuần' ? ' tuần.' : ' phiên.');
+      foot = '';
     } else {
       const ms = series(BD.filter((r) => r.nganh === st.nganh && r.so_voi === st.ben), 'ma');
       items = ms.map((s, i) => ({ ...s, color: dash.colors[i % dash.colors.length] }));
