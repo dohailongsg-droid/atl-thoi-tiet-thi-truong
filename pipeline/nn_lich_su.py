@@ -136,10 +136,29 @@ def ghi_phien(d):
     out = {"ngay": gmax, "don_vi": "tỷ đồng; dòng top = [mã, giá (đồng), %, ròng, trong đó thỏa thuận]", "n_ma": len(rows),
            "tong": {"khop": tong(lambda r: r[3], lambda r: r[4]), "gop": tong(lambda r: r[0], lambda r: r[1])},
            "khop": top(lambda r: r[3] - r[4]), "gop": top(lambda r: r[2])}
+    # v132: chuỗi ròng toàn HOSE 20 phiên gần nhất cho thẻ "Thanh khoản trong phiên" ở Bảng giá.
+    # Mỗi dòng [ngày, ròng gộp, mua gộp, bán gộp, ròng khớp hoặc null]; chỉ lấy ngày có >= 250 mã có số.
+    try:
+        agg = {}
+        for sy, m in d.items():
+            if len(sy) != 3:
+                continue
+            for t, r in m.items():
+                if t < START:
+                    continue
+                a_ = agg.setdefault(t, [0.0, 0.0, 0.0, 0.0, 0, 0])
+                a_[0] += r[2]; a_[1] += r[0]; a_[2] += r[1]; a_[4] += 1
+                if len(r) > 4 and r[3] is not None and r[4] is not None:
+                    a_[3] += r[3] - r[4]; a_[5] += 1
+        ds_ = [t for t in sorted(agg) if agg[t][4] >= 250 and t <= gmax][-20:]
+        out["lich_su"] = [[t, round(agg[t][0], 1), round(agg[t][1], 1), round(agg[t][2], 1),
+                           round(agg[t][3], 1) if agg[t][5] >= 250 else None] for t in ds_]
+    except Exception as e:
+        print("khoi_ngoai_phien: không dựng được chuỗi 20 phiên:", str(e)[:100])
     os.makedirs(DASH, exist_ok=True)
     with open(os.path.join(DASH, "khoi_ngoai_phien.json"), "w", encoding="utf8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
-    print("khoi_ngoai_phien: %d mã, ngày %s, ròng khớp %s · gồm TT %s tỷ" % (len(rows), gmax, out["tong"]["khop"]["rong"], out["tong"]["gop"]["rong"]))
+    print("khoi_ngoai_phien: %d mã, ngày %s, ròng khớp %s · gồm TT %s tỷ, chuỗi %d phiên" % (len(rows), gmax, out["tong"]["khop"]["rong"], out["tong"]["gop"]["rong"], len(out.get("lich_su") or [])))
 
 
 def main():
