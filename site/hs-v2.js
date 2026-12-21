@@ -296,7 +296,7 @@
     };
     inp.addEventListener('change', go); inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
     rdCtl._inp = inp; rdCtl._msg = msg;
-    const st = document.createElement('style'); st.textContent = '.hs2-rdctl{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:2px 0 8px}.hs2-chk{display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer}.hs2-chk i{width:10px;height:10px;border-radius:50%;display:inline-block}.hs2-chk.ng i{background:#9AA4B2}.hs2-chk.cm i{background:#F0883E}.hs2-rdctl input[type=search]{font:inherit;font-size:13px;width:92px;padding:4px 8px;border-radius:7px;border:1px solid var(--color-border-line);background:var(--color-bg);color:var(--color-fg);text-transform:uppercase}'; document.head.appendChild(st);
+    const st = document.createElement('style'); st.textContent = '.hs2-rdctl{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:2px 0 8px}.hs2-chk{display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer}.hs2-chk i{width:10px;height:10px;border-radius:50%;display:inline-block}.hs2-chk.ng i{background:#9AA4B2}.hs2-chk.cm i{background:#F0883E}.hs2-nx{margin-top:14px;padding-top:12px;border-top:1px solid var(--color-border-line);font-size:var(--cds-font-size-body);line-height:1.55}.hs2-nxh{font-weight:700;margin:0 0 6px}.hs2-nx ul{margin:0;padding-left:18px}.hs2-nx li{margin:3px 0}.hs2-rdctl input[type=search]{font:inherit;font-size:13px;width:92px;padding:4px 8px;border-radius:7px;border:1px solid var(--color-border-line);background:var(--color-bg);color:var(--color-fg);text-transform:uppercase}'; document.head.appendChild(st);
   })();
   function drawRadar() {
     const body = nRadar.querySelector('.hs2-body') || nRadar.appendChild(el('div', 'hs2-body'));
@@ -335,6 +335,64 @@
     const ok = A.map((a, i) => ({ ten: a.ten, lab: a.lab, s: R_.me[i] })).filter((a) => a.s != null).sort((a, b) => b.s - a.s);
     const rows = ok.filter((a) => a.s >= 6).slice(0, 3).map((a) => [1, a]).concat(ok.filter((a) => a.s <= 4).slice(-3).reverse().map((a) => [0, a]));
     pm.replaceChildren(...(rows.length ? rows.map(([g, a]) => { const d = el('div', 'hs2-pm'); d.append(el('b', g ? 'hs2-up' : 'hs2-dn', g ? '+' : '−'), el('span', null, a.ten + ': ' + a.lab), el('b', g ? 'hs2-up' : 'hs2-dn', n1(a.s, 1))); return d; }) : [el('p', 'atl-note', 'Các trục đều quanh mức trung vị.')]));
+    try { const nx = nhanXet(R_, useN, useC); if (nx) pm.appendChild(nx); } catch (e) {}
+  }
+
+
+  /* nhận xét tự sinh: mã · ngành · mã khác */
+  function nhanXet(R_, useN, useC) {
+    const A = R_.A, K = { 'Tăng trưởng': 'tt', 'Hiệu quả': 'hq', 'Sức khoẻ TC': 'sk', 'Dòng tiền': 'dt', 'Định giá': 'dg', 'Xu hướng giá': 'xh' };
+    const pick = (arr) => { const o = {}; A.forEach((a, i) => { o[K[a.ten]] = arr[i]; }); return o; };
+    const me = pick(R_.me), ng = pick(R_.nganh), cm = useC ? pick(R_.cmp) : null;
+    const v = (x) => x == null ? null : x, f = (x) => n1(x, 1);
+    const lo = (x, t) => x != null && x <= t, hi = (x, t) => x != null && x >= t;
+    const bds = /BĐS|Bất động sản/i.test(R_.nhom || '');
+    /* trục chung của ngành: ngành thấp và (các) mã cũng thấp */
+    const chung = [];
+    if (useN) A.forEach((a, i) => { const k = K[a.ten]; if (lo(ng[k], 3) && lo(me[k], 3.5) && (!cm || lo(cm[k], 3.5))) chung.push(k); });
+    const isChung = (k) => chung.indexOf(k) >= 0;
+    function pats(s) {
+      const P = [];
+      if (hi(s.dg, 6) && (lo(s.sk, 3) || (lo(s.dt, 3) && !isChung('dt'))) && lo(s.xh, 4)) P.push(['re', 'rẻ nhưng rủi ro', 'rẻ (định giá ' + f(s.dg) + ') nhưng giá yếu và ' + (lo(s.sk, 3) ? 'nợ cao' : 'dòng tiền kém') + ': thị trường đang trừ rủi ro, upside chưa đáng tin']);
+      if (hi(s.hq, 5.5) && lo(s.sk, 3)) P.push(['no', 'ROE nhờ nợ', 'hiệu quả ' + f(s.hq) + ' nhưng sức khoẻ TC ' + f(s.sk) + ': ROE đến từ đòn bẩy, lãi suất tăng thì giảm nhanh']);
+      if (hi(s.tt, 6) && lo(s.dt, 3) && !isChung('dt')) P.push(['tien', 'lãi chưa thành tiền', 'lợi nhuận tăng (' + f(s.tt) + ') nhưng dòng tiền ' + f(s.dt) + ': lãi chưa thành tiền, cần soi phải thu và tồn kho']);
+      if (hi(s.dg, 6) && hi(s.hq, 5) && hi(s.sk, 5) && (s.dt == null || hi(s.dt, 5) || isChung('dt')) && lo(s.xh, 4)) P.push(['quen', 'chất lượng chưa được giá', 'cơ bản ổn và rẻ nhưng giá chưa xác nhận: chờ lấy lại MA50, không bắt đáy']);
+      if ((hi(s.hq, 6) || hi(s.tt, 7)) && hi(s.xh, 7) && lo(s.dg, 3)) P.push(['gia', 'tăng trưởng đã vào giá', (hi(s.tt, 7) ? 'lợi nhuận tăng mạnh (' + f(s.tt) + ')' : 'hiệu quả cao (' + f(s.hq) + ')') + (hi(s.sk, 6) ? ', bảng cân đối khoẻ' : '') + ', giá dẫn (' + f(s.xh) + ') nhưng định giá đắt (' + f(s.dg) + '): đã vào giá']);
+      if (useN && s.xh != null && ng.xh != null && s.xh >= ng.xh + 2 && ng.xh <= 4) P.push(['manh', 'mạnh hơn ngành', 'giá khoẻ hơn hẳn một ngành đang yếu: dấu hiệu long đầu']);
+      return P;
+    }
+    const pM = pats(me), pC = cm ? pats(cm) : [];
+    const bul = [];
+    let head = '';
+    const diff = (a, b) => A.map((x) => K[x.ten]).filter((k) => a[k] != null && b[k] != null).map((k) => [k, a[k] - b[k]]);
+    const TEN = {}; A.forEach((a) => { TEN[K[a.ten]] = a.ten.toLowerCase(); });
+    const top = (d, sg_) => d.filter(([, x]) => sg_ * x >= 1.5).sort((a, b) => sg_ * (b[1] - a[1])).slice(0, 2).map(([k]) => TEN[k]);
+    if (cm) {
+      const s1 = pM[0], s2 = pC[0], d = diff(me, cm), w1 = top(d, 1), w2 = top(d, -1);
+      if (s1 && s2 && s1[0] === s2[0]) head = 'Cùng kiểu ' + s1[1] + (w1.length ? '; ' + CUR + ' hơn ở ' + w1.join(', ') : '') + (w2.length ? ', ' + cmpMa + ' hơn ở ' + w2.join(', ') : '') + '.';
+      else if (s1 && s2) head = 'Hai mã khác kiểu: ' + CUR + ' ' + s1[1] + ', ' + cmpMa + ' ' + s2[1] + '.';
+      else head = (w1.length ? CUR + ' hơn ở ' + w1.join(', ') : CUR + ' không hơn trục nào rõ rệt') + (w2.length ? '; ' + cmpMa + ' hơn ở ' + w2.join(', ') : '') + '.';
+    } else if (useN) {
+      const d = diff(me, ng), w1 = top(d, 1), w2 = top(d, -1);
+      if (d.length >= 3 && !w1.length && !w2.length) head = 'Đi cùng ngành: kết quả của mã phụ thuộc chủ yếu vào ngành ' + (R_.nhom || '') + '. Chỉ nên giữ nếu ngành đang dẫn sóng; khi đó ưu tiên long đầu #1–3.';
+      else if (pM[0]) head = 'Lệch ngành: ' + pM[0][1] + '.';
+      else head = 'Lệch ngành: ' + (w1.length ? 'mạnh hơn ở ' + w1.join(', ') : '') + (w1.length && w2.length ? '; ' : '') + (w2.length ? 'yếu hơn ở ' + w2.join(', ') : '') + '.';
+    } else if (pM[0]) head = CUR + ': ' + pM[0][1] + '.';
+    if (chung.length) bul.push(chung.map((k) => TEN[k]).join(', ').replace(/^./, (c) => c.toUpperCase()) + ' thấp là chuyện chung của ngành (ngành ' + chung.map((k) => f(ng[k])).join(', ') + '), không phải điểm yếu riêng' + (bds && isChung('dt') ? '. BĐS chi tiền làm dự án trước, ghi nhận doanh thu sau' : '') + '.');
+    const line = (ma, P) => { if (P.length) bul.push(ma + ': ' + P.slice(0, 2).map((p) => p[2]).join('; ') + '.'); };
+    line(CUR, pM); if (cm) line(cmpMa, pC);
+    /* theo mùa */
+    const N = dd('nhiet_ke'), nk = N && N[N.length - 1], sn = season(); let vz = nk ? Math.round(+nk.vung) : null;
+    if (!vz) { const MV = [['Nghỉ đông', 1], ['Giáp hạt', 2], ['Đầu xuân', 2], ['Ra hoa', 3], ['Đầu hạ', 4], ['Đầu thu', 5], ['Cuối thu', 6]]; const h = MV.find(([t]) => sn.indexOf(t) >= 0); vz = h ? h[1] : null; }
+    const X = {}; (dd('xep_hang') || []).forEach((x) => { X[x.ma] = x; });
+    const st = (q) => { const r = X[q] && X[q].rs60; if (r == null) return null; return q + ' RS ' + n1(r, 0) + (r >= 80 ? ' đạt' : r >= 70 ? ' gần đạt' : ' chưa đạt'); };
+    const RULE = { 1: 'chỉ mua mã RS > 80 đóng cửa dưới dải dưới', 2: 'chỉ mua mã RS > 80 đóng cửa dưới dải dưới, không mua đuổi', 3: 'mua mã RS > 80 khi chạm dải dưới hoặc đáy 20 phiên', 4: 'mua nhịp chỉnh sâu của mã RS > 80, không mua khi giá vừa phá lên', 5: 'giữ vị thế, không mở rộng', 6: 'không mua mới, chốt lời từng phần' };
+    if (vz && RULE[vz]) { const ss = [st(CUR), cm ? st(cmpMa) : null].filter(Boolean); bul.push((sn ? sn.split(' · ').slice(0, 2).join(' · ') : 'Vùng ' + vz) + ': ' + RULE[vz] + (vz <= 4 && ss.length ? '. ' + ss.join(', ') : '') + '.'); }
+    if (!head && !bul.length) return null;
+    const box = el('div', 'hs2-nx');
+    if (head) box.appendChild(el('p', 'hs2-nxh', head));
+    if (bul.length) { const ul = el('ul'); bul.forEach((b) => ul.appendChild(el('li', null, b))); box.appendChild(ul); }
+    return box;
   }
 
   function drawUp() {
