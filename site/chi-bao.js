@@ -494,6 +494,46 @@
     c.plot('EMA RS', ta.ema(rs, EL), { color: '#e0e0e0', width: 1 });
   }
 
+
+  /* ================= GLOBAL SENTIMENT (Tâm lý thế giới): gộp WORLD + VN MACRO, nền theo tuần đã đóng (v127) ================= */
+  function BLS(c) {
+    var ta = c.ta, n = c.n, NA = c.NA, LB = 120, ROC = 20, EL = 5;
+    var wk = c.weekly, nw = wk.n, i, j;
+    function z(a) { var m = ta.sma(a, LB), sd = ta.stdev(a, LB); return a.map(function (v, k) { var x = (v - m[k]) / sd[k]; return isna(x) ? NA : Math.max(Math.min(x, 3), -3); }); }
+    function toW(a) { var w = new Array(nw); for (j = 0; j < nw; j++) w[j] = NA; for (i = 0; i < n; i++) if ((c.wlast[i] || i === n - 1) && !isna(a[i])) w[c.wmap[i]] = a[i]; for (j = 1; j < nw; j++) if (isna(w[j])) w[j] = w[j - 1]; return w; }
+    function px(sym) { return toW(c.worldW(sym, function (w) { return w; })); }
+    function zw(sym) { return z(ta.roc(px(sym), ROC)); }
+    var S = {}; ['SPX', 'SOXX', 'DXY', 'US10Y', 'HG', 'UKOIL', 'SSE', 'KOSPI', 'NG', 'VIX'].forEach(function (k) { S[k] = zw(k); });
+    var hg = px('HG'), br = px('UKOIL'), ra = hg.map(function (v, k) { return isna(v) || isna(br[k]) || !br[k] ? NA : v / br[k]; }), zr = z(ta.roc(ra, ROC));
+    var wr = [], vr = [];
+    for (j = 0; j < nw; j++) {
+      var a = (S.SPX[j] - S.VIX[j] - S.DXY[j] - S.US10Y[j] - S.UKOIL[j]) / 5;
+      var b = (S.SPX[j] + S.SOXX[j] - S.DXY[j] - S.US10Y[j] + S.HG[j] - S.UKOIL[j] + S.SSE[j] + S.KOSPI[j] + zr[j] - S.NG[j]) / 10;
+      wr.push(isna(a) ? NA : (a + 2) / 4 * 100); vr.push(isna(b) ? NA : (b + 2) / 4 * 100);
+    }
+    var W = ta.ema(wr, EL), V = ta.ema(vr, EL), M = W.map(function (v, k) { return isna(v) || isna(V[k]) ? NA : (v + V[k]) / 2; });
+    /* trạng thái: Bão khi cả hai < 40 từ 2 tuần, tắt khi cả hai > 45; Nắng khi cả hai > 60 từ 2 tuần, tắt khi cả hai < 55 */
+    var st = [], rc = 0, gc = 0, red = false, grn = false, run = [], cnt = 0;
+    for (j = 0; j < nw; j++) {
+      if (isna(M[j])) { st.push(''); run.push(0); continue; }
+      var br2 = W[j] < 40 && V[j] < 40, bg2 = W[j] > 60 && V[j] > 60; rc = br2 ? rc + 1 : 0; gc = bg2 ? gc + 1 : 0;
+      if (!red && rc >= 2) { red = true; cnt = 1; } else if (red && W[j] > 45 && V[j] > 45) red = false; else if (red) cnt++;
+      if (!grn && gc >= 2) grn = true; else if (grn && W[j] < 55 && V[j] < 55) grn = false;
+      st.push(red ? 'R' : grn ? 'G' : br2 ? 'r' : bg2 ? 'g' : 'n'); run.push(red ? cnt + 1 : 0);
+    }
+    var COL = { R: 'rgba(229,83,75,.32)', r: 'rgba(229,83,75,.13)', G: 'rgba(46,139,87,.28)', g: 'rgba(46,139,87,.11)', n: null };
+    var Md = c.fromWeekly(M), Sd = c.fromWeekly(st);
+    for (i = 0; i < n; i++) { var cl = COL[Sd[i]]; if (cl) c.bg(i, cl); }
+    c.plot('Global Sentiment', Md, { color: '#5B9BFF', width: 2 });
+    c.hline(60, { color: '#2e8b57', dash: true }); c.hline(45, { color: '#787b86', dash: true }); c.hline(40, { color: '#e5534b', dash: true });
+    var k = nw - 1, s = st[k], d2 = k >= 2 && !isna(M[k - 2]) ? M[k] - M[k - 2] : 0;
+    var ten = s === 'R' ? 'Tiêu cực · tuần ' + run[k] : s === 'r' ? 'Bất lợi' : s === 'G' ? 'Tích cực' : s === 'g' ? 'Thuận lợi' : 'Trung tính';
+    var ghi = s === 'R' ? 'Hạ tỷ trọng · ' + (d2 < 0 ? 'mạnh dần' : 'yếu dần') : s === 'r' ? 'Theo dõi' : '—';
+    var cc = s === 'R' ? 'rgba(229,83,75,.95)' : s === 'r' ? 'rgba(243,176,74,.95)' : s === 'G' || s === 'g' ? 'rgba(46,139,87,.95)' : 'rgba(120,123,134,.9)';
+    function r0(x) { return isna(x) ? 'n/a' : String(Math.round(x)); }
+    c.table('GLOBAL SENTIMENT', [['Trạng thái', [ten, cc]], ['Gợi ý', [ghi, cc]], ['Điểm (TB)', r0(M[k])], ['World', r0(W[k])], ['VN', r0(V[k])]]);
+  }
+
   /* ================= chỉ báo mẫu: WORLD MACRO RISK ================= */
   function WMR(c) {
     var ta = c.ta, n = c.n, NA = c.NA;
@@ -825,6 +865,7 @@
     { id: 'nnc', name: 'KHỐI NGOẠI LŨY KẾ', pane: 'sub', code: '//@pane sub\n//@name KHỐI NGOẠI LŨY KẾ\n' + body(NNC) },
     { id: 'pe', name: 'P/E', pane: 'sub', code: '//@pane sub\n//@name P/E\n' + body(PE) },
     { id: 'pb', name: 'P/B', pane: 'sub', code: '//@pane sub\n//@name P/B\n' + body(PB) },
+    { id: 'bls', name: 'GLOBAL SENTIMENT', pane: 'sub', code: '//@pane sub\n//@name GLOBAL SENTIMENT\n//@world\n' + body(BLS) },
     { id: 'wmr', name: 'WORLD MACRO', pane: 'sub', code: '//@pane sub\n//@name WORLD MACRO RISK\n//@world\n' + body(WMR) },
     { id: 'vmr', name: 'VN MACRO', pane: 'sub', code: '//@pane sub\n//@name VIETNAM MACRO RISK\n//@world\n' + body(VMR) },
     { id: 'gmma', name: 'GMMA (Guppy)', pane: 'main', code: '//@pane main\n//@name GMMA\n' + body(GMMA) },
