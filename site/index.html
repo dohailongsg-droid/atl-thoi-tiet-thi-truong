@@ -4830,7 +4830,7 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
       <div class="atl-card atl-wide" id="card-tg">
         <p class="atl-note" id="tg-note">Đang tải…</p>
         <div class="tg-grid">
-          <div class="atl-tablebox tg-tbx"><table id="tb-tg"><thead><tr><th>Chỉ số</th><th class="num">Giá gần nhất</th><th class="num">Tuần</th><th class="num">Tháng</th><th class="num">Từ đầu năm</th><th class="num">Tuần so với VN-Index</th></tr></thead><tbody></tbody></table></div>
+          <div class="atl-tablebox tg-tbx"><table id="tb-tg"><thead><tr><th>Chỉ số</th><th class="num">Giá gần nhất</th><th class="num">Tuần</th><th class="num">Tháng</th><th class="num">Từ đầu năm</th><th class="num">So với đỉnh 1 năm</th><th class="num">Tuần so với VN-Index</th></tr></thead><tbody></tbody></table></div>
           <div id="tg-bars" class="tg-bars"></div>
         </div>
         <p class="atl-note" id="tg-foot"></p>
@@ -9202,20 +9202,20 @@ render();if(!sec.hidden)show();
     const f = (v, d) => v == null ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toLocaleString('vi-VN', { minimumFractionDigits: d == null ? 2 : d, maximumFractionDigits: d == null ? 2 : d });
     const col = (v) => v == null ? '' : v > 0 ? 'var(--sem-up, #4cc38a)' : v < 0 ? 'var(--sem-down, #f0716b)' : '';
     fetch('data/the_gioi.json?v=' + new Date().toISOString().slice(0, 13), { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => {
-      const ORD = ['VNINDEX', 'SPX', 'IXIC', 'DJI', 'N225', 'KS11', 'SSEC', 'HSI', 'GOLD', 'DXY', 'WTI', 'BTC', 'BSESN', 'SXXP', 'JKSE', 'KLSE', 'SET', 'PSEI'], GRP = { SPX: 1, N225: 1, GOLD: 1, BSESN: 1 };
+      const ORD = ['VNINDEX', 'VN30', 'VNMID', 'VNSML', 'SPX', 'IXIC', 'DJI', 'N225', 'KS11', 'SSEC', 'HSI', 'GOLD', 'DXY', 'WTI', 'BTC', 'BSESN', 'SXXP', 'JKSE', 'KLSE', 'SET', 'PSEI'], GRP = { SPX: 1, N225: 1, GOLD: 1, BSESN: 1 }, VNB = { VN30: 1, VNMID: 1, VNSML: 1 };
       const oi = (m) => { const i = ORD.indexOf(m); return i < 0 ? 99 : i; };
       const rows = (d.chi_so || []).slice().sort((a, b) => oi(a.ma) - oi(b.ma)); const vn = rows.find((x) => x.ma === 'VNINDEX');
       const tb = document.querySelector('#tb-tg tbody'); if (!tb) return; tb.textContent = '';
       rows.forEach((x) => {
         const tr = document.createElement('tr'); if (x.ma === 'VNINDEX') tr.style.fontWeight = '700'; if (GRP[x.ma]) tr.className = 'tg-sep';
         const rel = vn && x.tuan != null && vn.tuan != null && x.ma !== 'VNINDEX' ? x.tuan - vn.tuan : null;
-        [x.ten, x.gia.toLocaleString('vi-VN', { maximumFractionDigits: 2 }), f(x.tuan), f(x.thang), f(x.ytd), x.ma === 'VNINDEX' ? '—' : f(rel)].forEach((t, i) => {
-          const td = document.createElement('td'); td.textContent = (i >= 2 && t !== '—' ? t + ' %' : t); if (i > 0) td.className = 'num';
-          const v = i === 2 ? x.tuan : i === 3 ? x.thang : i === 4 ? x.ytd : i === 5 ? rel : null; if (i >= 2 && col(v)) td.style.color = col(v); tr.appendChild(td);
+        [x.ten, x.gia.toLocaleString('vi-VN', { maximumFractionDigits: 2 }), f(x.tuan), f(x.thang), f(x.ytd), f(x.dinh_1n), x.ma === 'VNINDEX' ? '—' : f(rel)].forEach((t, i) => {
+          const td = document.createElement('td'); td.textContent = (i >= 2 && t !== '—' ? t + ' %' : t); if (i > 0) td.className = 'num'; if (i === 0 && VNB[x.ma]) td.style.paddingLeft = '18px';
+          const v = i === 2 ? x.tuan : i === 3 ? x.thang : i === 4 ? x.ytd : i === 5 ? (x.dinh_1n != null && x.dinh_1n <= -20 ? -1 : null) : i === 6 ? rel : null; if (i >= 2 && col(v)) td.style.color = col(v); tr.appendChild(td);
         }); tb.appendChild(tr);
       });
       const bars = document.getElementById('tg-bars'); bars.textContent = '';
-      const srt = rows.filter((x) => x.tuan != null).sort((a, b) => b.tuan - a.tuan); const mx = Math.max.apply(null, srt.map((x) => Math.abs(x.tuan)).concat([0.5]));
+      const srt = rows.filter((x) => x.tuan != null && !VNB[x.ma]).sort((a, b) => b.tuan - a.tuan); const mx = Math.max.apply(null, srt.map((x) => Math.abs(x.tuan)).concat([0.5]));
       const h = document.createElement('p'); h.className = 'atl-note'; h.textContent = '% thay đổi trong tuần, xếp từ cao xuống thấp'; bars.appendChild(h);
       srt.forEach((x) => {
         const r = document.createElement('div'); r.className = 'tg-row' + (x.ma === 'VNINDEX' ? ' vn' : '');
