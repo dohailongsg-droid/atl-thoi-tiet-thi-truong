@@ -38,7 +38,79 @@ def main():
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(out, f, separators=(",", ":"))
+    try:
+        bao_tg(out, os.path.join(HERE, "..", "site", "data", "bao_tg.json"))
+    except Exception as e:
+        print("bao_tg lỗi, bỏ qua:", e, file=sys.stderr)
     print("macro_tg: %d chuỗi%s" % (len(out), (", lỗi: " + ",".join(loi)) if loi else ""))
+
+
+def bao_tg(out, path):
+    """TÂM LÝ THẾ GIỚI / GLOBAL SENTIMENT (v127): gộp WORLD + VN MACRO theo nến tuần ĐÃ ĐÓNG -> site/data/bao_tg.json cho ô Vĩ mô.
+    Tiêu cực: cả hai < 40 từ 2 tuần, tắt khi cả hai > 45. Tích cực: cả hai > 60 từ 2 tuần, tắt khi cả hai < 55. Kiểm định 2017–12/2026: claude/macro-risk-tuan-kiem-dinh.md (chưa ★)."""
+    import math
+    def mon(t):
+        d = dt.date.fromisoformat(t); return (d - dt.timedelta(days=d.weekday())).isoformat()
+    W = {}
+    for k, s in out.items():
+        m = {}
+        for t, c in zip(s["t"], s["c"]): m[mon(t)] = c
+        W[k] = m
+    keys = sorted(set().union(*[set(m) for m in W.values()]))
+    today = dt.date.today()
+    if keys and dt.date.fromisoformat(keys[-1]) + dt.timedelta(days=5) > today: keys = keys[:-1]   # bỏ tuần đang chạy
+    A = {}
+    for k, m in W.items():
+        last, a = None, []
+        for w in keys:
+            if w in m: last = m[w]
+            a.append(last)
+        A[k] = a
+    need = ["SPX", "SOXX", "DXY", "US10Y", "HG", "UKOIL", "SSE", "KOSPI", "NG", "VIX"]
+    if any(k not in A for k in need): return
+    A["RATIO"] = [h / o if h is not None and o else None for h, o in zip(A["HG"], A["UKOIL"])]
+    def z(a, LB=120, R=20):
+        roc = [None if i < R or a[i] is None or not a[i - R] else (a[i] / a[i - R] - 1) * 100 for i in range(len(a))]
+        res = []
+        for i in range(len(roc)):
+            w = roc[i - LB + 1:i + 1] if i >= LB - 1 else []
+            if len(w) < LB or any(x is None for x in w): res.append(None); continue
+            mu = sum(w) / LB; sd = math.sqrt(max(sum(x * x for x in w) / LB - mu * mu, 0))
+            res.append(None if not sd else max(-3, min(3, (roc[i] - mu) / sd)))
+        return res
+    Z = {k: z(A[k]) for k in need + ["RATIO"]}
+    def ema(a, n=5):
+        k, p, o = 2 / (n + 1), None, []
+        for v in a:
+            if v is not None: p = v if p is None else v * k + p * (1 - k)
+            o.append(p)
+        return o
+    N = len(keys); wr, vr = [], []
+    for i in range(N):
+        g = {k: Z[k][i] for k in Z}
+        if any(v is None for v in g.values()): wr.append(None); vr.append(None); continue
+        a = (g["SPX"] - g["VIX"] - g["DXY"] - g["US10Y"] - g["UKOIL"]) / 5
+        b = (g["SPX"] + g["SOXX"] - g["DXY"] - g["US10Y"] + g["HG"] - g["UKOIL"] + g["SSE"] + g["KOSPI"] + g["RATIO"] - g["NG"]) / 10
+        wr.append((a + 2) / 4 * 100); vr.append((b + 2) / 4 * 100)
+    Wm, Vm = ema(wr), ema(vr)
+    rc, gc, red, grn, cnt, st, lich = 0, 0, False, False, 0, "", []
+    for i in range(N):
+        if Wm[i] is None or Vm[i] is None: continue
+        both = Wm[i] < 40 and Vm[i] < 40; rc = rc + 1 if both else 0
+        good = Wm[i] > 60 and Vm[i] > 60; gc = gc + 1 if good else 0
+        if not red and rc >= 2: red, cnt = True, 2
+        elif red and Wm[i] > 45 and Vm[i] > 45: red = False
+        elif red: cnt += 1
+        if not grn and gc >= 2: grn = True
+        elif grn and Wm[i] < 55 and Vm[i] < 55: grn = False
+        st = "tieu_cuc" if red else ("tich_cuc" if grn else ("bat_loi" if both else ("thuan_loi" if good else "trung_tinh")))
+        lich.append([keys[i], round((Wm[i] + Vm[i]) / 2, 1), st])
+    if not lich: return
+    d2 = lich[-1][1] - lich[-3][1] if len(lich) >= 3 else 0
+    res = {"tuan": lich[-1][0], "diem": lich[-1][1], "world": round(Wm[-1], 1), "vn": round(Vm[-1], 1), "trang_thai": st,
+           "so_tuan": cnt if st == "tieu_cuc" else 0, "xu": "manh_len" if d2 < 0 else "yeu_dan", "lich_su": lich[-26:]}
+    with open(path, "w", encoding="utf-8") as f: json.dump(res, f, ensure_ascii=False, separators=(",", ":"))
+    print("bao_tg: %s · %s · điểm %.1f%s" % (res["tuan"], st, res["diem"], (" · tuần %d" % cnt) if st == "tieu_cuc" else ""))
 
 
 if __name__ == "__main__":
