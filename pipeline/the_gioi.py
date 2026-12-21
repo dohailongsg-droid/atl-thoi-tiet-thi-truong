@@ -31,10 +31,10 @@ def stooq(sym):
         s = [(dt.date.fromisoformat(r["Date"]), float(r["Close"])) for r in rows[-400:] if r.get("Close") not in (None, "", "null")]
         return s if len(s) > 20 else None
     except Exception: return None
-def vnindex():
+def vnindex(sym="VNINDEX"):
     try:
         import vn_prices as vp
-        df = vp._one("VNINDEX", 300)
+        df = vp._one(sym, 300)
         if df is None or len(df) < 20: return None
         c = df.set_index("date")["c"].sort_index()
         return [(pd_date(d), float(v)) for d, v in c.items()]
@@ -46,9 +46,10 @@ def tinh(s):
     def goc(ngay):  # đóng cửa gần nhất tính đến hết ngày 'ngay'
         x = [p for d, p in s if d <= ngay]; return x[-1] if x else None
     def pct(b): return None if not b else round((p1 / b - 1) * 100, 2)
+    hi = max(p for d, p in s if d > d1 - dt.timedelta(days=365))   # v128: so với đỉnh 1 năm (giá đóng cửa)
     p0 = s[-2][1] if len(s) > 1 else None          # v120: % phiên gần nhất cho ô Thế giới ở tab Bảng giá
     return {"gia": round(p1, 2), "ngay_gia": d1.isoformat(), "ngay_pct": None if not p0 else round((p1 / p0 - 1) * 100, 2), "tuan": pct(goc(d1 - dt.timedelta(days=7))),
-            "thang": pct(goc(d1 - dt.timedelta(days=30))), "ytd": pct(goc(dt.date(d1.year - 1, 12, 31)))}
+            "thang": pct(goc(d1 - dt.timedelta(days=30))), "ytd": pct(goc(dt.date(d1.year - 1, 12, 31))), "dinh_1n": pct(hi)}
 def main():
     out, loi = [], []
     for ma, ten, nhom, y, st in DS:
@@ -59,6 +60,12 @@ def main():
     v = vnindex()
     if v: out.append({"ma": "VNINDEX", "ten": "VN-Index", "nhom": "Việt Nam", "nguon": "Vietcap", **tinh(v)})
     else: loi.append("VNINDEX")
+    # v128: rổ VN theo vốn hoá (thử vài cách viết mã của nguồn; không có thì bỏ, không báo lỗi trên trang)
+    for ma, ten, cac in (("VN30", "VN30", ("VN30",)), ("VNMID", "VN Midcap", ("VNMID", "VNMIDCAP")), ("VNSML", "VN Smallcap", ("VNSML", "VNSMALLCAP", "VNSI"))):
+        for sym in cac:
+            v = vnindex(sym)
+            if v: out.append({"ma": ma, "ten": ten, "nhom": "Việt Nam", "nguon": "Vietcap", **tinh(v)}); print("the_gioi: %s lấy theo mã %s" % (ma, sym)); break
+        else: print("the_gioi: không lấy được %s (%s)" % (ma, "/".join(cac)), file=sys.stderr)
     if len(out) < 5:
         print("the_gioi: lấy được quá ít mã (%d), giữ bản cũ. Lỗi: %s" % (len(out), ",".join(loi)), file=sys.stderr); return
     res = {"cap_nhat": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "chi_so": out, "loi": loi}
