@@ -241,56 +241,100 @@
     nStrip.hidden = !!window.__hsIdx;
   }
 
-  /* radar: phân vị trong nhóm ngành (0–10) */
-  function axes(m) {
-    const t = TT && TT[m]; if (!t) return null;
-    const fin = t.loai && t.loai !== 'doanh_nghiep';
-    const pr = peers(m); let pool = pr.list.map((x) => x.ma).filter((x) => TT[x]);
-    if (pool.length < 5) pool = Object.keys(TT).filter((x) => (TT[x].loai === 'doanh_nghiep') === !fin);
-    const X = {}; (dd('xep_hang') || []).forEach((x) => { X[x.ma] = x; });
-    const A = [
+  /* radar: phân vị (0–10) trong toàn HOSE cùng loại hình; ngành = trung vị của các mã trong ngành */
+  const isFin = (q) => !!(TT[q] && TT[q].loai && TT[q].loai !== 'doanh_nghiep');
+  function defs(fin, X) {
+    return [
       ['Tăng trưởng', (q) => TT[q].ln_yoy, (v) => 'LN cùng kỳ ' + sg(v, 0) + '%'],
       ['Hiệu quả', (q) => TT[q].ss && TT[q].ss.roe, (v) => 'ROE ' + n1(v, 1) + '%'],
-      ['Sức khoẻ TC', fin ? (q) => TT[q].ss && TT[q].ss.npl != null ? -TT[q].ss.npl : (TT[q].ss && TT[q].ss.de != null ? -TT[q].ss.de : null) : (q) => TT[q].ss && TT[q].ss.de != null ? -TT[q].ss.de : null,
-        (v) => fin && TT[m].ss && TT[m].ss.npl != null ? 'Nợ xấu ' + n1(-v, 2) + '%' : 'Nợ/VCSH ' + n1(-v, 2)],
+      ['Sức khoẻ TC', (q) => { const s = TT[q].ss; if (!s) return null; if (fin && s.npl != null) return -s.npl; return s.de != null ? -s.de : null; },
+        (v, q) => fin && TT[q].ss && TT[q].ss.npl != null ? 'Nợ xấu ' + n1(-v, 2) + '%' : 'Nợ/VCSH ' + n1(-v, 2)],
       fin ? null : ['Dòng tiền', (q) => TT[q].ss && TT[q].ss.cfo_ln, (v) => 'Dòng tiền KD = ' + n1(v, 0) + '% lợi nhuận'],
       ['Định giá', (q) => upside(TT[q]), (v) => 'Upside ' + sg(v, 0) + '%'],
       ['Xu hướng giá', (q) => X[q] && X[q].rs60, (v) => 'RS 60 phiên ' + n1(v, 0)]
     ].filter(Boolean);
-    return A.map(([ten, f, lab]) => {
-      const vals = pool.map((q) => { const v = f(q); return v == null || !isFinite(v) ? null : +v; }).filter((v) => v != null);
-      const me = f(m); if (me == null || !isFinite(me) || vals.length < 3) return { ten, s: null };
-      const below = vals.filter((v) => v < me).length, eq = vals.filter((v) => v === me).length;
-      return { ten, s: Math.round(((below + eq / 2) / vals.length) * 100) / 10, lab: lab(+me) };
-    });
   }
+  const med = (a) => { const v = a.slice().sort((x, y) => x - y), n = v.length; return n ? (n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2) : null; };
+  /* trả về { A: [{ten, lab}], pool, me, nganh, cmp } — me/nganh/cmp là mảng điểm 0–10 (null nếu thiếu) */
+  function radarData(m, cm) {
+    if (!TT || !TT[m]) return null;
+    const fin = isFin(m), X = {}; (dd('xep_hang') || []).forEach((x) => { X[x.ma] = x; });
+    let pool = Object.keys(TT).filter((q) => fin ? TT[q].loai === TT[m].loai : TT[q].loai === 'doanh_nghiep' || !TT[q].loai);
+    if (pool.length < 20) pool = Object.keys(TT).filter((q) => isFin(q) === fin);
+    const D = defs(fin, X), pr = peers(m);
+    const mem = pr.list.map((x) => x.ma).filter((q) => TT[q] && isFin(q) === fin);
+    const cmpOk = cm && TT[cm] && cm !== m && isFin(cm) === fin;
+    const out = { A: [], me: [], nganh: [], cmp: [], pool: pool.length, nm: mem.length, nhom: pr.me && pr.me.nhom, cmpOk, fin };
+    D.forEach(([ten, f, lab]) => {
+      const vals = pool.map((q) => { const v = f(q); return v == null || !isFinite(v) ? null : +v; }).filter((v) => v != null);
+      const sc = (v) => { if (v == null || !isFinite(v) || vals.length < 5) return null; const below = vals.filter((x) => x < v).length, eq = vals.filter((x) => x === v).length; return Math.round(((below + eq / 2) / vals.length) * 100) / 10; };
+      const one = (q) => { const v = f(q); return v == null || !isFinite(v) ? null : +v; };
+      const mv = one(m), mm = med(mem.map(one).filter((v) => v != null));
+      const cv = cmpOk ? one(cm) : null;
+      out.A.push({ ten, lab: mv == null ? '' : lab(mv, m), labN: mm == null ? '' : lab(mm, m), labC: cv == null ? '' : lab(cv, cm) });
+      out.me.push(sc(mv)); out.nganh.push(mem.length >= 3 ? sc(mm) : null); out.cmp.push(sc(cv));
+    });
+    return out;
+  }
+  let cmpMa = '', showNg = true, showCm = true;
+  const rdCtl = el('div', 'hs2-rdctl'), rdBox = el('div');
+  (function () {
+    const mk = (t, cls) => { const l = el('label', 'hs2-chk'); const c = document.createElement('input'); c.type = 'checkbox'; c.checked = true; l.append(c, el('i', null), document.createTextNode(t)); l.className += ' ' + cls; return [l, c]; };
+    const [l1, c1] = mk('Ngành', 'ng'), [l2, c2] = mk('Mã khác', 'cm');
+    const inp = document.createElement('input'); inp.type = 'search'; inp.setAttribute('list', 'hs-ds'); inp.placeholder = 'VD: DPM'; inp.maxLength = 8; inp.size = 7; inp.autocomplete = 'off'; inp.setAttribute('aria-label', 'Mã so sánh');
+    const msg = el('span', 'hs2-mu'); msg.id = 'hs2-rdmsg'; msg.style.fontSize = '12.5px';
+    rdCtl.append(l1, l2, inp, msg);
+    c1.addEventListener('change', () => { showNg = c1.checked; drawRadar(); });
+    c2.addEventListener('change', () => { showCm = c2.checked; drawRadar(); });
+    const go = () => {
+      const v = inp.value.trim().toUpperCase(); msg.textContent = '';
+      if (!v) { cmpMa = ''; drawRadar(); return; }
+      if (!TT || !TT[v]) { msg.textContent = 'Không có mã ' + v; return; }
+      if (v === CUR) { msg.textContent = 'Đang xem mã này rồi'; return; }
+      if (isFin(v) !== isFin(CUR)) { msg.textContent = 'Khác loại hình (ngân hàng/tài chính với doanh nghiệp), không so được'; return; }
+      cmpMa = v; showCm = true; c2.checked = true; drawRadar();
+    };
+    inp.addEventListener('change', go); inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+    rdCtl._inp = inp; rdCtl._msg = msg;
+    const st = document.createElement('style'); st.textContent = '.hs2-rdctl{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:2px 0 8px}.hs2-chk{display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer}.hs2-chk i{width:10px;height:10px;border-radius:50%;display:inline-block}.hs2-chk.ng i{background:#9AA4B2}.hs2-chk.cm i{background:#F0883E}.hs2-rdctl input[type=search]{font:inherit;font-size:13px;width:92px;padding:4px 8px;border-radius:7px;border:1px solid var(--color-border-line);background:var(--color-bg);color:var(--color-fg);text-transform:uppercase}'; document.head.appendChild(st);
+  })();
   function drawRadar() {
-    const A = axes(CUR);
     const body = nRadar.querySelector('.hs2-body') || nRadar.appendChild(el('div', 'hs2-body'));
     const pm = nPM.querySelector('.hs2-body') || nPM.appendChild(el('div', 'hs2-body'));
-    if (!A || A.filter((a) => a.s != null).length < 3 || window.__hsIdx) { rowTQ.hidden = true; return; }
+    const R_ = radarData(CUR, cmpMa);
+    if (!R_ || R_.me.filter((s) => s != null).length < 3 || window.__hsIdx) { rowTQ.hidden = true; return; }
     rowTQ.hidden = false;
-    const pr = peers(CUR), n = A.length, R = 105, cx = 160, cy = 140;
+    const A = R_.A, n = A.length, R = 105, cx = 160, cy = 140;
+    const useN = showNg && R_.nganh.some((s) => s != null), useC = showCm && R_.cmpOk;
+    rdCtl._inp.disabled = false; if (cmpMa && !R_.cmpOk) { cmpMa = ''; rdCtl._inp.value = ''; }
     const pt = (i, v) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return [cx + R * v / 10 * Math.cos(a), cy + R * v / 10 * Math.sin(a)]; };
     const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
-    svg.setAttribute('viewBox', '-95 0 510 285'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Vị trí của ' + CUR + ' so với trung vị nhóm ngành');
+    svg.setAttribute('viewBox', '-95 0 510 285'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Vị trí của ' + CUR + (useN ? ' so với ngành' : '') + (useC ? ' và ' + cmpMa : ''));
     svg.style.cssText = 'width:100%;max-width:520px;display:block;margin:0 auto';
-    const poly = (vs, at) => { const p = document.createElementNS(ns, 'polygon'); p.setAttribute('points', vs.map((v, i) => pt(i, v).map((x) => x.toFixed(1)).join(',')).join(' ')); Object.entries(at).forEach(([k, v]) => p.setAttribute(k, v)); svg.appendChild(p); };
+    const poly = (vs, at) => { const p = document.createElementNS(ns, 'polygon'); p.setAttribute('points', vs.map((v, i) => pt(i, v == null ? 0 : v).map((x) => x.toFixed(1)).join(',')).join(' ')); Object.entries(at).forEach(([k, v]) => p.setAttribute(k, v)); svg.appendChild(p); };
     [10, 6.67, 3.33].forEach((v) => poly(A.map(() => v), { fill: 'none', stroke: 'var(--color-border-line)' }));
     A.forEach((a, i) => { const l = document.createElementNS(ns, 'line'); const [x, y] = pt(i, 10); l.setAttribute('x1', cx); l.setAttribute('y1', cy); l.setAttribute('x2', x); l.setAttribute('y2', y); l.setAttribute('stroke', 'var(--color-border-line)'); svg.appendChild(l); });
-    poly(A.map(() => 5), { fill: 'none', stroke: 'var(--color-fg-muted)', 'stroke-dasharray': '4 4' });
-    poly(A.map((a) => a.s == null ? 0 : a.s), { fill: 'var(--hs2-acc)', 'fill-opacity': '0.22', stroke: 'var(--hs2-acc)', 'stroke-width': '2' });
+    const GN = '#9AA4B2', OR = '#F0883E', BL = 'var(--hs2-acc)';
+    const dots = (vs, col, labs, who) => vs.forEach((v, i) => { if (v == null) return; const [x, y] = pt(i, v); const c = document.createElementNS(ns, 'circle'); c.setAttribute('cx', x.toFixed(1)); c.setAttribute('cy', y.toFixed(1)); c.setAttribute('r', '3.2'); c.setAttribute('fill', col); const t = document.createElementNS(ns, 'title'); t.textContent = who + ' · ' + A[i].ten + ' ' + n1(v, 1) + (labs[i] ? ' (' + labs[i] + ')' : ''); c.appendChild(t); svg.appendChild(c); });
+    if (useN) { poly(R_.nganh, { fill: GN, 'fill-opacity': '0.16', stroke: GN, 'stroke-width': '1.8', 'stroke-dasharray': '5 3' }); dots(R_.nganh, GN, A.map((a) => a.labN), 'Ngành'); }
+    if (useC) { poly(R_.cmp, { fill: OR, 'fill-opacity': '0.14', stroke: OR, 'stroke-width': '2' }); dots(R_.cmp, OR, A.map((a) => a.labC), cmpMa); }
+    poly(R_.me, { fill: BL, 'fill-opacity': '0.22', stroke: BL, 'stroke-width': '2.2' }); dots(R_.me, BL, A.map((a) => a.lab), CUR);
+    const colOf = (s) => s == null ? 'var(--color-fg-muted)' : s >= 6 ? 'var(--color-ok)' : s <= 4 ? 'var(--color-bad)' : 'var(--color-fg)';
     A.forEach((a, i) => {
       const [x, y] = pt(i, 12.2); const t = document.createElementNS(ns, 'text'); t.setAttribute('x', x.toFixed(1)); t.setAttribute('y', (y + 4).toFixed(1));
       t.setAttribute('text-anchor', Math.abs(x - cx) < 8 ? 'middle' : x > cx ? 'start' : 'end'); t.setAttribute('font-size', '12.5'); t.setAttribute('fill', 'var(--color-fg-muted)');
-      t.appendChild(document.createTextNode(a.ten + ' ')); const v = document.createElementNS(ns, 'tspan'); v.setAttribute('font-weight', '700');
-      v.setAttribute('fill', a.s == null ? 'var(--color-fg-muted)' : a.s >= 6 ? 'var(--color-ok)' : a.s <= 4 ? 'var(--color-bad)' : 'var(--color-fg)'); v.textContent = a.s == null ? '—' : n1(a.s, 1); t.appendChild(v); svg.appendChild(t);
+      t.appendChild(document.createTextNode(a.ten + ' '));
+      const add = (s, col, w) => { const v = document.createElementNS(ns, 'tspan'); v.setAttribute('font-weight', w || '700'); v.setAttribute('fill', col); v.textContent = s == null ? '—' : n1(s, 1); t.appendChild(v); };
+      add(R_.me[i], useN || useC ? BL : colOf(R_.me[i]));
+      if (useN) { t.appendChild(document.createTextNode(' ')); add(R_.nganh[i], GN); }
+      if (useC) { t.appendChild(document.createTextNode(' ')); add(R_.cmp[i], OR); }
+      svg.appendChild(t);
     });
-    const sub = el('p', 'atl-note', '0–10 · so với ' + (pr.list.length >= 5 ? pr.list.length + ' mã nhóm ' + pr.me.nhom : 'toàn thị trường') + ' · nét đứt = trung vị');
-    body.replaceChildren(sub, svg);
-    const ok = A.filter((a) => a.s != null).sort((a, b) => b.s - a.s);
+    const sub = el('p', 'atl-note', '0–10 · phân vị trong ' + R_.pool + ' mã ' + (R_.fin ? 'cùng loại hình' : 'doanh nghiệp') + ' trên sàn' + (useN ? ' · ngành = trung vị ' + R_.nm + ' mã ' + (R_.nhom || '') : ''));
+    body.replaceChildren(rdCtl, sub, svg);
+    const ok = A.map((a, i) => ({ ten: a.ten, lab: a.lab, s: R_.me[i] })).filter((a) => a.s != null).sort((a, b) => b.s - a.s);
     const rows = ok.filter((a) => a.s >= 6).slice(0, 3).map((a) => [1, a]).concat(ok.filter((a) => a.s <= 4).slice(-3).reverse().map((a) => [0, a]));
-    pm.replaceChildren(...(rows.length ? rows.map(([g, a]) => { const d = el('div', 'hs2-pm'); d.append(el('b', g ? 'hs2-up' : 'hs2-dn', g ? '+' : '−'), el('span', null, a.ten + ': ' + a.lab), el('b', g ? 'hs2-up' : 'hs2-dn', n1(a.s, 1))); return d; }) : [el('p', 'atl-note', 'Các trục đều quanh mức trung vị nhóm.')]));
+    pm.replaceChildren(...(rows.length ? rows.map(([g, a]) => { const d = el('div', 'hs2-pm'); d.append(el('b', g ? 'hs2-up' : 'hs2-dn', g ? '+' : '−'), el('span', null, a.ten + ': ' + a.lab), el('b', g ? 'hs2-up' : 'hs2-dn', n1(a.s, 1))); return d; }) : [el('p', 'atl-note', 'Các trục đều quanh mức trung vị.')]));
   }
 
   function drawUp() {
