@@ -403,7 +403,7 @@ def main():
                           "top_mua": nn_mua_top, "top_ban": nn_ban_top},
            "top_tang": top_tang, "top_giam": top_giam, "top_gtgd": top_gt,
            "nganh": nganh, "bang_dien": bang_dien,
-           "pct_ma": {x["ma"]: [round(x["pct"], 2), round(x["gt"], 1), round(x["gia"] / 1000.0, 2)] for x in traded}, "tin_moi": tin_moi, "chuoi": chuoi, "canh_bao": canh_bao}
+           "pct_ma": {x["ma"]: [round(x["pct"], 2), round(x["gt"], 1), round(x["gia"] / 1000.0, 2)] for x in traded}, "nn_ma": {x["ma"]: round(x["nn_rong"], 2) for x in rows if x["nn_mua"] or x["nn_ban"]}, "tin_moi": tin_moi, "chuoi": chuoi, "canh_bao": canh_bao}
     os.makedirs(OUTDIR, exist_ok=True)
     with open(os.path.join(OUTDIR, "trong_phien.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))

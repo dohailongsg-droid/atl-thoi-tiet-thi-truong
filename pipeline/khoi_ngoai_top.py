@@ -18,8 +18,10 @@ def lich_su():
     if not os.path.exists(f):
         return d
     with gzip.open(f, "rt", encoding="utf8") as h:
-        for r in csv.DictReader(h):
-            d.setdefault(r["symbol"], []).append((r["date"], float(r["net"])))
+        for r in csv.DictReader(h):   # v131: ưu tiên KHỚP LỆNH (buy_m − sell_m); thiếu thì dùng tổng gồm thỏa thuận. Phần tử thứ 3 = ròng gộp
+            g = float(r["net"]); bm, sm = r.get("buy_m"), r.get("sell_m")
+            k = float(bm) - float(sm) if bm not in (None, "") and sm not in (None, "") else g
+            d.setdefault(r["symbol"], []).append((r["date"], k, g))
     for k in d:
         d[k].sort()
     return d
@@ -38,9 +40,9 @@ def ghi_map(rows_x):
     for tk, v in src.items():
         if not v or v[-1][0] != gmax or len(v) < 20:
             continue                       # mã ngừng giao dịch hoặc thiếu dữ liệu
-        n = [x[1] for x in v]
-        m[tk] = [round(n[-1], 1), round(sum(n[-10:]), 1), round(sum(n[-20:]), 1)]
-    out = {"ngay": gmax, "don_vi": "tỷ đồng, cột: 1, 10, 20 phiên", "map": m}
+        n = [x[1] for x in v]; gp = [x[2] if len(x) > 2 else x[1] for x in v]
+        m[tk] = [round(n[-1], 1), round(sum(n[-10:]), 1), round(sum(n[-20:]), 1), round(gp[-1], 1)]
+    out = {"ngay": gmax, "don_vi": "tỷ đồng, khớp lệnh; cột: 1, 10, 20 phiên, 1 phiên gồm thỏa thuận", "map": m}
     p = os.path.join(HERE, "dash_out", "khoi_ngoai_map.json")
     os.makedirs(os.path.dirname(p), exist_ok=True)
     json.dump(out, open(p, "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
