@@ -99,6 +99,18 @@ jobs:
           playwright install --with-deps chromium
           python3 pipeline/chup_web.py
 
+      - name: Lưu bản chụp cuối tuần vào repo cho báo cáo tuần chạy trên cloud (chỉ sau phiên thứ Sáu hoặc cuối tuần; lỗi không làm đỏ cả lượt)
+        continue-on-error: true
+        if: github.event_name != 'push'
+        run: |
+          HM=$(TZ=Asia/Ho_Chi_Minh date +%H%M); DOW=$(TZ=Asia/Ho_Chi_Minh date +%u)
+          if [ "$DOW" -lt 5 ] || { [ "$DOW" -eq 5 ] && [ "$HM" -lt 1510 ]; }; then echo "Chưa tới cuối tuần, bỏ qua."; exit 0; fi
+          [ -s site/toan_bo/index.txt ] || { echo "Không có bản chụp, bỏ qua."; exit 0; }
+          mkdir -p pipeline/web_tuan && cp site/toan_bo/index.txt pipeline/web_tuan/index.txt
+          git config user.name  "atl-bot"; git config user.email "atl-bot@users.noreply.github.com"
+          git add pipeline/web_tuan/index.txt
+          git diff --cached --quiet || (git commit -m "Bản chụp web cuối tuần $(TZ=Asia/Ho_Chi_Minh date +%F)" && git pull --rebase -X theirs --autostash && git push)
+
       - name: Đưa trang lên Cloudflare Pages
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
