@@ -4,6 +4,10 @@ import pandas as pd, numpy as np, vn_prices as vp, bt_engine as bt
 P=vp.load("vn_prices_long.csv.gz",start="2024-06-01"); C,H,L,O,V=P["C"],P["H"],P["L"],P["O"],P["VAL"]; vni=P["VNI"]
 X=json.load(open("dash_out/xep_hang.json")); codes=[x["ma"] for x in X]
 names=pd.read_csv("hose_sectors.csv").set_index("symbol").organShortName
+# v137: mã HOSE thanh khoản đủ (TB20 >= 3 tỷ) nhưng nhóm ngành ít hơn 3 mã nên không vào bảng xếp hạng (VD: BVH) vẫn phải có Hồ sơ mã
+_tb=V.rolling(20).mean().iloc[-1]; _co=set(codes)
+_them=[m for m in C.columns if m not in _co and m in names.index and _tb.get(m,0)>=3 and C[m].notna().sum()>=60 and C[m].iloc[-1]==C[m].iloc[-1]]
+codes=codes+_them; print("ho_so: thêm %d mã HOSE ngoài bảng xếp hạng: %s"%(len(_them)," ".join(_them)),file=sys.stderr)
 # mã HNX/UPCoM thanh khoản lớn (ma_ngoai.py): chỉ thêm vào Hồ sơ mã, không tham gia xếp hạng hay nhiệt kế. Lỗi thì bỏ qua phần này.
 SAN={}
 try:

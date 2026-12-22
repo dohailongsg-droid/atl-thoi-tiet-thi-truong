@@ -11,12 +11,12 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const SITE = process.env.ATL_SITE || path.join(__dirname, '..', 'site');
 const KIEMTRA = process.argv.indexOf('--kiemtra') >= 0;
-const IDS = ['st', 'drg', 'ichi', 'vnt', 'ma200', 'mcdx', 'atr', 'kc', 'rsi', 'bb', 'dgr', 'gtgd', 'vp', 'gmma', 'chand'];
+const IDS = ['st', 'drg', 'ichi', 'vnt', 'ma200', 'mcdx', 'atr', 'kc', 'rsi', 'bb', 'dgr', 'rhq', 'gtgd', 'vp', 'gmma', 'chand'];
 const ST = { lq: 10, sl: 7, mh: 60, fee: 0.3, d0: '2020-01-01' };      // đúng mặc định của tab Backtest
 if (KIEMTRA && process.env.ATL_SL != null) { ST.sl = +process.env.ATL_SL; ST.mh = +process.env.ATL_MH; }   // chỉ để đối chiếu bảng PF (luật riêng, không cắt lỗ, giữ 250 phiên)
 const SPLIT = '2023-07-01', LOOK = 60;
 /* câu "Bán khi" ngắn gọn cho giao diện (mặc định lấy từ TH.list[].sell_t) */
-const BAN = { mcdx: 'Banker đã lên trên 15 rồi rơi dưới 5', dgr: 'Giá về giá hợp lý rồi đóng cửa dưới MA50', chand: 'Giá đóng cửa thủng dải dừng lỗ dưới (Chandelier chuyển BÁN)', vnt: 'Nhãn SELL hoặc TP của VN Timing', drg: 'Nhãn SÚT của Dragon Code',
+const BAN = { mcdx: 'Banker đã lên trên 15 rồi rơi dưới 5', dgr: 'Giá về giá hợp lý rồi đóng cửa dưới MA50', rhq: 'Giá về giá hợp lý rồi đóng cửa dưới MA50', chand: 'Giá đóng cửa thủng dải dừng lỗ dưới (Chandelier chuyển BÁN)', vnt: 'Nhãn SELL hoặc TP của VN Timing', drg: 'Nhãn SÚT của Dragon Code',
   gtgd: 'Không có tín hiệu bán riêng: chỉ còn cắt lỗ hoặc hết 60 phiên' };
 
 function rd(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } }
@@ -42,14 +42,14 @@ function main() {
   function faAvail(y, q) { return q === 1 ? y + '-05-01' : q === 2 ? y + '-08-01' : q === 3 ? y + '-11-01' : (y + 1) + '-02-01'; }
   function faOf(sym, D) {
     const rows = FA && FA[sym]; if (!rows || !rows.length) return null;
-    const n = D.c.length, bt = new Float64Array(n).fill(NaN), hl = new Float64Array(n).fill(NaN), ln = new Float64Array(n).fill(NaN), dt = new Float64Array(n).fill(NaN), cf = new Int8Array(n).fill(-1);
+    const n = D.c.length, bt = new Float64Array(n).fill(NaN), hl = new Float64Array(n).fill(NaN), ln = new Float64Array(n).fill(NaN), dt = new Float64Array(n).fill(NaN), cf = new Int8Array(n).fill(-1), b2 = new Float64Array(n).fill(NaN), h2 = new Float64Array(n).fill(NaN), ro = new Float64Array(n).fill(NaN);
     const av = rows.map(function (r) { return faAvail(r[0], r[1]); }); let j = -1;
     for (let i = 0; i < n; i++) {
       const t = D.t[i]; while (j + 1 < rows.length && av[j + 1] <= t) j++; if (j < 0) continue;
       const age = (+t.slice(0, 4) * 12 + +t.slice(5, 7)) - (+av[j].slice(0, 4) * 12 + +av[j].slice(5, 7)); if (age > 7) continue;
-      const r = rows[j]; if (r[2] > 0 && r[3] > 0) { bt[i] = r[2]; hl[i] = r[3]; } if (r[4] != null) ln[i] = r[4]; if (r[5] != null) dt[i] = r[5]; if (r[6] != null) cf[i] = r[6];
+      const r = rows[j]; if (r[2] > 0 && r[3] > 0) { bt[i] = r[2]; hl[i] = r[3]; } if (r[4] != null) ln[i] = r[4]; if (r[5] != null) dt[i] = r[5]; if (r[6] != null) cf[i] = r[6]; if (r[7] > 0 && r[8] > 0) { b2[i] = r[7]; h2[i] = r[8]; } if (r[9] != null) ro[i] = r[9];
     }
-    return { bt: bt, hl: hl, ln: ln, dt: dt, cf: cf };
+    return { bt: bt, hl: hl, ln: ln, dt: dt, cf: cf, b2: b2, h2: h2, ro: ro };
   }
   function nnOf(sym, a, n) {
     const q = NNJ && NNJ.s && NNJ.s[sym]; if (!q) return null; const o = new Array(n), a0 = q[0];

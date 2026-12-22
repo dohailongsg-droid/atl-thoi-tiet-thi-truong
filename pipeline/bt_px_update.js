@@ -82,7 +82,7 @@ function main() {
   }
   /* 4. bảng chung: ngày, vùng nhiệt kế, VN-Index */
   let z = meta.z[N0 - 1] || 2;
-  nd.forEach(function (t) { if (NK[t] != null) z = NK[t] >= 4 ? 4 : NK[t]; meta.d.push(t); meta.z.push(z); meta.x.push(Math.round((vmap[t] || meta.x[meta.x.length - 1]) * 100) / 100); });
+  nd.forEach(function (t) { if (NK[t] != null) z = NK[t] === 7 ? 2 : NK[t] >= 4 ? 4 : NK[t];   /* 7 = Đầu xuân, cùng vùng 45–55 với 2 */ meta.d.push(t); meta.z.push(z); meta.x.push(Math.round((vmap[t] || meta.x[meta.x.length - 1]) * 100) / 100); });
   fs.writeFileSync(path.join(SITE, 'bt_px_0.json'), JSON.stringify(meta));
   parts.forEach(function (P, k) { fs.writeFileSync(path.join(SITE, 'bt_px_' + (k + 1) + '.json'), JSON.stringify(P)); });
   console.log('bt_px_update: nối ' + nd.length + ' phiên (' + nd[0] + ' → ' + nd[nd.length - 1] + ') cho ' + Object.keys(S).length + ' mã' + (fail ? ', lỗi ' + fail : ''));

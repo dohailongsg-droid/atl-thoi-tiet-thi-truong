@@ -436,7 +436,145 @@ def dinh_gia_v2(ma, cp, st, inc, price, shares, fin, is_bank, roe, bvps, ln4, ep
                                "quy_cu": qlabel(inc[-4]["yearReport"], inc[-4]["lengthReport"])}
     # E/P so với lãi suất
     out["ep"] = r1(eps_ttm / price * 100, 2) if eps_ttm > 0 else None
-    # bảng 4 quý
+    out["bang_quy"] = bang_quy(inc, fin, rev_f)
+    return out
+
+
+# ---------- v138: định giá theo vốn chủ và ROE cả chu kỳ ----------
+# Giá trị = vốn chủ mỗi cp + giá trị hiện tại của phần (ROE − Ke) × vốn chủ trong 10 năm + giá trị cuối kỳ. ROE đi từ mức hiện tại về bình quân
+# tối đa 20 quý trong 3 năm rồi về Ke (chu kỳ, BĐS) hoặc giữ một phần lợi thế (tài chính 50%, ổn định 60%). Kiểm định: claude/dinh-gia-moi-backtest.md.
+# Dùng cho: (1) hiển thị khi giá hợp lý theo lợi nhuận < 30% giá trị sổ sách hoặc không tính được; (2) chỉ báo "Rẻ + Hiệu quả".
+RN_W = {"tai_chinh": (.25, .5, .25), "on_dinh": (.15, .5, .35), "chu_ky": (.6, .3, .1), "bds": (.6, .3, .1)}
+RN_HC = {"tai_chinh": 1.0, "on_dinh": 1.0, "chu_ky": .9, "bds": .8}      # chiết khấu sổ sách ở kịch bản thấp nhất
+RN_KEEP = {"tai_chinh": .5, "on_dinh": .6, "chu_ky": 0.0, "bds": 0.0}
+RN_LN = {"tai_chinh": "hon_hop", "on_dinh": "co_cau", "chu_ky": "chu_ky", "bds": "chu_ky"}
+RN_NGUONG, RN_TRU, RN_PHU_LAI = 0.30, 0.70, 1.5
+
+
+def _ri(b, ke, r0, rm, keep, g=.04, gb=.05, n=10):
+    rt = ke + keep * max(0.0, rm - ke)
+    v = B = b
+    for t in range(1, n + 1):
+        r = r0 + (rm - r0) * t / 3 if t <= 3 else rm + (rt - rm) * (t - 3) / (n - 3)
+        v += (r - ke) * B / (1 + ke) ** t
+        B *= 1 + gb
+    return v + (rt - ke) * B / (ke - g) / (1 + ke) ** n
+
+
+def rn_tham_so(ma, inc, bs, shares, fin, equity_vnd):
+    """{(năm, quý): tham số} chỉ dùng báo cáo đến hết quý đó. bs = bảng cân đối theo quý."""
+    import statistics
+    f = lambda x, k: None if x.get(k) is None else float(x[k])
+    I = {(r["yearReport"], r["lengthReport"]): r for r in inc}
+    B = {(r["yearReport"], r["lengthReport"]): r for r in (bs or [])}
+    K = sorted(set(I) & set(B))
+    if len(K) < 8 or not shares:
+        return {}
+    mc = macro()
+    rf, erp = float(mc.get("rf") or 0.045), float(mc.get("erp") or 0.07)
+    b, _ = beta_cua(ma)
+    ke = rf + (min(1.6, max(0.6, b)) if b is not None else 1.0) * erp
+    eq = [f(B[k], "bsa78") for k in K]
+    ni, rv = [f(I[k], "isa22") for k in K], [f(I[k], "isa3") for k in K]
+    par = min(1.0, equity_vnd / eq[-1]) if equity_vnd and eq[-1] and eq[-1] > 0 else 1.0    # phần vốn của cổ đông công ty mẹ
+    roe = [None] * len(K)
+    for i in range(3, len(K)):
+        nn = ni[i - 3:i + 1]
+        ee = [z for z in (eq[i], eq[max(0, i - 4)]) if z is not None]
+        if all(z is not None for z in nn) and ee and sum(ee) > 0:
+            roe[i] = sum(nn) / (sum(ee) / len(ee) * par)
+    ng, nh = nganh_cua(ma), nhom_vn_cua(ma)
+    kp = lambda x, a, c: min(c, max(a, x))
+    out = {}
+    for i in range(7, len(K)):
+        h = sorted(kp(z, -.10, .40) for z in roe[max(0, i - 19):i + 1] if z is not None)
+        if len(h) < 5 or not eq[i] or eq[i] <= 0 or roe[i] is None:
+            continue
+        mg = [ni[j] / rv[j] for j in range(max(0, i - 11), i + 1) if rv[j] and rv[j] > 0 and ni[j] is not None]
+        cv = statistics.pstdev(mg) / abs(statistics.mean(mg)) if len(mg) >= 8 and statistics.mean(mg) else None
+        if fin:
+            lo = "tai_chinh"
+        elif ng == "Bất động sản" or "BĐS" in (nh or ""):
+            lo = "bds"
+        elif ng in CHU_KY_NGANH or nh in CHU_KY_NHOM_VN or (cv is not None and cv > .45):
+            lo = "chu_ky"
+        else:
+            lo = "on_dinh"
+        phat = (ni[i] is not None and ni[i] < 0) or sum(z or 0 for z in ni[i - 3:i + 1]) < 0
+        if not fin and not phat:
+            q4 = [I[k] for k in K[i - 3:i + 1]]
+            ebit = sum((f(x, "isa5") or 0) + (f(x, "isa9") or 0) + (f(x, "isa10") or 0) for x in q4 if None not in (f(x, "isa5"), f(x, "isa9"), f(x, "isa10")))
+            lai = -sum(f(x, "isa8") or 0 for x in q4)
+            phat = lai > 0 and ebit < RN_PHU_LAI * lai
+        out[K[i]] = {"loai": lo, "ke": ke, "rf": rf, "erp": erp, "bv": eq[i] * par / shares, "roe": kp(roe[i], -.2, .5), "mid": sum(h) / len(h),
+                     "lo": pct(h, .25), "hi": pct(h, .75), "h": RN_TRU if phat else 1.0}
+    return out
+
+
+def rn_gia(p, dke=0.0, dmid=0.0):
+    """(bất tử, cơ sở, lạc quan, giá hợp lý) theo đồng/cp."""
+    k, bv, ke = RN_KEEP[p["loai"]], p["bv"], p["ke"] + dke
+    a = _ri(bv * RN_HC[p["loai"]], ke + .005, min(p["roe"], p["lo"]), p["lo"], k if p["loai"] == "tai_chinh" else 0.0, .03)
+    b = _ri(bv, ke, p["roe"], p["mid"] + dmid, k)
+    c = _ri(bv, ke - .005, max(p["roe"], p["mid"]), p["hi"], k, .05)
+    a = max(a, .05 * bv); b = max(b, a); c = max(c, b)
+    a, b, c = a * p["h"], b * p["h"], c * p["h"]
+    w = RN_W[p["loai"]]
+    return a, b, c, w[0] * a + w[1] * b + w[2] * c
+
+
+def dinh_gia_rn(ma, p, cu, inc, price, fin, is_bank, eps_ttm):
+    """Dựng khối v2 (cùng cấu trúc với dinh_gia_v2) từ tham số p. cu = khối v2 theo lợi nhuận, có thể None."""
+    a, b, c, hl = rn_gia(p)
+    w, vm, ke = RN_W[p["loai"]], hl * 0.8, p["ke"]
+    mc = macro()
+    be, nobs = beta_cua(ma)
+    ln = RN_LN[p["loai"]]
+    out = dict(cu or {})
+    for k in ("info", "vci_hien_tai", "nhay", "luoi", "moc_quy_toi"):
+        out.pop(k, None)
+    up, down = (c / price - 1) * 100, (a / price - 1) * 100
+    if price <= vm:
+        nhan, muc = "Giá đang nằm trong vùng mua (thấp hơn giá hợp lý từ 20% trở lên)", "tot"
+    elif price <= hl:
+        nhan, muc = "Giá thấp hơn giá hợp lý nhưng chưa vào vùng mua (chưa thấp hơn 20%)", "tb"
+    else:
+        nhan, muc = "Giá cao hơn giá hợp lý theo các giả định hiện tại", "xau"
+    ro, gt, dk = (p["lo"], p["mid"], p["hi"]), (.03, .04, .05), (.005, 0.0, -.005)
+    out.update({"rn": 1, "ke": round(ke, 4), "rf": p["rf"], "erp": p["erp"], "beta": None if be is None else round(be, 2),
+                "beta_dung": round((ke - p["rf"]) / p["erp"], 2), "beta_phien": nobs, "macro_ngay": mc.get("ngay"), "tiet_kiem": mc.get("tiet_kiem_12t"),
+                "loai_ln": ln, "loai_ln_ten": TEN_LOAI_LN[ln],
+                "loai_ly_do": cu["loai_ly_do"] if cu and cu.get("loai_ln") == ln else "nhóm tài chính" if p["loai"] == "tai_chinh" else "ngành " + nganh_cua(ma),
+                "nganh": nganh_cua(ma), "gia_tb": round(hl), "mos": r1((1 - price / hl) * 100, 1), "vung_an_toan": round(vm), "nhan": nhan, "muc": muc,
+                "len_pct": r1(up, 1), "xuong_pct": r1(down, 1), "rr": None if down >= 0 else round(up / abs(down), 1),
+                "kich_ban": [{"ten": t, "w": w[i], "dau_vao": f"ROE {ro[i] * 100:.1f}%", "he_so": round(g / p["bv"], 2), "he_so_ten": "P/B hợp lý",
+                              "ke": round(ke + dk[i], 4), "g": gt[i], "gia": round(g)} for i, (t, g) in enumerate(zip(("Bất tử", "Cơ sở", "Lạc quan"), (a, b, c)))]})
+    d1 = _ri(p["bv"], ke, p["roe"], p["mid"] + .01, RN_KEEP[p["loai"]]) - _ri(p["bv"], ke, p["roe"], p["mid"], RN_KEEP[p["loai"]])
+    out["nhay"] = {"ten": "ROE bình quân chu kỳ ±1 điểm", "dgia": round(d1 * p["h"]), "pct": r1(d1 * p["h"] / price * 100, 1)}
+    dm, dkk = (-.02, 0.0, .02), (-.01, 0.0, .01)
+    out["luoi"] = {"ke": [round(ke + x, 4) for x in dkk], "g": [round(p["mid"] + y, 4) for y in dm], "gia": [[round(rn_gia(p, x, y)[1]) for x in dkk] for y in dm]}
+    # lợi nhuận yêu cầu mà giá hiện tại đang ngầm định (dò trên kịch bản cơ sở)
+    lo_, hi_ = .045, .40
+    F = lambda k: _ri(p["bv"], k, p["roe"], p["mid"], RN_KEEP[p["loai"]]) * p["h"] - price
+    out["ke_px"] = None
+    if F(lo_) > 0 > F(hi_):
+        for _ in range(60):
+            m = (lo_ + hi_) / 2
+            lo_, hi_ = (m, hi_) if F(m) > 0 else (lo_, m)
+        out["ke_px"] = round((lo_ + hi_) / 2, 4)
+    f = lambda x, k: None if x.get(k) is None else float(x[k])
+    q0 = f(inc[-4], "isa22") if len(inc) >= 4 else None
+    if q0 and q0 > 0 and not fin:
+        out["moc_quy_toi"] = {"giu_ttm_ty": round(q0 / 1e9, 1), "quy_cu": qlabel(inc[-4]["yearReport"], inc[-4]["lengthReport"])}
+    out["ep"] = r1(eps_ttm / price * 100, 2) if eps_ttm > 0 else None
+    if not out.get("bang_quy"):
+        out["bang_quy"] = bang_quy(inc, fin, "isb38" if is_bank else "isa3")
+    return out
+
+
+def bang_quy(inc, fin, rev_f):
+    """Bảng 4 quý gần nhất so với cùng kỳ."""
+    f = lambda x, k: None if x.get(k) is None else float(x[k])
     rows = []
     for i in range(-4, 0):
         if len(inc) >= -i + 4:
@@ -447,13 +585,12 @@ def dinh_gia_v2(ma, cp, st, inc, price, shares, fin, is_bank, roe, bvps, ln4, ep
                          "ln": None if l0 is None else round(l0 / 1e9, 1),
                          "ln_yoy": r1((l0 / l1 - 1) * 100, 1) if l0 is not None and l1 and l1 > 0 else None,
                          "bien": r1(l0 / d0 * 100, 1) if (l0 is not None and d0 and d0 > 0 and not fin) else None})
-    out["bang_quy"] = rows
-    return out
+    return rows
 
-def dinh_gia_ls(ma, st, inc, shares, fin, is_bank, cf=None, n=32, sf_map=None):
+def dinh_gia_ls(ma, st, inc, shares, fin, is_bank, cf=None, n=32, sf_map=None, rn=None):
     """Định giá 3 kịch bản tại TỪNG quý trong quá khứ, chỉ dùng báo cáo đến hết quý đó (không nhìn trước).
     Trả về danh sách dòng [năm, quý, giá bất tử, giá hợp lý (bình quân có trọng số), LN quý so cùng kỳ %, doanh thu quý so cùng kỳ %,
-    dòng tiền kinh doanh 4 quý (1 dương / 0 âm / None không có)]. Dùng cho bộ lọc cơ bản, backtest và mô phỏng "Định giá rẻ".
+    dòng tiền kinh doanh 4 quý (1 dương / 0 âm / None không có), giá bất tử và giá hợp lý theo vốn chủ + ROE chu kỳ, ROE 4 quý %]. Dùng cho bộ lọc cơ bản, backtest và mô phỏng "Định giá rẻ".
     Hạn chế: chi phí vốn (lãi suất, beta) và số cổ phiếu lấy theo hiện tại; số cổ phiếu hiện tại khớp với giá đã điều chỉnh."""
     rev_f = "isb38" if is_bank else "isa3"
     fl = lambda x, k: None if x.get(k) is None else float(x[k])
@@ -476,6 +613,7 @@ def dinh_gia_ls(ma, st, inc, shares, fin, is_bank, cf=None, n=32, sf_map=None):
             v = dinh_gia_v2(ma, {}, st_k, inc_k, 1.0, shares, fin, is_bank, roe, bvps, ln4, ln4 / shares, (sf_map or {}).get(key, 0.0))
         except Exception:
             v = None
+        p = (rn or {}).get(key)
         y = inc[k - 4]
         l0, l1, d0, d1 = fl(x, "isa22"), fl(y, "isa22"), fl(x, rev_f), fl(y, rev_f)
         cfo = None
@@ -485,7 +623,8 @@ def dinh_gia_ls(ma, st, inc, shares, fin, is_bank, cf=None, n=32, sf_map=None):
                 cfo = 1 if sum(float(cfm[kk].get("cfa18") or 0) for kk in keys) > 0 else 0
         out.append([key[0], key[1], v["kich_ban"][0]["gia"] if v else None, v["gia_tb"] if v else None,
                     r1((l0 / l1 - 1) * 100, 1) if (l0 is not None and l1 and l1 > 0) else None,
-                    r1((d0 / d1 - 1) * 100, 1) if (d0 and d1 and d1 > 0) else None, cfo])
+                    r1((d0 / d1 - 1) * 100, 1) if (d0 and d1 and d1 > 0) else None, cfo]
+                   + ([round(rn_gia(p)[0]), round(rn_gia(p)[3]), r1(p["roe"] * 100, 1)] if p else [None, None, None]))
     return out
 
 
@@ -593,7 +732,7 @@ def chat_luong(ma, st, inc, last_ky, bs=None, cf=None):
         if ass / pbt4 > 0.15:
             flag("vang", f"Lãi từ công ty liên doanh, liên kết chiếm {ass / pbt4 * 100:.0f}% lợi nhuận trước thuế 4 quý: lợi nhuận phụ thuộc nhiều vào công ty ngoài tập đoàn.")
     if cfo_ln is not None and cfo_ln < 0.8:
-        flag("vang" if cfo_ln >= 0.3 else "do", f"Dòng tiền kinh doanh 4 quý chỉ bằng {cfo_ln * 100:.0f}% lợi nhuận: lợi nhuận chưa chuyển thành tiền.")
+        flag("vang" if cfo_ln >= 0.3 else "do", (f"Dòng tiền kinh doanh 4 quý chỉ bằng {cfo_ln * 100:.0f}% lợi nhuận: lợi nhuận chưa chuyển thành tiền." if cfo_ln >= 0 else "Kinh doanh 4 quý âm tiền trong khi vẫn báo lãi: lợi nhuận chưa chuyển thành tiền."))
     elif cfo4 is not None and ln4 <= 0 and cfo4 < 0:
         flag("do", "Lợi nhuận và dòng tiền kinh doanh 4 quý đều âm.")
     vg0, vg1 = f(b0, "bsa80"), f(b1, "bsa80")
@@ -832,6 +971,23 @@ def build(ma):
         except Exception as e:
             cano.append("Không tải được bảng cân đối / lưu chuyển tiền tệ: " + str(e)[:80])
 
+    # v138: giá hợp lý theo lợi nhuận vô lý (< 30% sổ sách) hoặc không tính được -> hiển thị theo vốn chủ + ROE chu kỳ.
+    # Giá theo lợi nhuận vẫn giữ ở dg["ln"] cho bộ lọc / mô phỏng "Định giá rẻ".
+    rn_ts, v_cu = {}, dg.get("v2")
+    dg["ln"] = {"bt": v_cu["kich_ban"][0]["gia"], "hl": v_cu["gia_tb"], "vm": v_cu["vung_an_toan"]} if v_cu else None
+    dg["rn"] = None
+    try:
+        rn_ts = rn_tham_so(ma, inc, bs_rows if bs_rows else _fs(ma, "BALANCE_SHEET"), shares, fin, equity_vnd)
+        p_ = rn_ts.get((last["yearReport"], last["lengthReport"]))
+        if p_:
+            z_ = rn_gia(p_)
+            dg["rn"] = {"bt": round(z_[0]), "hl": round(z_[3]), "roe": r1(p_["roe"] * 100, 1)}
+            if not v_cu or v_cu["gia_tb"] < RN_NGUONG * p_["bv"]:
+                dg["v2"] = dinh_gia_rn(ma, p_, v_cu, inc, price, fin, is_bank, eps_ttm)
+                cano[:] = [t for t in cano if not t.startswith(("Mô hình lợi nhuận không áp dụng", "Mô hình P/B × ROE không áp dụng", "Giá trị cơ sở lệch"))]
+    except Exception as e:
+        cano.append("Không tính được định giá theo vốn chủ: " + str(e)[:80])
+
     def trend(n, canol):
         qs = inc[-n:]
         stm = {(int(r["year"]), r["quarter"]): r for r in st}
@@ -1009,7 +1165,7 @@ def build(ma):
     except Exception as e:
         cano.append("Không tính được điểm sức khỏe: " + str(e)[:80])
     try:
-        dg_ls = dinh_gia_ls(ma, st, inc, shares, fin, is_bank, cf_rows, sf_map=sf_map)
+        dg_ls = dinh_gia_ls(ma, st, inc, shares, fin, is_bank, cf_rows, sf_map=sf_map, rn=rn_ts)
     except Exception:
         dg_ls = []
     # v124: EV/EBIT (phi tài chính) cho trang Danh mục. EBIT lõi 4 quý = LN gộp − CPBH − CPQL (isa5+isa9+isa10, chi phí mang dấu âm);
@@ -1084,11 +1240,14 @@ def tom_tat():
         if d.get("ev_ebit") is not None:
             ss["ev_ebit"] = d["ev_ebit"]
         v2 = (d.get("dinh_gia") or {}).get("v2") or {}
+        gr = (d.get("dinh_gia") or {}).get("rn") or {}
         rows = d.get("dg_ls") or []
         lr = rows[-1] if rows else None
         cf = ser.get("cfo_ln")
         tt[ma] = {"loai": d.get("loai"), "ky": d.get("ky_bao_cao"), "gia": d.get("gia"),
                   "bt": v2["kich_ban"][0]["gia"] if v2.get("kich_ban") else None, "hl": v2.get("gia_tb"), "vm": v2.get("vung_an_toan"),
+                  # rn = 1: số đang hiển thị tính theo vốn chủ, không dùng cho tín hiệu "Định giá rẻ"; b2, h2, r2: đầu vào của "Rẻ + Hiệu quả"
+                  "rn": v2.get("rn"), "b2": gr.get("bt"), "h2": gr.get("hl"), "r2": gr.get("roe"), "pv": (d.get("dinh_gia") or {}).get("pb_phan_vi"),
                   "ln_yoy": lr[4] if lr else (ser.get("ln") or {}).get("yoy"), "dt_yoy": lr[5] if lr else (ser.get("dt") or ser.get("toi") or {}).get("yoy"),
                   "cfo": (lr[6] if lr else None) if (lr and lr[6] is not None) else (None if not cf or last(cf["v"]) is None else (1 if last(cf["v"]) > 0 else 0)),
                   "ss": ss}
