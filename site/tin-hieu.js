@@ -273,6 +273,12 @@
       var m50 = ta.sma(D.c, 50), hit = new Int32Array(n), last = -1;
       for (var i = 0; i < n; i++) { if (D.c[i] < fa.bt[i] && D.c[i] < fa.hl[i] * 0.8) b[i] = 1; if (D.c[i] >= fa.hl[i]) last = i; hit[i] = last; }
       return { buy: b, sell: null, sellAt: function (k, e) { return hit[k] > e && D.c[k] < m50[k]; }, plots: [] }; } });
+  def({ id: 'rhq', name: 'RẺ + HIỆU QUẢ: giá rẻ, ROE cao', grp: 'ATL', chart: false, need: 'fa', p: [{ k: 'r', n: 'ROE 4 quý tối thiểu (%)', d: 10, min: 0, max: 40, step: 1 }],
+    buy_t: 'Giá đóng cửa thấp hơn giá bất tử VÀ thấp hơn giá hợp lý trừ 20% (tính theo vốn chủ và ROE bình quân nhiều năm), ROE 4 quý ≥ 10%, theo báo cáo quý đã công bố tại ngày đó', sell_t: 'Sau khi giá đã về tới giá hợp lý, bán khi đóng cửa dưới MA50', src: 'Quy ước ATL. Nên đặt Giữ tối đa 250 phiên và tắt cắt lỗ theo giá',
+    calc: function (D, P) { var n = D.c.length, b = new Uint8Array(n), fa = D.fa; if (!fa || !fa.b2) return { buy: b, sell: null, plots: [] };
+      var m50 = ta.sma(D.c, 50), hit = new Int32Array(n), last = -1;
+      for (var i = 0; i < n; i++) { if (D.c[i] < fa.b2[i] && D.c[i] < fa.h2[i] * 0.8 && fa.ro[i] >= P.r) b[i] = 1; if (D.c[i] >= fa.h2[i]) last = i; hit[i] = last; }
+      return { buy: b, sell: null, sellAt: function (k, e) { return hit[k] > e && D.c[k] < m50[k]; }, plots: [] }; } });
   def({ id: 'nn', name: 'KHỐI NGOẠI mua ròng 2 phiên', grp: 'ATL', chart: false, need: 'nn', p: [{ k: 'm', n: 'Mỗi phiên ≥ (tỷ)', d: 3, min: 0, max: 500 }],
     buy_t: 'Khối ngoại mua ròng 2 phiên liên tiếp, mỗi phiên ≥ 3 tỷ', sell_t: 'Khối ngoại bán ròng 2 phiên liên tiếp', src: 'Quy ước ATL',
     calc: function (D, P) { var x = D.nn || A(D.c.length); return { buy: edge(x.map(function (v, i) { return i > 0 && v >= P.m && x[i - 1] >= P.m; })), sell: edge(x.map(function (v, i) { return i > 0 && v < 0 && x[i - 1] < 0; })), plots: [] }; } });
