@@ -818,7 +818,7 @@
   /* ================= MACROMOKU ================= */
   function IGLO(c) {
     var n = c.n, NA = c.NA, C = c.close, i, OPT = ATLTH.get('gs').p, Q = {};
-    var SL = c.input('Cắt lỗ (%)', 7, { min: 0, max: 50, step: 0.5 });
+    var SL = c.input('Cắt lỗ (%)', 7, { min: 0, max: 50, step: 0.5 }), MH = c.input('Giữ tối đa (phiên), 0 = không giới hạn', 0, { min: 0, max: 2000, step: 10 });
     OPT.forEach(function (q) { Q[q.k] = c.input(q.n, q.d, { options: q.opt, min: q.min, max: q.max, step: 1 }); });   /* chỉ có ở chế độ quản trị */
     var tk = OPT.length ? c.input('Hiện đường nhanh, chậm', false, { group: 'Hiển thị' }) : false, may = OPT.length ? c.input('Hiện mây', false, { group: 'Hiển thị' }) : false;
     var D = ATLTH.ctxD(c); D.t = c.tk.map(function (t) { return typeof t === 'number' ? new Date(t * 1000).toISOString().slice(0, 10) : String(t).slice(0, 10); });
@@ -833,8 +833,8 @@
       if (e < 0) { if (r.buy[i]) { if (i + 1 < n) { e = i + 1; p = C[e]; c.mark(e, { pos: 'below', text: 'MUA ' + gv(p), box: true, bg: '#2e9e4f', fg: '#fff' }); } else cho = true; } continue; }   /* nhãn nằm đúng phiên khớp mua, ghi giá để tự đối chiếu % */
       if (i < e) continue;
       giu[i] = 1; st[i] = SL ? p * (1 - SL / 100) : NA; if (i < e + 2) continue;
-      var cat = SL && C[i] <= p * (1 - SL / 100);
-      if (r.sell[i] || cat) { c.mark(i, { pos: 'above', text: (cat && !g.sell[i] ? 'CẮT LỖ ' : 'BÁN ') + gv(C[i]) + ' · ' + (C[i] >= p ? '+' : '−') + Math.abs((C[i] / p - 1) * 100).toFixed(0) + '%', box: true, bg: cat && !g.sell[i] ? '#d9822b' : '#f23645', fg: '#fff' }); last = C[i] / p - 1; e = -1; }
+      var cat = SL && C[i] <= p * (1 - SL / 100), het = MH && i - e >= MH;
+      if (r.sell[i] || cat || het) { c.mark(i, { pos: 'above', text: (cat && !g.sell[i] ? 'CẮT LỖ ' : r.sell[i] ? 'BÁN ' : 'HẾT HẠN ') + gv(C[i]) + ' · ' + (C[i] >= p ? '+' : '−') + Math.abs((C[i] / p - 1) * 100).toFixed(0) + '%', box: true, bg: cat && !g.sell[i] ? '#d9822b' : '#f23645', fg: '#fff' }); last = C[i] / p - 1; e = -1; }
     }
     for (i = 0; i < n; i++) { if (g.sell[i]) c.bg(i, 'rgba(229,83,75,.13)'); else if (giu[i]) c.bg(i, 'rgba(46,158,79,.10)'); }
     var mc = st.map(function (v, j) { return c.isna(v) || (j > 0 && c.isna(st[j - 1])) || (j < n - 1 && c.isna(st[j + 1])) ? 'rgba(0,0,0,0)' : '#d9822b'; });   /* hai đầu trong suốt để không nối chéo giữa hai lệnh */
@@ -850,7 +850,7 @@
     ATLTH.lenh(c, 'rhq', 0, 250);
   }
   function METR(c) {
-    ATLTH.lenh(c, 'met', 7, 250);
+    ATLTH.lenh(c, 'met', 7, 0);   /* cắt lỗ 7% · giữ tối đa: 0 = không giới hạn */
   }
 
   /* ================= chỉ báo mẫu: Keltner Channel ================= */

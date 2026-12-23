@@ -498,15 +498,15 @@
     return { bt: bt, hl: hl, b2: b2, h2: h2, ro: ro }; }
   /* vẽ lệnh trên Đồ thị: mua giá đóng cửa phiên sau tín hiệu, bán từ T+2, kèm % và trạng thái hiện tại */
   function lenh(c, id, sl0, mh) {
-    var SL = c.input('Cắt lỗ (%), 0 = tắt', sl0, { min: 0, max: 50, step: 0.5 }), D = ctxD(c), n = c.n, C = c.close, i;
+    var SL = c.input('Cắt lỗ (%), 0 = tắt', sl0, { min: 0, max: 50, step: 0.5 }), MH = c.input('Giữ tối đa (phiên), 0 = không giới hạn', mh || 0, { min: 0, max: 2000, step: 10 }), D = ctxD(c), n = c.n, C = c.close, i;
     if (!D.fa && id !== 'met') throw new Error('Chỉ báo này cần dữ liệu định giá: chỉ có ở khung Ngày và Tuần của mã HOSE đã có báo cáo tài chính.');
     D.t = c.tk.map(function (t) { return typeof t === 'number' ? new Date(t * 1000).toISOString().slice(0, 10) : String(t).slice(0, 10); });
     var r = calc(id, D), st = A(n), e = -1, p = 0, cho = false, gv = function (v) { return v.toFixed(v < 100 ? 1 : 0).replace('.', ','); }, pt = function (x) { return (x >= p ? '+' : '−') + Math.abs((x / p - 1) * 100).toFixed(0) + '%'; };
     for (i = 0; i < n; i++) {
       if (e < 0) { if (r.nghi && r.nghi[i]) c.bg(i, 'rgba(229,83,75,.13)'); if (r.buy[i]) { if (i + 1 < n) { e = i + 1; p = C[e]; c.mark(e, { pos: 'below', text: 'MUA ' + gv(p), box: true, bg: '#2e9e4f', fg: '#fff' }); } else cho = true; } continue; }
       if (i < e) continue; c.bg(i, 'rgba(46,158,79,.10)'); if (SL) st[i] = p * (1 - SL / 100); if (i < e + 2) continue;
-      var cat = SL && C[i] <= p * (1 - SL / 100), ban = r.sellAt ? r.sellAt(i, e) : r.sell && r.sell[i];
-      if (cat || ban || i - e >= mh) { c.mark(i, { pos: 'above', text: (cat && !ban ? 'CẮT LỖ ' : 'BÁN ') + gv(C[i]) + ' · ' + pt(C[i]), box: true, bg: cat && !ban ? '#d9822b' : '#f23645', fg: '#fff' }); e = -1; }
+      var cat = SL && C[i] <= p * (1 - SL / 100), ban = r.sellAt ? r.sellAt(i, e) : r.sell && r.sell[i], het = MH && i - e >= MH;
+      if (cat || ban || het) { c.mark(i, { pos: 'above', text: (cat && !ban ? 'CẮT LỖ ' : ban ? 'BÁN ' : 'HẾT HẠN ') + gv(C[i]) + ' · ' + pt(C[i]), box: true, bg: cat && !ban ? '#d9822b' : '#f23645', fg: '#fff' }); e = -1; }
     }
     if (SL) c.plot('Mức cắt lỗ', st, { color: '#d9822b', width: 2, now: true, colors: st.map(function (v, j) { return isna(v) || (j > 0 && isna(st[j - 1])) || (j < n - 1 && isna(st[j + 1])) ? 'rgba(0,0,0,0)' : '#d9822b'; }) });
     var k = n - 1, giu = e >= 0 && e <= k, nghi = !giu && r.nghi && r.nghi[k], ten = giu ? 'ĐANG GIỮ ' + (C[k] >= p ? '+' : '−') + Math.abs((C[k] / p - 1) * 100).toFixed(1).replace('.', ',') + '%' : nghi ? 'ĐỨNG NGOÀI' : cho || e > k ? 'MUA PHIÊN TỚI' : 'SẴN SÀNG MUA';
