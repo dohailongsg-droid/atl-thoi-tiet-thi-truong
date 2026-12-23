@@ -389,6 +389,9 @@ window.atlLoadTH=function(cb){if(window.ATLTH)return cb();var q=window.__thq||(w
 @media(min-width:560px){.bd-all{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:900px){.bd-all{grid-template-columns:repeat(6,minmax(0,1fr))}}
 .bd-wl .n{display:flex!important;align-items:flex-start;gap:4px}.wl-pen,.wl-x{border:0;background:none;color:var(--color-fg-muted);cursor:pointer;font:inherit;padding:0 3px}.wl-pen:hover,.wl-x:hover{color:var(--color-fg)}.wl-r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px}.wl-r .bd-c{width:100%}.wl-in{font:inherit;font-size:12px;width:100%;box-sizing:border-box;background:var(--color-bg);color:var(--color-fg);border:1px dashed var(--color-border-line);border-radius:4px;padding:4px 6px}
+.wl-f{display:flex;gap:4px;margin:0}.wl-f .wl-in{flex:1;min-width:0}.wl-go{font:inherit;font-size:12px;font-weight:700;border:0;border-radius:4px;padding:4px 10px;background:var(--color-fg);color:var(--color-bg);cursor:pointer}.wl-go[hidden]{display:none}
+@media (pointer:coarse){.wl-in{font-size:16px;padding:7px 8px}.wl-go{font-size:14px;padding:7px 10px}.wl-x{padding:0 12px;font-size:18px}}
+@media (max-width:640px){.bd-wl{grid-column:1/-1}.wl-r .bd-c{padding:6px 8px}}
 .atl-ttp{display:inline-block;margin-left:10px;border:1px solid var(--color-warn);color:var(--color-warn);border-radius:99px;padding:1px 12px;font-size:13px;white-space:nowrap}
 .atl-tim{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px}.atl-tim input{width:9.5rem}.atl-tim b{font-weight:600}.atl-tim .r{font-size:13px;color:var(--color-fg-muted)}.atl-tim .r button{font:inherit;font-weight:700;color:var(--color-fg);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted}
 tr.tim-on td{background:color-mix(in srgb,var(--color-warn) 22%,transparent)!important}
@@ -1587,10 +1590,14 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
       var x=el('button','wl-x','×');x.type='button';x.title='Bỏ '+m[0];x.setAttribute('aria-label','Bỏ '+m[0]);x.addEventListener('click',function(){wlMsg='';WL.ma=WL.ma.filter(function(q){return q!==m[0];});wlSave();draw();});
       w.appendChild(b);w.appendChild(x);g.appendChild(w);});
     if(T.length)sec.appendChild(g);
-    var ip=el('input','wl-in wl-add');ip.placeholder='+ Thêm mã';ip.value=wlTxt;ip.setAttribute('list','hs-ds');ip.setAttribute('aria-label','Thêm mã vào danh sách');ip.autocomplete='off';
-    var add=function(){var bad=[],all={};hs.forEach(function(r){all[r.ma]=1;});ip.value.toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean).forEach(function(m){if(!(M[m]||pc[m]||all[m]))bad.push(m);else if(WL.ma.indexOf(m)<0&&WL.ma.length<40)WL.ma.push(m);});wlTxt='';wlMsg=bad.length?'Không có mã '+bad.join(', '):'';wlFoc=true;wlSave();draw();};
-    ip.addEventListener('input',function(){wlTxt=ip.value;});ip.addEventListener('focus',function(){wlFoc=true;});ip.addEventListener('blur',function(){setTimeout(function(){if(ip.isConnected)wlFoc=false;},0);});
-    ip.addEventListener('keydown',function(e){if(e.key==='Enter'&&ip.value.trim()){e.preventDefault();add();}});sec.appendChild(ip);
+    var ip=el('input','wl-in wl-add');ip.placeholder='+ Thêm mã';ip.value=wlTxt;ip.setAttribute('list','hs-ds');ip.setAttribute('aria-label','Thêm mã vào danh sách');ip.autocomplete='off';ip.setAttribute('autocapitalize','characters');ip.setAttribute('autocorrect','off');ip.spellcheck=false;ip.setAttribute('enterkeyhint','done');
+    var fm=el('form','wl-f'),go=el('button','wl-go','Thêm');go.type='submit';go.hidden=!wlTxt.trim();
+    var all={};hs.forEach(function(r){all[r.ma]=1;});var co=function(m){return !!(M[m]||pc[m]||all[m]);};
+    var add=function(giu){var bad=[];ip.value.toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean).forEach(function(m){if(!co(m))bad.push(m);else if(WL.ma.indexOf(m)<0&&WL.ma.length<40)WL.ma.push(m);});wlTxt='';wlMsg=bad.length?'Không có mã '+bad.join(', '):'';wlFoc=giu;wlSave();draw();};
+    /* chọn mã gợi ý thì thêm luôn */
+    ip.addEventListener('input',function(e){wlTxt=ip.value;go.hidden=!wlTxt.trim();if((!e.inputType||e.inputType==='insertReplacementText')&&co(wlTxt.trim().toUpperCase()))add(false);});ip.addEventListener('focus',function(){wlFoc=true;});/* điện thoại: bấm Xong hoặc chạm ra ngoài cũng thêm; chờ 250 ms để cú chạm vào nút khác không bị mất */
+    ip.addEventListener('blur',function(){setTimeout(function(){if(!ip.isConnected||document.activeElement===ip)return;wlFoc=false;if(ip.value.trim())add(false);},250);});
+    fm.addEventListener('submit',function(e){e.preventDefault();if(ip.value.trim())add(true);});fm.appendChild(ip);fm.appendChild(go);sec.appendChild(fm);
     if(wlMsg)sec.appendChild(el('div','bd-e',wlMsg));if(wlFoc&&!wlRen)setTimeout(function(){if(ip.isConnected)ip.focus({preventScroll:true});},0);
     return sec;}
   function bangDien(d,host){
