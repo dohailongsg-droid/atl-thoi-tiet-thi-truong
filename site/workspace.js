@@ -49,6 +49,15 @@
   S.ds.forEach(function (w) { w.ten = String(w.ten || 'Workspace').slice(0, 30); w.o = (Array.isArray(w.o) ? w.o : []).filter(function (q) { return q && D[q.id]; }); });
   if (!S.ds[S.cur]) S.cur = 0;
   function cur() { return S.ds[S.cur]; }
+  function slug(t) { return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').replace(/^workspace-(\d+)$/, '$1'); }
+  function gon(t) { return t.replace(/-/g, ''); }
+  function tuMau(q) { cur().o = q[1].map(function (a) { return { id: a[0], x: a[1], y: a[2], w: a[3], h: a[4] }; }); if (/^Workspace \d+$/.test(cur().ten)) cur().ten = q[0]; }
+  function tim(s) {   /* mở theo tên trên link: có sẵn thì chọn; là mẫu mà máy này chưa có thì tạo từ mẫu */
+    s = gon(s || ''); if (!s) return false; for (var i = 0; i < S.ds.length; i++) if (gon(slug(S.ds[i].ten)) === s) { if (i === S.cur) return false; S.cur = i; luu(); return true; }
+    var q = MAU.filter(function (m) { return gon(slug(m[0])) === s; })[0]; if (!q) return false;
+    var tr = -1; S.ds.forEach(function (w, k) { if (tr < 0 && !w.o.length && /^Workspace \d+$/.test(w.ten)) tr = k; });
+    if (tr < 0) { if (S.ds.length >= 8) return false; S.ds.push({ ten: 'Workspace ' + (S.ds.length + 1), o: [] }); tr = S.ds.length - 1; } S.cur = tr; tuMau(q); luu(); return true;
+  }
   function luu() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   function has(id) { return !!muon[id]; }
   window.atlWsHas = function (id) { return on && has(id); };
@@ -123,7 +132,7 @@
   /* ---- thanh trên, danh sách chức năng ---- */
   var bar, menu, E;
   function thanh() {
-    bar.textContent = '';
+    if (window.atlLink && window.atlWS && on) window.atlLink(true); bar.textContent = '';
     var m = el('button', null, '☰ Chức năng'); m.type = 'button'; m.setAttribute('aria-pressed', String(!menu.hidden)); m.addEventListener('click', function () { menu.hidden = !menu.hidden; if (innerWidth > 900) S.menu = !menu.hidden; luu(); thanh(); doCot(); }); bar.appendChild(m);
     S.ds.forEach(function (w, i) {
       if (sua && i === S.cur) { var ip = el('input'); ip.value = w.ten; ip.maxLength = 30; ip.setAttribute('aria-label', 'Tên workspace'); var xong = function () { if (!sua) return; sua = false; w.ten = ip.value.trim() || w.ten; luu(); thanh(); }; ip.addEventListener('blur', xong); ip.addEventListener('keydown', function (e) { if (e.key === 'Enter') xong(); else if (e.key === 'Escape') { sua = false; thanh(); } }); bar.appendChild(ip); setTimeout(function () { ip.focus(); ip.select(); }, 0); return; }
@@ -167,7 +176,7 @@
   function dung() {
     root.textContent = ''; var w = el('div', 'wb'); bar = el('div', 'wb-bar'); menu = el('div', 'wb-menu'); menu.hidden = innerWidth <= 900 || S.menu === false;
     var r = el('div', 'wb-r'); host = el('div', 'grid-stack'); E = el('div', 'wb-e'); E.appendChild(el('span', null, 'Chọn hoặc kéo chức năng từ danh sách bên trái, hay bắt đầu bằng mẫu'));
-    var mm = el('div'); MAU.forEach(function (q) { var b = el('button', null, q[0]); b.type = 'button'; b.addEventListener('click', function () { cur().o = q[1].map(function (a) { return { id: a[0], x: a[1], y: a[2], w: a[3], h: a[4] }; }); if (/^Workspace \d+$/.test(cur().ten)) cur().ten = q[0]; luu(); moi(); }); mm.appendChild(b); }); E.appendChild(mm);
+    var mm = el('div'); MAU.forEach(function (q) { var b = el('button', null, q[0]); b.type = 'button'; b.addEventListener('click', function () { tuMau(q); luu(); moi(); }); mm.appendChild(b); }); E.appendChild(mm);
     r.appendChild(E); r.appendChild(host); w.appendChild(bar); w.appendChild(menu); w.appendChild(r); root.appendChild(w); dsMenu();
     grid = GridStack.init({ column: 12, cellHeight: CELL, margin: GAP, float: false, handle: '.wb-h', columnOpts: { breakpointForWindow: true, breakpoints: [{ w: 900, c: 1 }], layout: 'list' }, resizable: { handles: 'e,s,se,sw,w' } }, host);
     grid.on('change', function () { ghi(); }); grid.on('resizestop', function () { ve(80); }); grid.on('dragstop', function () { ghi(); });
@@ -184,6 +193,7 @@
   function roi() { if (!on) return; ghi(); on = false; Object.keys(muon).forEach(tra); rong(false); }
   function rong(v) { var a = document.getElementById('dash-root'); if (a) a.classList.toggle('wb-rong', v); }
   function vao() { if (on) return; on = true; rong(true); if (!grid) dung(); moi(); if (grid.onResize) grid.onResize(); }
-  window.atlWS = { vao: vao, roi: roi };
-  if (window.atlTab === 'workspace') vao();
+  window.atlWS = { vao: vao, roi: roi, ten: function () { return gon(slug(cur().ten)); }, chon: function (s) { if (on) ghi(); if (tim(s) && on) moi(); } };
+  if (window.atlWsMuon) tim(window.atlWsMuon);
+  if (window.atlTab === 'workspace') { vao(); if (window.atlLink) window.atlLink(true); }
 })();
