@@ -54,7 +54,7 @@ def one(ma):
 
 def main():
     try:
-        syms = [d["symbol"] for d in I.call(f"{I.BASE}/price/symbols/getByGroup?group=HOSE") if len(d["symbol"]) == 3]
+        syms = [d["symbol"] for d in I.call(f"{I.BASE}/price/symbols/getByGroup?group=HOSE") if len(d["symbol"]) == 3 and d["symbol"] not in I.chuyen_san()]
         out, bad = {}, 0
         with ThreadPoolExecutor(8) as ex:
             for ma, r in ex.map(one, syms):

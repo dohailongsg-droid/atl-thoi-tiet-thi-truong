@@ -33,6 +33,8 @@ MA = [("VN30", "Chỉ số VN30", "Thị trường", "index"),
       ("VNHEAL", "Chỉ số ngành Y tế", "Ngành HOSE", "index"),
       ("VNUTI", "Chỉ số ngành Tiện ích (điện, nước, khí)", "Ngành HOSE", "index")]
 # nhóm kiểu VN (nhom_vn.csv) -> mã gõ tìm (chỉ A–Z, 0–9, tối đa 8 ký tự) + tên hiển thị
+if datetime.date.today().isoformat() >= "2026-12-28":      # HNX30 ngừng tính từ 28/12/2026
+    MA = [x for x in MA if x[0] != "HNX30"]
 NHOM = {"Ngân hàng": ("BANK", "Ngân hàng (VN Bank)"), "Chứng khoán": ("CKHOAN", "Chứng khoán"), "BĐS": ("BDSAN", "Bất động sản"),
         "BĐS KCN": ("BDSKCN", "BĐS khu công nghiệp"), "Xây dựng & Đầu tư công": ("XDDTC", "Xây dựng và đầu tư công"),
         "Bán lẻ": ("BANLE", "Bán lẻ"), "Điện & Năng lượng": ("DIEN", "Điện và năng lượng"), "Dầu khí": ("DAUKHI", "Dầu khí"),

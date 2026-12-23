@@ -58,6 +58,11 @@ def main():
     except Exception as e:
         print("gio_data: chưa có _ds.json:", e, file=sys.stderr)
         return
+    try:      # mã chuyển từ HNX tải sau cùng, mã thanh khoản trước
+        import gia_nguon as gn
+        lon = set(gn.cs_thanh_khoan(1.0)); syms.sort(key=lambda s: (s in gn.CS) + (s in gn.CS and s not in lon))
+    except Exception:
+        pass
     os.makedirs(OUT, exist_ok=True)
     ok = 0
     with ThreadPoolExecutor(4) as ex:

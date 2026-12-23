@@ -124,7 +124,8 @@ def main():
     raw = (num / den).where(comps[0][1].notna() & comps[1][1].notna())
     rs = rank_scores(raw, liq)
     r60 = rank_scores(C / C.shift(60), liq)
-    syms = list(C.columns)
+    import gia_nguon as gn
+    syms = sorted(C.columns, key=lambda s: (s in gn.CS, s))      # mã chuyển từ HNX tải sau cùng, hết giờ thì không ảnh hưởng mã cũ
     os.makedirs(OUT, exist_ok=True)
     got, ok = {}, 0
     cache = os.environ.get("CBP_CACHE")

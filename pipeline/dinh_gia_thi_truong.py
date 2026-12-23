@@ -194,7 +194,10 @@ def khop_ngay():
             continue
         try:
             P = vp.load(fp)
-            s = P["VAL"].sum(axis=1, min_count=50).dropna()
+            import gia_nguon as gn
+            VL = P["VAL"].copy(); cs = [c for c in VL.columns if c in gn.CS]
+            VL.loc[VL.index < gn.NGAY_HOSE, cs] = float("nan")      # trước 28/12 các mã này thuộc HNX, không tính vào thanh khoản HOSE
+            s = VL.sum(axis=1, min_count=50).dropna()
             out = [(d.date(), float(v)) for d, v in s.items() if v > 0]
             if len(out) >= 40:
                 print("dinh_gia_thi_truong: khớp lệnh HOSE từ %s, %d phiên (%s → %s)" % (f, len(out), out[0][0], out[-1][0]))

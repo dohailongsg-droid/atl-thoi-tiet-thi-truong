@@ -10,6 +10,7 @@ Ghi pipeline/state/live_ref.json gồm:
 import json, os, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 import pandas as pd
+import gia_nguon as gn
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 NK = os.path.join(HERE, "dash_out", "nhiet_ke.json")          # bản mới nhất vừa sinh trong run_all.sh
@@ -26,8 +27,7 @@ HDR = {"User-Agent": "Mozilla/5.0", "Referer": "https://trading.vietcap.com.vn/"
 def free_float(old):
     """freeFloat (số cổ phiếu) mỗi mã HOSE. Lỗi mã nào giữ giá trị cũ của mã đó; lỗi toàn bộ thì giữ nguyên bản cũ."""
     try:
-        req = urllib.request.Request("https://trading.vietcap.com.vn/api/price/symbols/getByGroup?group=HOSE", headers=dict(HDR, **{"Content-Type": "application/json", "Origin": "https://trading.vietcap.com.vn"}))
-        syms = [d["symbol"] for d in json.loads(urllib.request.urlopen(req, timeout=40).read()) if len(d["symbol"]) == 3]
+        syms = gn.danh_sach_ma("HOSE")
     except Exception as e:
         print("live_ref: không lấy được danh sách mã HOSE để tính free-float:", e)
         return old
@@ -66,11 +66,16 @@ def main():
         if len(c) >= 2 and c.index[-1] == pd.Timestamp(ngay):
             pct = (c.iloc[-1] / c.iloc[-2] - 1) * 100
             val = c.iloc[-1] * v.iloc[-1] / 1e9          # tỷ đồng
-            ok = pct[(val >= 10) & pct.notna()]
+            ok = pct[(val >= 10) & pct.notna()]; ok = ok[[s for s in ok.index if s not in gn.CS]]      # nhiệt kế: chỉ rổ HOSE cũ
             top10 = list(ok.sort_values(ascending=False).head(10).index)
     except Exception as e:  # không có giá dài -> bỏ hiệu ứng kiếm tiền, phần còn lại vẫn chạy
         print("live_ref: không tính được top10:", e)
 
+    try:      # trước 28/12: TB20 của mã sắp chuyển sàn nằm ở vn_prices_ngoai, ghi sẵn để phiên đầu trên HOSE có ngay
+        if not gn.da_chuyen():
+            tbm.update({s: v["tb20"] for s, v in json.load(open(os.path.join(HERE, "state", "ma_ngoai.json"), encoding="utf-8"))["ma"].items() if s in gn.CS and v["tb20"] >= 1})
+    except Exception as e:
+        print("live_ref: chưa có TB20 mã chuyển sàn:", str(e)[:80])
     old = {}
     try:
         old = json.load(open(OUT, encoding="utf-8")).get("ff") or {}

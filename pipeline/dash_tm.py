@@ -1,7 +1,7 @@
 import warnings; warnings.filterwarnings("ignore")
 import pandas as pd, numpy as np, json, vn_prices as vp
 P=vp.load("vn_prices_long.csv.gz",start="2025-06-01"); C=P["C"]; val=P["VAL"]
-sec=pd.read_csv("hose_sectors.csv").set_index("symbol")
+import gia_nguon as gn; sec=pd.DataFrame(gn.doc_nganh()).set_index("symbol")
 import groups; G=groups.get_groups(C.columns)
 tb20=val.rolling(20).mean().iloc[-1]; tb10=val.rolling(10).mean().iloc[-1]; tk1=val.iloc[-1]/val.rolling(60).mean().iloc[-1]; t10=(val.rolling(10).mean()/val.rolling(60).mean()).iloc[-1]
 t20=(val.rolling(20).mean()/val.rolling(60).mean()).iloc[-1]

@@ -186,6 +186,9 @@ def nganh_cua(ma):
             with open(os.path.join(HERE, "hose_sectors.csv"), encoding="utf-8") as f:
                 for r in csv.DictReader(f):
                     _SECT[(r.get("symbol") or "").strip().upper()] = (r.get("nganh") or "").strip()
+            import gia_nguon as gn
+            for r in gn.doc_nganh():      # 299 mã chuyển từ HNX
+                _SECT.setdefault(r["symbol"], r["nganh"])
         except Exception:
             pass
         try:   # mã HNX/UPCoM thanh khoản lớn (ma_ngoai.py)
@@ -1264,6 +1267,9 @@ def tom_tat():
         print("mô phỏng Định giá rẻ lỗi:", str(e)[:120], file=sys.stderr)
 
 
+HOAN, HAN_GIAY = set(), 11 * 60      # mã được phép để sang lượt sau khi gần hết giờ
+
+
 def hose_list():
     import csv
     with open(os.path.join(HERE, "hose_sectors.csv"), encoding="utf-8") as f:
@@ -1273,7 +1279,14 @@ def hose_list():
             ds |= {r["symbol"].strip().upper() for r in csv.DictReader(f) if r.get("symbol")}
     except Exception:
         pass
-    return sorted(ds)
+    import gia_nguon as gn
+    ds |= gn.CS
+    # mã chuyển từ HNX kém thanh khoản đứng cuối: chưa có file thì tải trước, đã có thì mỗi ngày làm mới 1/4 (khỏi vượt 15 phút của bước này)
+    lon = set(gn.cs_thanh_khoan(1.0)); nho = sorted(gn.CS - lon)
+    co = {f[:-5] for f in os.listdir(OUT_DIR)} if os.path.isdir(OUT_DIR) else set()
+    k = dt.date.today().toordinal() % 4
+    HOAN.clear(); HOAN.update(nho)
+    return sorted(ds - set(nho)) + [s for s in nho if s not in co] + [s for i, s in enumerate(nho) if s in co and i % 4 == k]
 
 
 OUT_BCTC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site", "data", "cb", "bctc")
@@ -1359,6 +1372,8 @@ def main():
     t0 = time.time()
 
     def one(ma):
+        if ma in HOAN and time.time() - t0 > HAN_GIAY:
+            return ma, None, "để lượt sau (hết giờ)"
         try:
             d = build(ma)
             xd = d.pop("_xu_dai", None)

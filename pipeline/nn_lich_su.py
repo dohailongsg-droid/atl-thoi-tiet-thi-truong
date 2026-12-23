@@ -43,7 +43,8 @@ def symbols():
             s |= set(json.load(open(f, encoding="utf8"))["s"].keys())
         except Exception:
             pass
-    return sorted(s)
+    import gia_nguon as gn
+    return sorted(s - gn.CS) + (sorted(gn.CS) if gn.da_chuyen() else [])      # mã chuyển từ HNX đứng cuối
 
 
 def load():
@@ -110,6 +111,7 @@ def ghi_phien(d):
     cand = {s: max(v) for s, v in d.items() if len(s) == 3 and v}
     if not cand:
         return
+    import gia_nguon as gn
     gmax = max(cand.values())
     rows = []
     for s, t in cand.items():
@@ -143,8 +145,9 @@ def ghi_phien(d):
         for sy, m in d.items():
             if len(sy) != 3:
                 continue
+            t0_ = gn.NGAY_HOSE if sy in gn.CS else START      # trước 28/12 các mã này thuộc HNX
             for t, r in m.items():
-                if t < START:
+                if t < t0_:
                     continue
                 a_ = agg.setdefault(t, [0.0, 0.0, 0.0, 0.0, 0, 0])
                 a_[0] += r[2]; a_[1] += r[0]; a_[2] += r[1]; a_[4] += 1
@@ -193,7 +196,9 @@ def main():
     try:
         meta = json.load(open(os.path.join(SITE, "bt_px_0.json"), encoding="utf8")); ds = meta["d"]
         pos = {t: i for i, t in enumerate(ds)}; out = {}
+        import gia_nguon as gn
         for s, m in d.items():
+            if s in gn.CS: continue      # Backtest chưa có giá các mã này
             ts = [t for t in sorted(m) if t in pos]
             if not ts: continue
             a = pos[ts[0]]; z = {pos[t]: round(m[t][2] * 10) for t in ts}

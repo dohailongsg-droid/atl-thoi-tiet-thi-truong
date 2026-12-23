@@ -131,7 +131,7 @@ def lay(sym, n, order, deadline=None):
             try:
                 it = _nguon(src, sym, n, 12)
                 _ghi(src, True)
-                return it
+                return _va_ngay_nghi(sym, it)
             except Exception:
                 _ghi(src, False)
                 time.sleep(0.2)
@@ -139,14 +139,91 @@ def lay(sym, n, order, deadline=None):
     return None
 
 
+NGAY_HOSE = "2026-12-28"      # 299 mã HNX bắt đầu giao dịch trên HOSE
+NGHI = ("2026-12-24", "2026-12-25")      # hai phiên các mã này ngừng giao dịch để chuyển sàn
+
+
+def chuyen_san():
+    """299 mã từ HNX sang HOSE (28/12/2026). Có mặt ở mọi phần như mã HOSE khác, TRỪ nhiệt kế và cấu trúc thị trường
+    (kiểm định trên rổ HOSE cũ, sẽ xem lại sau 1-2 tháng)."""
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "hnx_chuyen_san.txt"), encoding="utf-8") as f:
+            return {x.strip() for x in f if x.strip() and not x.startswith("#")}
+    except Exception:
+        return set()
+
+
+CS = chuyen_san()
+
+
+def da_chuyen():
+    return datetime.datetime.now(ICT).date().isoformat() >= NGAY_HOSE
+
+
+def cs_thanh_khoan(nguong=2.0):
+    """Mã chuyển sàn có GTGD TB20 đủ lớn (theo lượt chạy trước), dùng cho bộ lọc và long đầu để khỏi tải cả 299 mã."""
+    st = os.path.join(os.path.dirname(os.path.abspath(__file__)), "state")
+    tb = {}
+    try:
+        for s, v in json.load(open(os.path.join(st, "ma_ngoai.json"), encoding="utf-8"))["ma"].items():
+            tb[s] = float(v.get("tb20") or 0)
+    except Exception:
+        pass
+    try:
+        tb.update(json.load(open(os.path.join(st, "tb20_ma.json"), encoding="utf-8"))["tb20"])
+    except Exception:
+        pass
+    return sorted(s for s in CS if tb.get(s, 0) >= nguong)
+
+
+def doc_nganh():
+    """[{symbol, nganh, organShortName}] của mã HOSE: hose_sectors.csv + 299 mã chuyển sàn (tên, ngành do ma_ngoai.py lưu ở state/hnx_cu.json)."""
+    d = os.path.dirname(os.path.abspath(__file__))
+    with open(os.path.join(d, "hose_sectors.csv"), encoding="utf-8") as f:
+        out = [dict(r) for r in csv.DictReader(f)]
+    try:
+        x = json.load(open(os.path.join(d, "state", "hnx_cu.json"), encoding="utf-8"))
+    except Exception:
+        x = {}
+    co = {r["symbol"] for r in out}
+    for s in sorted(CS - co):
+        v = x.get(s) or ["Khác", s]
+        out.append({"symbol": s, "nganh": v[0], "organShortName": v[1] or s})
+    return out
+
+
+def _va_ngay_nghi(sym, it):
+    """Mã chuyển sàn thiếu nến 24-25/12: chèn nến đứng giá, khối lượng 0, để MA/Bollinger không bị đứt 20-200 phiên."""
+    if sym not in CS or not it or not it.get("t"):
+        return it
+    ngay = [datetime.datetime.fromtimestamp(int(x), datetime.timezone.utc).date().isoformat() for x in it["t"]]
+    if ngay[-1] <= NGHI[-1] or ngay[0] >= NGHI[0]:
+        return it
+    k = max(i for i, d in enumerate(ngay) if d < NGHI[0])
+    them = [d for d in NGHI if d not in ngay]
+    if not them:
+        return it
+    out = {f: list(it[f]) for f in it if isinstance(it[f], (list, tuple)) and len(it[f]) == len(ngay)}
+    goc, pv = int(it["t"][k]), datetime.date.fromisoformat(ngay[k])
+    c = out["c"][k]
+    for n, d in enumerate(them):
+        p = k + 1 + n
+        for f in out:
+            out[f].insert(p, goc + (datetime.date.fromisoformat(d) - pv).days * 86400 if f == "t" else 0 if f == "v" else c)
+    return {**it, **out}
+
+
 def danh_sach_ma(group="HOSE"):
     """Danh sách mã 3 ký tự đang niêm yết. Vietcap trước; lỗi thì dùng danh sách đã lưu (hose_sectors.csv)."""
     for a in range(2):
         try:
-            return [d["symbol"] for d in _get(VC + "/price/symbols/getByGroup?group=" + group, h=VH, to=10) if len(d["symbol"]) == 3]
+            ds = [d["symbol"] for d in _get(VC + "/price/symbols/getByGroup?group=" + group, h=VH, to=10) if len(d["symbol"]) == 3]
+            if group != "HOSE":
+                return ds
+            return [s for s in ds if s not in CS] + (sorted(CS) if da_chuyen() else [])      # mã chuyển sàn luôn đứng cuối
         except Exception:
             time.sleep(1)
     p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hose_sectors.csv")
     s = [r["symbol"] for r in csv.DictReader(open(p, encoding="utf-8")) if len(r.get("symbol", "")) == 3]
     _log("Vietcap khong tra danh sach ma, dung danh sach luu san: %d ma" % len(s))
-    return s
+    return s + (sorted(CS) if group == "HOSE" and da_chuyen() else [])

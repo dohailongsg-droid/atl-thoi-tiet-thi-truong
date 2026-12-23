@@ -3,11 +3,17 @@ import tl_chan, wyckoff
 import pandas as pd, numpy as np, vn_prices as vp, bt_engine as bt
 P=vp.load("vn_prices_long.csv.gz",start="2024-06-01"); C,H,L,O,V=P["C"],P["H"],P["L"],P["O"],P["VAL"]; vni=P["VNI"]
 X=json.load(open("dash_out/xep_hang.json")); codes=[x["ma"] for x in X]
-names=pd.read_csv("hose_sectors.csv").set_index("symbol").organShortName
+import gia_nguon as gn; names=pd.DataFrame(gn.doc_nganh()).set_index("symbol").organShortName
 # v137: mã HOSE thanh khoản đủ (TB20 >= 3 tỷ) nhưng nhóm ngành ít hơn 3 mã nên không vào bảng xếp hạng (VD: BVH) vẫn phải có Hồ sơ mã
-_tb=V.rolling(20).mean().iloc[-1]; _co=set(codes)
-_them=[m for m in C.columns if m not in _co and m in names.index and _tb.get(m,0)>=3 and C[m].notna().sum()>=60 and C[m].iloc[-1]==C[m].iloc[-1]]
-codes=codes+_them; print("ho_so: thêm %d mã HOSE ngoài bảng xếp hạng: %s"%(len(_them)," ".join(_them)),file=sys.stderr)
+# v152: mọi mã HOSE đều có Hồ sơ mã. Mã TB20 < 3 tỷ: nến 130 phiên ghi riêng site/data/gia/<MÃ>.json, trang tải khi mở (khỏi làm nặng gia_ngay.json)
+_co=set(codes); _them=[m for m in C.columns if m not in _co and C[m].notna().sum()>=60]
+C=C.copy(); H=H.copy(); L=L.copy(); O=O.copy(); V=V.copy()
+_n1=C[_them].ffill()
+for _d in (H,L,O): _d[_them]=_d[_them].fillna(_n1)
+C[_them]=_n1; V[_them]=V[_them].fillna(0)
+_them=[m for m in _them if C[m].iloc[-1]==C[m].iloc[-1]]
+_tb=V.rolling(20).mean().iloc[-1]; NHE={m for m in _them if not _tb.get(m,0)>=3}; CHINH=set(codes)
+codes=codes+_them; print("ho_so: thêm %d mã HOSE ngoài bảng xếp hạng (%d mã giao dịch ít)"%(len(_them),len(NHE)),file=sys.stderr)
 # mã HNX/UPCoM thanh khoản lớn (ma_ngoai.py): chỉ thêm vào Hồ sơ mã, không tham gia xếp hạng hay nhiệt kế. Lỗi thì bỏ qua phần này.
 SAN={}
 try:
@@ -20,6 +26,7 @@ try:
         C=pd.concat([C,_c],axis=1); H=pd.concat([H,_f("H")],axis=1); L=pd.concat([L,_f("L")],axis=1); O=pd.concat([O,_f("O")],axis=1)
         V=pd.concat([V,_P["VAL"][_ex].reindex(C.index).fillna(0)],axis=1)
         codes=codes+_ex; names=pd.concat([names,_ng.organShortName]); SAN={m:str(_ng.san[m]) for m in _ex}
+        _t2=V[_ex].rolling(20).mean().iloc[-1]; NHE|={m for m in _ex if not _t2.get(m,0)>=3}
         print("ho_so: thêm %d mã HNX/UPCoM"%len(_ex),file=sys.stderr)
 except Exception as _e:
     print("ho_so: bỏ qua mã HNX/UPCoM:",str(_e)[:200],file=sys.stderr); SAN={}
@@ -54,7 +61,7 @@ try:
     import subprocess
     _nn=lambda s:[None if x!=x else float(x) for x in s]
     json.dump({"t":[str(d.date()) for d in C.index],"s":{m:{"o":_nn(O[m]),"h":_nn(H[m]),"l":_nn(L[m]),"c":_nn(C[m])} for m in codes}},open("dash_out/_tl_in.tmp","w"))
-    subprocess.run(["node","tl_v2.js","dash_out/_tl_in.tmp","dash_out/_tl_out.tmp"],check=True,timeout=300)
+    subprocess.run(["node","tl_v2.js","dash_out/_tl_in.tmp","dash_out/_tl_out.tmp"],check=True,timeout=600)
     TL2=json.load(open("dash_out/_tl_out.tmp",encoding="utf-8"))
 except Exception as _e:
     print("ho_so: tl_v2 lỗi, dùng tl_chan cũ:",str(_e)[:200],file=sys.stderr); TL2={}
@@ -62,7 +69,7 @@ finally:
     for _f in ("dash_out/_tl_in.tmp","dash_out/_tl_out.tmp"):
         try: os.remove(_f)
         except Exception: pass
-rows=[]; pr=[]
+rows=[]; pr=[]; rieng={}
 _v20=V.rolling(20,min_periods=5).mean()   # giá trị giao dịch trung bình 20 phiên (tỷ đồng), vẽ trên biểu đồ Hồ sơ mã
 def _row(m):
     c=k(C,m)
@@ -88,14 +95,19 @@ def _row(m):
                    "ma20":f(ma20[m][d]/1000),"bb_duoi":f(lo[m][d]/1000),"bb_tren":f(upb[m][d]/1000),"ma50":f(m50[m][d]/1000),"ma200":f(m200[m][d]/1000),
                    "macd":f(dif[m][d]/1000,3),"macd_tb":f(dea[m][d]/1000,3),"macd_cot":f(hist[m][d]/1000,3),
                    "gt":f(V[m][d],2),"gt20":f(_v20[m][d],2)})
-    rows.append(r); pr.extend(p_)
+    rows.append(r)
+    if m in NHE: rieng[m]=p_
+    else: pr.extend(p_)
 for m in codes:
     try: _row(m)
     except Exception as _e:
-        if m not in SAN: raise
+        if m in CHINH: raise
         print("ho_so: bỏ mã",m,str(_e)[:120],file=sys.stderr)
 json.dump(rows,open("dash_out/ho_so.json","w"),ensure_ascii=False,allow_nan=False)
 json.dump(pr,open("dash_out/gia_ngay.json","w"),ensure_ascii=False,allow_nan=False)
+_dg=os.path.join("..","site","data","gia"); os.makedirs(_dg,exist_ok=True)
+for _m,_p in rieng.items(): json.dump(_p,open(os.path.join(_dg,_m+".json"),"w"),ensure_ascii=False,allow_nan=False,separators=(",",":"))
+print("ho_so: %d mã, nến riêng %d mã"%(len(rows),len(rieng)),file=sys.stderr)
 # kiem_dinh.json: tep tinh, khong ghi lai o day
 
 import os; print(len(rows),len(pr),os.path.getsize("dash_out/gia_ngay.json")//1024,"KB"); print(rows[0])

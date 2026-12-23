@@ -6,7 +6,7 @@ import warnings, json, re; warnings.filterwarnings("ignore")
 import pandas as pd, numpy as np, vn_prices as vp
 
 # ---------- 1. Cấu trúc thị trường ----------
-P = vp.load("vn_prices_long.csv.gz", start="2024-01-01")
+P = vp.load("vn_prices_long.csv.gz", start="2024-01-01", ro_cu=True)
 C, VAL = P["C"], P["VAL"]
 ma = {n: C.rolling(n, min_periods=n).mean() for n in (20, 50, 200)}
 tb20 = VAL.rolling(20, min_periods=15).mean()
@@ -118,7 +118,7 @@ print("phan_bo:", pb["ngay"], pb["so_ma"], "ma; >7%:", pb["tich_luy"][0]["pct"],
 try:
     import os
     src = next((f for f in ("vn_prices_chart.csv.gz", "vn_prices_long.csv.gz") if os.path.exists(f)), None)
-    P2 = vp.load(src, start="2019-01-01")
+    P2 = vp.load(src, start="2019-01-01", ro_cu=True)
     C2, VAL2 = P2["C"], P2["VAL"]
     if C2.index[0] > pd.Timestamp("2020-06-01") or len(C2.columns) < 150:
         raise RuntimeError("lịch sử %s chưa đủ dài/đủ mã (%s, %d mã)" % (src, C2.index[0].date(), len(C2.columns)))

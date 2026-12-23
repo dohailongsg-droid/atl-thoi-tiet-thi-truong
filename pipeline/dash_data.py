@@ -2,10 +2,11 @@ import warnings; warnings.filterwarnings("ignore")
 import pandas as pd, numpy as np, json, vn_prices as vp
 P=vp.load("vn_prices_long.csv.gz",start="2024-06-01"); C,H,V=P["C"],P["H"],P["V"]; vni=P["VNI"]; dates=C.index
 val=C*V/1e9; prev=C.shift(1); tr=C.notna()&prev.notna(); pct=(C/prev-1)*100
-# ---- nhiet ke (giong atl_daily) ----
-up=((C>prev)&tr).sum(1); dn=((C<prev)&tr).sum(1)
-ceil=((pct>=6.5)&tr).sum(1); flo=((pct<=-6.5)&tr).sum(1); value=val.sum(1)
-rk=pct.where((val>=10)&pct.notna()); hk=[np.nan]
+# ---- nhiet ke (giong atl_daily): chi ro HOSE cu ----
+import gia_nguon as gn; CU=[c for c in C.columns if c not in gn.CS]
+up=((C>prev)&tr)[CU].sum(1); dn=((C<prev)&tr)[CU].sum(1)
+ceil=((pct>=6.5)&tr)[CU].sum(1); flo=((pct<=-6.5)&tr)[CU].sum(1); value=val[CU].sum(1)
+rk=pct.where((val>=10)&pct.notna())[CU]; hk=[np.nan]
 for i in range(1,len(dates)):
     x=pct.iloc[i][list(rk.iloc[i-1].nlargest(10).index)].dropna(); hk.append(x.mean() if len(x)>=5 else np.nan)
 hk=pd.Series(hk,index=dates)

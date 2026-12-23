@@ -10,7 +10,8 @@ def req(url,body=None):
     return json.loads(urllib.request.urlopen(r,timeout=20).read())
 import gia_nguon as gn
 # v1.5.8: nguon gia DNSE > VPS > VNDirect > Vietcap (Vietcap hay cham/chan may GitHub; 3 nguon dau da doi chieu voi Vietcap: gia lech <=0,08%, khoi luong khop). Moi lenh toi da 12s, tong toi da 14 phut.
-stocks=gn.danh_sach_ma("HOSE")
+stocks=[s for s in gn.danh_sach_ma("HOSE") if s not in gn.CS]; _ncu=len(stocks)
+if gn.da_chuyen(): stocks=stocks+gn.cs_thanh_khoan()   # ma chuyen tu HNX: vao bo loc, long dau; KHONG vao nhiet ke
 ORDER=gn.chon_nguon()
 T0=time.time(); DEADLINE=T0+840; _n=[0]
 def get(s):
@@ -20,9 +21,9 @@ def get(s):
     return s,it
 print("bat dau tai gia %d ma, nguon: %s"%(len(stocks)+1," > ".join(ORDER)),file=sys.stderr,flush=True)
 with ThreadPoolExecutor(4) as ex: data={s:it for s,it in ex.map(get,stocks+["VNINDEX"]) if it}
-_thieu=len(stocks)+1-len(data)
+_thieu=len([s for s in stocks[:_ncu]+["VNINDEX"] if s not in data])
 print("tai gia xong: %d/%d ma, thieu %d, %ds"%(len(data),len(stocks)+1,_thieu,time.time()-T0),file=sys.stderr,flush=True)
-if "VNINDEX" not in data or _thieu>0.05*(len(stocks)+1):
+if "VNINDEX" not in data or _thieu>0.05*(_ncu+1):
     print("LOI: khong tai du gia (Vietcap va cac nguon du phong deu cham/thieu), dung de khong ghi so lieu sai. Chay lai sau it phut.",file=sys.stderr); sys.exit(1)
 def fr(it,f):
     s=pd.Series(it[f],index=pd.to_datetime([int(t) for t in it["t"]],unit="s").date,dtype=float); return s[~s.index.duplicated()]
@@ -30,15 +31,16 @@ dates=fr(data["VNINDEX"],"c").index
 F=lambda f: pd.DataFrame({k:fr(v,f) for k,v in data.items() if k!="VNINDEX"}).reindex(dates)
 C,Hh,V=F("c"),F("h"),F("v")
 prev=C.shift(1); tr=C.notna()&prev.notna(); pct=(C/prev-1)*100
+CU=[c for c in C.columns if c not in gn.CS]   # nhiet ke chi tinh tren ro HOSE cu (da kiem dinh)
 o=pd.DataFrame(index=dates); o["vni"]=fr(data["VNINDEX"],"c")
-o["up"]=((C>prev)&tr).sum(1); o["dn"]=((C<prev)&tr).sum(1); o["flat"]=((C==prev)&tr).sum(1)
+o["up"]=((C>prev)&tr)[CU].sum(1); o["dn"]=((C<prev)&tr)[CU].sum(1); o["flat"]=((C==prev)&tr)[CU].sum(1)
 ceil=(pct>=6.5)&tr; flo=(pct<=-6.5)&tr; hit=((Hh/prev-1)*100>=6.5)&tr
-o["ceil"]=ceil.sum(1); o["floor"]=flo.sum(1); o["hit"]=hit.sum(1); o["broke"]=(hit&~ceil).sum(1)
-val=C*V/1e9; o["value"]=val.sum(1).round(0)
-a=ceil.astype(int).values.copy()
+o["ceil"]=ceil[CU].sum(1); o["floor"]=flo[CU].sum(1); o["hit"]=hit[CU].sum(1); o["broke"]=(hit&~ceil)[CU].sum(1)
+val=C*V/1e9; o["value"]=val[CU].sum(1).round(0)
+a=ceil[CU].astype(int).values.copy()
 for i in range(1,len(a)): a[i]=(a[i-1]+1)*a[i]
 o["streak"]=a.max(1)
-rk=pct.where((val>=10)&pct.notna()); hk=[np.nan]
+rk=pct.where((val>=10)&pct.notna())[CU]; hk=[np.nan]
 for i in range(1,len(dates)):
     x=pct.iloc[i][list(rk.iloc[i-1].nlargest(10).index)].dropna(); hk.append(round(x.mean(),2) if len(x)>=5 else np.nan)
 o["hukt"]=hk
@@ -182,6 +184,7 @@ try:
     _icb={str(x["name"]):x["viSector"] for x in _get("https://iq.vietcap.com.vn/api/iq-insight-service/v1/sectors/icb-codes")}
     secmap={x["symbol"]:_icb.get(str(x.get("icbCode2")),"Khác") for x in _get("https://trading.vietcap.com.vn/api/price/symbols/getAll") if x.get("board")=="HSX"}
 except Exception: secmap={}
+if secmap and gn.da_chuyen(): secmap.update({r["symbol"]:r["nganh"] for r in gn.doc_nganh() if r["symbol"] in gn.CS})
 TB20=val.rolling(20).mean(); mem=TB20>=3; cand=TB20>=5; liq10=TB20>=10
 r20=(C/C.shift(20)-1)*100
 V5=val.where(mem).rolling(5).sum(); V60=val.where(mem).rolling(60).sum(); tot5=V5.sum(1); tot60=V60.sum(1)

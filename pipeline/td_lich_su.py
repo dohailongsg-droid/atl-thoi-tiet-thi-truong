@@ -58,7 +58,8 @@ def symbols():
             s |= set(json.load(open(f, encoding="utf8"))["s"].keys())
         except Exception:
             pass
-    return sorted(s)
+    import gia_nguon as gn
+    return sorted(s - gn.CS) + (gn.cs_thanh_khoan(1.0) if gn.da_chuyen() else [])
 
 
 def load():

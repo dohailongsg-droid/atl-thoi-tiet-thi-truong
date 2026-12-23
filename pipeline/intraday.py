@@ -58,9 +58,22 @@ def phien(now):
     return "Đã đóng cửa", False
 
 
+def chuyen_san():
+    """299 mã từ HNX sang HOSE (28/12/2026): có ở mọi bảng, chỉ không tính vào điểm nhiệt kế tạm tính."""
+    try:
+        with open(os.path.join(HERE, "hnx_chuyen_san.txt"), encoding="utf-8") as f:
+            return {x.strip() for x in f if x.strip() and not x.startswith("#")}
+    except Exception:
+        return set()
+
+
 def sectors():
     p = os.path.join(HERE, "hose_sectors.csv")
     out = {}
+    try:      # 299 mã chuyển từ HNX: ngành do pipeline lưu
+        out.update({s: v[0] for s, v in json.load(open(os.path.join(HERE, "state", "hnx_cu.json"), encoding="utf-8")).items()})
+    except Exception:
+        pass
     try:
         with open(p, encoding="utf-8") as f:
             for r in csv.DictReader(f):
@@ -156,8 +169,11 @@ def main():
     now = now_utc.astimezone(ICT)
     today = now.date().isoformat()
     canh_bao = []
+    CS = chuyen_san()
 
-    syms = [d["symbol"] for d in call(f"{BASE}/price/symbols/getByGroup?group=HOSE") if len(d["symbol"]) == 3]
+    syms = [d["symbol"] for d in call(f"{BASE}/price/symbols/getByGroup?group=HOSE") if len(d["symbol"]) == 3 and d["symbol"] not in CS]
+    if today >= "2026-12-28":
+        syms += sorted(CS)
     board = call(f"{BASE}/price/symbols/getList", {"symbols": syms})
     idx = call(f"{BASE}/price/marketIndex/getList", {"symbols": ["VNINDEX", "VN30", "HNXIndex"]})
 
@@ -202,12 +218,18 @@ def main():
     tran = sum(1 for x in traded if x["pct"] >= NGUONG)
     san = sum(1 for x in traded if x["pct"] <= -NGUONG)
     gtgd = sum(x["gt"] for x in rows)
+    # điểm nhiệt kế tạm tính: chỉ rổ HOSE cũ (đã kiểm định); số hiển thị ở trên là toàn sàn
+    tc = [x for x in traded if x["ma"] not in CS]
+    tang_c = sum(1 for x in tc if x["pct"] > 0.0001)
+    giam_c = sum(1 for x in tc if x["pct"] < -0.0001)
+    tran_c = sum(1 for x in tc if x["pct"] >= NGUONG)
+    san_c = sum(1 for x in tc if x["pct"] <= -NGUONG)
 
     # --- điểm tạm tính (3/4 thành phần của nhiệt kế v1.2) ---
     tp = {}
-    if tang + giam > 0:
-        tp["do_rong"] = round(tang / (tang + giam) * 100, 1)
-    tp["tran_san"] = round(clamp(50 + 2.5 * (tran - san)), 1)
+    if tang_c + giam_c > 0:
+        tp["do_rong"] = round(tang_c / (tang_c + giam_c) * 100, 1)
+    tp["tran_san"] = round(clamp(50 + 2.5 * (tran_c - san_c)), 1)
     hukt_n = None
     if ref_ok and ref.get("top10_hom_qua"):
         by = {x["ma"]: x for x in rows}
@@ -218,7 +240,13 @@ def main():
     w = sum(TRONG_SO[k] for k in tp)
     diem = round(sum(tp[k] * TRONG_SO[k] for k in tp) / w, 1) if w >= 40 else None
 
+    try:
+        tb20_ma = json.load(open(os.path.join(HERE, "state", "tb20_ma.json"), encoding="utf-8"))["tb20"]
+    except Exception:
+        tb20_ma = {}
     tb20 = ref.get("gtgd_tb20") if ref_ok else None
+    if tb20:      # TB20 lưu của rổ cũ, cộng thêm mã chuyển sàn để so cùng phạm vi
+        tb20 = round(tb20 + sum(v for m, v in tb20_ma.items() if m in CS and any(x["ma"] == m for x in rows)), 1)
     tk = {"gtgd_ty": round(gtgd, 1), "tb20_ty": tb20, "ty_le": round(gtgd / tb20, 2) if tb20 else None}
 
     nn_mua, nn_ban = sum(x["nn_mua"] for x in rows), sum(x["nn_ban"] for x in rows)
@@ -232,8 +260,8 @@ def main():
         return d
 
     liquid = [x for x in traded if x["gt"] >= MIN_GT]
-    top_tang = [lite(x) for x in sorted(liquid, key=lambda x: -x["pct"])[:8]]
-    top_giam = [lite(x) for x in sorted(liquid, key=lambda x: x["pct"])[:8]]
+    top_tang = [lite(x) for x in sorted(liquid, key=lambda x: -x["pct"])[:10]]
+    top_giam = [lite(x) for x in sorted(liquid, key=lambda x: x["pct"])[:10]]
     top_gt = [lite(x) for x in sorted(rows, key=lambda x: -x["gt"])[:10]]
     nn_mua_top = [lite(x, {"rong_ty": round(x["nn_rong"], 1)}) for x in sorted(rows, key=lambda x: -x["nn_rong"])[:5]]
     nn_ban_top = [lite(x, {"rong_ty": round(x["nn_rong"], 1)}) for x in sorted(rows, key=lambda x: x["nn_rong"])[:5]]
@@ -314,10 +342,6 @@ def main():
 
     # bảng điện theo ngành: mỗi ngành kèm danh sách mã thanh khoản đủ lớn [mã, %, GTGD tỷ]
     # v142: lọc theo GTGD TB20 (state/tb20_ma.json) để có mã ngay từ đầu phiên; mã chưa khớp lệnh hiện giá tham chiếu, 0%
-    try:
-        tb20_ma = json.load(open(os.path.join(HERE, "state", "tb20_ma.json"), encoding="utf-8"))["tb20"]
-    except Exception:
-        tb20_ma = {}
     grp_all = {}
     for x in rows:
         n = sec_map.get(x["ma"])
@@ -337,6 +361,8 @@ def main():
 
     chi_so = []
     for x in idx:
+        if x["symbol"] == "HNXIndex" and today >= "2026-12-28":      # HNX ngừng tính HNX-Index
+            continue
         if x["symbol"] in ("VNINDEX", "VN30", "HNXIndex") and x.get("price"):
             chi_so.append({"ma": x["symbol"], "gia": x["price"], "pct": round(x.get("changePercent") or 0, 2),
                            "tang": x.get("totalStockIncrease"), "giam": x.get("totalStockDecline"), "dung": x.get("totalStockNoChange")})
@@ -349,6 +375,18 @@ def main():
         o_ = x["o"] or p_
         nen[x["ma"]] = [round(o_ / 1000.0, 2), round(max(x["hi"] or p_, p_, o_) / 1000.0, 2),
                         round(min(x["lo"] or p_, p_, o_) / 1000.0, 2), round(p_ / 1000.0, 2), int(x["kl"])]
+    try:      # mã HNX/UPCoM đang theo dõi: chỉ thêm nến trong phiên cho Đồ thị và Hồ sơ mã
+        ng = [m for m in json.load(open(os.path.join(HERE, "state", "ma_ngoai.json"), encoding="utf-8"))["ma"] if m not in nen]
+        ng = sorted(set(ng) | (CS - set(nen) if today < "2026-12-28" else set()))
+        for it in (call(f"{BASE}/price/symbols/getList", {"symbols": ng}) if ng else []):
+            li, mp = it.get("listingInfo") or {}, it.get("matchPrice") or {}
+            p_ = mp.get("matchPrice") or 0
+            if li.get("symbol") and p_ and float(mp.get("accumulatedVolume") or 0) > 0:
+                o_ = mp.get("openPrice") or p_
+                nen[li["symbol"]] = [round(o_ / 1000.0, 2), round(max(mp.get("highest") or p_, p_, o_) / 1000.0, 2),
+                                     round(min(mp.get("lowest") or p_, p_, o_) / 1000.0, 2), round(p_ / 1000.0, 2), int(float(mp.get("accumulatedVolume") or 0))]
+    except Exception as e:
+        canh_bao.append(f"nến mã ngoài HOSE: {str(e)[:60]}")
     try:
         j = call(f"{BASE}/chart/OHLCChart/gap-chart",
                  {"timeFrame": "ONE_MINUTE", "symbols": ["VNINDEX"], "to": int(now_utc.timestamp()) + 300, "countBack": 800})

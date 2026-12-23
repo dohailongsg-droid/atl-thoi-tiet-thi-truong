@@ -25,11 +25,17 @@ def main():
     except Exception as e:
         print("chart_data: bỏ qua mã HNX/UPCoM:", e, file=sys.stderr)
     df = df.dropna(subset=["o", "h", "l", "c"]).sort_values(["symbol", "date"])
+    try:      # nến đứng giá chèn cho hai phiên chuyển sàn 24-25/12: chỉ dùng để tính, không vẽ
+        import gia_nguon as gn
+        df = df[~(df["symbol"].isin(gn.CS) & df["date"].astype(str).str[:10].isin(gn.NGHI) & (df["v"].fillna(0) == 0))]
+    except Exception as e:
+        print("chart_data:", e, file=sys.stderr)
     os.makedirs(OUT, exist_ok=True)
     ten = {}
     try:
-        with open(SEC, encoding="utf-8") as f:
-            for r in csv.DictReader(f):
+        import gia_nguon as gn
+        for r in gn.doc_nganh():
+            if r["symbol"] not in gn.CS or gn.da_chuyen():
                 ten[r["symbol"]] = [r.get("organShortName") or "", r.get("nganh") or ""]
     except Exception as e:
         print("chart_data: không đọc được hose_sectors.csv:", e, file=sys.stderr)

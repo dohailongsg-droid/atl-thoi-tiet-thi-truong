@@ -51,16 +51,32 @@ def _one(sym, count_back, order=None, deadline=None):
 def fetch(group="HOSE", count_back=1750, path=FILE, workers=4):
     """Tải lại từ đầu. count_back = số phiên (1750 ≈ 7 năm). Ghi file CSV nén gzip dạng dài (date,symbol,o,h,l,c,v)."""
     import gia_nguon as gn
-    syms = symbols(group) + ["VNINDEX"]
+    syms = ["VNINDEX"] + symbols(group)
     order = gn.chon_nguon()
     dl = time.time() + 900
     with ThreadPoolExecutor(workers) as ex:
         parts = [p for p in ex.map(lambda s: _one(s, count_back, order, dl), syms) if p is not None]
-    if "VNINDEX" not in {p.symbol.iloc[0] for p in parts} or len(parts) < 0.95 * len(syms):
+    co = {p.symbol.iloc[0] for p in parts}; cu = [s for s in syms if s not in gn.CS]      # mã chuyển sàn kém thanh khoản có thể thiếu nguồn, không tính vào ngưỡng dừng
+    if "VNINDEX" not in co or len([s for s in cu if s in co]) < 0.95 * len(cu):
         raise SystemExit("LOI: khong tai du gia (%d/%d ma), dung de khong ghi du lieu thieu." % (len(parts), len(syms)))
     df = pd.concat(parts, ignore_index=True)[["date", "symbol", "o", "h", "l", "c", "v"]]
     df.to_csv(path, index=False)
     print(f"{df.symbol.nunique()} mã, {len(df)} dòng, {df.date.min().date()} → {df.date.max().date()}")
+    return df
+
+
+def fetch_ca_hai(dai=2520, ngan=620, p_dai="vn_prices_chart.csv.gz", p_ngan="vn_prices_long.csv.gz"):
+    """Tải một lần chuỗi dài rồi cắt ra chuỗi ngắn (trước đây tải hai lần cùng dữ liệu). Lỗi thì tải riêng chuỗi ngắn như cũ."""
+    try:
+        if os.path.exists(p_dai):
+            os.remove(p_dai)
+        df = fetch(count_back=dai, path=p_dai)
+    except SystemExit as e:
+        print("fetch_ca_hai: chuỗi dài lỗi (%s), chỉ tải chuỗi ngắn" % e)
+        return fetch(count_back=ngan, path=p_ngan)
+    df = df.sort_values(["symbol", "date"]).groupby("symbol", sort=False).tail(ngan)
+    df.to_csv(p_ngan, index=False)
+    print("fetch_ca_hai: %d mã, chuỗi ngắn %d dòng" % (df.symbol.nunique(), len(df)))
     return df
 
 
@@ -74,9 +90,13 @@ def update(path=FILE, count_back=30, group="HOSE"):
     return df
 
 
-def load(path=FILE, start=None):
-    """Trả về dict DataFrame dạng rộng (ngày × mã) theo lịch phiên của VNINDEX."""
+def load(path=FILE, start=None, ro_cu=False):
+    """ro_cu=True: bỏ 299 mã chuyển từ HNX (nhiệt kế, cấu trúc thị trường giữ rổ HOSE đã kiểm định).
+    Trả về dict DataFrame dạng rộng (ngày × mã) theo lịch phiên của VNINDEX."""
     df = pd.read_csv(path, parse_dates=["date"])
+    if ro_cu:
+        import gia_nguon as gn
+        df = df[~df.symbol.isin(gn.CS)]
     if start:
         df = df[df.date >= pd.Timestamp(start)]
     vni = df[df.symbol == "VNINDEX"].set_index("date").sort_index()

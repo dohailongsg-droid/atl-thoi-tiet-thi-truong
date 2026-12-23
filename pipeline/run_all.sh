@@ -6,7 +6,8 @@ mkdir -p dash_out ../site/data
 python3 state_apply.py prepare
 python3 atl_daily.py > atl.json
 python3 state_apply.py apply
-python3 -c "import vn_prices as vp; vp.fetch(count_back=620, path='vn_prices_long.csv.gz')"
+# tải một lần ~10 năm rồi cắt ra 620 phiên (vn_prices_chart cho Đồ thị, vn_prices_long cho các bước khác)
+python3 -c "import vn_prices as vp; vp.fetch_ca_hai()"
 # mã HNX/UPCoM thanh khoản lớn, chỉ cho Hồ sơ mã và Đồ thị (lỗi không làm dừng pipeline, giữ dữ liệu lượt trước)
 python3 ma_ngoai.py || echo "ma_ngoai.py lỗi, bỏ qua"
 python3 dash_data.py > /dev/null && python3 dash_split.py
@@ -37,7 +38,7 @@ python3 hieu_suat_thang.py || echo "hieu_suat_thang.py lỗi, bỏ qua"
 # hiệu suất ngành so với VN-Index (lỗi không làm dừng pipeline)
 python3 nganh_hieu_suat.py || echo "nganh_hieu_suat.py lỗi, bỏ qua"
 # lịch sử ~10 năm (2520 phiên) chỉ cho tab Đồ thị, ~3-4 phút; lỗi thì Đồ thị dùng 620 phiên của bước trên (không làm dừng pipeline)
-python3 -c "import vn_prices as vp; vp.fetch(count_back=2520, path='vn_prices_chart.csv.gz')" || echo "tải lịch sử 10 năm lỗi, Đồ thị dùng 620 phiên"
+[ -s vn_prices_chart.csv.gz ] || python3 -c "import vn_prices as vp; vp.fetch(count_back=2520, path='vn_prices_chart.csv.gz')" || echo "tải lịch sử 10 năm lỗi, Đồ thị dùng 620 phiên"
 # dữ liệu nến cho tab Đồ thị (lỗi không làm dừng pipeline)
 python3 chart_data.py || echo "chart_data.py lỗi, bỏ qua"
 # VN-Index loại trừ nhóm Vin (VIC, VHM, VRE, VPL) cho biểu đồ VN-Index ở tab Mùa (cần chart/VNINDEX.json vừa ghi; lỗi không làm dừng pipeline)
