@@ -23,6 +23,8 @@
   var FX = { 'do-thi': 17, 'ho-so': 17, 'bo-loc': 15, 'quy-mo': 16, 'ngoai-td': 16, 'danh-muc': 15, 'backtest': 15 };
   var D = {}; F.forEach(function (f) { D[f[0]] = { id: f[0], ten: f[1], nhom: f[2], w: f[3], hm: f[4], mw: f[5], src: f[6] }; });
   var MAU = [
+    ['All in one', [['chi-so', 0, 0, 12, 5], ['bang-dien', 0, 5, 6, 14], ['ban-do', 6, 5, 6, 22], ['thanh-khoan', 0, 19, 3, 9], ['trong-ngay', 3, 19, 3, 9], ['tang', 6, 27, 3, 9], ['giam', 9, 27, 3, 9], ['tac-dong', 0, 28, 6, 8],
+      ['rs', 0, 36, 6, 18], ['do-thi', 6, 36, 6, 36], ['long-dau', 0, 54, 6, 18], ['nganh-vni', 0, 72, 6, 18], ['dinh-gia-ls', 6, 72, 6, 16], ['dinh-gia', 6, 88, 6, 10], ['rrg', 0, 90, 6, 17], ['vi-mo', 6, 98, 6, 20], ['theo-thang', 0, 107, 6, 11]]],
     ['Toàn cảnh', [['chi-so', 0, 0, 12, 4], ['vnindex', 0, 4, 6, 15], ['ban-do', 6, 4, 6, 15], ['tang', 0, 19, 4, 10], ['giam', 4, 19, 4, 10], ['ngoai', 8, 19, 4, 10]]],
     ['Soi mã', [['do-thi', 0, 0, 8, 18], ['tang', 8, 0, 4, 9], ['gtgd', 8, 9, 4, 9], ['ho-so', 0, 18, 12, 18]]],
     ['Ngành & dòng tiền', [['bang-dien', 0, 0, 12, 13], ['long-dau', 0, 13, 6, 15], ['rrg', 6, 13, 6, 15], ['nganh-phien', 0, 28, 6, 8], ['ngoai', 6, 28, 6, 8]]]
