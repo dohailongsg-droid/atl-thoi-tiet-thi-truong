@@ -1,2 +1,8 @@
-/*
+https://:project.pages.dev/*
   X-Robots-Tag: noindex, nofollow
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex, nofollow
+/toan_bo/*
+  X-Robots-Tag: noindex, nofollow
+/data/*
+  X-Robots-Tag: noindex
