@@ -1,4 +1,4 @@
-"""so_forward.py — SỔ FORWARD-TEST ĐÓNG BĂNG cho các danh mục mô phỏng (ATL, Long đầu, Dragon Code, VN Timing, Định giá rẻ).
+"""so_forward.py — SỔ FORWARD-TEST ĐÓNG BĂNG cho các danh mục mô phỏng (ATL, Long đầu, Dragon Code, VN Timing, Định giá rẻ, MET, GMMA, Ichimoku, Keltner).
 
 Vì sao cần: các file mo_phong*.json được tính lại từ đầu mỗi ngày bằng quy tắc và dữ liệu hiện tại, nên nếu sửa quy tắc hoặc dữ liệu giá
 được điều chỉnh thì cả lịch sử lệnh đổi theo. Sổ này chỉ GHI THÊM (state/so_forward.jsonl), không bao giờ sửa dòng cũ:
@@ -8,7 +8,7 @@ Lần chạy đầu ghi bổ sung các lệnh đã có từ 20/10/2026 (đánh d
 Chỉ ghi khi phiên đã đóng cửa (sau 15:10 giờ VN hoặc cuối tuần) để không đóng băng số liệu dở dang.
 Sổ ghi bản không trần (cách xem mặc định của tab Danh mục).
 Đầu ra: site/data/forward_mo_phong.json (tóm tắt theo danh mục).
-Lỗi không làm dừng pipeline. Chạy SAU mo_phong_cb.js (cần các file mo_phong*.json trong site/data)."""
+Lỗi không làm dừng pipeline. Chạy hai lần mỗi lượt: trong run_all.sh, và ở cuối met_lenh.js khi đã có site/data/cb (Định giá rẻ, MET); không ghi trùng."""
 import json, os, datetime, statistics as st
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -21,9 +21,21 @@ DANH_MUC = [("atl", "ATL (Bollinger + RS, Vé số, Trứng rồng)", "mo_phong.
             ("long_dau", "Long đầu", "mo_phong_long_dau.json"),
             ("dragon", "Dragon Code", "mo_phong_dragon.json"),
             ("vnt", "VN Timing", "mo_phong_vnt.json"),
-            ("dgr", "Định giá rẻ", "cb/_mo_phong_dgr.json")]
+            ("dgr", "Định giá rẻ", "cb/_mo_phong_dgr.json"),
+            ("met", "Macromoku Effective Trend", "cb/_mo_phong_met.json"),
+            ("gmma", "GMMA", "mo_phong_gmma.json"),
+            ("ichimoku", "Ichimoku", "mo_phong_ichimoku.json"),
+            ("keltner", "Keltner Channel", "mo_phong_keltner.json")]
 # số backtest kỳ vọng MỖI LỆNH của từng danh mục; để None khi chưa có số riêng (không tự bịa). Điền {"lai_tb": %, "thang": %, "ghi_chu": "..."} khi có.
-BT_KY_VONG = {"atl": None, "long_dau": None, "dragon": None, "vnt": None, "dgr": None}
+# (24/12/2026: chạy đúng luật mo_phong_cb.js trên HOSE 1/2020–27/10/2026, mỗi mã một lệnh một lúc, đã trừ phí)
+BT_KY_VONG = {"atl": None, "long_dau": None,
+              "dragon": {"lai_tb": 1.8, "thang": 34, "ghi_chu": "từ 7/2023: +0,7%"},
+              "vnt": {"lai_tb": 1.4, "thang": 36, "ghi_chu": "từ 7/2023: +0,2%"},
+              "dgr": {"lai_tb": 21.5, "thang": 72, "ghi_chu": "từ 7/2023: +15,9%"},
+              "met": {"lai_tb": 12.6, "thang": 36, "ghi_chu": "từ 7/2023: +0,4%"},
+              "gmma": {"lai_tb": 1.8, "thang": 28, "ghi_chu": "từ 7/2023: +1,0%"},
+              "ichimoku": {"lai_tb": 3.2, "thang": 33, "ghi_chu": "từ 7/2023: +0,9%"},
+              "keltner": {"lai_tb": 1.3, "thang": 34, "ghi_chu": "từ 7/2023: +0,4%"}}
 MAU_NHO = 20
 
 
@@ -55,7 +67,7 @@ def main():
     today = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=7)).date().isoformat()
     log = doc_log()
     seen = {(r["dm"], r["ma"], r["ngay_mua"], r["ev"]) for r in log}
-    first_run = not log
+    da_co = {r["dm"] for r in log}      # danh mục lần đầu vào sổ: các lệnh cũ là ghi bổ sung
     files = {}
     for key, ten, fn in DANH_MUC:
         try:
@@ -75,13 +87,13 @@ def main():
                 if k1 not in seen:
                     new.append({"ngay_ghi": today, "ev": "mo", "dm": key, "ma": l["ma"], "loai": l.get("loai"), "ngay_tin_hieu": l.get("ngay_tin_hieu"),
                                 "ngay_mua": l["ngay_mua"], "gia_mua": l.get("gia_mua"), "ty_nav": l.get("ty_nav"), "cat_lo": l.get("cat_lo"),
-                                "phien_ban": PHIEN_BAN, "bo_sung": bool(first_run)})
+                                "phien_ban": PHIEN_BAN, "bo_sung": key not in da_co})
                     seen.add(k1)
                 if str(l.get("trang_thai", "")).lower().startswith("đã") or l.get("ngay_thoat"):
                     k2 = (key, l["ma"], l["ngay_mua"], "dong")
                     if k2 not in seen and l.get("ngay_thoat"):
                         new.append({"ngay_ghi": today, "ev": "dong", "dm": key, "ma": l["ma"], "ngay_mua": l["ngay_mua"], "ngay_thoat": l["ngay_thoat"],
-                                    "ly_do": l.get("ly_do"), "lai_pct": l.get("lai_pct"), "phien_ban": PHIEN_BAN, "bo_sung": bool(first_run)})
+                                    "ly_do": l.get("ly_do"), "lai_pct": l.get("lai_pct"), "phien_ban": PHIEN_BAN, "bo_sung": key not in da_co})
                         seen.add(k2)
         if new:
             os.makedirs(STATE, exist_ok=True)
