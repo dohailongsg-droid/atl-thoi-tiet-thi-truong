@@ -805,6 +805,6 @@
   const prevRedraw = window.atlRedraw;
   if (typeof prevRedraw === 'function' && !window.__hs2wrap) {
     window.__hs2wrap = 1;
-    window.atlRedraw = function () { prevRedraw.apply(this, arguments); if (window.atlTab === 'ho-so') { hideIdxTabs(); if (mode === 'moi') { try { drawTQ(); } catch (e) {} } } };
+    window.atlRedraw = function () { prevRedraw.apply(this, arguments); if (window.atlO('ho-so')) { hideIdxTabs(); if (mode === 'moi') { try { drawTQ(); } catch (e) {} } } };
   }
 })();
