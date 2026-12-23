@@ -200,6 +200,8 @@
     c.barColor = function (i, col) { out.bar.push([i, col]); };
     c.hline = function (v, o) { out.hl.push({ v: v, o: o || {} }); };
     c.table = function (name, rows) { out.tables.push({ name: name, rows: rows }); };
+    /* một dòng trạng thái ở góc trên phải khung giá: parts = [[chữ, màu nền|null], ...] */
+    c.status = function (parts) { out.tables.push({ st: parts }); };
     /* Đầu vào chỉnh được trong hộp Cài đặt: c.input("Tên", mặc_định, {min, max, step, options:[...], group}) */
     c.input = function (name, def, o) {
       o = o || {}; var v = settings && settings[name], type = typeof def === 'boolean' ? 'bool' : (o.options ? 'select' : (typeof def === 'number' ? 'number' : 'text'));
@@ -796,8 +798,8 @@
     function mid(len) { var hh = ta.highest(H, len), ll = ta.lowest(L, len), o = new Array(n); for (var k = 0; k < n; k++) o[k] = (isna(hh[k]) || isna(ll[k])) ? NA : (hh[k] + ll[k]) / 2; return o; }
     var T = mid(9), K = mid(26), B = mid(52);
     var A = new Array(n); for (i = 0; i < n; i++) A[i] = (isna(T[i]) || isna(K[i])) ? NA : (T[i] + K[i]) / 2;
-    function fwd(a, k) { var o = new Array(n); for (var j = 0; j < n; j++) { var s = j + k; o[j] = (s >= 0 && s < n && !isna(a[s])) ? a[s] : NA; } return o; }
-    var senA = fwd(A, 26), senB = fwd(B, 26); // dịch 26 phiên sang phải (tương lai)
+    function fwd(a, k) { var o = new Array(n); for (var j = 0; j < n; j++) { var s = j - k; o[j] = (s >= 0 && s < n && !isna(a[s])) ? a[s] : NA; } return o; }
+    var senA = fwd(A, 25), senB = fwd(B, 25); // v145: mây hôm nay = giá trị tính từ 25 phiên trước (chuẩn 26 kỳ, khớp TradingView và tin-hieu.js)
     c.plot('Tenkan-sen', T, { color: '#42a5f5', width: 1 });
     c.plot('Kijun-sen', K, { color: '#ef5350', width: 1.4 });
     c.plot('Senkou A', senA, { color: 'rgba(76,175,80,.7)', width: 1 });
@@ -811,6 +813,36 @@
       if (!holding && xUp[i] && C[i] > topCloud) { c.mark(i, { pos: 'below', text: 'MUA', box: true, bg: '#2e9e4f', fg: '#fff' }); holding = true; }
       else if (holding && C[i] < botCloud) { c.mark(i, { pos: 'above', text: 'BÁN', box: true, bg: '#f23645', fg: '#fff' }); holding = false; }
     }
+  }
+
+  /* ================= MACROMOKU ================= */
+  function IGLO(c) {
+    var n = c.n, NA = c.NA, C = c.close, i, OPT = ATLTH.get('gs').p, Q = {};
+    var SL = c.input('Cắt lỗ (%)', 7, { min: 0, max: 50, step: 0.5 });
+    OPT.forEach(function (q) { Q[q.k] = c.input(q.n, q.d, { options: q.opt, min: q.min, max: q.max, step: 1 }); });   /* chỉ có ở chế độ quản trị */
+    var tk = OPT.length ? c.input('Hiện đường nhanh, chậm', false, { group: 'Hiển thị' }) : false, may = OPT.length ? c.input('Hiện mây', false, { group: 'Hiển thị' }) : false;
+    var D = ATLTH.ctxD(c); D.t = c.tk.map(function (t) { return typeof t === 'number' ? new Date(t * 1000).toISOString().slice(0, 10) : String(t).slice(0, 10); });
+    var G = {}; Object.keys(Q).forEach(function (k) { G[k] = Q[k]; }); if (G.ban) G.ban = 'Không';
+    var r = ATLTH.calc('gs', D, Q), g = ATLTH.calc('gs', D, G), ic = ATLTH.calc('ichi', D).plots;
+    if (may) c.fill(ic[3][1], ic[4][1], { up: 'rgba(110,150,200,.26)', down: 'rgba(110,150,200,.26)' });
+    if (tk) { c.plot('Nhanh', ic[0][1], { color: '#42a5f5', width: 1 }); c.plot('Chậm', ic[1][1], { color: '#ef8f50', width: 1 }); }
+    /* mua giá đóng cửa phiên sau tín hiệu, bán từ T+2 */
+    var st = new Array(n), giu = new Uint8Array(n), e = -1, p = 0, last = null, cho = false;
+    for (i = 0; i < n; i++) {
+      st[i] = NA;
+      if (e < 0) { if (r.buy[i]) { c.mark(i, { pos: 'below', text: 'MUA', box: true, bg: '#2e9e4f', fg: '#fff' }); if (i + 1 < n) { e = i + 1; p = C[e]; } else cho = true; } continue; }
+      if (i < e) continue;
+      giu[i] = 1; st[i] = SL ? p * (1 - SL / 100) : NA; if (i < e + 2) continue;
+      var cat = SL && C[i] <= p * (1 - SL / 100);
+      if (r.sell[i] || cat) { c.mark(i, { pos: 'above', text: (cat && !g.sell[i] ? 'CẮT LỖ ' : 'BÁN ') + (C[i] >= p ? '+' : '−') + Math.abs((C[i] / p - 1) * 100).toFixed(0) + '%', box: true, bg: cat && !g.sell[i] ? '#d9822b' : '#f23645', fg: '#fff' }); last = C[i] / p - 1; e = -1; }
+    }
+    for (i = 0; i < n; i++) { if (g.sell[i]) c.bg(i, 'rgba(229,83,75,.13)'); else if (giu[i]) c.bg(i, 'rgba(46,158,79,.10)'); }
+    var mc = st.map(function (v, j) { return c.isna(v) || (j > 0 && c.isna(st[j - 1])) || (j < n - 1 && c.isna(st[j + 1])) ? 'rgba(0,0,0,0)' : '#d9822b'; });   /* hai đầu trong suốt để không nối chéo giữa hai lệnh */
+    c.plot('Mức cắt lỗ', st, { color: '#d9822b', width: 2, colors: mc, now: true });
+    var k = n - 1, nghi = !!g.sell[k], ten = nghi ? 'ĐANG NGHỈ' : e >= 0 && e <= k ? 'ĐANG GIỮ ' + (C[k] >= p ? '+' : '−') + Math.abs((C[k] / p - 1) * 100).toFixed(1).replace('.', ',') + '%' : cho ? 'MUA PHIÊN TỚI' : 'CHỜ ĐIỂM MUA';
+    var mau = nghi ? 'rgba(229,83,75,.95)' : ten === 'CHỜ ĐIỂM MUA' ? 'rgba(120,123,134,.9)' : 'rgba(46,139,87,.95)';
+    var giuN = e >= 0 && e <= k;
+    c.status([[ten, mau]].concat(giuN && SL ? [['Cắt lỗ ' + (p * (1 - SL / 100)).toFixed(2).replace('.', ','), null]] : []));
   }
 
   /* ================= chỉ báo mẫu: Keltner Channel ================= */
@@ -852,6 +884,7 @@
     return lines.map(function (l) { return l.slice(Math.min(ind, l.length)); }).join('\n');
   }
   var PRESETS = [
+    { id: 'iglo', name: 'MACROMOKU', pane: 'main', code: '//@pane main\n//@name MACROMOKU\n' + body(IGLO) },
     { id: 'dragon', name: 'DRAGON CODE', pane: 'main', code: '//@pane main\n//@name DRAGON CODE\n' + body(DRAGON) },
     { id: 'mav', name: 'MA tùy chỉnh (SMA · EMA · WMA)', pane: 'main', code: '//@pane main\n//@name MA tùy chỉnh\n' + body(MAV) },
     { id: 'vnt', name: 'VN TIMING', pane: 'sub', code: '//@pane sub\n//@name VN TIMING\n' + body(VNT) },
@@ -1062,11 +1095,11 @@
     }
     function sortMk(a) { return a.slice().sort(function (x, y) { return x.time < y.time ? -1 : x.time > y.time ? 1 : 0; }).map(function (m) { return { time: m.time, position: m.position, color: m.color, shape: m.shape, text: m.text, size: m.size }; }); }
     function flushOverlays(d) {
-      var bg = [], boxes = [], any = false;
+      var bg = [], boxes = [], fl = [], any = false;
       insts.forEach(function (I) {
         if (!I.out) return;
         if (I.meta.pane === 'main') {
-          (I.bgV || I.out.bg).forEach(function (b) { bg.push(b); }); boxes = boxes.concat(I.boxes || []); any = true;
+          (I.bgV || I.out.bg).forEach(function (b) { bg.push(b); }); boxes = boxes.concat(I.boxes || []); fl = fl.concat(I.fillsV || I.out.fills || []); any = true;
         } else if (I.first) {
           if (!I.ov) { I.ov = new Overlay(chart, I.first); I.first.attachPrimitive(I.ov); }
           I.ov.set({ t: d.t, shapes: I.shapes, fills: I.fillsV || I.out.fills, bg: I.bgV || I.out.bg });
@@ -1074,7 +1107,7 @@
       });
       if (any || ovMain) {
         if (!ovMain) { ovMain = new Overlay(chart, env.candle); env.candle.attachPrimitive(ovMain); }
-        ovMain.set({ t: d.t, bg: bg, boxes: boxes });
+        ovMain.set({ t: d.t, bg: bg, boxes: boxes, fills: fl });   /* v145: vẽ cả mây của chỉ báo trên khung giá */
       }
     }
     function applyBars(d) {
@@ -1102,6 +1135,12 @@
         } catch (e) { host = null; }
         if (!host && I.meta && I.meta.pane === 'sub' && I.out.tables.length) miss = true;
         I.out.tables.forEach(function (T) {
+          if (T.st) {
+            var p0 = chart.panes()[0], h0 = p0 && p0.getHTMLElement && p0.getHTMLElement(); if (!h0) { miss = true; return; }
+            var s0 = document.createElement('div'); s0.className = 'cb-st'; var fitR = function () { try { s0.style.right = (chart.priceScale('right', 0).width() + 6) + 'px'; } catch (e) { } }; fitR(); [100, 500, 1500, 4000].forEach(function (ms) { setTimeout(fitR, ms); }); try { chart.timeScale().subscribeVisibleLogicalRangeChange(function () { if (s0.isConnected) requestAnimationFrame(fitR); }); } catch (e) { }
+            T.st.forEach(function (q) { var b = document.createElement('span'); b.textContent = q[0]; if (q[1]) { b.style.background = q[1]; b.style.color = '#fff'; } s0.appendChild(b); });
+            if (getComputedStyle(h0).position === 'static') h0.style.position = 'relative'; h0.appendChild(s0); I.tblEl = s0; return;
+          }
           var wrap = document.createElement('div'); wrap.className = 'cb-tw';
           var h = document.createElement('div'); h.className = 'cb-th'; h.textContent = T.name; wrap.appendChild(h);
           var tb = document.createElement('table'); tb.className = 'cb-tbl';

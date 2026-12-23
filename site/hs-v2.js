@@ -51,7 +51,7 @@
     '.hs3-nh{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.hs3-nh span,.hs3-kl{border:1px solid var(--color-border-line);border-radius:99px;padding:3px 12px;font-size:13px}.hs3-nh .u,.hs3-kl.u{border-color:var(--color-ok);color:var(--color-ok)}.hs3-nh .d,.hs3-kl.d{border-color:var(--color-bad);color:var(--color-bad)}.hs3-kl.w{border-color:var(--color-warn);color:var(--color-warn)}',
     '#ho-so .hs2-s .d,#ho-so .hs2-tb .d{color:var(--color-fg-muted)}.hs3-head>div:first-child{flex:1 1 24rem;min-width:0}.hs3-hr{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:10px}.hs3-kl{font-size:17px;font-weight:700;padding:6px 20px}.hs3-kl[hidden]{display:none}.hs3-bt{display:flex;gap:10px;align-items:center}',
     '#hs2-strip .v{font-size:23px;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums}#hs2-strip .k{text-transform:none;letter-spacing:0;font-size:12.5px}',
-    '.hs3-hl{font-size:19px;font-weight:700;margin:2px 0 12px;line-height:1.35}.hs3-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:14px 28px}.hs3-3 p{margin:3px 0 0;line-height:1.6}.hs3-c{color:var(--color-warn)}',
+    '#hs2-chart .hs-val{justify-content:end;margin:-1.7rem 0 12px}@media (max-width:640px){#hs2-chart .hs-val{justify-content:start;text-align:left;margin:4px 0 12px}}.hs3-hl{font-size:19px;font-weight:700;margin:2px 0 12px;line-height:1.35}.hs3-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:14px 28px}.hs3-3 p{margin:3px 0 0;line-height:1.6}.hs3-c{color:var(--color-warn)}',
     '.hs3-r3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,23rem),1fr));gap:var(--cds-gap-lg)}.hs3-r3>.atl-card,.hs2-row>.atl-card{grid-column:auto;margin:0}.hs3-r3[hidden],.hs3-r3>[hidden],.hs2-row>[hidden],#hs3-head[hidden],#hs3-nd[hidden]{display:none}.hs3-sum{float:right;font-weight:700}#ho-so .hs3-r3 .hs2-tb td,#ho-so .hs3-r3 .hs2-tb th{padding:9px 6px}#ho-so .hs3-r3 .hs2-tb td:first-child,#ho-so .hs3-r3 .hs2-tb th:first-child{min-width:0;white-space:nowrap}.hs2-tb .sp{border-left:1px solid var(--color-border-line)}',
     '.hs3-cs{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}.hs3-ci{font:inherit;font-size:13px;color:inherit;background:none;border:0;border-bottom:1px solid var(--color-border-line);padding:9px 0;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;text-align:left;cursor:pointer}.hs3-ci:hover{background:color-mix(in srgb,var(--color-fg) 5%,transparent)}.hs3-ci span{white-space:nowrap}.hs3-ng{font-size:11.5px}.hs3-seg{padding:2px}.hs3-seg button{padding:3px 11px;font-size:12.5px}.hs3-ci b{font-variant-numeric:tabular-nums;min-width:3.4rem;text-align:right}',
     '@media(max-width:560px){#hs2-strip{grid-template-columns:1fr 1fr}}.hs3-ln{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px;padding:8px 0;border-bottom:1px solid var(--color-border-line);font-size:var(--cds-font-size-body)}.hs3-w{color:var(--color-warn)}.hs3-dgk{margin:12px 0 0;line-height:1.55;font-size:var(--cds-font-size-body)}#hs2-wrap #hs-kt .atl-note{display:none}',
@@ -117,12 +117,12 @@
     const dau = g('card-hs-dau'), chartBox = g('ch-hs'), lg = g('hs-lg'), more = dau && dau.querySelector('details.atl-more');
     [dau, chartBox, lg, more, g('card-hs-kt'), g('card-hs-ai'), g('dg-sec'), g('card-hs-xh'), g('card-hs-nx'), g('card-hs-cl'), g('card-hs-cb'),
       g('card-hs-dg'), g('card-hs-tt') && g('card-hs-tt').parentNode, g('card-hs-th'), g('card-hs-non'), g('card-hs-nganh'), g('card-hs-ind')].forEach(mark);
-    ['hs-do-thi', 'dg-pdf', 'hs-sk'].forEach((id) => mark(g(id)));
+    ['hs-do-thi', 'dg-pdf', 'hs-sk', 'hs-val'].forEach((id) => mark(g(id)));
     hdB.append(g('hs-do-thi'), g('dg-pdf')); hdSk.append(g('hs-sk')); rowTQ.append(nRadar, nDG);
-    P.tq.append(nHead, dau, nStrip, nND, nChart, row3, rowTQ, g('card-hs-ai'));   /* v2.1: biểu đồ giá nằm ngay dưới thanh tóm tắt ở Tổng quan */
+    P.tq.append(nHead, dau, nStrip, nChart, row3, rowTQ, nND, g('card-hs-ai'));   /* v2.1: biểu đồ giá nằm ngay dưới thanh tóm tắt ở Tổng quan */
     P.tc.append(g('dg-sec'), nBC, g('card-hs-xh'), g('card-hs-cl'), g('card-hs-cb'), g('card-hs-nx'));
     P.dg.append(nUp, g('card-hs-dg'));
-    nChart.append(chartBox, lg);
+    nChart.append(g('hs-val'), chartBox, lg);   /* Giá bất tử · Giá hợp lý · Vùng mua: góc phải biểu đồ như Bản cũ */
     P.kt.append(g('card-hs-kt'), g('card-hs-tt').parentNode, g('card-hs-th'), g('card-hs-non'));
     P.ng.append(g('card-hs-nganh'), nPM, nRank, g('card-hs-ind'));
     if (more) { more.open = true; nKD.appendChild(more); }
@@ -165,7 +165,7 @@
     if (!P[k]) k = 'tq'; tab = k; store.set('atl-hs-tab', k);
     TABS.forEach(([x]) => { P[x].hidden = x !== k; });
     /* v2.1: một biểu đồ dùng chung cho Tổng quan (dưới thanh tóm tắt) và Kỹ thuật (đầu tab) */
-    if (mode === 'moi') { if (k === 'kt') P.kt.insertBefore(nChart, P.kt.firstChild); else if (nChart.parentNode !== P.tq) nND.after(nChart); }
+    if (mode === 'moi') { if (k === 'kt') P.kt.insertBefore(nChart, P.kt.firstChild); else if (nChart.parentNode !== P.tq) nStrip.after(nChart); }
     nav.querySelectorAll('button').forEach((b) => b.setAttribute('aria-current', String(b.dataset.k === k)));
     if (user) {
       const top = nav.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--atl-tabs-h')) || 0);
