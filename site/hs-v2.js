@@ -80,7 +80,9 @@
 
   const OLD = [['Đầu trang', 'card-hs-dau'], ['Ngành', 'card-hs-nganh'], ['Cơ bản', 'dg-sec'], ['Kỹ thuật', 'kt-sec'], ['Tín hiệu', 'card-hs-th'], ['Kết luận & kế hoạch', 'card-hs-kt'], ['Định giá', 'card-hs-dg'], ['Quant', 'card-hs-non']];
   const TABS = [['tq', 'Tổng quan'], ['tc', 'Tài chính'], ['dg', 'Định giá'], ['kt', 'Kỹ thuật'], ['ng', 'Ngành'], ['kd', 'Kiểm định']];
-  const P = {}, inSS = () => window.atlTab === 'so-sanh';
+  const P = {}, oWs = () => window.atlTab === 'workspace' && !!(window.atlWsHas && window.atlWsHas('ho-so')), inSS = () => window.atlTab === 'so-sanh' || (oWs() && $('ho-so').classList.contains('ss-on'));
+  /* trong Workspace: mở / đóng So sánh ngay trong bảng Hồ sơ mã, không nhảy sang tab khác */
+  const ssMo = (on) => { if (!oWs()) { window.atlShow(on ? 'so-sanh' : 'ho-so'); return; } $('ho-so').classList.toggle('ss-on', on); $('so-sanh').hidden = !on; if (on) window.atlNap('so-sanh'); const b = nav.closest('.wb-b'); if (b) b.scrollTop = 0; navCur(); setTimeout(() => window.dispatchEvent(new Event('resize')), 30); };
   const wrap = el('div'); wrap.id = 'hs2-wrap'; grid.parentNode.insertBefore(wrap, grid.nextSibling);
   const foot = el('p', 'hs2-foot', '★ quan trọng hoặc đã kiểm định có hiệu quả · Tham khảo, không phải khuyến nghị đầu tư.');
   TABS.forEach(([k]) => { P[k] = el('div', 'hs2-panel'); P[k].id = 'hs2-p-' + k; P[k].hidden = true; wrap.appendChild(P[k]); });
@@ -151,12 +153,12 @@
     list.forEach(([k, t]) => {
       const b = el('button', null, t); b.type = 'button'; b.dataset.k = k;
       if (mode === 'moi') b.setAttribute('role', 'tab');
-      b.addEventListener('click', () => { if (inSS()) window.atlShow('ho-so'); mode === 'moi' ? showTab(k, true) : jump(k); });
+      b.addEventListener('click', () => { if (inSS()) ssMo(false); mode === 'moi' ? showTab(k, true) : jump(k); });
       nav.appendChild(b);
     });
     /* v149: So sánh là tab con, đứng sau Ngành (Bản cũ: cuối thanh) */
     const s = el('button', null, 'So sánh'); s.type = 'button'; s.dataset.k = 'ss'; if (mode === 'moi') s.setAttribute('role', 'tab');
-    s.addEventListener('click', () => { if (inSS()) return; const m = window.__hsIdx ? '' : curMa(); window.__ssFor = m; window.atlShow('so-sanh'); if (window.atlSSFor) window.atlSSFor(m); });
+    s.addEventListener('click', () => { if (inSS()) return; const m = window.__hsIdx ? '' : curMa(); window.__ssFor = m; ssMo(true); if (window.atlSSFor) window.atlSSFor(m); });
     const kd = nav.querySelector('button[data-k="kd"]'); nav.insertBefore(s, kd); navCur();
     hideIdxTabs();
   }
@@ -164,6 +166,7 @@
   window.addEventListener('atl-tab', navCur);
   function jump(id) {
     const t = $(id); if (!t || t.hidden) return;
+    const wb = nav.closest('.wb-b'); if (wb) { wb.scrollTo({ top: t.getBoundingClientRect().top - wb.getBoundingClientRect().top + wb.scrollTop - nav.offsetHeight - 8, behavior: 'smooth' }); return; }
     const off = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--atl-tabs-h')) || 0) + nav.offsetHeight + 8;
     window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY - off, behavior: 'smooth' });
   }
@@ -175,7 +178,8 @@
     navCur();
     if (user) {
       const top = nav.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--atl-tabs-h')) || 0);
-      if (window.scrollY > top) window.scrollTo({ top });
+      const wb = nav.closest('.wb-b');
+      if (wb) { const y = wrap.getBoundingClientRect().top - wb.getBoundingClientRect().top + wb.scrollTop - nav.offsetHeight - 12; if (wb.scrollTop > y) wb.scrollTop = Math.max(0, y); } else if (window.scrollY > top) window.scrollTo({ top });
       if (window.atlRedraw) window.atlRedraw();
       setTimeout(() => window.dispatchEvent(new Event('resize')), 30);
     }
@@ -186,8 +190,8 @@
     nav.querySelectorAll('button').forEach((b) => { if (mode === 'moi' && ['tc', 'dg', 'ng'].includes(b.dataset.k)) b.hidden = ix; });
     if (ix && mode === 'moi' && ['tc', 'dg', 'ng'].includes(tab)) showTab('tq', false);
   }
-  bOld.addEventListener('click', () => { if (inSS()) window.atlShow('ho-so'); setMode('cu'); });
-  bNew.addEventListener('click', () => { if (inSS()) window.atlShow('ho-so'); setMode('moi'); });
+  bOld.addEventListener('click', () => { if (inSS()) ssMo(false); setMode('cu'); });
+  bNew.addEventListener('click', () => { if (inSS()) ssMo(false); setMode('moi'); });
 
   /* ---------- dữ liệu ---------- */
   let TT = null, CUR = '', CB = null, BC = null, bcMode = store.get('atl-hs-bc') || 'q';
@@ -237,7 +241,7 @@
   const TEN_DN = { ngan_hang: 'thu nhập hoạt động', chung_khoan: 'doanh thu hoạt động', bao_hiem: 'phí bảo hiểm thuần' };
   const gRow = (a, b) => a == null || b == null || !(b > 0) ? null : (a / b - 1) * 100;
   const tyV = (v) => (v < 0 ? '−' : '') + n1(Math.abs(v), Math.abs(v) < 10 ? 1 : 0) + ' tỷ';
-  const vsv = (...p) => { const s = document.createElementNS('http://www.w3.org/2000/svg', p[0]); Object.entries(p[1] || {}).forEach(([k, v]) => s.setAttribute(k, v)); if (p[2] != null) s.textContent = p[2]; return s; };
+  const vsv = (...p) => { const s = document.createElementNS('http://www.w3.org/2000/svg', p[0]); Object.entries(p[1] || {}).forEach(([k, v]) => s.setAttribute(k, v)); if (p[2] != null) s.textContent = p[2]; if (p[0] === 'svg' && p[1] && p[1].width === '100%') s.style.cssText = 'display:block;margin:0 auto;max-width:' + Math.round(+p[1].viewBox.split(' ')[2] * 1.2) + 'px'; return s; };   /* màn hình rộng: không phóng to chữ quá 1,2 lần */
 
   /* gom mọi số liệu của mã vào một chỗ */
   function facts() {
