@@ -475,3 +475,10 @@
 {"ngay_ghi":"2026-12-22","ev":"dong","dm":"vnt","ma":"VIX","ngay_mua":"2026-12-17","ngay_thoat":"2026-12-21","ly_do":"Nhãn SELL","lai_pct":-4.05,"phien_ban":"2026-11-v72","bo_sung":false}
 {"ngay_ghi":"2026-12-22","ev":"dong","dm":"vnt","ma":"VSC","ngay_mua":"2026-12-17","ngay_thoat":"2026-12-21","ly_do":"Cắt lỗ −7%","lai_pct":-7.97,"phien_ban":"2026-11-v72","bo_sung":false}
 {"ngay_ghi":"2026-12-22","ev":"dong","dm":"vnt","ma":"DGW","ngay_mua":"2026-12-17","ngay_thoat":"2026-12-21","ly_do":"Nhãn SELL","lai_pct":-4.63,"phien_ban":"2026-11-v72","bo_sung":false}
+{"ngay_ghi":"2026-12-23","ev":"mo","dm":"atl","ma":"CTD","loai":"MUA","ngay_tin_hieu":"2026-12-22","ngay_mua":"2026-12-23","gia_mua":64.0,"ty_nav":4.67,"cat_lo":59.52,"phien_ban":"2026-11-v72","bo_sung":false}
+{"ngay_ghi":"2026-12-23","ev":"dong","dm":"dragon","ma":"BAF","ngay_mua":"2026-10-30","ngay_thoat":"2026-12-23","ly_do":"Nhãn SÚT","lai_pct":-0.3,"phien_ban":"2026-11-v72","bo_sung":false}
+{"ngay_ghi":"2026-12-23","ev":"dong","dm":"dragon","ma":"HDG","ngay_mua":"2026-12-11","ngay_thoat":"2026-12-23","ly_do":"Cắt lỗ −7%","lai_pct":-7.59,"phien_ban":"2026-11-v72","bo_sung":false}
+{"ngay_ghi":"2026-12-23","ev":"dong","dm":"dragon","ma":"EIB","ngay_mua":"2026-12-14","ngay_thoat":"2026-12-23","ly_do":"Nhãn SÚT","lai_pct":-5.51,"phien_ban":"2026-11-v72","bo_sung":false}
+{"ngay_ghi":"2026-12-23","ev":"mo","dm":"vnt","ma":"CTS","loai":"B","ngay_tin_hieu":"2026-12-22","ngay_mua":"2026-12-23","gia_mua":21.3,"ty_nav":2.11,"cat_lo":19.81,"phien_ban":"2026-11-v72","bo_sung":false}
+{"ngay_ghi":"2026-12-23","ev":"dong","dm":"vnt","ma":"EIB","ngay_mua":"2026-12-14","ngay_thoat":"2026-12-23","ly_do":"Nhãn SELL","lai_pct":-5.31,"phien_ban":"2026-11-v72","bo_sung":false}
+{"ngay_ghi":"2026-12-23","ev":"dong","dm":"vnt","ma":"REE","ngay_mua":"2026-12-18","ngay_thoat":"2026-12-23","ly_do":"Nhãn SELL","lai_pct":-3.54,"phien_ban":"2026-11-v72","bo_sung":false}
