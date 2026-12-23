@@ -60,6 +60,7 @@ function main() {
   const vni = rd(path.join(CH, 'VNINDEX.json'));
   const vmap = {}; if (vni) vni.t.forEach(function (t, i) { vmap[t] = vni.c[i]; });
   const rows = []; let last = '', fail = 0;
+  try { const b = rd(path.join(SITE, 'data', 'bao_tg.json')); if (b && b.wv && TH.gsAdd) TH.gsAdd(b.wv); } catch (e) { }   // Global Sentiment tuần mới
   ds.forEach(function (x) {
     const sym = x[0]; if (sym === 'VNINDEX') return;
     if (/ · (HNX|UPCoM)$/.test(x[2] || '') || /^(Thế giới|ETF)$/.test(x[2] || '')) return;   // mã HNX/UPCoM chỉ dùng cho Hồ sơ mã và Đồ thị, không vào Bộ lọc

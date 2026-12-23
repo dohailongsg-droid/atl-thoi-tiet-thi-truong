@@ -313,11 +313,21 @@ def main():
     nganh.sort(key=lambda d: -d["pct"])
 
     # bảng điện theo ngành: mỗi ngành kèm danh sách mã thanh khoản đủ lớn [mã, %, GTGD tỷ]
+    # v142: lọc theo GTGD TB20 (state/tb20_ma.json) để có mã ngay từ đầu phiên; mã chưa khớp lệnh hiện giá tham chiếu, 0%
+    try:
+        tb20_ma = json.load(open(os.path.join(HERE, "state", "tb20_ma.json"), encoding="utf-8"))["tb20"]
+    except Exception:
+        tb20_ma = {}
+    grp_all = {}
+    for x in rows:
+        n = sec_map.get(x["ma"])
+        if n:
+            grp_all.setdefault(n, []).append(x if x["gia"] else dict(x, gia=x["ref"]))
     bang_dien = []
-    for n, g in grp.items():
+    for n, g in grp_all.items():
         if len(g) < 3:
             continue
-        big = sorted([x for x in g if x["gt"] >= BD_MIN_GT], key=lambda x: -x["gt"])
+        big = sorted([x for x in g if x["gt"] >= BD_MIN_GT or tb20_ma.get(x["ma"], 0) >= BD_MIN_GT], key=lambda x: -x["gt"])
         info = next((d for d in nganh if d["nganh"] == n), None)
         bang_dien.append({"nganh": n, "pct": info["pct"] if info else 0.0, "so_ma": len(g),
                           "tang": info["tang"] if info else 0, "giam": info["giam"] if info else 0,

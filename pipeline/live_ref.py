@@ -55,12 +55,14 @@ def main():
     ngay = last["ngay"]
     tb20 = round(sum(float(r["gtgd"]) for r in nk[-20:] if r.get("gtgd")) / max(1, len([r for r in nk[-20:] if r.get("gtgd")])), 1)
 
-    top10 = []
+    top10, tbm = [], {}
     try:
         df = pd.read_csv(PX, parse_dates=["date"])
         df = df[(df["symbol"] != "VNINDEX") & (df["date"] <= pd.Timestamp(ngay))]
         c = df.pivot(index="date", columns="symbol", values="c")
         v = df.pivot(index="date", columns="symbol", values="v")
+        t20 = (c * v / 1e9).iloc[-20:].mean()          # TB20 từng mã: lọc Bảng điện theo ngành ngay từ đầu phiên
+        tbm = {k: round(float(x), 1) for k, x in t20.items() if x == x and x >= 1}
         if len(c) >= 2 and c.index[-1] == pd.Timestamp(ngay):
             pct = (c.iloc[-1] / c.iloc[-2] - 1) * 100
             val = c.iloc[-1] * v.iloc[-1] / 1e9          # tỷ đồng
@@ -81,6 +83,8 @@ def main():
            "gtgd_tb20": tb20, "top10_hom_qua": top10, "ff": ff}
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     json.dump(ref, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    if len(tbm) >= 100:
+        json.dump({"ngay": ngay, "tb20": tbm}, open(os.path.join(os.path.dirname(OUT), "tb20_ma.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print("live_ref:", ngay, "TB20", tb20, "top10", top10)
 
 

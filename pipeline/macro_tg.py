@@ -108,7 +108,8 @@ def bao_tg(out, path):
     if not lich: return
     d2 = lich[-1][1] - lich[-3][1] if len(lich) >= 3 else 0
     res = {"tuan": lich[-1][0], "diem": lich[-1][1], "world": round(Wm[-1], 1), "vn": round(Vm[-1], 1), "trang_thai": st,
-           "so_tuan": cnt if st == "tieu_cuc" else 0, "xu": "manh_len" if d2 < 0 else "yeu_dan", "lich_su": lich[-26:]}
+           "so_tuan": cnt if st == "tieu_cuc" else 0, "xu": "manh_len" if d2 < 0 else "yeu_dan", "lich_su": lich[-26:],
+           "wv": [[keys[i], round(Wm[i], 1), round(Vm[i], 1)] for i in range(max(0, N - 150), N) if Wm[i] is not None and Vm[i] is not None]}
     with open(path, "w", encoding="utf-8") as f: json.dump(res, f, ensure_ascii=False, separators=(",", ":"))
     print("bao_tg: %s · %s · điểm %.1f%s" % (res["tuan"], st, res["diem"], (" · tuần %d" % cnt) if st == "tieu_cuc" else ""))
 
