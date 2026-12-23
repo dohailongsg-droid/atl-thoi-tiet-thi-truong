@@ -38,6 +38,12 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg)}
 .dash-skeleton{opacity:.55}
 </style>
 <script>try{var __t=localStorage.getItem("atl-theme");if(__t==="dark"||__t==="light")document.documentElement.setAttribute("data-theme",__t)}catch(e){}</script>
+<link rel="canonical" href="https://atlinvest.link/">
+<script>/* đếm lượt xem: chỉ tên miền thật; bỏ máy quản trị và khung đồ thị nhúng; tải sau cùng để không làm chậm trang. Đổi tab = đổi link nên GA tự tính một lượt xem */
+(function(){if(location.hostname!=="atlinvest.link"||/[?&]ws=/.test(location.search))return;
+addEventListener("load",function(){try{if(localStorage.getItem("atl_admin")==="1"||localStorage.getItem("atl-adm")==="1"||localStorage.getItem("atl-gh"))return}catch(e){}
+var d=window.dataLayer=window.dataLayer||[];function g(){d.push(arguments)}g("js",new Date());g("config","G-X989L77TQM",{allow_google_signals:false,allow_ad_personalization_signals:false});
+var s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id=G-X989L77TQM";document.head.appendChild(s)})})()</script>
 <script src="d3.min.js"></script>
 <script src="shim.js"></script>
 </head>
