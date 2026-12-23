@@ -60,6 +60,8 @@ function main() {
   const vni = rd(path.join(CH, 'VNINDEX.json'));
   const vmap = {}; if (vni) vni.t.forEach(function (t, i) { vmap[t] = vni.c[i]; });
   const rows = []; let last = '', fail = 0;
+  const zm = {}; (rd(path.join(SITE, 'data', 'nhiet_ke_2020.json')) || []).concat(rd(path.join(SITE, 'data', 'nhiet_ke.json')) || []).forEach(function (r) { zm[r.ngay] = r.vung === 7 ? 2 : Math.min(4, r.vung); });
+  const zs = function (T) { let q = 0; return T.map(function (t) { if (zm[t]) q = zm[t]; return q; }); };   // mùa nhiệt kế theo phiên, thiếu thì lấy phiên trước
   try { const b = rd(path.join(SITE, 'data', 'bao_tg.json')); if (b && b.wv && TH.gsAdd) TH.gsAdd(b.wv); } catch (e) { }   // Global Sentiment tuần mới
   ds.forEach(function (x) {
     const sym = x[0]; if (sym === 'VNINDEX') return;
@@ -121,7 +123,7 @@ function main() {
         const pre = { vb: new Uint8Array(n), vs: new Uint8Array(n), db: new Uint8Array(n), ds: new Uint8Array(n) };
         oV.marks.forEach(function (m) { const t = m.o.text; if (vb[t]) pre.vb[m.i] = 1; if (t === 'SELL' || t === 'TP') pre.vs[m.i] = 1; });
         oD.marks.forEach(function (m) { const t = m.o.text; if (t === 'MÚC' || t === 'THÊM') pre.db[m.i] = 1; if (t === 'SÚT') pre.ds[m.i] = 1; });
-        const D = { t: j.t, o: j.o, h: j.h, l: j.l, c: j.c, v: j.v, idx: idx.c, r60: al('r60'), rsd: al('rs'), nn: al('nn'), pre: pre };
+        const D = { t: j.t, o: j.o, h: j.h, l: j.l, c: j.c, v: j.v, idx: idx.c, r60: al('r60'), rsd: al('rs'), nn: al('nn'), z: zs(j.t), pre: pre };
         const sg = {}, ss = {};
         TH.list.forEach(function (df) {
           if (df.need && !D[df.need]) return;

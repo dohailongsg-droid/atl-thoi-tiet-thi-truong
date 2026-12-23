@@ -60,7 +60,7 @@ function main() {
     for (i = 0; i < n; i++) { x += r.c[i]; c[i] = x * 10; o[i] = c[i] - r.o[i] * 10; h[i] = c[i] + r.h[i] * 10; l[i] = c[i] - r.l[i] * 10; v[i] = r.v[i] * 100; }
     const vb = new Uint8Array(n), vs = new Uint8Array(n), db = new Uint8Array(n), dsl = new Uint8Array(n);
     for (i = 0; i < n; i++) { const f = r.f[i]; vb[i] = f & 1; vs[i] = (f >> 1) & 1; db[i] = (f >> 2) & 1; dsl[i] = (f >> 3) & 1; }
-    const D = { a: a, t: M.d.slice(a, a + n), o: o, h: h, l: l, c: c, v: v, idx: M.x.slice(a, a + n), r60: r.r.map(function (z) { return z || NaN; }), rsd: r.R.map(function (z) { return z || NaN; }), nn: nnOf(sym, a, n), pre: { vb: vb, vs: vs, db: db, ds: dsl } };
+    const D = { a: a, t: M.d.slice(a, a + n), o: o, h: h, l: l, c: c, v: v, idx: M.x.slice(a, a + n), z: M.z.slice(a, a + n).map(function (q) { return q === 7 ? 2 : q; }), r60: r.r.map(function (z) { return z || NaN; }), rsd: r.R.map(function (z) { return z || NaN; }), nn: nnOf(sym, a, n), pre: { vb: vb, vs: vs, db: db, ds: dsl } };
     const gv = c.map(function (z, i2) { return z * v[i2] / 1e9; }); let s = 0; D.g20 = new Array(n);
     for (i = 0; i < n; i++) { s += gv[i]; if (i >= 20) s -= gv[i - 20]; D.g20[i] = i >= 19 ? s / 20 : NaN; }
     D.fa = faOf(sym, D); return D;
@@ -85,6 +85,7 @@ function main() {
     IDS.forEach(function (id) {
       try {
         const def = TH.get(id); if (!def) return;
+        const VAO = function (e) { return def.ato && D.o[e] > 0 ? D.o[e] : c[e]; };
         const r = TH.calc(id, D), B = r.buy, SE = r.sell || null, SA = r.sellAt || null;
         const ex = new Uint8Array(n); if (SE) for (let i = 0; i < n; i++) if (SE[i]) ex[i] = 1;
         /* --- thống kê: lặp lại simulate() --- */
@@ -92,7 +93,7 @@ function main() {
         for (let i = 1; i < n - 1; i++) {
           if (i <= busy) continue; const gi = a + i; if (gi + 1 < i0) continue; if (!B[i]) continue;
           if (!(D.g20[i] >= ST.lq)) continue;
-          const z = M.z[gi + 1], e = i + 1, pe = c[e]; let x = -1, open = false;
+          const z = M.z[gi + 1], e = i + 1, pe = VAO(e); let x = -1, open = false;
           for (let k = e + 1; k < n && k <= e + ST.mh; k++) {
             if (k < e + 2) continue; const ret = (c[k] / pe - 1) * 100;
             if (ST.sl && ret <= -ST.sl) { x = k; break; }
@@ -118,12 +119,12 @@ function main() {
         }
         let li = -1; for (let i = n - 1; i >= Math.max(1, n - LOOK); i--) if (B[i]) { li = i; break; } if (li < 0) return;
         const e = li + 1, tam = li === n - 1; let closed = false;
-        if (!tam) { const pe = c[e]; for (let k = e + 2; k < n && k <= e + ST.mh; k++) { if ((ST.sl && (c[k] / pe - 1) * 100 <= -ST.sl) || ex[k] || (SA && SA(k, e))) { closed = true; break; } } if (!closed && n - 1 >= e + ST.mh) closed = true; }
+        if (!tam) { const pe = VAO(e); for (let k = e + 2; k < n && k <= e + ST.mh; k++) { if ((ST.sl && (c[k] / pe - 1) * 100 <= -ST.sl) || ex[k] || (SA && SA(k, e))) { closed = true; break; } } if (!closed && n - 1 >= e + ST.mh) closed = true; }
         if (closed) return;
-        const gv = tam ? c[n - 1] : c[e];
+        const gv = tam ? c[n - 1] : VAO(e);
         let ban = BAN[id] || def.sell_t || '';
         if (id === 'ma200') { const m = TH.ta.sma(c, 200)[n - 1]; if (m === m && m != null) ban += ' (hiện ' + r2(m / K).toString().replace('.', ',') + ')'; }
-        if (id === 'bb') { const m = TH.ta.sma(c, 20)[n - 1]; if (m === m && m != null) ban += ' (hiện ' + r2(m / K).toString().replace('.', ',') + ')'; }
+        if (id === 'bb' && D.z[li] === 2) { const m = TH.ta.sma(c, 20)[n - 1]; ban = 'Về MA20, tối đa 15 phiên'; if (m === m && m != null) ban += ' (hiện ' + r2(m / K).toString().replace('.', ',') + ')'; }
                 rows.push([id, D.t[li], n - 1 - li, r2(gv / K), r2(gv * (1 - ST.sl / 100) / K), ban, tam ? 1 : 0, r1(D.g20[li])]);
       } catch (e) { nFail++; }
     });
