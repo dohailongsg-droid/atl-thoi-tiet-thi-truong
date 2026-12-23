@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: write             # ghi lại state/ (trạng thái bộ lọc, lệnh dài)
+  actions: write              # gọi bot Telegram sau khi đăng trang
 
 concurrency:
   group: daily
@@ -39,14 +40,6 @@ jobs:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         run: bash pipeline/run_all.sh
 
-      - name: Gửi tiêu điểm sáng lên Telegram (chỉ lượt 09:16 đầu phiên)
-        if: github.event.schedule == '16 2 * * 1-5'
-        continue-on-error: true
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python3 pipeline/tin_telegram.py
-
       - name: Khôi phục dữ liệu cơ bản lần trước (dự phòng nếu Vietcap lỗi)
         uses: actions/cache@v4
         with:
@@ -69,13 +62,9 @@ jobs:
         continue-on-error: true
         run: node pipeline/ho_so_tin_hieu.js
 
-      - name: Cảnh báo Telegram (sau phiên báo đổi vùng và MUA mới, trong phiên chỉ báo lệnh đang giữ chạm điểm thoát)
-        if: github.event_name != 'push'
+      - name: Sổ lệnh trung và dài hạn cho trang Hôm nay mua gì (cần site/data/cb; lỗi không làm dừng cả lượt)
         continue-on-error: true
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python3 pipeline/canh_bao.py
+        run: node pipeline/met_lenh.js
 
       - name: Ghi lại trạng thái (state/), chỉ khi phiên đã đóng cửa (sau 15:10 giờ VN)
         if: github.event_name != 'push' && github.event.schedule != '35 4 * * 1-5' && github.event.schedule != '16 2 * * 1-5'
@@ -122,18 +111,19 @@ jobs:
           npx --yes wrangler@3 pages project create atl-view-k7q2x --production-branch=main 2>&1 | tail -3 || true
           npx --yes wrangler@3 pages deploy site --project-name=atl-view-k7q2x --branch=main --commit-dirty=true
 
+      - name: Gọi bot Telegram (sau khi trang đã có số mới)
+        if: github.event_name != 'push'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: sleep 20; gh workflow run telegram.yml --ref main
+
   bao_loi:
     needs: build
-    if: failure()
+    if: failure() && github.event_name != 'push'
     runs-on: ubuntu-latest
     steps:
-      - name: Báo Telegram khi lượt chạy đỏ
+      - name: Nhờ bot báo số liệu chưa cập nhật được (mỗi ngày tối đa một tin)
         env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: |
-          TELEGRAM_BOT_TOKEN=$(printf %s "$TELEGRAM_BOT_TOKEN" | tr -d '[:space:]'); TELEGRAM_CHAT_ID=$(printf %s "$TELEGRAM_CHAT_ID" | tr -d '[:space:]')
-          if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_CHAT_ID" ]; then echo "Chưa cấu hình Telegram, bỏ qua."; exit 0; fi
-          curl -s -o /dev/null "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
-            --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
-            --data-urlencode "text=⚠️ ATL: lượt cập nhật số liệu bị lỗi (${{ github.event.schedule || 'chạy tay' }}). Xem: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run telegram.yml --ref main -R ${{ github.repository }} -f viec=loi

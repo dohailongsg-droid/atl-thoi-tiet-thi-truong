@@ -1,0 +1,64 @@
+name: Bot Telegram
+
+on:
+  workflow_dispatch:                 # lượt cập nhật số liệu và lượt trong phiên tự gọi; cũng bấm tay được, không gửi trùng
+    inputs:
+      viec:
+        description: "để trống = gửi tin đến hạn; nhom = nhắn mã nhóm vừa thêm bot"
+        default: ""
+  schedule:
+    - cron: "37 0 * * 1-5"           # 07:37 giờ Việt Nam: tin sáng
+    - cron: "12 1 * * 1-5"           # 08:12: dự phòng
+    - cron: "7 13 * * 0"             # Chủ nhật 20:07, 21:37, 22:37: nhận định tuần
+    - cron: "37 14 * * 0"
+    - cron: "37 15 * * 0"
+
+permissions:
+  contents: write                    # ghi sổ đã gửi vào nhánh "bot"
+
+concurrency:
+  group: telegram                    # mỗi lúc một lượt, tránh hai lượt cùng gửi
+  cancel-in-progress: false
+
+jobs:
+  bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Lấy sổ đã gửi (nhánh bot)
+        run: |
+          mkdir -p bot_state; rc=0; git ls-remote --exit-code --heads origin bot > /dev/null || rc=$?
+          if [ "$rc" = 2 ]; then echo "Lần đầu, chưa có sổ"; exit 0; fi
+          [ "$rc" = 0 ] || { echo "Không đọc được nhánh bot, dừng để tránh gửi trùng"; exit 1; }
+          git fetch -q --depth=1 origin bot && git show FETCH_HEAD:tele.json > bot_state/tele.json
+
+      - name: Công cụ xuất PDF (chỉ tối Chủ nhật và sáng thứ Hai)
+        continue-on-error: true
+        run: |
+          D=$(TZ=Asia/Ho_Chi_Minh date +%u); H=$(TZ=Asia/Ho_Chi_Minh date +%H)
+          if [ "$D" = 7 ] || { [ "$D" = 1 ] && [ "$H" -lt 9 ]; }; then pip install -q playwright markdown && playwright install --with-deps chromium > /dev/null; fi
+
+      - name: Gửi tin
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          VIEC: ${{ github.event.inputs.viec }}
+        run: python3 pipeline/bot.py "$VIEC"
+
+      - name: Lưu sổ đã gửi
+        if: always()
+        run: |
+          [ -s bot_state/tele.json ] || exit 0
+          cp bot_state/tele.json /tmp/tele.json; mkdir -p /tmp/so && cd /tmp/so && git init -q && git checkout -q -b bot && cp /tmp/tele.json tele.json
+          git config user.name "atl-bot"; git config user.email "atl-bot@users.noreply.github.com"
+          git add tele.json && git commit -qm "so da gui $(date -u +%FT%TZ)"
+          for i in 1 2 3; do git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" bot && exit 0; sleep 5; done; exit 1

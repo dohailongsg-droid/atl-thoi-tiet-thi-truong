@@ -11,6 +11,7 @@ on:
 
 permissions:
   contents: write          # chỉ để đẩy file lên nhánh "live"
+  actions: write           # gọi bot Telegram và lượt cập nhật sau phiên đúng giờ
 
 concurrency:
   group: live
@@ -49,3 +50,11 @@ jobs:
           git add nen_nay.json
           git commit -qm "live $(date -u +%FT%TZ)"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" live
+
+      - name: Gọi bot và lượt sau phiên khi đến giờ
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -f live_out/trong_phien.json ]; then bash pipeline/goi_viec.sh; fi
