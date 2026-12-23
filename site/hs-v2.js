@@ -80,7 +80,7 @@
 
   const OLD = [['Đầu trang', 'card-hs-dau'], ['Ngành', 'card-hs-nganh'], ['Cơ bản', 'dg-sec'], ['Kỹ thuật', 'kt-sec'], ['Tín hiệu', 'card-hs-th'], ['Kết luận & kế hoạch', 'card-hs-kt'], ['Định giá', 'card-hs-dg'], ['Quant', 'card-hs-non']];
   const TABS = [['tq', 'Tổng quan'], ['tc', 'Tài chính'], ['dg', 'Định giá'], ['kt', 'Kỹ thuật'], ['ng', 'Ngành'], ['kd', 'Kiểm định']];
-  const P = {};
+  const P = {}, inSS = () => window.atlTab === 'so-sanh';
   const wrap = el('div'); wrap.id = 'hs2-wrap'; grid.parentNode.insertBefore(wrap, grid.nextSibling);
   const foot = el('p', 'hs2-foot', '★ quan trọng hoặc đã kiểm định có hiệu quả · Tham khảo, không phải khuyến nghị đầu tư.');
   TABS.forEach(([k]) => { P[k] = el('div', 'hs2-panel'); P[k].id = 'hs2-p-' + k; P[k].hidden = true; wrap.appendChild(P[k]); });
@@ -151,11 +151,17 @@
     list.forEach(([k, t]) => {
       const b = el('button', null, t); b.type = 'button'; b.dataset.k = k;
       if (mode === 'moi') b.setAttribute('role', 'tab');
-      b.addEventListener('click', () => mode === 'moi' ? showTab(k, true) : jump(k));
+      b.addEventListener('click', () => { if (inSS()) window.atlShow('ho-so'); mode === 'moi' ? showTab(k, true) : jump(k); });
       nav.appendChild(b);
     });
+    /* v149: So sánh là tab con, đứng sau Ngành (Bản cũ: cuối thanh) */
+    const s = el('button', null, 'So sánh'); s.type = 'button'; s.dataset.k = 'ss'; if (mode === 'moi') s.setAttribute('role', 'tab');
+    s.addEventListener('click', () => { if (inSS()) return; const m = window.__hsIdx ? '' : curMa(); window.__ssFor = m; window.atlShow('so-sanh'); if (window.atlSSFor) window.atlSSFor(m); });
+    const kd = nav.querySelector('button[data-k="kd"]'); nav.insertBefore(s, kd); navCur();
     hideIdxTabs();
   }
+  function navCur() { nav.querySelectorAll('button').forEach((b) => { const c = inSS() ? b.dataset.k === 'ss' : mode === 'moi' && b.dataset.k === tab; if (mode === 'moi' || b.dataset.k === 'ss') b.setAttribute('aria-current', String(c)); }); }
+  window.addEventListener('atl-tab', navCur);
   function jump(id) {
     const t = $(id); if (!t || t.hidden) return;
     const off = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--atl-tabs-h')) || 0) + nav.offsetHeight + 8;
@@ -166,7 +172,7 @@
     TABS.forEach(([x]) => { P[x].hidden = x !== k; });
     /* v2.1: một biểu đồ dùng chung cho Tổng quan (dưới thanh tóm tắt) và Kỹ thuật (đầu tab) */
     if (mode === 'moi') { if (k === 'kt') P.kt.insertBefore(nChart, P.kt.firstChild); else if (nChart.parentNode !== P.tq) nStrip.after(nChart); }
-    nav.querySelectorAll('button').forEach((b) => b.setAttribute('aria-current', String(b.dataset.k === k)));
+    navCur();
     if (user) {
       const top = nav.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--atl-tabs-h')) || 0);
       if (window.scrollY > top) window.scrollTo({ top });
@@ -180,8 +186,8 @@
     nav.querySelectorAll('button').forEach((b) => { if (mode === 'moi' && ['tc', 'dg', 'ng'].includes(b.dataset.k)) b.hidden = ix; });
     if (ix && mode === 'moi' && ['tc', 'dg', 'ng'].includes(tab)) showTab('tq', false);
   }
-  bOld.addEventListener('click', () => setMode('cu'));
-  bNew.addEventListener('click', () => setMode('moi'));
+  bOld.addEventListener('click', () => { if (inSS()) window.atlShow('ho-so'); setMode('cu'); });
+  bNew.addEventListener('click', () => { if (inSS()) window.atlShow('ho-so'); setMode('moi'); });
 
   /* ---------- dữ liệu ---------- */
   let TT = null, CUR = '', CB = null, BC = null, bcMode = store.get('atl-hs-bc') || 'q';

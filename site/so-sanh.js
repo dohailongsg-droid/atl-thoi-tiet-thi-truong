@@ -225,12 +225,16 @@
   window.atlSoSanh = function (list) { if (list && list.length) fill(list.slice(0, 4)); go(); };
   window.atlSoSanhPeers = function (ma) { fill(peers(String(ma || '').toUpperCase())); go(); };
 
+  /* mở từ Hồ sơ mã: mã đang xem phải có trong bảng; chưa có thì so với các mã đầu nhóm */
+  window.atlSSFor = function (ma) { ma = String(ma || '').toUpperCase(); if (!ma || inputs().indexOf(ma) >= 0) return; var p = peers(ma); if (p.length > 1) { fill(p); go(); } };
+
   getIdx().then(function (ix) { var dl = $('ss-dl'); Object.keys(ix).sort().forEach(function (m) { var o = document.createElement('option'); o.value = m; dl.appendChild(o); }); });
   $('ss-form').addEventListener('submit', function (e) { e.preventDefault(); go(); });
-  function curMa_() { var e = $('hs-ma'), v = e && typeof e.value === 'string' ? e.value : (e && e.textContent) || ''; return (window.__dgCur && window.__dgCur.ma) || String(v).trim().toUpperCase() || null; }
+  function curMa_() { var e = $('hs-ma'), v = e && typeof e.value === 'string' ? e.value : (e && e.textContent) || ''; return (window.__dgCur && window.__dgCur.ma) || (/^[A-Z0-9]{3,8}$/.test(String(v).trim().toUpperCase()) ? String(v).trim().toUpperCase() : null); }
   $('ss-peer').addEventListener('click', function () { var cur = (curMa_() || inputs()[0] || '').trim().toUpperCase(); if (cur) { fill(peers(cur)); go(); } });
   var saved = null; try { saved = JSON.parse(localStorage.getItem('atl-ss') || 'null'); } catch (e) {}
   var curMa = curMa_();
   fill(saved && saved.length ? saved : (curMa ? peers(curMa) : ['FPT', 'CMG']));
+  var f0 = window.__ssFor, t0 = f0 && inputs().indexOf(f0) < 0 ? peers(f0) : []; if (t0.length > 1) fill(t0);
   go();
 })();
