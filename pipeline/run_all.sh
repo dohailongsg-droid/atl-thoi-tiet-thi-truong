@@ -92,6 +92,8 @@ python3 dash_la_chan.py || echo "dash_la_chan.py lỗi, bỏ qua"
 python3 quy_mo.py || echo "quy_mo.py lỗi, bỏ qua"
 # sang thư mục trang (co_ban.json cập nhật riêng theo quý nên không bị ghi đè)
 cp dash_out/*.json ../site/data/
+# ATL Insights: toàn văn báo cáo tuần, tháng (lỗi không làm dừng pipeline)
+python3 bao_cao.py || echo "bao_cao.py lỗi, bỏ qua"
 # bộ lọc chỉ báo cho tab Bộ lọc (chạy đúng mã chỉ báo của trang; lỗi không làm dừng pipeline)
 node bo_loc_ct.js || echo "bo_loc_ct.js lỗi, bỏ qua"
 # danh mục mô phỏng theo Dragon Code và VN Timing (GTGD TB20 ≥ 20 tỷ, 5% NAV/lệnh; lỗi không làm dừng pipeline)
