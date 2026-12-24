@@ -5,14 +5,18 @@ import numpy as np
 from playwright.sync_api import sync_playwright
 import giong
 H=os.path.dirname(os.path.abspath(__file__)); FPS=30
+NHANH=1.1   # đọc xong mới tăng tốc, giữ nguyên cao độ: nhanh hơn mà không rớt chữ
+def nhanh(a,sr):
+    r=subprocess.run(["ffmpeg","-loglevel","error","-f","f32le","-ar",str(sr),"-ac","1","-i","-","-af",f"atempo={NHANH}","-f","f32le","-"],input=a.astype(np.float32).tobytes(),stdout=subprocess.PIPE,check=True)
+    return np.frombuffer(r.stdout,dtype=np.float32).copy()
 def dung(R, ra, thu=False, ai=6):
     T=H+"/tam"; shutil.rmtree(T,ignore_errors=True); os.makedirs(T); SR=44100; A=[]; z=0.
     for c in R["canh"]:
         t=.35 if c is not R["canh"][0] else .15
         for q in c["cau"]:
             a,SR,d,lan=giong.doc(q.get("doc",q["vi"]),c.get("ai",ai)); print("  %.2f lần %d  %s"%(d,lan,q["vi"]),flush=True); a=a/max(.01,np.abs(a).max())*.85
-            k=np.flatnonzero(np.abs(a)>.012); a=a[max(0,k[0]-300):k[-1]+1500]
-            q["t"]=round(t,3); A.append((z+t,a)); t+=len(a)/SR+.24
+            a=nhanh(a,SR); k=np.flatnonzero(np.abs(a)>.012); a=a[max(0,k[0]-300):k[-1]+1500]
+            q["t"]=round(t,3); A.append((z+t,a)); t+=len(a)/SR+.2
         c["dai"]=round((t+(.25 if c is not R["canh"][-1] else 1.6))*FPS)/FPS; z+=c["dai"]
     print("tong %.1f giay"%z); g=np.zeros(int(z*SR)+SR)
     for s,a in A: i=int(s*SR); g[i:i+len(a)]+=a

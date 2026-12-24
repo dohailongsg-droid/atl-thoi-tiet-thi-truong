@@ -100,6 +100,8 @@ node bo_loc_ct.js || echo "bo_loc_ct.js lỗi, bỏ qua"
 node mo_phong_cb.js || echo "mo_phong_cb.js lỗi, bỏ qua"
 # sổ forward-test đóng băng cho các danh mục mô phỏng (chỉ ghi thêm vào state/so_forward.jsonl; lỗi không làm dừng pipeline)
 python3 so_forward.py || echo "so_forward.py lỗi, bỏ qua"
+# giá đóng cửa 90 phiên -> state/gia_dong.json cho lịch chấm điểm tư vấn (lỗi không làm dừng pipeline)
+python3 gia_dong.py || echo "gia_dong.py lỗi, bỏ qua"
 node bt_px_update.js || echo "bt_px_update.js lỗi, bỏ qua (Backtest dùng dữ liệu gốc)"
 python3 -c "
 import json,os
