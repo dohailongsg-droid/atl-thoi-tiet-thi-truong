@@ -530,7 +530,7 @@
     c.hline(60, { color: '#2e8b57', dash: true }); c.hline(45, { color: '#787b86', dash: true }); c.hline(40, { color: '#e5534b', dash: true });
     var k = nw - 1, s = st[k], d2 = k >= 2 && !isna(M[k - 2]) ? M[k] - M[k - 2] : 0;
     var ten = s === 'R' ? 'Tiêu cực · tuần ' + run[k] : s === 'r' ? 'Bất lợi' : s === 'G' ? 'Tích cực' : s === 'g' ? 'Thuận lợi' : 'Trung tính';
-    var ghi = s === 'R' ? 'Hạ tỷ trọng · ' + (d2 < 0 ? 'mạnh dần' : 'yếu dần') : s === 'r' ? 'Theo dõi' : '—';
+    var ghi = s === 'R' ? 'Đứng ngoài' : s === 'r' ? 'Theo dõi' : '—';
     var cc = s === 'R' ? 'rgba(229,83,75,.95)' : s === 'r' ? 'rgba(243,176,74,.95)' : s === 'G' || s === 'g' ? 'rgba(46,139,87,.95)' : 'rgba(120,123,134,.9)';
     function r0(x) { return isna(x) ? 'n/a' : String(Math.round(x)); }
     c.table('GLOBAL SENTIMENT', [['Trạng thái', [ten, cc]], ['Gợi ý', [ghi, cc]], ['Điểm (TB)', r0(M[k])], ['World', r0(W[k])], ['VN', r0(V[k])]]);

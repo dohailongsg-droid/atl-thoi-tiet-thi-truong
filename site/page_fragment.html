@@ -279,6 +279,7 @@ window.atlLoadTH=function(cb){if(window.ATLTH)return cb();var q=window.__thq||(w
     <button class="atl-tab" role="tab" id="tab-backtest" data-sec="backtest" aria-selected="false">Backtest</button>
     <button class="atl-tab" role="tab" id="tab-danh-muc" data-sec="danh-muc" aria-selected="false">Danh mục</button>
     <button class="atl-tab" role="tab" id="tab-workspace" data-sec="workspace" aria-selected="false">Workspace</button>
+    <button class="atl-tab" role="tab" id="tab-insights" data-sec="insights" aria-selected="false">ATL Insights</button>
     <span class="atl-tabchip" id="atl-tabchip" aria-hidden="true"></span>
   </nav>
 
@@ -289,6 +290,7 @@ window.atlLoadTH=function(cb){if(window.ATLTH)return cb();var q=window.__thq||(w
   }catch(e){}})();
   </script>
   <section class="atl-sec" id="workspace" role="tabpanel" aria-labelledby="tab-workspace" hidden></section>
+  <section class="atl-sec" id="insights" role="tabpanel" aria-labelledby="tab-insights" hidden></section>
   <!-- ============ HÔM NAY ============ -->
   <section class="atl-sec" id="trong-phien" role="tabpanel" aria-labelledby="tab-trong-phien">
 <style>
@@ -1438,7 +1440,7 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
       var BT=z[4];if(BT&&BT.trang_thai){any=true;var bs=BT.trang_thai,TEN={tieu_cuc:'Tiêu cực · tuần '+BT.so_tuan,bat_loi:'Bất lợi',trung_tinh:'Trung tính',thuan_loi:'Thuận lợi',tich_cuc:'Tích cực'},
         cl=bs==='tieu_cuc'?'lv-dn':bs==='bat_loi'?'lv-wn':(bs==='tich_cuc'||bs==='thuan_loi')?'lv-up':'lv-mu',r4=el('div','lv-lsr');
         r4.appendChild(el('span',null,'Tâm lý thế giới'));r4.appendChild(el('b',cl,TEN[bs]||'—'));
-        r4.appendChild(el('span',cl,bs==='tieu_cuc'?'Hạ tỷ trọng · '+(BT.xu==='manh_len'?'mạnh dần':'yếu dần'):bs==='bat_loi'?'Theo dõi':'điểm '+n0(BT.diem)));
+        r4.appendChild(el('span',cl,bs==='tieu_cuc'?'Đứng ngoài':bs==='bat_loi'?'Theo dõi':'điểm '+n0(BT.diem)));
         r4.title='Điểm '+n1(BT.diem)+' (World '+n1(BT.world)+', VN '+n1(BT.vn)+'), tuần '+BT.tuan.slice(8)+'/'+BT.tuan.slice(5,7)+'. Tiêu cực khi chứng khoán thế giới giảm trong khi đô la, lợi suất Mỹ và giá dầu tăng, từ 2 tuần trở lên; hết khi cả hai chỉ báo trên 45. Lịch sử: 4/2018 và 1/2022 VN-Index giảm 24–35% sau đó, 1/2025 báo sai. Không bắt được cú sập kiểu Covid. Tích cực không cho lợi thế đã kiểm định.';
         bd.appendChild(r4);}
       var T=qm&&qm.tong;
@@ -1675,7 +1677,7 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
     k.appendChild(kpiMA(CTc));
     body.appendChild(dau(k,'chi-so'));
     var tgw=el('div','lv-tgw');tgw.id='lv-tg';dau(tgw,'the-gioi');body.appendChild(tgw);fillTG(tgw);
-    var s1=dau(trongNgay(d),'trong-ngay'),s3=dau(liq(d),'thanh-khoan'),gc=el('div','lv-g3');[s1,s3,laiSuatBox(),huuDuyenBox()].forEach(function(q){if(q)gc.appendChild(q);});if(gc.childNodes.length)body.appendChild(gc);
+    var s1=dau(trongNgay(d),'trong-ngay'),s3=dau(liq(d),'thanh-khoan'),gc=el('div','lv-g3');[s1,s3,dau(laiSuatBox(),'tien-quy'),dau(huuDuyenBox(),'huu-duyen')].forEach(function(q){if(q)gc.appendChild(q);});if(gc.childNodes.length)body.appendChild(gc);
     bangDien(d,body);
     var tmc=window.__tmCard||document.getElementById('card-ban-do');if(tmc&&!tmc.closest('.wb')){window.__tmCard=tmc;tmc.style.margin='var(--cds-gap-md) 0';body.appendChild(tmc);if(window.atlRedraw)setTimeout(window.atlRedraw,0);}
     var gr=el('div','lv-grid lv-g1'),bt2=dau(tacDong(d),'tac-dong');if(bt2)gr.appendChild(bt2);
@@ -1691,7 +1693,7 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
     g.appendChild(dau(topBox('Giao dịch lớn nhất',d.top_gtgd),'gtgd'));
     g.appendChild(dau(knBox(kn,kp,d),'ngoai'));
     body.appendChild(g);
-    var tv=document.getElementById('tin-view')||window.__tinView;if(tv){window.__tinView=tv;tv.classList.add('tin-view-lv');body.appendChild(tv);}
+    var tv=document.getElementById('tin-view')||window.__tinView;if(tv&&!tv.closest('.wb')){window.__tinView=tv;tv.classList.add('tin-view-lv');body.appendChild(tv);}
     window.__atlKN=(kn.top_mua||[]).map(function(x){return x.ma;});if(window.atlHotMount)window.atlHotMount(document.getElementById('lv-kv-slot')||body);
     if((d.tin_moi||[]).length){
       var bt=box('Tin mới (tiêu đề từ RSS, chưa qua AI)');
@@ -5917,7 +5919,7 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
               p.appendChild(document.createTextNode(t3.length?'thắng VN-Index ở nhiều khung nhất là '+t3.map(function(r){return r.name+' ('+psOf(r)+'/2 khung)';}).join(', ')+'.'+(gs.length>1?' Nhóm đang hợp nhất: "'+STY[gs[0].k]+'"; kém nhất: "'+STY[gs[gs.length-1].k]+'".':''):'chưa đủ tín hiệu để xếp hạng.'));
               p.appendChild(document.createTextNode(' VN-Index: '+WINS.map(function(N){return N+' phiên '+pc(R.ir[N],1);}).join(' · ')+'.'));out.appendChild(p);
               /* v143: Global Sentiment là chỉ báo của cả thị trường (không có tín hiệu theo mã) nên hiện thành một dòng, không xếp hạng */
-              fetch('data/bao_tg.json?v='+new Date().toISOString().slice(0,10),{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(g){var x=g&&{tieu_cuc:['Tiêu cực, tuần '+g.so_tuan+', nên hạ tỷ trọng',bad],bat_loi:['Bất lợi','var(--color-warn)'],trung_tinh:['Trung tính',''],thuan_loi:['Thuận lợi',ok],tich_cuc:['Tích cực',ok]}[g.trang_thai];if(!x)return;p.appendChild(document.createTextNode(' Global Sentiment: '));var b=el('b',null,x[0]);b.style.color=x[1];p.appendChild(b);p.appendChild(document.createTextNode('.'));}).catch(function(){});
+              fetch('data/bao_tg.json?v='+new Date().toISOString().slice(0,10),{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(g){var x=g&&{tieu_cuc:['Tiêu cực, tuần '+g.so_tuan+', đứng ngoài',bad],bat_loi:['Bất lợi','var(--color-warn)'],trung_tinh:['Trung tính',''],thuan_loi:['Thuận lợi',ok],tich_cuc:['Tích cực',ok]}[g.trang_thai];if(!x)return;p.appendChild(document.createTextNode(' Global Sentiment: '));var b=el('b',null,x[0]);b.style.color=x[1];p.appendChild(b);p.appendChild(document.createTextNode('.'));}).catch(function(){});
               var p2=el('p','lv-note');p2.style.maxWidth='none';p2.appendChild(document.createTextNode('Tăng mạnh nhất 10 phiên (GTGD ≥ 10 tỷ): '));
               R.top.slice(0,12).forEach(function(q,i){if(i)p2.appendChild(document.createTextNode(' · '));p2.appendChild(symBtn(q.s));p2.appendChild(document.createTextNode(' '+pc(q.ret,1)));});out.appendChild(p2);
               var w=el('div','hot-tb'),t=el('table'),h=el('thead'),hr=el('tr');
@@ -6069,7 +6071,7 @@ html.dthi-lock,html.dthi-lock body{overflow:hidden}
           t2.appendChild(b2);var w2=el('div','atl-tablebox bt-tb');w2.appendChild(t2);o.appendChild(w2);
         }
         function ready(cb){if(M&&SY&&window.ATLTH){TH=window.ATLTH;return cb();}load();var tries=0;(function w(){if(M&&SY&&window.ATLTH){TH=window.ATLTH;return cb();}if(++tries>200){say('Không tải được dữ liệu.');return;}setTimeout(w,300);})();}
-        function ensureCB(cb){if(window.ATLCB)return cb();var s=document.createElement('script');s.src='chi-bao.js?v=87';s.onload=cb;s.onerror=cb;document.head.appendChild(s);}
+        function ensureCB(cb){if(window.ATLCB)return cb();var s=document.createElement('script');s.src='chi-bao.js?v=88';s.onload=cb;s.onerror=cb;document.head.appendChild(s);}
         function go(sym){
           sym=(sym||'').toUpperCase().trim();if(!/^[A-Z0-9]{2,8}$/.test(sym)){say('Nhập mã cổ phiếu.');return;}
           if(busy)return;busy=true;cur=sym;$('ms-sym').value=sym;say('Đang tính '+sym+'…');
@@ -6271,7 +6273,7 @@ render();if(!sec.hidden)show();
     function cbmsg(t,er){var m=$('cb-msg');m.textContent=t||'';m.className=er?'er':'';}
     function loadCBjs(cb){
       if(window.ATLCB)return cb();cbq.push(cb);if(cbState===1)return;cbState=1;
-      window.atlLoadTH(function(){var s=document.createElement('script');s.src='chi-bao.js?v=87';
+      window.atlLoadTH(function(){var s=document.createElement('script');s.src='chi-bao.js?v=88';
       s.onload=function(){cbState=0;var q=cbq;cbq=[];q.forEach(function(f){f();});};
       s.onerror=function(){cbState=2;cbq=[];cbmsg('Không tải được chi-bao.js. Tải lại trang (Ctrl+F5) rồi thử lại.',1);};
       document.head.appendChild(s);});}
@@ -7106,13 +7108,14 @@ render();if(!sec.hidden)show();
     document.querySelectorAll('.atl-sec').forEach((s) => (s.hidden = s.id !== id && s.id !== cha));
     document.getElementById('ho-so').classList.toggle('ss-on', id === 'so-sanh');
     window.atlTab = id;
-    if (id === 'workspace') { if (window.atlWS) window.atlWS.vao(); else if (!window.__wsLoading) { window.__wsLoading = 1; const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'gridstack.min.css?v=14'; document.head.appendChild(c); const g = document.createElement('script'); g.src = 'gridstack.js?v=14'; g.onload = () => { const w = document.createElement('script'); w.src = 'workspace.js?v=4'; document.head.appendChild(w); }; document.head.appendChild(g); } }
+    if (id === 'workspace') { if (window.atlWS) window.atlWS.vao(); else if (!window.__wsLoading) { window.__wsLoading = 1; const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'gridstack.min.css?v=14'; document.head.appendChild(c); const g = document.createElement('script'); g.src = 'gridstack.js?v=14'; g.onload = () => { const w = document.createElement('script'); w.src = 'workspace.js?v=5'; document.head.appendChild(w); }; document.head.appendChild(g); } }
     window.atlNap(id);
     if (window.atlRedraw) window.atlRedraw();
     window.dispatchEvent(new Event('atl-tab'));
   };
   window.atlNap = (id) => {   /* tải phần mã riêng của từng tab */
     const cha = id === 'so-sanh' ? 'ho-so' : id;
+    if (id === 'insights' && !window.__insLoading) { window.__insLoading = 1; const si = document.createElement('script'); si.src = 'insights.js?v=1'; document.head.appendChild(si); }
     if (id === 'quy-mo' && !window.__qmLoading) { window.__qmLoading = 1; const sq = document.createElement('script'); sq.src = 'quy-mo.js?v=5'; document.head.appendChild(sq); }
     if (id === 'ngoai-td' && !window.__ntLoading) { window.__ntLoading = 1; const sn = document.createElement('script'); sn.src = 'ngoai-td.js?v=5'; document.head.appendChild(sn); }
     if (cha === 'ho-so' && !window.__hsv2Loading) { window.__hsv2Loading = 1; const sh = document.createElement('script'); sh.src = 'hs-v2.js?v=16'; document.head.appendChild(sh); }
@@ -9518,7 +9521,7 @@ render();if(!sec.hidden)show();
   const h = location.hash.slice(1);
   if (h === 'xep-hang') { window.atlShow('nganh'); window.atlDV('xh', false); }
   else if (h === 'rrg') { window.atlShow('nganh'); window.atlDV('rrg', false); }
-  else if (['hom-nay', 'xep-hang', 'ho-so', 'nhiet-ke', 'dong-tien', 'nganh', 'trong-phien', 'danh-muc', 'do-thi', 'so-sanh', 'workspace'].includes(h)) window.atlShow(h);
+  else if (['hom-nay', 'xep-hang', 'ho-so', 'nhiet-ke', 'dong-tien', 'nganh', 'trong-phien', 'danh-muc', 'do-thi', 'so-sanh', 'workspace', 'insights'].includes(h)) window.atlShow(h);
   dash.onData(() => window.atlRedraw());
 })();
 </script>
@@ -9594,22 +9597,22 @@ paint();})();</script>
 /* v165 · mỗi tab một đường link viết liền: /dothi, /banggia, /workspaceallinone… Gõ có gạch nối cũng nhận (trừ /danh-muc là trang danh-muc.html). Chỉ một cấp để đường dẫn data/ vẫn đúng. */
 (function () {
   if (window.__atlWS) return;   /* khung đồ thị phụ (2–3 khung) nhúng chính trang này: không đụng tới link */
-  var L = { 'do-thi': 'dothi', 'trong-phien': 'banggia', 'dong-tien': 'thitruong', 'nganh': 'nganhdongtien', 'hom-nay': 'homnaymuagi', 'ho-so': 'hosoma', 'so-sanh': 'sosanh', 'quy-mo': 'quymo', 'ngoai-td': 'khoingoaitudoanh', 'bo-loc': 'boloc', 'backtest': 'backtest', 'danh-muc': 'danhmuc', 'workspace': 'workspace' };
+  var L = { 'do-thi': 'dothi', 'trong-phien': 'banggia', 'dong-tien': 'thitruong', 'nganh': 'nganhdongtien', 'hom-nay': 'homnaymuagi', 'ho-so': 'hosoma', 'so-sanh': 'sosanh', 'quy-mo': 'quymo', 'ngoai-td': 'khoingoaitudoanh', 'bo-loc': 'boloc', 'backtest': 'backtest', 'danh-muc': 'danhmuc', 'workspace': 'workspace', 'insights': 'atlinsights' };
   var N = {}; Object.keys(L).forEach(function (k) { N[L[k]] = k; });
   var goc = location.pathname.replace(/[^/]*$/, ''), dang = false;
   function doc() {   /* đường link → [tab, tên workspace] */
     var p = location.pathname.slice(goc.length).replace(/\.html$/, '').toLowerCase().replace(/-/g, ''), h = location.hash.slice(1);
-    if (N[p]) return [N[p], '']; if (p.indexOf('workspace') === 0) return ['workspace', p.slice(9)]; if (L[h]) return [h, '']; return null;
+    if (N[p]) return [N[p], '']; if (p.indexOf('workspace') === 0) return ['workspace', p.slice(9)]; if (/^(huongdan|baocao(tuan|thang)\d)/.test(p)) return ['insights', p]; if (L[h]) return [h, '']; return null;
   }
   window.atlLink = function (thay) {
     if (dang) return; var t = window.atlTab; if (!L[t]) return;
-    if (t === 'workspace' && !window.atlWS) return;   /* đang tải Workspace: giữ nguyên link, có tên rồi mới ghi */
-    var ten = t === 'workspace' ? window.atlWS.ten() : '', u = goc + L[t] + ten; if (u === location.pathname) return;
+    if ((t === 'workspace' && !window.atlWS) || (t === 'insights' && !window.atlIns)) return;   /* đang tải Workspace: giữ nguyên link, có tên rồi mới ghi */
+    var ten = t === 'workspace' ? window.atlWS.ten() : '', u = goc + (t === 'insights' && window.atlIns.ten() || L[t] + ten); if (u === location.pathname) return;
     try { history[thay ? 'replaceState' : 'pushState'](null, '', u + location.search); } catch (e) {}
   };
   function mo(dau) {
     var d = doc(); if (!d) { if (dau === 1) return; d = ['trong-phien', '']; } dang = true;
-    try { if (d[0] === 'workspace') { if (window.atlWS) window.atlWS.chon(d[1]); else window.atlWsMuon = d[1]; } if (window.atlTab !== d[0]) window.atlShow(d[0]); var tai = { 'bo-loc': 'atlBLload', 'backtest': 'atlBTload', 'danh-muc': 'atlDMload' }[d[0]]; if (tai && window[tai]) window[tai](); } finally { dang = false; }
+    try { if (d[0] === 'workspace') { if (window.atlWS) window.atlWS.chon(d[1]); else window.atlWsMuon = d[1]; } if (d[0] === 'insights') { if (window.atlIns) window.atlIns.chon(d[1]); else window.atlInsMuon = d[1]; } if (window.atlTab !== d[0]) window.atlShow(d[0]); var tai = { 'bo-loc': 'atlBLload', 'backtest': 'atlBTload', 'danh-muc': 'atlDMload' }[d[0]]; if (tai && window[tai]) window[tai](); } finally { dang = false; }
   }
   window.addEventListener('atl-tab', function () { window.atlLink(); });
   window.addEventListener('popstate', mo);

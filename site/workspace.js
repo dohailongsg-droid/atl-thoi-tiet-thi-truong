@@ -9,14 +9,18 @@
     ['trong-ngay', 'VN-Index trong ngày', 'Bảng giá', 6, 10, 3, '@'], ['thanh-khoan', 'Thanh khoản trong ngày', 'Bảng giá', 6, 10, 3, '@'],
     ['bang-dien', 'Watchlist & bảng điện ngành', 'Bảng giá', 12, 18, 4, '@'], ['ban-do', 'Bản đồ nhiệt', 'Bảng giá', 6, 18, 4, '#card-ban-do'],
     ['tang', 'Tăng mạnh', 'Bảng giá', 4, 12, 3, '@'], ['giam', 'Giảm mạnh', 'Bảng giá', 4, 12, 3, '@'], ['gtgd', 'Giao dịch lớn nhất', 'Bảng giá', 4, 12, 3, '@'],
-    ['ngoai', 'Khối ngoại hôm nay', 'Bảng giá', 4, 12, 3, '@'], ['tac-dong', 'Mã tác động VN-Index', 'Bảng giá', 6, 10, 4, '@'], ['nganh-phien', 'Ngành trong phiên', 'Bảng giá', 6, 10, 4, '@'],
+    ['ngoai', 'Khối ngoại hôm nay', 'Bảng giá', 4, 12, 3, '@'], ['tac-dong', 'Mã tác động VN-Index', 'Bảng giá', 6, 10, 4, '@'], ['nganh-phien', 'Ngành trong phiên', 'Bảng giá', 6, 10, 4, '@'], ['tien-quy', 'Vĩ mô & tiền của quỹ', 'Bảng giá', 4, 12, 3, '@'],
+    ['huu-duyen', 'Hữu duyên', 'Bảng giá', 4, 12, 3, '@'], ['khau-vi', 'Khẩu vị thị trường', 'Bảng giá', 12, 18, 6, '#lv-kv-slot'], ['goc-nhin', 'Góc nhìn', 'Bảng giá', 6, 8, 3, '#tin-view'], ['tin-moi', 'Tin mới', 'Bảng giá', 6, 14, 3, '#lv-news-slot'],
     ['do-thi', 'Đồ thị', 'Theo mã', 8, 20, 4, '='], ['ho-so', 'Hồ sơ mã', 'Theo mã', 6, 20, 4, '='],
     ['tong-quan', 'Tổng quan', 'Thị trường', 12, 14, 6, '#card-tt-vm'], ['vnindex', 'VN-Index & Nhiệt kế', 'Thị trường', 6, 18, 4, '#card-lich-su'], ['vi-mo', 'Vĩ mô', 'Thị trường', 6, 18, 6, '#card-vimo'],
     ['dinh-gia', 'Định giá', 'Thị trường', 6, 16, 4, '#card-dgdb'], ['dinh-gia-ls', 'Định giá lịch sử', 'Thị trường', 6, 16, 4, '#card-dg-ls'], ['cau-truc', 'Cấu trúc thị trường', 'Thị trường', 6, 16, 4, '#card-cau-truc'],
     ['lai-lo', 'Lãi/lỗ 20 phiên', 'Thị trường', 6, 16, 4, '#card-phan-bo'], ['theo-thang', 'Hiệu suất theo tháng', 'Thị trường', 6, 16, 4, '#card-th'],
+    ['tt-the-gioi', 'Thị trường thế giới', 'Thị trường', 8, 18, 5, '#card-tg'], ['von-ngoai', 'Dòng vốn ngoại', 'Thị trường', 6, 14, 4, '#card-dvn'], ['mua-lam-gi', 'Mùa này nên làm gì', 'Thị trường', 6, 16, 4, '#card-mua-lam-gi'], ['mua-chi-bao', 'Mùa nào thức nấy', 'Thị trường', 8, 18, 5, '#card-mua-chi-bao'],
     ['long-dau', 'Long đầu', 'Ngành & dòng tiền', 6, 18, 4, '#card-xep-hang'], ['rs', 'RS ngành & cổ phiếu', 'Ngành & dòng tiền', 6, 18, 4, '#card-rs'], ['nganh-vni', 'Ngành so với VN-Index', 'Ngành & dòng tiền', 6, 18, 5, '#card-nh'],
-    ['rrg', 'RRG', 'Ngành & dòng tiền', 6, 20, 4, '#card-rrg'], ['tien-gia', 'Thanh khoản và giá', 'Ngành & dòng tiền', 6, 18, 4, '#card-tien-gia'], ['tk-nganh', 'Thanh khoản theo ngành', 'Ngành & dòng tiền', 6, 16, 4, '#card-nganh'], ['top20', 'Top 20 thanh khoản', 'Ngành & dòng tiền', 6, 16, 4, '#card-top'],
-    ['mua', 'Hôm nay mua gì', 'Lọc mã', 6, 16, 4, '#card-mua-hom-nay'], ['dang-giu', 'Đang giữ', 'Lọc mã', 6, 14, 4, '#card-dang-giu'], ['bo-loc', 'Bộ lọc', 'Lọc mã', 8, 20, 5, '='],
+    ['rrg', 'RRG', 'Ngành & dòng tiền', 6, 20, 4, '#card-rrg'], ['chuyen-pha', 'Ngành chuyển pha', 'Ngành & dòng tiền', 6, 14, 4, '#card-chuyen-pha'], ['tien-gia', 'Thanh khoản và giá', 'Ngành & dòng tiền', 6, 18, 4, '#card-tien-gia'], ['tk-nganh', 'Thanh khoản theo ngành', 'Ngành & dòng tiền', 6, 16, 4, '#card-nganh'], ['top20', 'Top 20 thanh khoản', 'Ngành & dòng tiền', 6, 16, 4, '#card-top'],
+    ['mua', 'Hôm nay mua gì', 'Lọc mã', 6, 16, 4, '#card-mua-hom-nay'], ['dang-giu', 'Đang giữ', 'Lọc mã', 6, 14, 4, '#card-dang-giu'], ['theo-doi', 'Theo dõi', 'Lọc mã', 6, 14, 4, '#card-theo-doi'], ['bo-loc', 'Bộ lọc', 'Lọc mã', 8, 20, 5, '='],
+    ['mua-nay', 'Mùa hiện tại', 'Lọc mã', 6, 12, 4, '#card-mua'], ['diem-phien', 'Thành phần điểm phiên', 'Lọc mã', 4, 12, 3, '#card-thanh-phan'], ['la-chan', 'Lá chắn', 'Lọc mã', 6, 12, 4, '#card-la-chan'], ['su-kien', 'Sự kiện 10 ngày tới', 'Lọc mã', 6, 8, 3, '#card-ev'],
+    ['lich-su-loc', 'Lịch sử tín hiệu đã chốt', 'Lọc mã', 6, 16, 4, '#card-lich-su-loc'], ['kiem-chung', 'Kiểm chứng thực tế', 'Lọc mã', 8, 16, 5, '#card-forward'], ['chua-mua', 'Theo dõi chưa mua', 'Lọc mã', 6, 14, 4, '#card-theo-doi-ls'],
     ['quy-mo', 'Quỹ mở', 'Dòng tiền lớn', 8, 20, 5, '='], ['ngoai-td', 'Khối ngoại & Tự doanh', 'Dòng tiền lớn', 8, 20, 5, '='],
     ['danh-muc', 'Danh mục', 'Khác', 8, 20, 5, '='], ['backtest', 'Backtest', 'Khác', 8, 20, 5, '=']
   ];
@@ -37,7 +41,7 @@
     + '.wb .grid-stack{min-height:60vh}.wb .grid-stack>.grid-stack-item>.grid-stack-item-content{display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--color-border-line);border-radius:10px;background:var(--color-panel)}.wb-h{flex:none;display:flex;align-items:center;gap:4px;padding:3px 4px 3px 10px;border-bottom:1px solid var(--color-border-line);font-size:12px;color:var(--color-fg-muted);cursor:move;user-select:none;touch-action:none}.wb-h b{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wb-h button{font:inherit;font-size:15px;line-height:1;border:0;background:none;color:var(--color-fg-muted);cursor:pointer;padding:5px 8px;border-radius:6px}.wb-h button:hover{color:var(--color-fg);background:color-mix(in srgb,var(--color-fg) 10%,transparent)}'
     /* mũi tên gợi ý của ô nhập mã làm Chrome sập khi lưới đổi vị trí bảng → ẩn trong Workspace, gõ vẫn có gợi ý */
     + '.wb input::-webkit-calendar-picker-indicator{display:none!important}'
-    + '.wb-b{--atl-tabs-h:0px;position:relative;flex:1;min-height:0;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}.wb-c{container-type:inline-size}.wb-b svg[aria-label="Thang giá"]{display:block;margin:0 auto;max-width:1400px}.wb-b>.atl-card,.wb-b>.lv-box{border:0;border-radius:0;margin:0!important;background:none}.wb-b>.lv-kpis,.wb-b>.lv-tgw{margin:0;padding:8px}.wb-b>.bd{margin:0;border:0;border-radius:0}.wb-b>.atl-docked{padding:8px}.wb-b>.atl-docked .atl-jump{display:none}.wb-b .wb-k{padding:16px;font-size:13px;color:var(--color-fg-muted)}'
+    + '.wb-b>[hidden]{display:none!important}.wb-b{--atl-tabs-h:0px;position:relative;flex:1;min-height:0;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}.wb-c{container-type:inline-size}.wb-b svg[aria-label="Thang giá"]{display:block;margin:0 auto;max-width:1400px}.wb-b>.atl-card,.wb-b>.lv-box{border:0;border-radius:0;margin:0!important;background:none}.wb-b>.lv-kpis,.wb-b>#lv-kv-slot,.wb-b>#lv-news-slot,.wb-b>.lv-tgw{margin:0;padding:8px}.wb-b>.bd{margin:0;border:0;border-radius:0}.wb-b>.atl-docked{padding:8px}.wb-b>.atl-docked .atl-jump{display:none}.wb-b .wb-k{padding:16px;font-size:13px;color:var(--color-fg-muted)}'
     + '@container (max-width:900px){.lv-tg{grid-template-columns:repeat(4,minmax(0,1fr))}.bd-all{grid-template-columns:repeat(4,minmax(0,1fr))}}@container (max-width:640px){.lv-tg,.bd-all{grid-template-columns:repeat(3,minmax(0,1fr))}.tpb-t{font-size:12px}}@container (max-width:420px){.lv-tg,.bd-all{grid-template-columns:repeat(2,minmax(0,1fr))}.tpb-t td{padding:6px 3px}}'
     + '.wb .grid-stack-placeholder>.placeholder-content{border:2px dashed var(--color-fg-muted);border-radius:10px;background:color-mix(in srgb,var(--color-fg) 8%,transparent)}.wb-e{padding:12vh 16px;text-align:center;color:var(--color-fg-muted);font-size:14px}.wb-e div{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}.wb-e[hidden]{display:none}'
     + '@media(max-width:900px){.wb{grid-template-columns:minmax(0,1fr)}.wb-menu{position:fixed;z-index:60;left:8px;top:auto;bottom:8px;width:min(300px,calc(100vw - 16px));max-height:70vh;box-shadow:0 8px 30px rgba(0,0,0,.45)}.wb-mi{padding:10px 8px;font-size:15px}.wb .grid-stack-item>.ui-resizable-handle{display:none!important}}';
@@ -70,7 +74,7 @@
   function tra(id) {
     var m = muon[id]; if (!m) return; delete muon[id];
     if (m.sec) { m.n.classList.remove('atl-docked'); m.n.classList.add('atl-sec'); m.n.hidden = true; }
-    if (m.moc.isConnected) m.moc.replaceWith(m.n); else if (D[id].src !== '@') { var p = document.getElementById('trong-phien'); if (id === 'ban-do') p.appendChild(m.n); } else m.n.remove();
+    if (m.moc.isConnected) m.moc.replaceWith(m.n); else if (D[id].src !== '@') { var p = document.getElementById('trong-phien'); if (id === 'ban-do' || id === 'goc-nhin') p.appendChild(m.n); } else m.n.remove();
   }
   function gan(id, b) {
     var n = lay(id); if (!n || b.contains(n)) return !!n;
@@ -80,7 +84,7 @@
     if (id === 'bang-dien') n.open = true;
     return true;
   }
-  function trong(b) { var n = b.firstElementChild; if (!n || (n.hidden && !n.classList.contains('wb-k'))) { if (!b.querySelector(':scope>.wb-k')) b.appendChild(el('div', 'wb-k', 'Chưa có dữ liệu')); } else { var k = b.querySelector(':scope>.wb-k'); if (k && k !== n) k.remove(); } }
+  function trong(b) { var n = b.firstElementChild; if (!n || ((n.hidden || n.style.display === 'none' || !n.childElementCount) && !n.classList.contains('wb-k'))) { if (!b.querySelector(':scope>.wb-k')) b.appendChild(el('div', 'wb-k', 'Chưa có dữ liệu')); } else { var k = b.querySelector(':scope>.wb-k'); if (k && k !== n) k.remove(); } }
   function o(id) { return host ? host.querySelector('.grid-stack-item[data-id="' + id + '"]') : null; }
   function dien() { host.querySelectorAll('.grid-stack-item').forEach(function (it) { var b = it.querySelector('.wb-b'); gan(it.dataset.id, b); trong(b); }); }
   var rt = null; function ve(ms) { clearTimeout(rt); rt = setTimeout(function () { if (!on) return; try { window.atlRedraw && window.atlRedraw(); } catch (e) {} try { window.dispatchEvent(new Event('resize')); } catch (e) {} host.querySelectorAll('.wb-b').forEach(trong); }, ms || 60); }
