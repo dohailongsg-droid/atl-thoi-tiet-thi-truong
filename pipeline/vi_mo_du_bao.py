@@ -155,7 +155,7 @@ def ty_gia(cache):
     up = (w / w.rolling(13, min_periods=8).min() - 1) * 100
     day13 = w.rolling(13, min_periods=8).min()
     chuoi = [[t.strftime("%Y-%m-%d"), int(round(v)), None if pd.isna(u) else round(float(u), 2)] for t, v, u in zip(w.index, w.values, up.values)]
-    ht = {"tg_ngay": w.index[-1].strftime("%Y-%m-%d"), "tg_gia": int(round(w.iloc[-1])), "tg_up": round(float(up.iloc[-1]), 2),
+    ht = {"tg_ngay": s.dropna().index[-1].strftime("%Y-%m-%d"), "tg_gia": int(round(w.iloc[-1])), "tg_up": round(float(up.iloc[-1]), 2),
           "tg_day13": int(round(day13.iloc[-1])), "tg_moc": int(round(day13.iloc[-1] * (1 + TG_NGUONG / 100))), "tg_bat": bool(up.iloc[-1] >= TG_NGUONG),
           "tg_nguong": TG_NGUONG, "tg_cu": not bool(moi)}
     return chuoi, ht
