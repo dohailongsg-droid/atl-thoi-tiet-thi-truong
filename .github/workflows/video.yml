@@ -1,0 +1,102 @@
+name: Video mỗi ngày
+
+on:
+  schedule:
+    - cron: "7 13 * * 0,2,4,5,6"      # 20:07 giờ Việt Nam tối hôm trước → đăng thứ 2, 4, 6, 7 và Chủ nhật
+  workflow_dispatch:
+    inputs:
+      loai:
+        description: "Loại video"
+        type: choice
+        options: [tu_dong, hoc, kiem_chung, doanh_nghiep, thi_truong]
+        default: tu_dong
+      ma:
+        description: "Mã cổ phiếu hoặc tên đề tài, để trống thì tự chọn"
+        default: ""
+      dang:
+        description: "Hẹn đăng luôn qua Buffer"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write                    # chỉ ghi vào nhánh "video"
+
+concurrency:
+  group: video
+  cancel-in-progress: false
+
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      KHO: ${{ github.workspace }}/kho_video
+      KHO_GIONG: ${{ github.workspace }}/giong
+      VIDEO_URL: https://atl-video-k7q2x.pages.dev
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pipeline/video/can.txt
+
+      - name: Lấy kho video (nhánh video)
+        run: |
+          mkdir -p "$KHO"; rc=0; git ls-remote --exit-code --heads origin video > /dev/null || rc=$?
+          if [ "$rc" = 2 ]; then echo "Lần đầu, kho còn trống"; exit 0; fi
+          [ "$rc" = 0 ] || { echo "Không đọc được kho, dừng để khỏi mất sổ"; exit 1; }
+          git fetch -q --depth=1 origin video && git archive FETCH_HEAD | tar -x -C "$KHO"
+
+      - name: Giọng đọc (tải một lần rồi giữ lại)
+        id: giong
+        uses: actions/cache@v4
+        with:
+          path: giong
+          key: giong-supertonic3-zipformer-1
+      - name: Tải giọng đọc
+        if: steps.giong.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p giong && cd giong; B=https://github.com/k2-fsa/sherpa-onnx/releases/download
+          curl -fsSL --retry 4 -o a.tar.bz2 $B/tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2
+          curl -fsSL --retry 4 -o b.tar.bz2 $B/asr-models/sherpa-onnx-zipformer-vi-int8-2025-04-20.tar.bz2
+          echo "82fa96f91c4ef8abaae3a14a3f4153facf88bed821d1f7331cec2700f432c427  a.tar.bz2" > c.txt; echo "48d0fdc9b3515eb9b00c4dfec2883207ee5ebe5c95b1959e7afce87fc3391938  b.tar.bz2" >> c.txt; sha256sum -c c.txt
+          tar xjf a.tar.bz2; tar xjf b.tar.bz2; rm -f *.bz2 c.txt
+
+      - name: Công cụ
+        run: |
+          pip install -q -r pipeline/video/can.txt
+          playwright install --with-deps chromium > /dev/null
+          command -v ffmpeg > /dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null)
+
+      - name: Dựng video
+        env:
+          LOAI: ${{ github.event.inputs.loai }}
+          MA: ${{ github.event.inputs.ma }}
+        run: python3 pipeline/video/lich.py
+
+      - name: Đưa lên trang kho
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          mkdir -p trang && cp "$KHO"/*.mp4 "$KHO"/index.html "$KHO"/_headers trang/
+          npx --yes wrangler@3 pages project create atl-video-k7q2x --production-branch=main 2>&1 | tail -3 || true
+          npx --yes wrangler@3 pages deploy trang --project-name=atl-video-k7q2x --branch=main --commit-dirty=true
+
+      - name: Hẹn giờ đăng (TikTok, YouTube)
+        if: github.event_name == 'schedule' || github.event.inputs.dang == 'true'
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+        run: python3 pipeline/video/dang.py
+
+      - name: Cất kho (nhánh video, chỉ một commit)
+        if: always()
+        run: |
+          [ -s "$KHO/so.json" ] || exit 0
+          cd "$KHO"; rm -rf .git; git init -q; git checkout -q -b video
+          git config user.name "atl-bot"; git config user.email "atl-bot@users.noreply.github.com"
+          git add -A; git commit -qm "Kho video $(TZ=Asia/Ho_Chi_Minh date +%F)"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" video
