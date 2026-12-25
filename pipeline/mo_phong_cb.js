@@ -35,9 +35,9 @@ function r3(x) { return Math.round(x * 1000) / 1000; }
 
 const KIND = {
   dragon: { file: 'mo_phong_dragon.json', ten: 'Dragon Code', w: { 'MÚC': 0.03, 'THÊM': 0.02 }, sell: { 'SÚT': 1 }, mua_t: 'MÚC 3% NAV, THÊM 2% NAV', ban_t: 'nhãn SÚT' },
-  dgr: { file: path.join('cb', '_mo_phong_dgr.json'), ten: 'Định giá rẻ', w: { 'RẺ': 0.05 }, sell: {}, custom: true, sl: null, mh: 250, maxx: 1.0, maxb: 0 },
+  dgr: { file: path.join('cb', '_mo_phong_dgr.json'), ten: 'Định giá rẻ', w: { 'RẺ': 0.05 }, sell: {}, custom: true, sl: 7, cho: 10, mh: 250, maxx: 1.0, maxb: 0 },
   met: { file: path.join('cb', '_mo_phong_met.json'), ten: 'Macromoku Effective Trend', w: { 'Macromoku': 0.05, 'Rẻ + Hiệu quả': 0.05 }, sell: {}, custom: true, met: true, mh: 250, maxx: 1.0, maxb: 0, g20: 20 },
-  rhq: { file: path.join('cb', '_mo_phong_rhq.json'), ten: 'Rẻ + Hiệu quả', w: { 'Rẻ + Hiệu quả': 0.05 }, sell: {}, custom: true, met: true, th: 'rhq' },
+  rhq: { file: path.join('cb', '_mo_phong_rhq.json'), ten: 'Rẻ + Hiệu quả', w: { 'Rẻ + Hiệu quả': 0.05 }, sell: {}, custom: true, met: true, th: 'rhq', sl: null },
   atr: { file: 'mo_phong_atr.json', ten: 'ATR', w: { 'MUA': 0.05 }, sell: {}, custom: true, met: true, th: 'atr', rs: 80 },
   vnt: { file: 'mo_phong_vnt.json', ten: 'VN Timing', w: { B: 0.02, SB: 0.01, SPr: 0.01, BR: 0.01 }, sell: { SELL: 1 }, half: { TP: 1 }, mua_t: 'B (Buy) 2% NAV, SB (Strong Buy) 1%, SPr (Spring) 1%, BR (Breakout) 1%', ban_t: 'nhãn SELL (nhãn TP chỉ bán 50% số cổ phiếu đang giữ)' },
   gmma: { file: 'mo_phong_gmma.json', ten: 'GMMA', w: { 'MUA': 0.05 }, sell: { 'BÁN': 1 }, mua_t: 'MUA 5% NAV (cả 6 EMA ngắn 3–15 vừa vượt lên trên cả 6 EMA dài 30–60, tức xu hướng tăng vừa xác nhận)', ban_t: 'nhãn BÁN (nhóm EMA ngắn cắt xuống dưới nhóm EMA dài)' },
@@ -64,7 +64,7 @@ function main() {
   const zoneOf = function (d) { if (NK[d] != null) return NK[d]; let z = null; Object.keys(NK).forEach(function (k) { if (k <= d) z = NK[k]; }); return z == null ? nkLast : z; };
 
   /* 1. tín hiệu và giá của từng mã. MB[mã](loại, k, e): MET có báo bán ở phiên k với lệnh mua ở phiên e không */
-  const PX = {}, TI = {}, EV = {}, SELL = {}, DG = {}, MB = {}; Object.keys(KIND).forEach(function (kd) { EV[kd] = []; SELL[kd] = {}; }); let fail = 0;
+  const PX = {}, TI = {}, EV = {}, SELL = {}, DG = {}, MB = {}, MA5 = {}; Object.keys(KIND).forEach(function (kd) { EV[kd] = []; SELL[kd] = {}; }); let fail = 0;
   if (RUN.indexOf('met') >= 0) { const b = rd(path.join(SITE, 'data', 'bao_tg.json')); if (b && b.wv && TH.gsAdd) TH.gsAdd(b.wv); }
   const LS = RUN.indexOf('dgr') >= 0 || RUN.indexOf('met') >= 0 || RUN.indexOf('rhq') >= 0 ? (rd(path.join(SITE, 'data', 'cb', '_dinh_gia_ls.json')) || {}) : {};
   ds.forEach(function (x) {
@@ -81,7 +81,7 @@ function main() {
       for (let i = 0; i < n; i++) { s += d.c[i] * d.v[i] / 1e6; if (i >= 20) s -= d.c[i - 20] * d.v[i - 20] / 1e6; if (i >= 19) g20[i] = s / 20; }
       const cm = {}; d.t.forEach(function (t, i) { cm[t] = d.c[i]; });
       const ti = {}; d.t.forEach(function (t, i) { ti[t] = i; });
-      PX[sym] = cm; TI[sym] = ti;
+      PX[sym] = cm; TI[sym] = ti; MA5[sym] = d.c.map(function (_, i) { return i < 4 ? NaN : (d.c[i] + d.c[i - 1] + d.c[i - 2] + d.c[i - 3] + d.c[i - 4]) / 5; });
       if (RUN.indexOf('dgr') >= 0 && LS[sym]) {             // Định giá rẻ: mua khi giá đóng cửa thấp hơn Giá bất tử VÀ thấp hơn Vùng mua (giá hợp lý − 20%)
         const rows = LS[sym].filter(function (r) { return r[2] > 0 && r[3] > 0; }).map(function (r) { return [avail(r[0], r[1]), r[2] / 1000, r[3] / 1000]; });
         const dg = {}; let j = -1, s50 = 0;
@@ -99,7 +99,7 @@ function main() {
           const e = i + 1, ev = { ma: sym, loai: 'RẺ', w: 0.05, sig: d.t[i], rs: r2((1 - d.c[i] / v.hl) * 100), g20: g20[i], vung: zoneOf(d.t[i]), bt: v.bt, hl: v.hl };
           if (e >= n) { ev.cho = true; EV.dgr.push(ev); continue; }
           const pe = d.c[e]; let xk = -1, hit = false;
-          for (let k = e + 2; k < n; k++) { const w = dg[d.t[k]] || v; if (k >= e + 250) { xk = k; break; } if (!hit && d.c[k] >= w.hl) hit = true; else if (hit && d.c[k] < w.ma50) { xk = k; break; } }
+          for (let k = e + 2; k < n; k++) { const w = dg[d.t[k]] || v; if (k >= e + 250 || (d.c[k] / pe - 1) * 100 <= -SL) { xk = k; break; } if (!hit && d.c[k] >= w.hl) hit = true; else if (hit && d.c[k] < w.ma50) { xk = k; break; } }
           ev.buy = d.t[e]; ev.pe = pe; if (xk >= 0) { ev.sell = d.t[xk]; ev.px = d.c[xk]; }
           EV.dgr.push(ev);
         }
@@ -126,7 +126,7 @@ function main() {
           const e = i + 1, ev = { ma: sym, loai: loai, w: K.w[loai], sig: d.t[i], rs: rsm[d.t[i]] == null ? -1 : rsm[d.t[i]], g20: g20[i], vung: zoneOf(d.t[i]) };
           if (e >= n) { ev.cho = true; EV[kd].push(ev); continue; }
           const pe = d.c[e]; let xk = -1;
-          for (let k = e + 2; k < n; k++) if ((d.c[k] / pe - 1) * 100 <= -SL || ban(k, e) || k >= e + MH) { xk = k; break; }
+          for (let k = e + 2; k < n; k++) if ((d.c[k] / pe - 1) * 100 <= -(KSL(kd) || 999) || ban(k, e) || k >= e + MH) { xk = k; break; }
           ev.buy = d.t[e]; ev.pe = pe; if (xk >= 0) { ev.sell = d.t[xk]; ev.px = d.c[xk]; }
           EV[kd].push(ev);
         }
@@ -152,7 +152,9 @@ function main() {
 
   /* 2. mô phỏng theo ngày */
   function sim(kd, mode) {
-    const K = KIND[kd], ksl = KSL(kd), kmh = KMH(kd), kmaxx = K.maxx || MAXX, kmaxb = K.maxb == null ? MAXB : K.maxb, seenSk = {}, lanBan = {};
+    const K = KIND[kd], ksl = KSL(kd), kmh = KMH(kd), kmaxx = K.maxx || MAXX, kmaxb = K.maxb == null ? MAXB : K.maxb, seenSk = {}, lanBan = {}, lanCat = {};
+    /* K.cho: vừa cắt lỗ xong thì chờ đủ K.cho phiên và giá đóng cửa trên MA5 mới nhận tín hiệu mua lại mã đó */
+    const muaLai = function (e) { if (!K.cho || lanCat[e.ma] == null) return true; const q = TI[e.ma][e.sig]; return q > lanCat[e.ma] + K.cho && PX[e.ma][e.sig] > MA5[e.ma][q]; };
     const evs = EV[kd].filter(function (e) { return !e.cho; });
     const byBuy = {}; evs.forEach(function (e) { (byBuy[e.buy] = byBuy[e.buy] || []).push(e); });
     Object.keys(byBuy).forEach(function (k) { byBuy[k].sort(function (a, b) { return b.rs - a.rs || b.w - a.w; }); });
@@ -179,12 +181,12 @@ function main() {
           } }
         if (!p.why) return;
         p.lots = p.lots.filter(function (l) { if (i < l.i + 2) return true; const thu = l.sl * c * 1000 * (1 - FEE); cash += thu; p.thu += thu; p.pxOut = c; return false; });
-        if (!p.lots.length) { p.sell = d; lanBan[ma] = d; delete hold[ma]; done.push(p); }
+        if (!p.lots.length) { p.sell = d; lanBan[ma] = d; if (/^Cắt lỗ/.test(p.why)) lanCat[ma] = i; else delete lanCat[ma]; delete hold[ma]; done.push(p); }
       });
       const mv0 = Object.keys(hold).reduce(function (a, ma) { const p = hold[ma], c = price(ma, d, p.last); return a + p.lots.reduce(function (q, l) { return q + l.sl; }, 0) * c * 1000; }, 0), nav0 = cash + mv0; let expo = mv0;
       /* 2. mua từng phần theo nhãn */
       (byBuy[d] || []).forEach(function (e) {
-        let p = hold[e.ma]; if (K.met && lanBan[e.ma] && e.sig <= lanBan[e.ma]) return;   // như Backtest: chỉ nhận tín hiệu sau ngày bán
+        let p = hold[e.ma]; if ((K.met || K.cho) && lanBan[e.ma] && e.sig <= lanBan[e.ma]) return; if (!muaLai(e)) return;   // như Backtest: chỉ nhận tín hiệu sau ngày bán
         if (p && (p.why || p.labs[e.loai] || p.ty + e.w > TY + 1e-9)) return;      // đang chờ bán, nhãn này đã mua, hoặc đã đủ 5%
         const cap = mode === 'tran' ? (CAP[e.vung] != null ? CAP[e.vung] : 0.30) : kmaxx, px = e.pe * 1000;
         if (cap <= 0 || expo + e.w * nav0 > cap * nav0 + 1) { skip(e, d, mode === 'tran' ? 'Vượt trần tỷ trọng vùng ' + e.vung + ' (' + Math.round(cap * 100) + '%)' : 'Vượt mức tối đa ' + Math.round(kmaxx * 100) + '% NAV'); return; }
@@ -212,7 +214,7 @@ function main() {
       so_lenh: lenh.length, dang_giu: lenh.length - cl.length, da_dong: cl.length, thang: cl.filter(function (x) { return x.lai_dong > 0; }).length, thua: cl.filter(function (x) { return x.lai_dong <= 0; }).length,
       lai_tb_lenh: cl.length ? r2(cl.reduce(function (a, x) { return a + x.lai_pct; }, 0) / cl.length) : null, co_phieu_pct: last.co_phieu_pct, tien_mat: Math.round(cash), so_phien: navRows.length,
       lai_vay: Math.round(laiVay), co_phieu_max: cpMax, co_phieu_tb: r2(cpSum / navRows.length), so_bo_qua: skipped.length };
-    const cho = EV[kd].filter(function (e) { const p = hold[e.ma]; return e.cho && !(p && (p.why || p.labs[e.loai] || p.ty + e.w > TY + 1e-9)); }).sort(function (a, b) { return b.rs - a.rs; }).map(function (e) { return { ma: e.ma, loai: e.loai, ngay_tin_hieu: e.sig, gia_khuyen_nghi: null, cat_lo: null, ty: e.w, gia_bat_tu: e.bt == null ? undefined : r2(e.bt), gia_hop_ly: e.hl == null ? undefined : r2(e.hl), chiet_khau: K.custom && !K.met ? e.rs : undefined }; });
+    const cho = EV[kd].filter(function (e) { const p = hold[e.ma]; return e.cho && muaLai(e) && !(p && (p.why || p.labs[e.loai] || p.ty + e.w > TY + 1e-9)); }).sort(function (a, b) { return b.rs - a.rs; }).map(function (e) { return { ma: e.ma, loai: e.loai, ngay_tin_hieu: e.sig, gia_khuyen_nghi: null, cat_lo: null, ty: e.w, gia_bat_tu: e.bt == null ? undefined : r2(e.bt), gia_hop_ly: e.hl == null ? undefined : r2(e.hl), chiet_khau: K.custom && !K.met ? e.rs : undefined }; });
     return { nav: navRows, lenh: lenh, cho: cho, bo_qua: skipped.slice(-40).reverse(), tong: tong };
   }
 
@@ -233,11 +235,11 @@ function main() {
       'Danh sách "Tín hiệu bị bỏ qua" chỉ hiện 40 dòng gần nhất; kết quả ở đó là giả định mua riêng tín hiệu ấy.'];
     const commonD = [
       'Mua 5% NAV khi giá đóng cửa thấp hơn Giá bất tử VÀ thấp hơn Vùng mua (giá hợp lý trừ 20%) của mô hình định giá 3 kịch bản trong tab Hồ sơ mã. Định giá lấy theo báo cáo quý đã công bố tại ngày đó (coi là công bố 1 tháng sau khi hết quý); báo cáo cũ hơn 7 tháng thì không dùng.',
-      'Bán 50% khi giá đóng cửa về tới giá hợp lý; phần còn lại bán khi sau đó giá đóng cửa xuống dưới MA50. Chưa về giá hợp lý mà đã giữ 250 phiên thì bán hết. Không đặt cắt lỗ theo giá: vị thế có thể lỗ sâu khi thị trường giảm.',
+      'Bán 50% khi giá đóng cửa về tới giá hợp lý; phần còn lại bán khi sau đó giá đóng cửa xuống dưới MA50. Chưa về giá hợp lý mà đã giữ 250 phiên thì bán hết. Cắt lỗ khi lỗ từ 7% so với giá mua; sau khi cắt, chờ 10 phiên và giá đóng cửa trên MA5 mới được mua lại mã đó.',
       'Chỉ mã HOSE có giá trị giao dịch trung bình 20 phiên từ 20 tỷ đồng tại phiên có tín hiệu. Nhiều tín hiệu cùng ngày: ưu tiên mã đang thấp hơn giá hợp lý nhiều nhất.',
       'Mua ở giá đóng cửa phiên sau tín hiệu; bán ở giá đóng cửa phiên có tín hiệu bán. Tôn trọng T+2. Phí và thuế 0,3% mỗi vòng. Làm tròn lô 100 cổ phiếu.',
       'Bắt đầu 20/10/2026, cùng ngày với các mô phỏng khác. Tính lại từ đầu mỗi ngày; giá bất tử và giá hợp lý trong quá khứ dùng lãi suất và beta hiện tại nên có thể lệch nhẹ khi các tham số này đổi.',
-      'Kiểm định 2020–11/2026 (234 lệnh, GTGD từ 20 tỷ): thắng 65%, lãi trung bình +15%/lệnh sau khoảng 180 phiên, PF 3,0; riêng từ 2021: +9%/lệnh, PF 2,1. Danh mục 5%/mã lãi kép khoảng 18%/năm nhưng sụt giảm tới −46%, gần bằng mua và giữ. Phần lớn lợi thế đến từ đáy 2020; dữ liệu thiếu mã đã huỷ niêm yết. Tham khảo, không phải khuyến nghị.'];
+      'Kiểm định bản không trần 1/2020–10/2026: 21,4%/năm, Sharpe 1,11, sụt −39%; từ 7/2023: 13,4%/năm, Sharpe 0,86, sụt −17%. Phần lớn lợi thế đến từ đáy 2020; dữ liệu thiếu mã đã huỷ niêm yết. Tham khảo, không phải khuyến nghị.'];
     const commonM = [
       'Mua 5% NAV mỗi mã khi Macromoku Effective Trend báo MUA, cùng luật với nhóm Trung và dài hạn ở trang Hôm nay mua gì. Khi chỉ báo ở trạng thái Đứng ngoài thì không mua mới.',
       'Bán khi chính chỉ báo báo bán, hoặc lỗ từ 7% so với giá mua, hoặc đã giữ 250 phiên.',
@@ -247,11 +249,11 @@ function main() {
       'Kiểm định bản không trần 1/2020–10/2026: 26,5%/năm, Sharpe 1,38, sụt −17%; từ 7/2023: 14,2%/năm, Sharpe 0,86, sụt −18%. Dữ liệu thiếu mã đã huỷ niêm yết. Tham khảo, không phải khuyến nghị.'];
     const commonT = [
       K.th === 'rhq' ? 'Mua 5% NAV mỗi mã khi giá đóng cửa thấp hơn Giá bất tử VÀ thấp hơn giá hợp lý trừ 20%, ROE 4 quý từ 10%.' : 'Mua 5% NAV mỗi mã khi giá tăng hơn 1 lần ATR(14) so với phiên trước và sức mạnh giá 60 phiên (RS) từ 80.',
-      (K.th === 'rhq' ? 'Bán khi giá đã về giá hợp lý rồi đóng cửa dưới MA50' : 'Bán khi giá giảm hơn 1 lần ATR(14) so với phiên trước') + ', hoặc lỗ từ 7% so với giá mua, hoặc đã giữ 250 phiên.',
+      (K.th === 'rhq' ? 'Bán khi giá đã về giá hợp lý rồi đóng cửa dưới MA50' : 'Bán khi giá giảm hơn 1 lần ATR(14) so với phiên trước') + (K.th === 'rhq' ? ', hoặc đã giữ 250 phiên. Không cắt lỗ theo giá: vị thế có thể lỗ sâu khi thị trường giảm.' : ', hoặc lỗ từ 7% so với giá mua, hoặc đã giữ 250 phiên.'),
       'Chỉ mã HOSE có giá trị giao dịch trung bình 20 phiên từ 20 tỷ đồng tại phiên có tín hiệu. Tín hiệu có trước mua trước; cùng ngày thì ưu tiên mã có sức mạnh giá 60 phiên cao hơn. Hết vốn thì bỏ qua, không bán mã đang giữ để mua mã mới.',
       'Mua ở giá đóng cửa phiên sau tín hiệu; bán ở giá đóng cửa phiên có tín hiệu bán. Tôn trọng T+2. Phí và thuế 0,3% mỗi vòng. Làm tròn lô 100 cổ phiếu.',
       'Bắt đầu 20/10/2026, cùng ngày với các mô phỏng khác. Tính lại từ đầu mỗi ngày.',
-      K.th === 'rhq' ? 'Kiểm định bản không trần 1/2020–10/2026: 20,6%/năm, Sharpe 1,28, sụt −25%; từ 7/2023: 16,2%/năm, Sharpe 1,21, sụt −16%. Dữ liệu thiếu mã đã huỷ niêm yết. Tham khảo, không phải khuyến nghị.' : 'Kiểm định bản không trần 1/2020–10/2026: 19,9%/năm, Sharpe 1,14, sụt −37%; từ 7/2023: 8,4%/năm, Sharpe 0,57, sụt −22%. Dữ liệu thiếu mã đã huỷ niêm yết. Tham khảo, không phải khuyến nghị.'];
+      K.th === 'rhq' ? 'Kiểm định bản không trần 1/2020–10/2026: 22,8%/năm, Sharpe 1,35, sụt −34%; từ 7/2023: 17,2%/năm, Sharpe 1,26, sụt −16%. Dữ liệu thiếu mã đã huỷ niêm yết. Tham khảo, không phải khuyến nghị.' : 'Kiểm định bản không trần 1/2020–10/2026: 19,9%/năm, Sharpe 1,14, sụt −37%; từ 7/2023: 8,4%/năm, Sharpe 0,57, sụt −22%. Dữ liệu thiếu mã đã huỷ niêm yết. Tham khảo, không phải khuyến nghị.'];
     if (K.met) commonD.splice(0, commonD.length, ...(K.th ? commonT : commonM));
     const assume = K.custom ? ['Vốn giả định 1 tỷ đồng, không dùng margin. Tổng tỷ trọng cổ phiếu không vượt trần theo vùng nhiệt kế lúc có tín hiệu (vùng 1–2: 30%, vùng 3: 50%, vùng 4–5: 80%, vùng 6: không mua mới).'].concat(commonD) : ['Vốn giả định 1 tỷ đồng, không dùng margin. Tổng tỷ trọng cổ phiếu không vượt trần theo vùng nhiệt kế lúc có tín hiệu (vùng 1–2: 30%, vùng 3: 50%, vùng 4–5: 80%, vùng 6: không mua mới).'].concat(common);
     const assume2 = K.custom ? ['Vốn giả định 1 tỷ đồng, không dùng margin. Bỏ trần theo vùng nhiệt kế: tổng cổ phiếu tối đa 100% NAV (20 mã × 5%).'].concat(commonD) : ['Vốn giả định 1 tỷ đồng, không dùng margin. Bỏ trần theo vùng nhiệt kế: tổng cổ phiếu tối đa 100% NAV.'].concat(common);

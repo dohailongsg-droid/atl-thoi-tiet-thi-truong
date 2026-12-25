@@ -84,6 +84,6 @@ function main() {
 }
 try { main(); } catch (e) { console.error('met_lenh lỗi, bỏ qua:', e && e.stack || e); }
 /* danh mục mẫu MET của tab Danh mục (có trần và không trần); lỗi thì bỏ qua */
-if (!process.env.ATL_SITE) try { require('child_process').execFileSync(process.execPath, [path.join(__dirname, 'mo_phong_cb.js'), 'met', 'rhq'], { stdio: 'inherit', timeout: 300000 }); } catch (e) { console.error('mô phỏng MET lỗi, bỏ qua:', e && e.message); }
+if (!process.env.ATL_SITE) try { require('child_process').execFileSync(process.execPath, [path.join(__dirname, 'mo_phong_cb.js'), 'met', 'rhq', 'dgr'], { stdio: 'inherit', timeout: 300000 }); } catch (e) { console.error('mô phỏng MET lỗi, bỏ qua:', e && e.message); }
 /* sổ forward-test: ghi Định giá rẻ và MET (hai danh mục nằm trong site/data/cb, lúc run_all.sh chạy thì chưa có); lỗi thì bỏ qua */
 if (!process.env.ATL_SITE) try { require('child_process').execFileSync('python3', [path.join(__dirname, 'so_forward.py')], { stdio: 'inherit', timeout: 60000 }); } catch (e) { console.error('so_forward lỗi, bỏ qua:', e && e.message); }
