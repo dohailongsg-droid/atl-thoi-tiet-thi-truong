@@ -1,4 +1,4 @@
-ATL Investment · Thời tiết thị trường · bản chụp toàn bộ nội dung trang lúc 25/12/2026 19:01 (giờ VN).
+ATL Investment · Thời tiết thị trường · bản chụp toàn bộ nội dung trang lúc 25/12/2026 19:38 (giờ VN).
 File này chứa TOÀN BỘ nội dung các tab ngay bên dưới (đọc một file này là đủ). Tham khảo, không phải khuyến nghị đầu tư.
 
 - trong-phien: Bảng giá · 11 KB
@@ -9,7 +9,7 @@ File này chứa TOÀN BỘ nội dung các tab ngay bên dưới (đọc một 
 - danh-muc: Danh mục · 0 KB
 - quy-mo: Quỹ mở · 7 KB
 
-# Bảng giá (cập nhật 25/12/2026 19:01)
+# Bảng giá (cập nhật 25/12/2026 19:38)
 
 Chỉ số
 Thế giới
@@ -87,8 +87,8 @@ USD (DXY)
 106,06
 -0,29%
 Bitcoin
-50.217
-+2,09%
+50.198
++2,05%
 TRONG NGÀY · VN-INDEX · ĐỘ RỘNG · KHỐI NGOẠI
 VN-INDEX
 1.573,1 (+0,13%)
@@ -925,7 +925,7 @@ SHB
 -55,0 tỷ
 GÓC NHÌN
 
-Thị trường đang chịu áp lực từ việc thắt chặt chính sách tài khóa khi thuế VAT quay lại mức cũ, cùng với những lo ngại về kết quả kinh doanh tiêu cực của các doanh nghiệp bán lẻ lớn. Tuy nhiên, lực đẩy từ sự ổn định của tỷ giá USD và dòng vốn đầu tư công vào hạ tầng vẫn là điểm tựa quan trọng cho tâm lý nhà đầu tư. Sự phân hóa trong triển vọng lợi nhuận giữa các nhóm ngành đòi hỏi sự chọn lọc kỹ lưỡng hơn trong giai đoạn cuối năm. Các dự án hạ tầng trọng điểm được đẩy nhanh tiến độ kỳ vọng sẽ tạo ra dư địa tăng trưởng dài hạn cho nhóm xây dựng và bất động sản khu công nghiệp.
+Thị trường đang chịu áp lực từ sự phân hóa lợi nhuận doanh nghiệp và các thay đổi chính sách tài khóa quan trọng như việc tăng thuế VAT. Tuy nhiên, sự hạ nhiệt của tỷ giá USD cùng dòng vốn ngoại tiềm năng từ các thương vụ tài sản số đang tạo ra những điểm sáng hỗ trợ tâm lý nhà đầu tư. Sự thận trọng vẫn bao trùm khi thanh khoản thị trường duy trì ở mức thấp, đòi hỏi sự chọn lọc kỹ lưỡng các cổ phiếu có nền tảng cơ bản vững chắc.
 
 Tóm tắt tự động bằng AI từ tin công khai. Tham khảo, không phải khuyến nghị đầu tư.
 
@@ -936,51 +936,50 @@ BỨC TRANH LỚN
 
 1. Áp dụng lại mức 10% thuế giá trị gia tăng 2027
 
-Chính sách giảm 2% thuế VAT sẽ kết thúc, đưa thuế suất trở lại mức 10% từ đầu năm 2027.
+Chính sách giảm 2% thuế VAT sẽ kết thúc, áp dụng trở lại mức 10% từ đầu năm 2027.
 
-Áp dụng từ ngày 1/1/2027
+Áp dụng từ 1/1/2027
 Kết thúc chính sách giảm 2% thuế VAT
 Nguồn: CafeF · Vĩ mô · 25/12/2026
 
+ĐẰNG SAU CON SỐ
+
+2. MBS dự báo PNJ có thể lỗ 6.459 tỷ đồng quý 4
+
+MBS Research dự báo PNJ đối mặt với khoản lỗ lớn trong quý cuối năm do doanh thu bán lẻ sụt giảm.
+
+Doanh thu dự báo đạt 6.995 tỷ đồng
+Lợi nhuận sau thuế âm 6.459 tỷ đồng
+Nguồn: VnEconomy · Chứng khoán · 25/12/2026
+
 TÁC ĐỘNG THỊ TRƯỜNG
 
-2. Giá USD ngân hàng giảm 5 phiên liên tiếp
+3. SBI Holdings xem xét đầu tư vào doanh nghiệp tài sản số
 
-Tỷ giá USD tại các ngân hàng thương mại hạ nhiệt đáng kể, giảm liên tục trong tuần qua.
+Tập đoàn tài chính Nhật Bản SBI Holdings đang đánh giá khả năng đầu tư vào VIXEX để tham gia thị trường tài sản mã hóa Việt Nam.
 
-Giảm hơn 250 đồng trong 5 phiên
-Về sát mốc 26.000 đồng/USD
-Nguồn: VnExpress · Kinh doanh · 25/12/2026
-
-BẢN CHẤT VẤN ĐỀ
-
-3. MBS: Hạ tầng là động lực chính ngành xây dựng
-
-Đầu tư công vào hạ tầng tiếp tục là trụ cột tăng trưởng, dù lợi nhuận doanh nghiệp có sự phân hóa.
-
-Động lực tăng trưởng chính ngành xây dựng
-Lợi nhuận quý IV/2026 phân hóa mạnh
-Nguồn: CafeF · Chứng khoán · 25/12/2026
+SBI Holdings xem xét đầu tư vào VIXEX
+Nguồn: CafeF · Doanh nghiệp · 25/12/2026
 
 ĐẰNG SAU CON SỐ
 
-4. Dự báo PNJ có thể lỗ 6.500 tỷ đồng quý 4
+4. Giá USD ngân hàng giảm 5 phiên liên tiếp
 
-Công ty chứng khoán dự báo PNJ đối mặt với khoản lỗ lớn trong quý cuối năm do doanh thu sụt giảm.
+Tỷ giá USD tại các ngân hàng thương mại hạ nhiệt đáng kể trong tuần qua, tiến về sát mốc 26.000 đồng.
 
-Lợi nhuận sau thuế dự báo âm 6.459 tỷ đồng
-Doanh thu bán lẻ giảm 23% so cùng kỳ
-Nguồn: VnEconomy · Chứng khoán · 25/12/2026
+Giảm hơn 250 đồng trong 5 phiên
+Tỷ giá trung tâm hạ nhiệt
+Nguồn: VnExpress · Kinh doanh · 25/12/2026
 
 HÀNH ĐỘNG TIẾP THEO
 
-5. TPHCM kết nối cao tốc Bến Lức - Long Thành
+5. Sonadezi đặt mục tiêu lãi ròng 1.511 tỷ đồng năm 2027
 
-Hạ tầng giao thông tại Cần Giờ được cải thiện nhờ kết nối trực tiếp với cao tốc từ tháng 1/2027.
+Sonadezi công bố kế hoạch kinh doanh năm 2027 với mục tiêu lợi nhuận sau thuế hợp nhất vượt 1.500 tỷ đồng.
 
-Triển khai từ ngày 15/1/2027
-Kết nối trực tiếp đường Rừng Sác
-Nguồn: CafeF · Vĩ mô · 25/12/2026
+Mục tiêu lãi ròng 1.511 tỷ đồng
+Kế hoạch cho năm tài chính 2027
+Nguồn: CafeF · Chứng khoán · 25/12/2026
 
 Tóm tắt tự động bằng AI (gemini) từ tin công khai. Chỉ mang tính tham khảo, không phải khuyến nghị đầu tư.
 
@@ -1042,7 +1041,7 @@ Xếp hạng các chỉ báo theo kết quả lệnh mua của chúng trong 10 v
 
 ============================================================
 
-# Hôm nay mua gì (cập nhật 25/12/2026 19:01)
+# Hôm nay mua gì (cập nhật 25/12/2026 19:38)
 
 Mùa
 Điểm phiên
@@ -1402,7 +1401,7 @@ Ngày	Mã	Theo dõi	Giá KN	T+3 %	T+10 %	Kết quả
 
 ============================================================
 
-# Thị trường (cập nhật 25/12/2026 19:01)
+# Thị trường (cập nhật 25/12/2026 19:38)
 
 Tổng quan
 VN-Index
@@ -2323,7 +2322,7 @@ Hang Seng	22.697,41	+3,77 %	+2,15 %	−11,44 %	−18,85 %	+8,04 %
 Vàng	3.646,7	−2,35 %	+2,38 %	−16,00 %	−31,43 %	+1,92 %
 Chỉ số USD (DXY)	106,06	+0,01 %	+2,17 %	+7,92 %	−0,53 %	+4,28 %
 Dầu WTI	80,93	−0,71 %	−1,37 %	+40,94 %	−28,35 %	+3,56 %
-Bitcoin	50.217,17	+9,88 %	−16,83 %	−42,61 %	−48,19 %	+14,15 %
+Bitcoin	50.197,98	+9,84 %	−16,86 %	−42,64 %	−48,21 %	+14,11 %
 Ấn Độ Sensex	82.179,2	−1,68 %	−0,31 %	−3,57 %	−4,18 %	+2,59 %
 STOXX Europe 600	658,61	+3,47 %	+4,09 %	+11,11 %	−0,83 %	+7,74 %
 Indonesia JCI	5.189,21	+2,23 %	−0,51 %	−39,99 %	−43,19 %	+6,50 %
@@ -2332,7 +2331,7 @@ Malaysia KLCI	1.547,52	+2,37 %	−0,91 %	−7,89 %	−12,63 %	+6,64 %
 % thay đổi trong tuần, xếp từ cao xuống thấp
 
 Bitcoin
-+9,88%
++9,84%
 Hang Seng
 +3,77%
 STOXX Europe 600
@@ -2415,7 +2414,7 @@ Tỷ lệ tăng		7/10	8/10	8/10	3/10	7/10	4/10	6/10	8/10	6/10	4/10	7/10	6/9
 
 ============================================================
 
-# Ngành và dòng tiền (cập nhật 25/12/2026 19:01)
+# Ngành và dòng tiền (cập nhật 25/12/2026 19:38)
 
 Long đầu
 RS ngành
@@ -3122,7 +3121,7 @@ Khối ngoại & Tự doanh →
 
 ============================================================
 
-# Hồ sơ mã (cập nhật 25/12/2026 19:01)
+# Hồ sơ mã (cập nhật 25/12/2026 19:38)
 
 Mã
 BAF · theo dõi
@@ -3307,7 +3306,7 @@ Mùa Đầu xuân chỉ mua mã có sức mạnh giá trên 80 khi giá chỉnh 
 
 ============================================================
 
-# Danh mục (cập nhật 25/12/2026 19:01)
+# Danh mục (cập nhật 25/12/2026 19:38)
 
 Của tôi
 Mô phỏng
@@ -3322,7 +3321,7 @@ Danh mục lưu trong trình duyệt của riêng bạn (không gửi đi đâu,
 
 ============================================================
 
-# Quỹ mở (cập nhật 25/12/2026 19:01)
+# Quỹ mở (cập nhật 25/12/2026 19:38)
 
 Tổng quan
 Nhận xét
