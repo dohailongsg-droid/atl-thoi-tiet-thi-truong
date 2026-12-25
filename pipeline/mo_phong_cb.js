@@ -7,7 +7,7 @@
    - Mua từng phần theo nhãn, ở giá đóng cửa phiên sau tín hiệu, tổng tối đa 5% NAV mỗi mã:
        Dragon Code: MÚC 3% NAV, THÊM 2% NAV.   VN Timing: B 2%, SB 1%, SPr 1%, BR 1% NAV.
      Mỗi nhãn chỉ mua một lần cho một vị thế. Nhiều tín hiệu cùng ngày: ưu tiên mã có RS 60 phiên cao hơn.
-   - Bán HẾT vị thế ở giá đóng cửa khi: có nhãn bán của chỉ báo, hoặc lỗ từ 7% so với giá vốn bình quân, hoặc đã giữ 60 phiên kể từ lần mua đầu.
+   - Bán HẾT vị thế ở giá đóng cửa khi: có nhãn bán của chỉ báo, hoặc lỗ từ 7% so với giá vốn bình quân, hoặc đã giữ 250 phiên kể từ lần mua đầu.
      Tôn trọng T+2: phần mua chưa đủ 2 phiên được bán ngay khi đủ.
    - Phí + thuế 0,15% mỗi chiều, lô 100 cổ phiếu, vốn 1 tỷ, bắt đầu 20/10/2026 (cùng ngày với hai mô phỏng kia).
    MET (node mo_phong_cb.js met): gọi từ met_lenh.js vì cần site/data/cb; bản không trần tối đa 100% NAV, không vay.
@@ -18,7 +18,7 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const SITE = path.join(__dirname, '..', 'site'), CH = path.join(SITE, 'data', 'chart');
 const START = process.env.MP_START || '2026-10-20';
-const VON = 1e9, TY = 0.05 /* tổng tối đa mỗi mã */, FEE = 0.0015, SL = 7, MH = 60, G20 = 20, MAXX = 1.0, MAXB = 0, LAI_VAY = 0.12;
+const VON = 1e9, TY = 0.05 /* tổng tối đa mỗi mã */, FEE = 0.0015, SL = 7, MH = 250, G20 = 20, MAXX = 1.0, MAXB = 0, LAI_VAY = 0.12;
 const CAP = { 1: 0.30, 2: 0.30, 3: 0.50, 4: 0.80, 5: 0.80, 6: 0.0 };
 
 const noop = function () {};
@@ -163,7 +163,7 @@ function main() {
     days.forEach(function (d) {
       if (mode === 'mo' && prevD && cash < 0) { const it = -cash * LAI_VAY * ((Date.parse(d) - Date.parse(prevD)) / 864e5) / 365; cash -= it; laiVay += it; }
       prevD = d;
-      /* 1. bán: nhãn bán, cắt lỗ 7% so với giá vốn bình quân, hoặc hết 60 phiên → bán hết phần đã đủ T+2; phần còn lại bán khi đủ */
+      /* 1. bán: nhãn bán, cắt lỗ 7% so với giá vốn bình quân, hoặc hết 250 phiên → bán hết phần đã đủ T+2; phần còn lại bán khi đủ */
       Object.keys(hold).forEach(function (ma) {
         const p = hold[ma], c = PX[ma] && PX[ma][d]; if (c == null) return; const i = TI[ma][d];
         const slHeld = p.lots.reduce(function (a, l) { return a + l.sl; }, 0), avg = p.lots.reduce(function (a, l) { return a + l.sl * l.px; }, 0) / slHeld;
@@ -224,7 +224,7 @@ function main() {
     R2.tong.bo_sung = { so_lenh: bu.length, da_dong: bc.length, thang: bc.filter(function (x) { return x.lai_dong > 0; }).length, lai_tb: bu.length ? r2(bu.reduce(function (a, x) { return a + x.lai_pct; }, 0) / bu.length) : null, lai_dong: Math.round(bu.reduce(function (a, x) { return a + x.lai_dong; }, 0)) };
     const common = [
       'Chạy đúng mã chỉ báo ' + K.ten + ' của tab Đồ thị trên nến ngày đã chốt của từng mã HOSE. Mua từng phần theo nhãn: ' + K.mua_t + '; tổng tối đa 5% NAV mỗi mã, mỗi nhãn chỉ mua một lần cho một vị thế.',
-      'Bán hết vị thế khi có ' + K.ban_t + ', hoặc lỗ từ 7% so với giá vốn bình quân, hoặc đã giữ 60 phiên kể từ lần mua đầu.',
+      'Bán hết vị thế khi có ' + K.ban_t + ', hoặc lỗ từ 7% so với giá vốn bình quân, hoặc đã giữ 250 phiên kể từ lần mua đầu.',
       'Chỉ mã có giá trị giao dịch trung bình 20 phiên từ 20 tỷ đồng tại phiên có tín hiệu.',
       'Mua ở giá đóng cửa phiên sau tín hiệu mua; bán ở giá đóng cửa phiên có tín hiệu bán (như tab Backtest). Tôn trọng T+2: phần mua chưa đủ 2 phiên được bán ngay khi đủ.',
       'Nhiều tín hiệu cùng ngày: ưu tiên mã có sức mạnh giá 60 phiên cao hơn. Cổ phiếu giá cao mà phần mua 1–2% NAV chưa đủ 1 lô thì bỏ qua.',
@@ -247,11 +247,11 @@ function main() {
       'Kiểm định đúng luật danh mục này: 1/2020–10/2026 không trần 32,9%/năm, Sharpe 1,59, sụt −19%; có trần 16,4%/năm, Sharpe 1,44, sụt −13%. Từ 7/2023: không trần 16,5%/năm, Sharpe 1,00, sụt −19%; có trần 9,3%/năm, Sharpe 0,98, sụt −12%. Dữ liệu thiếu mã đã huỷ niêm yết. Tham khảo, không phải khuyến nghị.'];
     const commonT = [
       K.th === 'rhq' ? 'Mua 5% NAV mỗi mã khi giá đóng cửa thấp hơn Giá bất tử VÀ thấp hơn giá hợp lý trừ 20%, ROE 4 quý từ 10%.' : 'Mua 5% NAV mỗi mã khi giá tăng hơn 1 lần ATR(14) so với phiên trước.',
-      (K.th === 'rhq' ? 'Bán khi giá đã về giá hợp lý rồi đóng cửa dưới MA50' : 'Bán khi giá giảm hơn 1 lần ATR(14) so với phiên trước') + ', hoặc lỗ từ 7% so với giá mua, hoặc đã giữ 60 phiên.',
+      (K.th === 'rhq' ? 'Bán khi giá đã về giá hợp lý rồi đóng cửa dưới MA50' : 'Bán khi giá giảm hơn 1 lần ATR(14) so với phiên trước') + ', hoặc lỗ từ 7% so với giá mua, hoặc đã giữ 250 phiên.',
       'Chỉ mã HOSE có giá trị giao dịch trung bình 20 phiên từ 20 tỷ đồng tại phiên có tín hiệu. Tín hiệu có trước mua trước; cùng ngày thì ưu tiên mã có sức mạnh giá 60 phiên cao hơn. Hết vốn thì bỏ qua, không bán mã đang giữ để mua mã mới.',
       'Mua ở giá đóng cửa phiên sau tín hiệu; bán ở giá đóng cửa phiên có tín hiệu bán. Tôn trọng T+2. Phí và thuế 0,3% mỗi vòng. Làm tròn lô 100 cổ phiếu.',
       'Bắt đầu 20/10/2026, cùng ngày với các mô phỏng khác. Tính lại từ đầu mỗi ngày.',
-      K.th === 'rhq' ? 'Kiểm định đúng luật này 1/2020–10/2026: 14,3%/năm, Sharpe 1,12, sụt −21%; từ 7/2023: 9,2%/năm, Sharpe 0,90, sụt −15%. Dữ liệu thiếu mã đã huỷ niêm yết. Tham khảo, không phải khuyến nghị.' : 'Kiểm định đúng luật này 1/2020–10/2026: 16,3%/năm, Sharpe 0,85, sụt −44%; từ 7/2023: 10,2%/năm, Sharpe 0,62, sụt −26%. Dữ liệu thiếu mã đã huỷ niêm yết. Tham khảo, không phải khuyến nghị.'];
+      K.th === 'rhq' ? 'Kiểm định bản không trần 1/2020–10/2026: 20,6%/năm, Sharpe 1,28, sụt −25%; từ 7/2023: 16,2%/năm, Sharpe 1,21, sụt −16%. Dữ liệu thiếu mã đã huỷ niêm yết. Tham khảo, không phải khuyến nghị.' : 'Kiểm định bản không trần 1/2020–10/2026: 15,7%/năm, Sharpe 0,83, sụt −45%; từ 7/2023: 10,5%/năm, Sharpe 0,64, sụt −26%. Dữ liệu thiếu mã đã huỷ niêm yết. Tham khảo, không phải khuyến nghị.'];
     if (K.met) commonD.splice(0, commonD.length, ...(K.th ? commonT : commonM));
     const assume = K.custom ? ['Vốn giả định 1 tỷ đồng, không dùng margin. Tổng tỷ trọng cổ phiếu không vượt trần theo vùng nhiệt kế lúc có tín hiệu (vùng 1–2: 30%, vùng 3: 50%, vùng 4–5: 80%, vùng 6: không mua mới).'].concat(commonD) : ['Vốn giả định 1 tỷ đồng, không dùng margin. Tổng tỷ trọng cổ phiếu không vượt trần theo vùng nhiệt kế lúc có tín hiệu (vùng 1–2: 30%, vùng 3: 50%, vùng 4–5: 80%, vùng 6: không mua mới).'].concat(common);
     const assume2 = K.custom ? ['Vốn giả định 1 tỷ đồng, không dùng margin. Bỏ trần theo vùng nhiệt kế: tổng cổ phiếu tối đa 100% NAV (20 mã × 5%).'].concat(commonD) : ['Vốn giả định 1 tỷ đồng, không dùng margin. Bỏ trần theo vùng nhiệt kế: tổng cổ phiếu tối đa 100% NAV.'].concat(common);

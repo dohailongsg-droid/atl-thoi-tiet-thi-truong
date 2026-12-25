@@ -16,7 +16,7 @@ SITE = os.environ.get("ATL_SITE") or os.path.join(HERE, "..", "site")
 STATE = os.environ.get("ATL_STATE") or os.path.join(HERE, "state")
 LOG = os.path.join(STATE, "so_forward.jsonl")
 OUT = os.path.join(SITE, "data", "forward_mo_phong.json")
-PHIEN_BAN = "2026-12-v177"          # đổi mã này mỗi khi sửa quy tắc mô phỏng, để biết lệnh nào sinh ra từ quy tắc nào
+PHIEN_BAN = "2026-12-v178"          # đổi mã này mỗi khi sửa quy tắc mô phỏng, để biết lệnh nào sinh ra từ quy tắc nào
 DANH_MUC = [("atl", "ATL (Bollinger + RS, Vé số, Trứng rồng)", "mo_phong.json"),
             ("long_dau", "Long đầu", "mo_phong_long_dau.json"),
             ("dragon", "Dragon Code", "mo_phong_dragon.json"),
@@ -31,15 +31,15 @@ DANH_MUC = [("atl", "ATL (Bollinger + RS, Vé số, Trứng rồng)", "mo_phong.
 # số backtest kỳ vọng MỖI LỆNH của từng danh mục; để None khi chưa có số riêng (không tự bịa). Điền {"lai_tb": %, "thang": %, "ghi_chu": "..."} khi có.
 # (24/12/2026: chạy đúng luật mo_phong_cb.js trên HOSE 1/2020–27/10/2026, mỗi mã một lệnh một lúc, đã trừ phí)
 BT_KY_VONG = {"atl": None, "long_dau": None,
-              "dragon": {"lai_tb": 1.8, "thang": 34, "ghi_chu": "từ 7/2023: +0,7%"},
+              "dragon": {"lai_tb": 2.8, "thang": 34, "ghi_chu": "từ 7/2023: +1,5%"},
               "vnt": {"lai_tb": 1.4, "thang": 36, "ghi_chu": "từ 7/2023: +0,2%"},
               "dgr": {"lai_tb": 21.5, "thang": 72, "ghi_chu": "từ 7/2023: +15,9%"},
               "met": {"lai_tb": 12.6, "thang": 36, "ghi_chu": "từ 7/2023: +0,4%"},
-              "gmma": {"lai_tb": 1.8, "thang": 28, "ghi_chu": "từ 7/2023: +1,0%"},
+              "gmma": {"lai_tb": 2.4, "thang": 28, "ghi_chu": "từ 7/2023: +1,0%"},
               "ichimoku": {"lai_tb": 3.2, "thang": 33, "ghi_chu": "từ 7/2023: +0,9%"},
               "keltner": {"lai_tb": 1.3, "thang": 34, "ghi_chu": "từ 7/2023: +0,4%"},
-              "rhq": {"lai_tb": 5.2, "thang": 51, "ghi_chu": "từ 7/2023: +3,2%"},
-              "atr": {"lai_tb": 1.1, "thang": 40, "ghi_chu": "từ 7/2023: +0,3%"}}
+              "rhq": {"lai_tb": 14.0, "thang": 44, "ghi_chu": "từ 7/2023: +12,3%"},
+              "atr": {"lai_tb": 1.1, "thang": 40, "ghi_chu": "từ 7/2023: +0,4%"}}
 MAU_NHO = 20
 
 
