@@ -21,10 +21,10 @@
     ['mua', 'Hôm nay mua gì', 'Lọc mã', 6, 16, 4, '#card-mua-hom-nay'], ['dang-giu', 'Đang giữ', 'Lọc mã', 6, 14, 4, '#card-dang-giu'], ['theo-doi', 'Theo dõi', 'Lọc mã', 6, 14, 4, '#card-theo-doi'], ['bo-loc', 'Bộ lọc', 'Lọc mã', 8, 20, 5, '='],
     ['mua-nay', 'Mùa hiện tại', 'Lọc mã', 6, 12, 4, '#card-mua'], ['diem-phien', 'Thành phần điểm phiên', 'Lọc mã', 4, 12, 3, '#card-thanh-phan'], ['la-chan', 'Lá chắn', 'Lọc mã', 6, 12, 4, '#card-la-chan'], ['su-kien', 'Sự kiện 10 ngày tới', 'Lọc mã', 6, 8, 3, '#card-ev'],
     ['lich-su-loc', 'Lịch sử tín hiệu đã chốt', 'Lọc mã', 6, 16, 4, '#card-lich-su-loc'], ['kiem-chung', 'Kiểm chứng thực tế', 'Lọc mã', 8, 16, 5, '#card-forward'], ['chua-mua', 'Theo dõi chưa mua', 'Lọc mã', 6, 14, 4, '#card-theo-doi-ls'],
-    ['quy-mo', 'Quỹ mở', 'Dòng tiền lớn', 8, 20, 5, '='], ['ngoai-td', 'Khối ngoại & Tự doanh', 'Dòng tiền lớn', 8, 20, 5, '='],
+    ['quy-mo', 'Quỹ mở', 'Dòng tiền lớn', 8, 20, 5, '='], ['ngoai-td', 'Khối ngoại & Tự doanh', 'Dòng tiền lớn', 8, 20, 5, '='], ['quy-qt', 'Quỹ quốc tế', 'Dòng tiền lớn', 8, 20, 5, '='],
     ['danh-muc', 'Danh mục', 'Khác', 8, 20, 5, '='], ['backtest', 'Backtest', 'Khác', 8, 20, 5, '=']
   ];
-  var FX = { 'do-thi': 17, 'ho-so': 17, 'bo-loc': 15, 'quy-mo': 16, 'ngoai-td': 16, 'danh-muc': 15, 'backtest': 15 };
+  var FX = { 'do-thi': 17, 'ho-so': 17, 'bo-loc': 15, 'quy-mo': 16, 'ngoai-td': 16, 'quy-qt': 16, 'danh-muc': 15, 'backtest': 15 };
   var D = {}; F.forEach(function (f) { D[f[0]] = { id: f[0], ten: f[1], nhom: f[2], w: f[3], hm: f[4], mw: f[5], src: f[6] }; });
   var MAU = [
     ['All in one', [['chi-so', 0, 0, 12, 4], ['bang-dien', 0, 4, 6, 18], ['ban-do', 6, 4, 6, 26], ['thanh-khoan', 0, 22, 3, 9], ['trong-ngay', 3, 22, 3, 9], ['tang', 6, 30, 3, 9], ['giam', 9, 30, 3, 9], ['tac-dong', 0, 31, 6, 8],

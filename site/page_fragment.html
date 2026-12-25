@@ -274,8 +274,7 @@ window.atlLoadTH=function(cb){if(window.ATLTH)return cb();var q=window.__thq||(w
     <button class="atl-tab" role="tab" id="tab-nganh" data-sec="nganh" aria-selected="false">Ngành &amp; dòng tiền</button>
     <button class="atl-tab" role="tab" id="tab-hom-nay" data-sec="hom-nay" aria-selected="false">Hôm nay mua gì</button>
     <button class="atl-tab" role="tab" id="tab-ho-so" data-sec="ho-so" aria-selected="false">Hồ sơ mã</button>
-    <button class="atl-tab" role="tab" id="tab-quy-mo" data-sec="quy-mo" aria-selected="false">Quỹ mở</button>
-    <button class="atl-tab" role="tab" id="tab-ngoai-td" data-sec="ngoai-td" aria-selected="false">Khối ngoại &amp; Tự doanh</button>
+    <button class="atl-tab" role="tab" id="tab-quy-mo" data-sec="quy-mo" aria-selected="false">Quỹ &amp; Tổ chức</button>
     <button class="atl-tab" role="tab" id="tab-bo-loc" data-sec="bo-loc" aria-selected="false">Bộ lọc</button>
     <button class="atl-tab" role="tab" id="tab-backtest" data-sec="backtest" aria-selected="false">Backtest</button>
     <button class="atl-tab" role="tab" id="tab-danh-muc" data-sec="danh-muc" aria-selected="false">Danh mục</button>
@@ -289,6 +288,8 @@ window.atlLoadTH=function(cb){if(window.ATLTH)return cb();var q=window.__thq||(w
     if(window.IntersectionObserver){new IntersectionObserver(function(e){n.classList.toggle('stuck',!e[0].isIntersecting);h();}).observe(sn);}
   }catch(e){}})();
   </script>
+  <style>.qtc{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 14px}.qtc[hidden]{display:none}.qtc button{font:inherit;font-size:15px;padding:8px 16px;border-radius:9px;border:1px solid var(--color-border-line);background:none;color:var(--color-fg-muted);cursor:pointer}.qtc button:hover{color:var(--color-fg)}.qtc button[aria-pressed=true]{background:var(--color-fg);color:var(--color-bg);border-color:var(--color-fg);font-weight:600}@media(max-width:560px){.qtc button{font-size:14px;padding:8px 11px}}</style>
+  <div class="qtc" id="qtc" role="group" aria-label="Quỹ và tổ chức" hidden><button type="button" data-s="quy-mo">Quỹ mở</button><button type="button" data-s="ngoai-td">Khối ngoại &amp; Tự doanh</button><button type="button" data-s="quy-qt">Quỹ quốc tế</button></div>
   <section class="atl-sec" id="workspace" role="tabpanel" aria-labelledby="tab-workspace" hidden></section>
   <section class="atl-sec" id="insights" role="tabpanel" aria-labelledby="tab-insights" hidden></section>
   <!-- ============ HÔM NAY ============ -->
@@ -1722,7 +1723,10 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
     <div id="qm-root"><p class="atl-note">Đang tải…</p></div>
     <script>setTimeout(function(){if(!window.__qmLoading){window.__qmLoading=1;var sc=document.createElement('script');sc.src='quy-mo.js?v=6';document.head.appendChild(sc);}},3000);</script>
   </section>
-<section class="atl-sec" id="ngoai-td" role="tabpanel" aria-labelledby="tab-ngoai-td" hidden>
+<section class="atl-sec" id="quy-qt" role="tabpanel" aria-labelledby="tab-quy-mo" hidden>
+    <div id="qt-root"><p class="atl-note">Đang tải…</p></div>
+  </section>
+<section class="atl-sec" id="ngoai-td" role="tabpanel" aria-labelledby="tab-quy-mo" hidden>
     <div id="nt-root"><p class="atl-note">Đang tải…</p></div>
   </section>
 <section class="atl-sec" id="hom-nay" role="tabpanel" aria-labelledby="tab-hom-nay" hidden>
@@ -7171,11 +7175,13 @@ render();if(!sec.hidden)show();
   window.atlShow = (id) => {
     if (id === 'nhiet-ke') id = 'hom-nay';
     const cha = id === 'so-sanh' ? 'ho-so' : id;   /* v149: So sánh là tab con của Hồ sơ mã */
-    tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.sec === cha)));
+    const nhom = id === 'ngoai-td' || id === 'quy-qt' ? 'quy-mo' : cha, qtc = document.getElementById('qtc');   /* v174: 3 mục con của tab Quỹ & Tổ chức */
+    tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.sec === nhom)));
+    qtc.hidden = nhom !== 'quy-mo'; [...qtc.children].forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.s === id)));
     document.querySelectorAll('.atl-sec').forEach((s) => (s.hidden = s.id !== id && s.id !== cha));
     document.getElementById('ho-so').classList.toggle('ss-on', id === 'so-sanh');
     window.atlTab = id;
-    if (id === 'workspace') { if (window.atlWS) window.atlWS.vao(); else if (!window.__wsLoading) { window.__wsLoading = 1; const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'gridstack.min.css?v=14'; document.head.appendChild(c); const g = document.createElement('script'); g.src = 'gridstack.js?v=14'; g.onload = () => { const w = document.createElement('script'); w.src = 'workspace.js?v=172'; document.head.appendChild(w); }; document.head.appendChild(g); } }
+    if (id === 'workspace') { if (window.atlWS) window.atlWS.vao(); else if (!window.__wsLoading) { window.__wsLoading = 1; const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'gridstack.min.css?v=14'; document.head.appendChild(c); const g = document.createElement('script'); g.src = 'gridstack.js?v=14'; g.onload = () => { const w = document.createElement('script'); w.src = 'workspace.js?v=174'; document.head.appendChild(w); }; document.head.appendChild(g); } }
     window.atlNap(id);
     if (window.atlRedraw) window.atlRedraw();
     window.dispatchEvent(new Event('atl-tab'));
@@ -7185,9 +7191,11 @@ render();if(!sec.hidden)show();
     if (id === 'insights' && !window.__insLoading) { window.__insLoading = 1; const si = document.createElement('script'); si.src = 'insights.js?v=1'; document.head.appendChild(si); }
     if (id === 'quy-mo' && !window.__qmLoading) { window.__qmLoading = 1; const sq = document.createElement('script'); sq.src = 'quy-mo.js?v=6'; document.head.appendChild(sq); }
     if (id === 'ngoai-td' && !window.__ntLoading) { window.__ntLoading = 1; const sn = document.createElement('script'); sn.src = 'ngoai-td.js?v=6'; document.head.appendChild(sn); }
+    if (id === 'quy-qt' && !window.__qtLoading) { window.__qtLoading = 1; const sq = document.createElement('script'); sq.src = 'quy-qt.js?v=1'; document.head.appendChild(sq); }
     if (cha === 'ho-so' && !window.__hsv2Loading) { window.__hsv2Loading = 1; const sh = document.createElement('script'); sh.src = 'hs-v2.js?v=17'; document.head.appendChild(sh); }
     if (id === 'so-sanh' && !window.atlSoSanh && !window.__ssLoading) { window.__ssLoading = 1; const sc = document.createElement('script'); sc.src = 'so-sanh.js?v=72'; document.head.appendChild(sc); }
   };
+  [...document.getElementById('qtc').children].forEach((b) => b.addEventListener('click', () => { window.atlShow(b.dataset.s); dash.setLink(b.dataset.s); }));
   tabs.forEach((t) => t.addEventListener('click', () => { window.atlShow(t.dataset.sec); dash.setLink(t.dataset.sec); }));
   window.atlTab = 'trong-phien';
   const VSEC = { mua: 'dong-tien', tg: 'dong-tien', th: 'dong-tien', nh: 'nganh', rrg: 'nganh', tk: 'nganh', xh: 'nganh' };
@@ -9680,7 +9688,7 @@ paint();})();</script>
 /* v165 · mỗi tab một đường link viết liền: /dothi, /banggia, /workspaceallinone… Gõ có gạch nối cũng nhận (trừ /danh-muc là trang danh-muc.html). Chỉ một cấp để đường dẫn data/ vẫn đúng. */
 (function () {
   if (window.__atlWS) return;   /* khung đồ thị phụ (2–3 khung) nhúng chính trang này: không đụng tới link */
-  var L = { 'do-thi': 'dothi', 'trong-phien': 'banggia', 'dong-tien': 'thitruong', 'nganh': 'nganhdongtien', 'hom-nay': 'homnaymuagi', 'ho-so': 'hosoma', 'so-sanh': 'sosanh', 'quy-mo': 'quymo', 'ngoai-td': 'khoingoaitudoanh', 'bo-loc': 'boloc', 'backtest': 'backtest', 'danh-muc': 'danhmuc', 'workspace': 'workspace', 'insights': 'atlinsights' };
+  var L = { 'do-thi': 'dothi', 'trong-phien': 'banggia', 'dong-tien': 'thitruong', 'nganh': 'nganhdongtien', 'hom-nay': 'homnaymuagi', 'ho-so': 'hosoma', 'so-sanh': 'sosanh', 'quy-mo': 'quymo', 'ngoai-td': 'khoingoaitudoanh', 'quy-qt': 'quyquocte', 'bo-loc': 'boloc', 'backtest': 'backtest', 'danh-muc': 'danhmuc', 'workspace': 'workspace', 'insights': 'atlinsights' };
   var N = {}; Object.keys(L).forEach(function (k) { N[L[k]] = k; });
   var goc = location.pathname.replace(/[^/]*$/, ''), dang = false;
   function doc() {   /* đường link → [tab, tên workspace] */
