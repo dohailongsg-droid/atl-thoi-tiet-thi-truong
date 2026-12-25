@@ -236,10 +236,12 @@ def sang():
 # ---------- 3. cuối phiên: mã chạm điểm bán (một lần, sau 14:10) ----------
 def cuoi_phien():
     if THU > 5 or not (1410 <= HM < 1444) or LV.get("ngay") != NAY: return
-    G = {x[0]: x[3] / 1000 for n in LV.get("bang_dien") or [] for x in n.get("ma") or [] if len(x) > 3 and x[3]}
+    G = {x[0]: x[3] for n in LV.get("bang_dien") or [] for x in n.get("ma") or [] if len(x) > 3 and x[3]}      # giá đã là nghìn đồng, không chia thêm
+    G.update({m: x[2] for m, x in (LV.get("pct_ma") or {}).items() if len(x) > 2 and x[2]})                    # đủ mọi mã có khớp lệnh, kể cả mã ít giao dịch
     for k, v in giu.items():
         g = G.get(v["ma"]); q = S["lenh"].setdefault(k, {}); n = sum(1 for i in range(1, (NOW.date() - dt.date.fromisoformat(v["th"])).days + 1) if (dt.date.fromisoformat(v["th"]) + dt.timedelta(days=i)).isoweekday() <= 5)
         if not g or n < 3 or not v["cl"] or "xong|" + k in S["gui"]: continue
+        if v["gia"] and not .8 < g / v["gia"] < 1.25: print("Giá bất thường, không gửi:", v["ma"], g, "so với", v["gia"]); continue   # lệch quá xa giá đóng cửa trước: số lỗi hoặc ngày chia tách
         if q.get("tam") and (NOW.date() - dt.date.fromisoformat(q["tam"]["ngay"])).days <= 4: continue
         cat, dat = g <= v["cl"], bool(v["mt"]) and g >= v["mt"]
         if not (cat or dat): continue
