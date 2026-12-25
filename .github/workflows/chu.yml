@@ -1,0 +1,67 @@
+name: Bài chữ TikTok
+
+on:
+  # Lịch tự động bật sau khi bài thử lên kênh ổn
+  # schedule:
+  #   - cron: "7 12 * * *"             # 19:07 và 19:33 giờ Việt Nam → đăng 20:00
+  #   - cron: "33 12 * * *"
+  #   - cron: "7 4 * * 2,4"            # thứ 3, thứ 5: 11:07 và 11:33 → đăng 12:00
+  #   - cron: "33 4 * * 2,4"
+  workflow_dispatch:
+    inputs:
+      dang:
+        description: "Hẹn đăng qua Buffer (bỏ chọn: chỉ dựng ảnh xem thử)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write                    # chỉ ghi vào nhánh "chu"
+
+concurrency:
+  group: chu
+  cancel-in-progress: false
+
+jobs:
+  chu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      KHO_CHU: ${{ github.workspace }}/kho_chu
+      EP_GIO: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}
+      DANG: ${{ github.event_name == 'schedule' || github.event.inputs.dang == 'true' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Lấy sổ (nhánh chu)
+        run: |
+          mkdir -p "$KHO_CHU"; rc=0; git ls-remote --exit-code --heads origin chu > /dev/null || rc=$?
+          if [ "$rc" = 2 ]; then echo "Lần đầu, sổ trống"; exit 0; fi
+          [ "$rc" = 0 ] || { echo "Không đọc được sổ, dừng để khỏi đăng trùng"; exit 1; }
+          git fetch -q --depth=1 origin chu && git archive FETCH_HEAD | tar -x -C "$KHO_CHU"
+      - name: Chọn bài và dựng ảnh
+        run: |
+          pip install -q playwright && playwright install --with-deps chromium > /dev/null
+          python3 pipeline/video/chu.py chon
+      - name: Đưa ảnh lên và ghi sổ trước khi hẹn
+        if: env.DANG == 'true'
+        run: |
+          cd "$KHO_CHU"; [ -s so.json ] || exit 0
+          rm -rf .git; git init -q; git checkout -q -b chu; git config user.name "atl-bot"; git config user.email "atl-bot@users.noreply.github.com"
+          git add -A; git commit -qm "Bài chữ $(TZ=Asia/Ho_Chi_Minh date '+%F %H:%M')"
+          for i in 1 2 3; do git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" chu && exit 0; sleep 5; done; exit 1
+      - name: Hẹn giờ đăng
+        if: env.DANG == 'true'
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+        run: python3 pipeline/video/chu.py dang
+      - name: Ghi sổ kết quả
+        if: always() && env.DANG == 'true'
+        run: |
+          cd "$KHO_CHU"; [ -s so.json ] || exit 0
+          rm -rf .git; git init -q; git checkout -q -b chu; git config user.name "atl-bot"; git config user.email "atl-bot@users.noreply.github.com"
+          git add -A; git commit -qm "Bài chữ $(TZ=Asia/Ho_Chi_Minh date '+%F %H:%M')"
+          for i in 1 2 3; do git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" chu && exit 0; sleep 5; done; exit 1
