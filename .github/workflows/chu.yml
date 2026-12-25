@@ -11,4 +11,16 @@ jobs:
       - uses: actions/checkout@v4
       - env:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
-        run: python3 xem_buffer.py
+          CF: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          K=$(printf 'atl-may:%s' "$CF" | sha256sum | cut -d' ' -f1); echo "::add-mask::$K"
+          W=https://atl-view-k7q2x.pages.dev
+          for u in / /data/bo_loc_ct.json /data/ho_so_tin_hieu.json; do echo "KIEM $u khong khoa $(curl -s -o a.txt -w '%{http_code} %{size_download}' $W$u) o-mat-khau=$(grep -c 'type=.password\|password' a.txt) | co khoa $(curl -s -o b.txt -w '%{http_code} %{size_download}' -H "x-atl-may: $K" $W$u)"; done
+          curl -s -H "x-atl-may: $K" $W/ | grep -o 'gt20>=3' | head -1 | sed 's/^/KIEM huu duyen /'
+          curl -s -H "x-atl-may: $K" $W/data/bo_loc_ct.json > bl.json; curl -s -H "x-atl-may: $K" $W/data/ho_so_tin_hieu.json > ts.json
+          python3 -c "
+          import json
+          B=json.load(open('bl.json'));G=json.load(open('ts.json'))['gan']
+          m=[(r['ma'],r['rs'],r['gt20']) for r in B['ma'] if r['ma'] in G and sum(x[2]==0 for x in G[r['ma']]['b'])>=2 and (r['rs'] or 0)>80 and r['gia']>0]
+          print('KIEM ung vien',sorted(m,key=lambda x:-x[1])[:8])"
+          python3 xem_buffer.py
