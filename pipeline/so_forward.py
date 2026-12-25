@@ -136,7 +136,7 @@ def main():
 
 
 def moc_review():
-    """Đếm số phiên và số lệnh ĐÃ ĐÓNG của từng danh mục (bản không trần), ghi ngày đầu tiên đạt mốc 100 vào state/moc_review.json.
+    """Đếm số phiên và số lần MỞ LỆNH MUA của từng danh mục (bản không trần), ghi ngày đầu tiên đạt mốc 100 vào state/moc_review.json.
     Lịch nhắc review hằng tuần đọc file này. Mốc đã đạt thì giữ nguyên ngày, không xoá."""
     if not da_dong_cua():
         return
@@ -160,7 +160,7 @@ def moc_review():
                     continue
                 dong = [l for l in lenh if l.get("ngay_thoat") and str(l.get("trang_thai", "")).lower().startswith("đã")]
                 lai = [l["lai_pct"] for l in dong if l.get("lai_pct") is not None]
-                x[ban] = {"tu": nav[0].get("ngay"), "den": nav[-1].get("ngay"), "so_phien": len(nav), "da_dong": len(dong), "dang_giu": len(lenh) - len(dong),
+                x[ban] = {"tu": nav[0].get("ngay"), "den": nav[-1].get("ngay"), "so_phien": len(nav), "da_mo": len(lenh), "da_dong": len(dong), "dang_giu": len(lenh) - len(dong),
                           "thang": sum(1 for v in lai if v > 0), "lai_tb_lenh": round(st.mean(lai), 2) if lai else None,
                           "lai_pct": nav[-1].get("nav_pct"), "vni_pct": nav[-1].get("vni_pct"), "sut_max": min([v.get("dd") or 0 for v in nav]),
                           "co_phieu_tb": round(st.mean([v.get("co_phieu_pct") or 0 for v in nav]), 1)}
@@ -168,13 +168,13 @@ def moc_review():
             if k:
                 if k["so_phien"] >= 100 and not x.get("dat_100_phien"):
                     x["dat_100_phien"] = k["den"]
-                if k["da_dong"] >= 100 and not x.get("dat_100_lenh"):
-                    x["dat_100_lenh"] = k["den"]
+                if k["da_mo"] >= 100 and not x.get("dat_100_lenh_mua"):
+                    x["dat_100_lenh_mua"] = k["den"]
         x["bt_ky_vong"] = BT_KY_VONG.get(key)
         out["danh_muc"][key] = x
     os.makedirs(STATE, exist_ok=True)
     json.dump(out, open(fn_moc, "w", encoding="utf8"), ensure_ascii=False, indent=1)
-    print("moc_review: " + ", ".join("%s %s phiên/%s lệnh đóng" % (v["ten"], (v.get("khong_tran") or {}).get("so_phien"), (v.get("khong_tran") or {}).get("da_dong")) for v in out["danh_muc"].values()))
+    print("moc_review: " + ", ".join("%s %s phiên/%s lệnh mua" % (v["ten"], (v.get("khong_tran") or {}).get("so_phien"), (v.get("khong_tran") or {}).get("da_mo")) for v in out["danh_muc"].values()))
 
 
 if __name__ == "__main__":
