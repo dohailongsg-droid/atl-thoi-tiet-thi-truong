@@ -1209,8 +1209,17 @@ html.dthi-nav .atl-head{display:none!important}html.dthi-nav #dash-root{max-widt
 </script>
 
 <script>
+/* v174: tải số trong phiên. Đường chính lỗi (quá lượt, mạng) thì sang đường dự phòng, sau cùng dùng bản gần nhất của hôm nay đã lưu trên máy. Các tab dùng chung một bản mỗi phút */
+window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohailongsg-droid/atl-thoi-tiet-thi-truong/live/',API='https://api.github.com/repos/dohailongsg-droid/atl-thoi-tiet-thi-truong/contents/';
+  function luu(n){try{return JSON.parse(localStorage.getItem('atl-tai-'+n)||'null');}catch(e){return null;}}
+  function j(u,h){return fetch(u,{cache:'no-store',headers:h||{}}).then(function(r){if(!r.ok)throw r.status;return r.json();});}
+  function nay(){return new Date(Date.now()+252e5).toISOString().slice(0,10);}
+  return function(n){var t=Date.now(),m=K[n];if(m&&t-m.t<45000)return m.p;var s=luu(n);if(s&&s.d&&t-s.t<45000&&t>=s.t)return Promise.resolve(s.d);
+    var p=j(RAW+n+'?t='+Math.floor(t/60000)).catch(function(){return j(API+n+'?ref=live',{Accept:'application/vnd.github.raw+json'});}).then(function(d){try{localStorage.setItem('atl-tai-'+n,JSON.stringify({t:Date.now(),d:d}));}catch(e){}return d;})
+      .catch(function(){delete K[n];var q=luu(n);return q&&q.d&&q.d.ngay===nay()?q.d:null;});K[n]={t:t,p:p};return p;};})();
+</script>
+<script>
 (function(){
-  var URL_LIVE='https://raw.githubusercontent.com/dohailongsg-droid/atl-thoi-tiet-thi-truong/live/trong_phien.json';
   var body=document.getElementById('lv-body'),stat=document.getElementById('lv-stat'),dot=document.getElementById('lv-dot'),warn=document.getElementById('lv-warn');
   function el(t,c,txt){var e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e;}
   function n1(x){return x==null?'—':Number(x).toLocaleString('vi-VN',{minimumFractionDigits:1,maximumFractionDigits:1});}
@@ -1710,9 +1719,9 @@ html.dthi-nav .atl-head{display:none!important}html.dthi-nav #dash-root{max-widt
   var busy=false;
   function load(){
     if(busy||document.hidden)return;busy=true;
-    fetch(URL_LIVE+'?t='+Math.floor(Date.now()/60000),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(d){
+    window.atlTai('trong_phien.json').then(function(d){
       busy=false;
-      if(!d){if(!body.childNodes.length){stat.textContent='Chưa có dữ liệu trong phiên';body.appendChild(el('p','lv-note','Mục này sẽ hiện khi workflow trong phiên chạy lần đầu (giờ giao dịch, thứ Hai–thứ Sáu).'));}return;}
+      if(!d){if(!body.childNodes.length)stat.textContent='Chưa tải được số trong phiên, đang thử lại';setTimeout(load,20000);return;}
       return Promise.all([getKP(),getCT(),getVX(),getPB()]).then(function(a){
       var vx=a[2];
       if(d.vin&&d.vin.diem==null&&vx){var vi=-1;for(var q=vx.ngay.length-1;q>=0;q--){if(vx.ngay[q]<d.ngay&&vx.ex[q]!=null){vi=q;break;}}if(vi>=0&&(Date.parse(d.ngay)-Date.parse(vx.ngay[vi]))<=5*86400000)d.vin.diem=Math.round(vx.ex[vi]*(1+d.vin.pct/100)*10)/10;}
@@ -5237,7 +5246,7 @@ html.dthi-nav .atl-head{display:none!important}html.dthi-nav #dash-root{max-widt
   /* nhóm của từng chỉ báo */
   var G=['Giá & thanh khoản','Sức mạnh giá','Xu hướng','Dao động','Dòng tiền','Triền Luận','Cơ bản','Định giá','ATL tổng hợp'];
   var GOF={vol:0,gtgd:0,atr:0,vp:0,piv:0,rsvn:1,rsd:1,rsu:1,farrg:1,bbr:3,mdiv:3,hdiv:3,rsi:3,stoch:3,hw:3,uo:3,ao:3,chop:3,cci:3,roc:3,mcdx:4,nn:4,nnk:4,nnl:4,obv:4,mfi:4,chan:5,chan1:5,chan2:5,dgr:7,rhq:7,bb:8,dbot:8,gs:8,met:8};
-  var TEN={vnt:'VN Timing',drg:'Dragon Code',gtgd:'GTGD đột biến',bb:'Hôm nay mua gì',dbot:'Chạm đáy 20 phiên, RS60 > 80',rsd:'Điểm RS',rsu:'RS ≥ 70 tăng tốc',dgr:'Định giá rẻ',rhq:'Rẻ + Hiệu quả',nn:'Khối ngoại mua ròng 2 phiên',nnk:'Khối ngoại mua ròng lũy kế',nnl:'Khối ngoại mua ròng liên tiếp',gs:'Macromoku',met:'Macromoku Effective Trend',mdiv:'MACD phân kỳ thường dương',atr:'ATR bứt phá',vp:'Volume Profile 60 phiên',farrg:'RRG',vwap:'VWAP',gmma:'GMMA',chan:'Mua 3 sát trung tâm',chan1:'Mua 1 (phân kỳ đáy)',chan2:'Mua 2 (đáy cao hơn Mua 1)'};
+  var TEN={vnt:'VN Timing',drg:'Dragon Code',gtgd:'GTGD đột biến',bb:'Hôm nay mua gì',dbot:'Chạm đáy 20 phiên, RS60 > 80',rsd:'Điểm RS',rsu:'RS ≥ 70 tăng tốc',dgr:'Định giá rẻ',rhq:'Rẻ + Hiệu quả',nn:'Khối ngoại mua ròng 2 phiên',nnk:'Khối ngoại mua ròng lũy kế',nnl:'Khối ngoại mua ròng liên tiếp',gs:'Macromoku',met:'Macromoku Effective Trend (MET)',mdiv:'MACD phân kỳ thường dương',atr:'ATR bứt phá',vp:'Volume Profile 60 phiên',farrg:'RRG',vwap:'VWAP',gmma:'GMMA',chan:'Mua 3 sát trung tâm',chan1:'Mua 1 (phân kỳ đáy)',chan2:'Mua 2 (đáy cao hơn Mua 1)'};
   var SAO={drg:1,kc:1,gtgd:1,ichi:1,st:1,bb:1,dgr:1,bbd:1,cb_dgr:1};   /* đã kiểm định, xếp hạng cao */
   function pick(a,items,tog,fin){   /* items: {id,n,d,g,on,off} */
     var by='g',cur=0,q='',ls,gs;
@@ -5388,7 +5397,7 @@ html.dthi-nav .atl-head{display:none!important}html.dthi-nav #dash-root{max-widt
         PK.form(a, c.ps.map(function (q) { return { n: (q[2] || ct(c)) + (q[3] ? ' (' + q[3].trim() + ')' : ''), v: P(q[0], q[1]), min: q[4], max: q[5], set: function (v) { ST.p[q[0]] = v; ST.pre = -1; save(); drawTb(); } }; }), c.h, drawPl); }; }
       function items() {
         var L = CR.filter(function (c) { return !(c.k === 'vnt' || c.k === 'drg' || c.k === 'st'); }).map(function (c) { return { id: c.k, n: ct(c).replace(/ ≥$/, ''), d: c.h || '', g: CG[c.k], on: function () { return ST.on[c.k]; }, tg: function () { ST.on[c.k] = ST.on[c.k] ? 0 : 1; } }; });
-        ((D && D.chi_bao) || []).forEach(function (x) { var id = x[0]; if (/^(dgr|rhq|met|nn|mdiv|hdiv)$/.test(id) && !ST.lib[id] || /^(dgr|rhq|met)$/.test(id)) return; var s = SONG[id];
+        ((D && D.chi_bao) || []).forEach(function (x) { var id = x[0]; if (/^(dgr|rhq|nn|mdiv|hdiv)$/.test(id) && !ST.lib[id] || /^(dgr|rhq)$/.test(id)) return; var s = SONG[id];
           L.push({ id: id, n: PK.ten(id, x[1]), d: x[3], t: 'MUA: ' + x[3] + '\nBÁN: ' + x[4], g: PK.g(id), on: function () { return ST.lib[id] || (s && ST.on[s]); }, tg: function () { var v = this.on(); if (s) ST.on[s] = 0; ST.lib[id] = v ? 0 : 1; } }); });
         return L; }
       function drawPl() {
@@ -5427,7 +5436,7 @@ html.dthi-nav .atl-head{display:none!important}html.dthi-nav #dash-root{max-widt
         var rs = rowsF(); rs.forEach(function (r) { r.nsig = nsig(r); r.nn2 = r.nn && r.nn[0] != null && r.nn[1] != null ? r.nn[0] + r.nn[1] : null; });
         var k = ST.sort, dir = ST.dir;
         rs.sort(function (a, b) { var x = a[k], y = b[k]; if (x == null) return 1; if (y == null) return -1; if (typeof x === 'string') return dir * x.localeCompare(y); return dir * (x - y) || (b.nsig - a.nsig); });
-        $('bl-sum').textContent = rs.length + ' mã';
+        $('bl-sum').textContent = rs.length + ' mã'; var dn = D.met && D.met.nghi && (ST.lib.met || ST.lib.gs); ph(); if (dn) $('bl-ph').textContent += ' · ' + (ST.lib.met ? 'MET' : 'Macromoku') + ' đang Đứng ngoài' + (D.met.tu ? ' từ ' + dmy(D.met.tu) : '');
         var tb = $('bl-tb').tBodies[0]; tb.textContent = '';
         rs.slice(0, 250).forEach(function (r) {
           var tr = document.createElement('tr');
@@ -5447,9 +5456,9 @@ html.dthi-nav .atl-head{display:none!important}html.dthi-nav #dash-root{max-widt
         });
         if (rs.length > 250) { var tr2 = document.createElement('tr'), t2 = $e('td', '', 'Còn ' + (rs.length - 250) + ' mã nữa, thêm điều kiện để thu hẹp.'); t2.colSpan = 11; tr2.appendChild(t2); tb.appendChild(tr2); }
       }
-      function libSel() { var L = (D && D.chi_bao) || []; return Object.keys(ST.lib || {}).filter(function (k) { if (!ST.lib[k] || k === 'dgr' || k === 'rhq' || k === 'met') return false; for (var i = 0; i < L.length; i++) if (L[i][0] === k) return true; return !L.length; }); }
+      function libSel() { var L = (D && D.chi_bao) || []; return Object.keys(ST.lib || {}).filter(function (k) { if (!ST.lib[k] || k === 'dgr' || k === 'rhq') return false; for (var i = 0; i < L.length; i++) if (L[i][0] === k) return true; return !L.length; }); }
       function libName(id) { var L = (D && D.chi_bao) || []; for (var i = 0; i < L.length; i++) if (L[i][0] === id) return L[i][1]; return id; }
-      window.atlBLsetLib = function (ids, k) { var dg = ids.indexOf('dgr') >= 0, rh = ids.indexOf('rhq') >= 0; ids = ids.filter(function (id) { return id !== 'dgr' && id !== 'rhq' && id !== 'met'; }); ST.lib = {}; ids.forEach(function (id) { ST.lib[id] = 1; }); ST.libk = Math.max(1, Math.min(k || 1, ids.length || 1)); ST.on = {}; ST.on.liq = 1; if (dg) ST.on.cb_dgr = 1; if (rh) ST.on.cb_rhq = 1; ST.pre = -1; save();
+      window.atlBLsetLib = function (ids, k) { var dg = ids.indexOf('dgr') >= 0, rh = ids.indexOf('rhq') >= 0; ids = ids.filter(function (id) { return id !== 'dgr' && id !== 'rhq'; }); ST.lib = {}; ids.forEach(function (id) { ST.lib[id] = 1; }); ST.libk = Math.max(1, Math.min(k || 1, ids.length || 1)); ST.on = {}; ST.on.liq = 1; if (dg) ST.on.cb_dgr = 1; if (rh) ST.on.cb_rhq = 1; ST.pre = -1; save();
         if (window.atlDocked === 'backtest' && window.atlDockOpen) window.atlDockOpen('bo-loc'); else if (window.atlShow) window.atlShow('bo-loc'); else { var t = document.getElementById('tab-bo-loc'); if (t) t.click(); }
         load(); if (D) drawAll(); };
       function drawAll() { drawPl(); drawTb(); $('bl-win').value = String(ST.win); }
@@ -6835,7 +6844,7 @@ render();if(!sec.hidden)show();
       }).catch(function(){if(my!==seq)return;raw=null;if(chart){try{chart.remove();}catch(e){}chart=null;}$('dthi-box').textContent='';$('dthi-box').style.height='0';note('Không có dữ liệu mã '+m+' (chỉ có mã HOSE, các chỉ số và nhóm ngành trong danh sách gợi ý, hoặc dữ liệu chưa được tạo ở lần cập nhật hằng ngày gần nhất).');});}
     /* ---- nến trong phiên: tải file live mỗi phút khi tab đang mở ---- */
     function pollLive(){
-      fetch(LIVE+'?t='+Math.floor(Date.now()/60000),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
+      window.atlTai('nen_nay.json').then(function(j){
         if(!j||!j.nen)return;var first=!liveD||liveD.cap_nhat!==j.cap_nhat;liveD=j;if(first&&chart&&raw){window.__atlSm=1;try{fill();}finally{window.__atlSm=0;}}
       }).catch(function(){});}
     function tick(){if(atlO('do-thi')&&!document.hidden)pollLive();}
@@ -8526,7 +8535,7 @@ render();if(!sec.hidden)show();
     const xr = X.status === 'ok' ? X.data.find((x) => x.ma === r.ma) : null;
     /* v102: trong phiên lấy giá trực tiếp (nen_nay.json, cập nhật ~5 phút) thay cho giá của lượt cập nhật số liệu */
     function hsLive(r) {
-      fetch('https://raw.githubusercontent.com/dohailongsg-droid/atl-thoi-tiet-thi-truong/live/nen_nay.json?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' }).then((x) => x.ok ? x.json() : null).then((j) => {
+      window.atlTai('nen_nay.json').then((j) => {
         if (!j || !j.nen || $('hs-ma').textContent !== r.ma) return; const b = j.nen[r.ma]; if (!b || !(b[3] > 0)) return;
         const GD = dash.data('gia_ngay'); const rows = (GD && GD.status === 'ok' ? GD.data : []).filter((q) => q.ma === r.ma); if (!rows.length) return; const last = rows[rows.length - 1]; let ref;
         if (last.ngay === j.ngay) { const pv = rows[rows.length - 2]; if (!pv) return; ref = +pv.c; } else if (last.ngay < j.ngay) ref = +last.c; else return;
