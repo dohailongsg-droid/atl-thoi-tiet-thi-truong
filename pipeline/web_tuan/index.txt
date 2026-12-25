@@ -1,4 +1,4 @@
-ATL Investment · Thời tiết thị trường · bản chụp toàn bộ nội dung trang lúc 25/12/2026 17:19 (giờ VN).
+ATL Investment · Thời tiết thị trường · bản chụp toàn bộ nội dung trang lúc 25/12/2026 19:01 (giờ VN).
 File này chứa TOÀN BỘ nội dung các tab ngay bên dưới (đọc một file này là đủ). Tham khảo, không phải khuyến nghị đầu tư.
 
 - trong-phien: Bảng giá · 11 KB
@@ -9,7 +9,7 @@ File này chứa TOÀN BỘ nội dung các tab ngay bên dưới (đọc một 
 - danh-muc: Danh mục · 0 KB
 - quy-mo: Quỹ mở · 7 KB
 
-# Bảng giá (cập nhật 25/12/2026 17:19)
+# Bảng giá (cập nhật 25/12/2026 19:01)
 
 Chỉ số
 Thế giới
@@ -87,8 +87,8 @@ USD (DXY)
 106,06
 -0,29%
 Bitcoin
-50.383
-+2,43%
+50.217
++2,09%
 TRONG NGÀY · VN-INDEX · ĐỘ RỘNG · KHỐI NGOẠI
 VN-INDEX
 1.573,1 (+0,13%)
@@ -121,11 +121,11 @@ Thời tiết thị trường
 30%
 tỷ trọng tối đa
 Liên ngân hàng 3 tháng
-8,46%
-+0,64 · 4 tuần
+8,50%
++0,68 · 4 tuần
 Qua đêm (TB 4 tuần)
-4,00%
--0,95 · 4 tuần
+4,08%
+-0,87 · 4 tuần
 TPCP 10 năm
 4,49%
 -0,12 · 6 tuần
@@ -925,62 +925,62 @@ SHB
 -55,0 tỷ
 GÓC NHÌN
 
-Thị trường đang chịu áp lực từ việc thay đổi chính sách thuế VAT và sự phân hóa lợi nhuận doanh nghiệp cuối năm. Tuy nhiên, dòng vốn đầu tư công vào hạ tầng giao thông và sự hạ nhiệt của tỷ giá USD tạo ra điểm tựa ổn định cho tâm lý nhà đầu tư. Các doanh nghiệp có kế hoạch kinh doanh rõ ràng trong năm 2027 sẽ là tâm điểm thu hút sự chú ý. Tổng thể, thị trường đang trong giai đoạn tái định giá dựa trên các yếu tố vĩ mô mới.
+Thị trường đang chịu áp lực từ việc thắt chặt chính sách tài khóa khi thuế VAT quay lại mức cũ, cùng với những lo ngại về kết quả kinh doanh tiêu cực của các doanh nghiệp bán lẻ lớn. Tuy nhiên, lực đẩy từ sự ổn định của tỷ giá USD và dòng vốn đầu tư công vào hạ tầng vẫn là điểm tựa quan trọng cho tâm lý nhà đầu tư. Sự phân hóa trong triển vọng lợi nhuận giữa các nhóm ngành đòi hỏi sự chọn lọc kỹ lưỡng hơn trong giai đoạn cuối năm. Các dự án hạ tầng trọng điểm được đẩy nhanh tiến độ kỳ vọng sẽ tạo ra dư địa tăng trưởng dài hạn cho nhóm xây dựng và bất động sản khu công nghiệp.
 
 Tóm tắt tự động bằng AI từ tin công khai. Tham khảo, không phải khuyến nghị đầu tư.
 
 TIÊU ĐIỂM HÔM NAY · TÓM TẮT BẰNG AI
 Cập nhật 25/12/2026
 
-HÀNH ĐỘNG TIẾP THEO
-
-1. Áp dụng lại mức 10% thuế VAT từ 1/1/2027
-
-Chính sách giảm 2% thuế giá trị gia tăng sẽ kết thúc, đưa thuế suất trở lại mức 10% từ đầu năm 2027.
-
-Áp dụng từ 1/1/2027
-Kết thúc chính sách giảm 2% thuế
-Nguồn: CafeF · Vĩ mô · 25/12/2026
-
-ĐẰNG SAU CON SỐ
-
-2. Giá USD ngân hàng giảm 5 phiên liên tiếp
-
-Tỷ giá USD tại các ngân hàng thương mại hạ nhiệt đáng kể, tiến sát mốc 26.000 đồng sau chuỗi giảm liên tục.
-
-Giảm hơn 250 đồng
-Về sát 26.000 đồng
-Nguồn: VnExpress · Kinh doanh · 25/12/2026
-
-ĐẰNG SAU CON SỐ
-
-3. Sonadezi đặt mục tiêu lãi ròng 1.511 tỷ đồng năm 2027
-
-Doanh nghiệp công bố kế hoạch kinh doanh năm 2027 với kỳ vọng lợi nhuận sau thuế hợp nhất vượt 1.500 tỷ đồng.
-
-Mục tiêu 1.511 tỷ đồng
-Kế hoạch cho năm 2027
-Nguồn: CafeF · Chứng khoán · 25/12/2026
-
 BỨC TRANH LỚN
 
-4. Đẩy nhanh tiến độ dự án đường sắt tốc độ cao
+1. Áp dụng lại mức 10% thuế giá trị gia tăng 2027
 
-Bộ Xây dựng yêu cầu tập trung lập báo cáo nghiên cứu khả thi cho dự án đường sắt tốc độ cao Bắc - Nam.
+Chính sách giảm 2% thuế VAT sẽ kết thúc, đưa thuế suất trở lại mức 10% từ đầu năm 2027.
 
-Vốn đầu tư 67 tỷ USD
-Tốc độ thiết kế 350km/h
+Áp dụng từ ngày 1/1/2027
+Kết thúc chính sách giảm 2% thuế VAT
 Nguồn: CafeF · Vĩ mô · 25/12/2026
 
 TÁC ĐỘNG THỊ TRƯỜNG
 
-5. MBS: Hạ tầng là động lực chính ngành xây dựng
+2. Giá USD ngân hàng giảm 5 phiên liên tiếp
 
-Đầu tư công tiếp tục là trụ cột tăng trưởng cho ngành xây dựng, dù lợi nhuận các doanh nghiệp có sự phân hóa.
+Tỷ giá USD tại các ngân hàng thương mại hạ nhiệt đáng kể, giảm liên tục trong tuần qua.
 
-Động lực từ hạ tầng
-Lợi nhuận phân hóa quý IV
+Giảm hơn 250 đồng trong 5 phiên
+Về sát mốc 26.000 đồng/USD
+Nguồn: VnExpress · Kinh doanh · 25/12/2026
+
+BẢN CHẤT VẤN ĐỀ
+
+3. MBS: Hạ tầng là động lực chính ngành xây dựng
+
+Đầu tư công vào hạ tầng tiếp tục là trụ cột tăng trưởng, dù lợi nhuận doanh nghiệp có sự phân hóa.
+
+Động lực tăng trưởng chính ngành xây dựng
+Lợi nhuận quý IV/2026 phân hóa mạnh
 Nguồn: CafeF · Chứng khoán · 25/12/2026
+
+ĐẰNG SAU CON SỐ
+
+4. Dự báo PNJ có thể lỗ 6.500 tỷ đồng quý 4
+
+Công ty chứng khoán dự báo PNJ đối mặt với khoản lỗ lớn trong quý cuối năm do doanh thu sụt giảm.
+
+Lợi nhuận sau thuế dự báo âm 6.459 tỷ đồng
+Doanh thu bán lẻ giảm 23% so cùng kỳ
+Nguồn: VnEconomy · Chứng khoán · 25/12/2026
+
+HÀNH ĐỘNG TIẾP THEO
+
+5. TPHCM kết nối cao tốc Bến Lức - Long Thành
+
+Hạ tầng giao thông tại Cần Giờ được cải thiện nhờ kết nối trực tiếp với cao tốc từ tháng 1/2027.
+
+Triển khai từ ngày 15/1/2027
+Kết nối trực tiếp đường Rừng Sác
+Nguồn: CafeF · Vĩ mô · 25/12/2026
 
 Tóm tắt tự động bằng AI (gemini) từ tin công khai. Chỉ mang tính tham khảo, không phải khuyến nghị đầu tư.
 
@@ -1042,7 +1042,7 @@ Xếp hạng các chỉ báo theo kết quả lệnh mua của chúng trong 10 v
 
 ============================================================
 
-# Hôm nay mua gì (cập nhật 25/12/2026 17:19)
+# Hôm nay mua gì (cập nhật 25/12/2026 19:01)
 
 Mùa
 Điểm phiên
@@ -1055,7 +1055,7 @@ Chưa mua
 SỰ KIỆN 10 NGÀY TỚI
 MÙA HIỆN TẠI
 Đầu xuân · Gieo hạt
-Thị trường bắt đầu ấm lên, thời điểm gieo hạt.
+Thị trường đang lạnh lại, chưa vội mua thêm.
 45
 55
 65
@@ -1069,7 +1069,7 @@ TB 7 phiên
 Xác nhận
 Đang chuyển dần sang Nghỉ đông, chưa đổi mùa
 Gợi ý
-Bắt đầu gieo hạt từ từ vào các mã mạnh nhất của ngành dẫn sóng.
+Giữ tiền là chính. Chỉ mua phần nhỏ với mã mạnh khi giá chỉnh sâu.
 THÀNH PHẦN ĐIỂM PHIÊN
 
 Phiên 25/12/2026 · thang 0–100, 50 là trung tính
@@ -1098,7 +1098,7 @@ HÔM NAY MUA GÌ
 
 Tín hiệu tính trên giá đóng cửa phiên 25/12; vào lệnh ATO phiên giao dịch kế tiếp.
 
-Lá chắn chống sập: bình thường, chuỗi cắt lỗ 0/3 (đủ 3 lần liên tiếp thì nên nghỉ 10 phiên). Theo dõi hiệu quả: lá chắn đã giữ lại 9 tín hiệu MUA, đã đóng 9 lệnh, lãi TB -0.97% (thắng 44%). Lệnh đã đóng ngoài thời gian lá chắn: lãi TB -3.03% (12 lệnh).
+Cắt lỗ liên tiếp: 0/3, chưa cần nghỉ. Theo dõi hiệu quả: lá chắn đã giữ lại 9 tín hiệu MUA, đã đóng 9 lệnh, lãi TB -0.97% (thắng 44%). Lệnh đã đóng ngoài thời gian lá chắn: lãi TB -3.03% (12 lệnh).
 
 Trung và dài hạn
 Macromoku Effective Trend
@@ -1200,7 +1200,7 @@ Lãi/lỗ
 Ngưỡng thoát
 9.85
 Cắt lỗ
-16.07
+15.93
 PET
 Trứng rồng
 Thoát
@@ -1214,7 +1214,7 @@ Lãi/lỗ
 Ngưỡng thoát
 39.24
 Cắt lỗ
-47.52
+48.42
 VPL
 Du lịch và Giải trí
 Vé số
@@ -1244,7 +1244,7 @@ Lãi/lỗ
 Ngưỡng thoát
 191.60
 Cắt lỗ
-209.61
+212.84
 THEO DÕI
 BAF
 Chăn nuôi & Nông nghiệp · hạng 2
@@ -1346,7 +1346,7 @@ Tháng 12/2026 · 12 lệnh
 Tháng sau ›
 Ngày	Mã	Tín hiệu	Giá KN	Giá ATO	T+3 %	T+10 %	Chốt	Lý do thoát
 2026-12-22	CTD	MUA	64.40	64.00	+5.47	—	+5.47	Về MA20 (25/12)
-2026-12-04	MSB	MUA	16.00	14.44	+7.34	+10.10	+7.34	Chạm dải trên (09/12)
+2026-12-04	MSB	MUA	16.00*	14.44	+7.34	+10.10	+7.34	Chạm dải trên (09/12)
 2026-12-03	DPG	MUA	28.25	28.30	+1.06	+2.12	−7.77	Cắt lỗ −7% (24/12)
 2026-12-03	VJC	MUA	132.00	132.00	+0.23	+1.52	+5.68	Hết 15 phiên (24/12)
 2026-11-26	MSN	MUA	68.00	67.70	+2.66	+0.30	−2.51	Hết 15 phiên (17/12)
@@ -1402,7 +1402,7 @@ Ngày	Mã	Theo dõi	Giá KN	T+3 %	T+10 %	Kết quả
 
 ============================================================
 
-# Thị trường (cập nhật 25/12/2026 17:19)
+# Thị trường (cập nhật 25/12/2026 19:01)
 
 Tổng quan
 VN-Index
@@ -1500,11 +1500,11 @@ TPCP 10 năm
 Liên ngân hàng 3 tháng
 8,5%
 ▲
-+0,64 điểm/4 tuần
++0,68 điểm/4 tuần
 Qua đêm (TB 4 tuần)
-4,0%
+4,1%
 ▼
-−0,95 điểm/4 tuần
+−0,87 điểm/4 tuần
 1,573
 41.7
 VĨ MÔ
@@ -1610,7 +1610,7 @@ PMI 55,4 (11/2026) từ 50 trở lên và đang lên so với 6 tháng trước 
 ỔN
 Phụ · tỷ giá USD/VND 25.990 (25/12), +1,23% so đáy 13 tuần (25.674); bật khi vượt ~26.059. Không tính vào số tín hiệu xấu.
 
-→ RỦI RO TĂNG (2 xấu). Các tháng giống thế này: VN-Index 12 tháng sau +8,3% trung bình, 50% số tháng có lãi (n = 4).
+→ RỦI RO TĂNG (2 xấu). Các tháng giống thế này: VN-Index 12 tháng sau +8,3% trung bình, 50% số tháng có lãi. Mới có 4 tháng tương tự, chưa đủ để tin.
 
 Chưa phải tín hiệu đáy; hạ tỷ trọng.
 Vùng đáy bật khi chỉ còn 1 tín hiệu xấu: CPI tháng 12 (công bố giữa tháng 1) dưới 3,53% hoặc Brent về dưới +20% so cùng kỳ.
@@ -1767,19 +1767,19 @@ Chưa cập nhật lượt này, đang dùng số lượt trước: lãi suất 
 
 ÁP LỰC TIỀN TỆ TRONG NƯỚC
 ⓘ
-Áp lực tiền tệ: 62%
+Áp lực tiền tệ: 72%
 
 Vùng cao · chưa phải tín hiệu bán
 
 Lãi suất liên ngân hàng
 Căng khi 3 tháng tăng ≥ 1,0 điểm/13 tuần hoặc qua đêm cao hơn TB 6 tháng ≥ 1,0
-+0,62 / 1,0 điểm
-23/12/2026
-62%
++1,21 / 1,0 điểm
+24/12/2026
+100%
 TPCP 10 năm
 Tăng ≥ 0,5 điểm trong 26 tuần
-−0,12 / 0,5 điểm · 4,49%
-23/12/2026
+−0,02 / 0,5 điểm · 4,49%
+24/12/2026
 0%
 Vòng quay tiền chờ mua
 Nóng khi từ 7,5 lần; lạnh dưới 5
@@ -1792,7 +1792,7 @@ Xấu khi giảm so với quý trước (đủ khi giảm ≥ 10%)
 Q3/2026
 100%
 
-Áp lực tiền tệ trong nước 62%. Vùng 60–80%: 26 tuần sau VN-Index trung bình +0,3% (nền +5,6%), sụt tối đa trung bình −10,6%. Giảm margin, không đuổi giá.
+Áp lực tiền tệ trong nước 72%. Vùng 60–80%: 26 tuần sau VN-Index trung bình +0,3% (nền +5,6%), sụt tối đa trung bình −10,6%. Giảm margin, không đuổi giá.
 
 Điểm lịch sử	Số tuần	VN-Index 26 tuần sau	Sụt tối đa	Xác suất sụt ≥ 10%
 0–40%	238	+8,9%	−8,5%	31%
@@ -1830,8 +1830,8 @@ Ngưỡng: CPI dưới 4,5% và lạm phát cơ bản dưới 4,0% trong 3 thán
 87%
 Liên ngân hàng 3 tháng
 Ngưỡng: dưới 6,0% và giữ qua mốc cuối quý
-8,46% ▲
-23/12/2026
+8,50% ▲
+24/12/2026
 0%
 Tiết kiệm 12 tháng Big 4
 Ngưỡng: giảm từ 0,3 điểm % so với đỉnh 12 tháng
@@ -1844,7 +1844,7 @@ Trình tự đảo chiều thường gặp: giá năng lượng → lạm phát 
 ĐỊNH GIÁ & ĐÒN BẨY THỊ TRƯỜNG
 P/E VN-INDEX Ⓘ
 10,16lần · 23/12
-Rẻ hơn 99% số phiên từ 2021 (trung vị 13,98).
+Rẻ hơn 99% số phiên từ 2021 (trung vị 13,99).
 P/B VN-INDEX Ⓘ
 1,73lần · 23/12
 Mức trung bình (trung vị 1,91).
@@ -2005,7 +2005,7 @@ tăng đều − giảm đều
 −61
 ▼ 1,5 điểm/5 phiên
 
-13% mã trên MA200, 11% trên MA50, 15% trên MA20. Ba khung thời gian đang ở mức gần nhau. Có 9% mã xếp xu hướng tăng đều và 71% xếp xu hướng giảm đều.
+Cứ 10 mã chỉ khoảng 1 mã còn trên các đường trung bình. Có 9% mã xếp xu hướng tăng đều và 71% xếp xu hướng giảm đều.
 
 Diễn biến từ đầu năm
 
@@ -2103,7 +2103,7 @@ Nghỉ đông
 Nhiệt kế dưới 45	14%	10–30%	Mua mã RS trên 80 đóng cửa dưới dải Bollinger dưới; bán ở dải trên.	+1,9%/lệnh
 Giáp hạt · Hỗn độn
 Nhiệt kế 45–55, đi xuống	42% (cả hai mùa 45–55)	Tối đa 30%	Chỉ mua mã RS trên 80 đóng cửa dưới dải dưới; bán khi về MA20. Không bắt đáy mã yếu.	+0,5%/lệnh, thắng 57%. Cổ phiếu trung vị −1,1% sau 20 phiên: mùa tệ nhất
-Đầu xuân · Gieo hạtđang ở đây
+Đầu xuân · Gieo hạtmùa hiện tại, điểm đã xuống 41,7
 Nhiệt kế 45–55, đi lên từ đáy		Tối đa 30%	Như Giáp hạt: mã RS trên 80 ở dải dưới, bán khi về MA20.	Cổ phiếu trung vị +3,1% sau 20 phiên, 91% phiên có lãi (mẫu nhỏ: 43 phiên)
 Ra hoa
 Nhiệt kế 55–65	39%	50%	Bollinger hoặc chạm đáy 20 phiên (Donchian), kèm RS trên 80; bán một nửa ở MA20, một nửa ở dải hoặc biên trên.	+3,7% đến +6,2%/lệnh, thắng 65–70%
@@ -2310,9 +2310,9 @@ Mùa hiện tại (Giáp hạt · Đầu xuân (45–55)): tốt nhất là Đ�
 Thị trường thế giới
 Chỉ số	Giá gần nhất	Tuần	Tháng	Từ đầu năm	So với đỉnh 1 năm	Tuần so với VN-Index
 VN-Index	1.573,14	−4,27 %	−6,77 %	−11,84 %	−18,40 %	—
-VN30	1.667.970	−3,91 %	−6,22 %	−17,86 %	−20,45 %	+0,36 %
-VN Midcap	1.656.420	−4,66 %	−7,40 %	−25,29 %	−28,11 %	−0,39 %
-VN Smallcap	1.092.950	−3,98 %	−5,85 %	−25,95 %	−28,05 %	+0,29 %
+VN30	1.667,97	−3,91 %	−6,22 %	−17,86 %	−20,45 %	+0,36 %
+VN Midcap	1.656,42	−4,66 %	−7,40 %	−25,29 %	−28,11 %	−0,39 %
+VN Smallcap	1.092,95	−3,98 %	−5,85 %	−25,95 %	−28,05 %	+0,29 %
 S&P 500	7.430,93	+3,26 %	+3,19 %	+8,55 %	−4,96 %	+7,53 %
 Nasdaq Composite	25.187,15	+3,14 %	+6,12 %	+8,37 %	−8,74 %	+7,41 %
 Dow Jones	50.539,15	+3,20 %	+1,04 %	+5,15 %	−7,01 %	+7,47 %
@@ -2323,7 +2323,7 @@ Hang Seng	22.697,41	+3,77 %	+2,15 %	−11,44 %	−18,85 %	+8,04 %
 Vàng	3.646,7	−2,35 %	+2,38 %	−16,00 %	−31,43 %	+1,92 %
 Chỉ số USD (DXY)	106,06	+0,01 %	+2,17 %	+7,92 %	−0,53 %	+4,28 %
 Dầu WTI	80,93	−0,71 %	−1,37 %	+40,94 %	−28,35 %	+3,56 %
-Bitcoin	50.382,61	+10,24 %	−16,55 %	−42,43 %	−48,02 %	+14,51 %
+Bitcoin	50.217,17	+9,88 %	−16,83 %	−42,61 %	−48,19 %	+14,15 %
 Ấn Độ Sensex	82.179,2	−1,68 %	−0,31 %	−3,57 %	−4,18 %	+2,59 %
 STOXX Europe 600	658,61	+3,47 %	+4,09 %	+11,11 %	−0,83 %	+7,74 %
 Indonesia JCI	5.189,21	+2,23 %	−0,51 %	−39,99 %	−43,19 %	+6,50 %
@@ -2332,7 +2332,7 @@ Malaysia KLCI	1.547,52	+2,37 %	−0,91 %	−7,89 %	−12,63 %	+6,64 %
 % thay đổi trong tuần, xếp từ cao xuống thấp
 
 Bitcoin
-+10,24%
++9,88%
 Hang Seng
 +3,77%
 STOXX Europe 600
@@ -2400,7 +2400,7 @@ Trung vị		2.65	2.38	1.56	-1.02	2.65	-0.61	0.61	3.08	0.56	-1.43	2.50	1.34
 Tỷ lệ tăng		7/10	8/10	8/10	3/10	7/10	4/10	6/10	8/10	6/10	4/10	7/10	6/9
 
 ## Nhãn trên biểu đồ
-- Giáp hạt | Giáp hạt | Nghỉ đông | Giáp hạt | Ra hoa | Thu hoạch | 45 | 55 | 65 | 75 | 1,200 | 1,400 | 1,600 | 1,800 | 2,000 | VN-Index | VN-Index trừ VIC, VHM, VRE, VPL | ⓘ | ┅ Tiền chờ mua (quý) | ⓘ | Nhiệt kế | 5 | 7,5 | 7,2 lần | Lạnh < 5 · Nóng ≥ 7,5 | Vòng quay tiền chờ mua | ⓘ | 02/2026 | 03/2026 | 04/2026 | 05/2026 | 06/2026 | 07/2026 | 08/2026 | 09/2026 | 10/2026 | 11/2026 | 12/2026 | 1,155 | 45,6k tỷ | 0% | 20% | 40% | 60% | Lợi nhuận toàn thị trường · 4 quý so cùng kỳ | cột = toàn thị trường · gạch đen = trừ nhóm Vin | ⓘ | +47% | Q3/26 | trừ Vin +28% | LÃI SUẤT | giảm | tăng | đi ngang | ⓘ | TPCP 10 năm | 4,5% | ▬ | −0,12 điểm/6 tuần | Liên ngân hàng 3 tháng | 8,5% | ▲ | +0,64 điểm/4 tuần | Qua đêm (TB 4 tuần) | 4,0% | ▼ | −0,95 điểm/4 tuần | 1,573 | 41.7
+- Giáp hạt | Giáp hạt | Nghỉ đông | Giáp hạt | Ra hoa | Thu hoạch | 45 | 55 | 65 | 75 | 1,200 | 1,400 | 1,600 | 1,800 | 2,000 | VN-Index | VN-Index trừ VIC, VHM, VRE, VPL | ⓘ | ┅ Tiền chờ mua (quý) | ⓘ | Nhiệt kế | 5 | 7,5 | 7,2 lần | Lạnh < 5 · Nóng ≥ 7,5 | Vòng quay tiền chờ mua | ⓘ | 02/2026 | 03/2026 | 04/2026 | 05/2026 | 06/2026 | 07/2026 | 08/2026 | 09/2026 | 10/2026 | 11/2026 | 12/2026 | 1,155 | 45,6k tỷ | 0% | 20% | 40% | 60% | Lợi nhuận toàn thị trường · 4 quý so cùng kỳ | cột = toàn thị trường · gạch đen = trừ nhóm Vin | ⓘ | +47% | Q3/26 | trừ Vin +28% | LÃI SUẤT | giảm | tăng | đi ngang | ⓘ | TPCP 10 năm | 4,5% | ▬ | −0,12 điểm/6 tuần | Liên ngân hàng 3 tháng | 8,5% | ▲ | +0,68 điểm/4 tuần | Qua đêm (TB 4 tuần) | 4,1% | ▼ | −0,87 điểm/4 tuần | 1,573 | 41.7
 - VN-Index (thang log) | 1.500 | 03/26 | CPI Mỹ: đường % so cùng kỳ · cột tăng tốc so 6 tháng trước | 0 | 2 | 4 | 4,0% | Dầu Brent: % so cùng kỳ (đỏ = trên +20%) | -50% | 0% | 50% | 100% | +46% | PMI ISM: đường PMI − 50 · cột đổi so 6 tháng trước (đỏ = vùng xấu) | 0 | +5 | 55,4 | Áp lực tỷ giá: USD/VND cao hơn đáy 13 tuần (%) · đỏ = nhích nhanh ≥ 1,5% (lớp phụ, không tính vào số tín hiệu) | 0% | 1% | 2% | 1,2% | 01/26 | 02 | 03 | 04 | 05 | 06 | 07 | 08 | 09 | 10 | 11 | 12
 - 0% | 1% | 2% | 3% | 4% | 5% | 6% | 2017 | 2018 | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 18 | cuối 2026 | 8 | 9 | cuối 2027 | 5 | 5 | cuối 2028 | 6 | 4 | cuối 2029 | Họp 27/1: ~85% tăng lên 4,00–4,25% | Hiện tại: 3,75–4,00% | Trạng thái kinh tế Mỹ theo tháng | Số PMI và thất nghiệp trễ 1 tháng; từ 2017.
 - 3,9% | 52,6 | 6,8 | Q1/18 | Nay 25/12
@@ -2415,7 +2415,7 @@ Tỷ lệ tăng		7/10	8/10	8/10	3/10	7/10	4/10	6/10	8/10	6/10	4/10	7/10	6/9
 
 ============================================================
 
-# Ngành và dòng tiền (cập nhật 25/12/2026 17:19)
+# Ngành và dòng tiền (cập nhật 25/12/2026 19:01)
 
 Long đầu
 RS ngành
@@ -3122,7 +3122,7 @@ Khối ngoại & Tự doanh →
 
 ============================================================
 
-# Hồ sơ mã (cập nhật 25/12/2026 17:19)
+# Hồ sơ mã (cập nhật 25/12/2026 19:01)
 
 Mã
 BAF · theo dõi
@@ -3134,7 +3134,7 @@ POW · theo dõi
 KBC · theo dõi
 Bản cũ
 Bản mới
-BAF30.250 −0,2%
+BAF30,25 −0,17%
 Tổng quan
 Tài chính
 Định giá
@@ -3178,7 +3178,7 @@ Giá hợp lý
 6,1
 Vùng mua
 ≤ 4,9
-Giá cao hơn giá hợp lý 396,5%
+Giá cao hơn giá hợp lý 396,4%
 27.00
 28.00
 29.00
@@ -3270,7 +3270,7 @@ Giá đã chạm vùng mục tiêu của các công ty chứng khoán. Muốn đ
 
 NHẬN ĐỊNH
 
-Chưa có điểm nổi trội: ưu tiên mã có lợi thế rõ hơn.
+Giá cao hơn nhiều so với giá hợp lý: chưa phải lúc mua.
 
 Giá quanh mức thường lệ
 
@@ -3294,7 +3294,7 @@ Tốt lên: ROE vượt 8%; giá đóng cửa trên 30,54 (MA50).
 
 Xấu đi: giá thủng 29,70 (đáy 20 phiên).
 
-Mùa Đầu xuân chỉ mua mã có sức mạnh giá trên 80 khi giá chỉnh sâu; BAF đang 87, đạt.
+Mùa Đầu xuân chỉ mua mã có sức mạnh giá trên 80 khi giá chỉnh sâu; BAF đang 87: sức mạnh giá đạt, nhưng giá chưa chỉnh đủ sâu.
 
 ★ quan trọng hoặc đã kiểm định có hiệu quả · Tham khảo, không phải khuyến nghị đầu tư.
 
@@ -3303,11 +3303,11 @@ Mùa Đầu xuân chỉ mua mã có sức mạnh giá trên 80 khi giá chỉnh 
 - Q4/23 | Q3/26 | Lãi 93 | Tiền kinh doanh −496
 - Tăng trưởng 4,5 4,6 | Hiệu quả 1,9 7,4 | Sức khoẻ TC 1,7 2,6 | Dòng tiền 0,9 2,8 | Rẻ so lịch sử 3,3 6,2 | Xu hướng giá 8,5 7,1
 - P/B | Nay 2,46 | Trung vị 2,25 | Đỉnh 5 năm 2,73 | P/E | Nay 135,0 | Trung vị 25,5
-- ① Thăm dò | ② Tăng tỷ trọng | Giá bất tử | 4,9 | Vùng mua ≤ | 4,9 | Giá hợp lý | 6,1 | Đáy 02/10 | 28,6 | MA200 | 29,1 | MA50 | 30,5 | Giá 30,3
+- ① Mua phần nhỏ | ② Tăng tỷ trọng | Giá bất tử | 4,9 | Vùng mua ≤ | 4,9 | Giá hợp lý | 6,1 | Đáy 02/10 | 28,6 | MA200 | 29,1 | MA50 | 30,5 | Giá 30,3
 
 ============================================================
 
-# Danh mục (cập nhật 25/12/2026 17:19)
+# Danh mục (cập nhật 25/12/2026 19:01)
 
 Của tôi
 Mô phỏng
@@ -3322,7 +3322,7 @@ Danh mục lưu trong trình duyệt của riêng bạn (không gửi đi đâu,
 
 ============================================================
 
-# Quỹ mở (cập nhật 25/12/2026 17:19)
+# Quỹ mở (cập nhật 25/12/2026 19:01)
 
 Tổng quan
 Nhận xét
@@ -3362,7 +3362,7 @@ Theo ngành, Ngân hàng chiếm 28,8% tài sản bình quân, bỏ xa Bất đ�
 HIỆU SUẤT
 Hiệu suất 12 tháng tốt nhất: TBLF (+0,5%), BMFF (-3,8%), MBVF (-5,0%). Chỉ 1/28 quỹ có lãi sau 12 tháng. TBLF đang giữ 66,4% tiền mặt, cao hơn hẳn mức bình quân 17,5%: thành tích đến từ phòng thủ nhiều hơn chọn mã.
 SO VỚI VN-INDEX
-Tháng qua VN-Index −5,1%, trung vị quỹ −5,4%: 15/31 quỹ hơn chỉ số, phần lớn PM chưa thắng thị trường.
+Tháng qua VN-Index −5,1%, trung vị quỹ −5,4%: 15/31 quỹ hơn chỉ số, khoảng một nửa số quỹ thua thị trường.
 TIỀN MẶT
 3.316 tỷ chờ giải ngân, nhiều nhất ở DCDS (817 tỷ), VLGF (602 tỷ), SSISCA (394 tỷ). 11 quỹ giữ ≥90% cổ phiếu, 3 quỹ dưới 60%.
 Quỹ dồn tiền vào ngành nào
