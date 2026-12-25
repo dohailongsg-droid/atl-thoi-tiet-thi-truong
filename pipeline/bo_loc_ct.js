@@ -111,7 +111,7 @@ function main() {
         const m = xs.t.length, g = function (k, a) { const v = xs[k][m - 1 - a]; return v == null ? null : v; };
         row.rs = g('rs', 0); row.rs5 = g('rs', 5); row.r60 = g('r60', 0);
         row.nn = [g('nn', 0), g('nn', 1), g('nn', 2), g('nn', 3), g('nn', 4)];
-        row.gt = g('gt', 0);
+        row.gt = g('gt', 0); if (row.gt == null) row.gt = r1(C[e] * j.v[e] / 1e6);   // trong phiên chưa có GTGD chốt: tính tạm từ giá × khối lượng
         let s = 0, c = 0; for (let a = 1; a <= 20; a++) { const v = g('gt', a); if (v != null) { s += v; c++; } }
         row.gt20 = c ? r1(s / c) : null; row.gvol = row.gt20 ? r2(row.gt / row.gt20) : null;
         row.pe = g('pe', 0); row.pb2 = g('pb', 0);

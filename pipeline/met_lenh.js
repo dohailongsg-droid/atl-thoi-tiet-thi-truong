@@ -28,13 +28,17 @@ function main() {
   if (!S && fs.existsSync(STATE)) { console.log('met_lenh: sổ cũ không đọc được, dừng để không ghi đè'); return; }
   S = S || { bat_dau: den, den: null, lenh: [] };
   const tu = S.den, mo = {}; S.lenh.forEach(function (l) { if (!l.ngay_ban) mo[l.ma] = l; });
-  const gia = {}; let nghi = null, nghiTu = null, loi = 0, nMa = 0;
+  const gia = {}, sm = {}; let nghi = null, nghiTu = null, loi = 0, nMa = 0;
 
   ds.forEach(function (x) {
     const ma = x[0], ng = x[2] || ''; if (ma === 'VNINDEX' || / · (HNX|UPCoM)$/.test(ng) || /^(Thế giới|ETF)$/.test(ng)) return;
     if (!FA[ma] && !mo[ma] && nghi !== null && !/^[A-Z0-9]{3}$/.test(ma)) return;
     try {
       const j = rd(path.join(CH, ma + '.json')); if (!j || j.t.length < 120) return;
+      try {                                                              // tín hiệu cho tab Bộ lọc: tính cả phiên đang chạy, tuổi 0 = phiên cuối
+        const F = { t: j.t, o: j.o, h: j.h, l: j.l, c: j.c, v: j.v, fa: TH.faSeries(FA[ma], j.t, 0.001) }, m = TH.calc('met', F), z = j.t.length - 1; sm[ma] = [j.t[z], null, m.nghi && m.nghi[z] ? 1 : 0];
+        for (let a = 0; a <= 2; a++) if (m.buy[z - a]) { sm[ma][1] = a; break; }
+      } catch (er) { }
       let n = j.t.length; while (n && j.t[n - 1] > den) n--; if (n < 120) return;
       const cut = function (a) { return a.slice(0, n); }, t = cut(j.t), c = cut(j.c), o = cut(j.o);
       const D = { t: t, o: o, h: cut(j.h), l: cut(j.l), c: c, v: cut(j.v), fa: TH.faSeries(FA[ma], t, 0.001) };
@@ -70,6 +74,11 @@ function main() {
   const out = { ngay: den, bat_dau: S.bat_dau, nghi: !!nghi, nghi_tu: nghiTu, moi: mos.filter(function (l) { return !l.ngay_mua; }).map(xuat).sort(function (a, b) { return b.gtgd_tb20 - a.gtgd_tb20; }), giu: mos.filter(function (l) { return l.ngay_mua; }).map(xuat),
     xong: xong.map(function (l) { return { ma: l.ma, ngay: l.ngay_th, ngay_mua: l.ngay_mua, gia_khuyen_nghi: l.gia_th, gia_mua: l.gia_mua, ngay_ban: l.ngay_ban, gia_ban: l.gia_ban, lai: l.lai, ly_do: l.ly_do }; }) };
   fs.writeFileSync(path.join(SITE, 'data', 'met.json'), JSON.stringify(out));
+  try {                                                                  // ghép vào bo_loc_ct.json (tạo trước bước này, lúc đó chưa có định giá theo quý)
+    const fb = path.join(SITE, 'data', 'bo_loc_ct.json'), B = rd(fb); let k = 0;
+    if (B && B.ma) { B.ma.forEach(function (r) { const q = sm[r.ma]; if (!q || q[0] !== r.ngay || !r.sg) return; if (q[1] != null) { r.sg.met = q[1]; k++; } else delete r.sg.met; });
+      B.met = { nghi: !!nghi, tu: nghiTu }; fs.writeFileSync(fb, JSON.stringify(B)); console.log('bo_loc_ct + MET: ' + k + ' mã báo mua trong 3 phiên'); }
+  } catch (er) { console.error('ghép MET vào bộ lọc lỗi, bỏ qua:', er && er.message); }
   if (!tu || den > tu || xong.length) { S.den = !tu || den > tu ? den : tu; fs.writeFileSync(STATE, JSON.stringify(S)); }
   console.log('met_lenh: phiên ' + den + (nghi ? ', đang nghỉ từ ' + nghiTu : '') + ', mới ' + out.moi.length + ', giữ ' + out.giu.length + ', xong ' + xong.length + (loi ? ', lỗi ' + loi : ''));
 }

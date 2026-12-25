@@ -19,7 +19,7 @@ GON = {"Du lịch và Giải trí": "Du lịch", "Điện, nước & xăng dầu
 # ---------- tin ----------
 CHON = [(4, r"giải chấp|call margin|bán tháo|ký quỹ|margin"), (3, r"VN-?Index|chứng khoán|khối ngoại|tự doanh|cổ phiếu|HOSE|nâng hạng|FTSE|MSCI"),
         (3, r"lãi suất|tỷ giá|Ngân hàng Nhà nước|NHNN|lạm phát|\bCPI\b|\bGDP\b|tín dụng|\bFed\b|giá dầu"), (3, r"lợi nhuận.*(ngân hàng|ngành|quý|năm)|trái phiếu|chào bán|cổ tức")]
-BO = r"giá vàng|vàng bạc|laptop|điện thoại|sổ đỏ|bóng đá|xổ số|thời tiết|khởi tố|tuyên án|lừa đảo"
+BO = r"shophouse|căn hộ|biệt thự|giá vàng|vàng bạc|laptop|điện thoại|sổ đỏ|bóng đá|xổ số|thời tiết|khởi tố|tuyên án|lừa đảo"
 def tin(d, da_gui=(), n=3):
     o = []
     for x in d.get("tin_vn") or d.get("tin_moi") or []:
@@ -31,6 +31,8 @@ def tin(d, da_gui=(), n=3):
 
 # ---------- nhận xét ghép hai số ----------
 def y_tien(tk, dr, dx, pct):          # tk: thanh khoản so phiên trước cùng giờ; dr: % mã tăng; dx: thay đổi của dr từ bản trước
+    if tk is None:                    # không có số để so thanh khoản: chỉ nói độ rộng
+        return "Mã tăng nhiều lên, lực mua đang khá dần." if (dx or 0) >= 5 else "Mã giảm lan rộng thêm, lực mua đang yếu dần." if (dx or 0) <= -5 else "Chỉ số xanh nhờ vài mã lớn, đa số cổ phiếu không theo." if pct > 0.1 and dr < 45 else "Chỉ số đỏ vì vài mã lớn, đa số cổ phiếu vẫn tăng." if pct < -0.1 and dr > 55 else "Bên bán nhỉnh hơn." if dr < 45 else "Bên mua nhỉnh hơn." if dr > 55 else "Hai bên khá cân bằng."
     cao, thap = tk is not None and tk >= 1.1, tk is not None and tk <= .9
     if dx is not None and dx >= 5:
         return "Tiền vào và lan ra nhiều mã hơn, lực mua thật." if cao else "Mã tăng nhiều lên nhưng tiền còn ít: mới là bớt bán, chưa phải mua mạnh." if thap else "Mã tăng nhiều lên, tiền ở mức bình thường: lực mua đang khá dần."
@@ -66,8 +68,8 @@ def viet(d, moc, da_gui=()):
         a = tai(ct, p, "gtgd")
         if a and a["gtgd"] and p - phut(a["gio"]) <= 7: tk = gt / a["gtgd"]
         elif not ct and d.get("gt_phut"):                                     # chưa có chuỗi khớp lệnh hôm trước: so tổng giao dịch
-            H, T = d["gt_phut"]["hom_nay"], dict(map(tuple, d["gt_phut"]["truoc"]))
-            if H and T.get(H[-1][0]): tk, gop = H[-1][1] / T[H[-1][0]], " (tính cả thỏa thuận)"
+            T = [x for x in d["gt_phut"]["truoc"] if phut(x[0]) <= p]; H = [x for x in d["gt_phut"]["hom_nay"] if T and phut(x[0]) <= phut(T[-1][0])]
+            if H and T[-1][1] and p - phut(H[-1][0]) <= 7: tk, gop = H[-1][1] / T[-1][1], " (tính cả thỏa thuận)"
     # 15 phút qua
     c15 = tai(ch, p - 15, "gtgd"); g15 = gt - c15["gtgd"] if c15 else None; d15 = gia - c15["vni"] if c15 else 0
     t0, t1 = tai(ct, p, "gtgd"), tai(ct, p - 15, "gtgd"); h15 = t0["gtgd"] - t1["gtgd"] if t0 and t1 else None
