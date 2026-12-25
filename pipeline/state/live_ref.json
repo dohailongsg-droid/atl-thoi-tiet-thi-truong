@@ -2,15 +2,15 @@
   "ngay": "2026-12-25",
   "nhiet_ke": {
     "ngay": "2026-12-25",
-    "diem": 56.0,
-    "tb7": 41.7,
+    "diem": 55.0,
+    "tb7": 41.3,
     "vung": 7.0,
-    "do_rong": 56.3,
-    "tran_san": 70.0,
+    "do_rong": 56.0,
+    "tran_san": 65.0,
     "thanh_khoan": 52.6,
     "hukt": 47.4
   },
-  "gtgd_tb20": 8695.1,
+  "gtgd_tb20": 8692.2,
   "top10_hom_qua": [
     "NKG",
     "TCM",
