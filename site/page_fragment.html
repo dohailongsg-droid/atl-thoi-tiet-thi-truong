@@ -739,6 +739,7 @@ html.dthi-nav .atl-head{display:none!important}html.dthi-nav #dash-root{max-widt
 .sm-tbl th{text-align:left;font-weight:600;color:var(--color-fg-muted);padding:8px 8px;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
 .sm-tbl td{padding:9px 8px;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
 .sm-tbl .num{text-align:right}
+@media(max-width:560px){#sm-cmp th{white-space:normal;vertical-align:bottom;line-height:1.25;padding:8px 4px}#sm-cmp th.num{min-width:3.6rem}#sm-cmp td{padding:9px 4px}}
 .sm-warn{border:1px solid var(--color-border-line);border-left:3px solid var(--sem-ref);border-radius:var(--cds-radius);padding:var(--cds-pad-md);background:var(--color-panel);font-size:var(--cds-font-size-caption);line-height:1.55}
 </style>
     <div class="dm" id="dm-root">
@@ -747,7 +748,7 @@ html.dthi-nav .atl-head{display:none!important}html.dthi-nav #dash-root{max-widt
         <div class="pk-s" id="sm-vt" role="group" aria-label="Giới hạn tỷ trọng" hidden><button type="button" data-v="mo" aria-pressed="true" title="Mọi tín hiệu đều được mua, cổ phiếu tối đa 200% NAV">Không trần</button><button type="button" data-v="tran" aria-pressed="false">Có trần theo nhiệt kế</button></div></div>
       <div class="sm" id="dm-sim" data-x="mot" hidden>
         <div class="atl-card" id="sm-cmp-card"><h2 class="atl-h" hidden>So sánh các mô phỏng</h2>
-          <div class="atl-tablebox"><table class="sm-tbl" id="sm-cmp"><thead><tr><th>Mô phỏng</th><th class="num">Lãi/lỗ</th><th class="num">So VN-Index</th><th class="num">Sụt giảm tối đa</th><th class="num">Tỷ trọng cổ phiếu</th><th class="num">Đang giữ / đã đóng</th><th class="num">Thắng / đã đóng</th><th class="num">Lãi TB lệnh đóng</th><th class="num">Backtest kỳ vọng</th></tr></thead><tbody></tbody></table></div>
+          <div class="atl-tablebox"><table class="sm-tbl" id="sm-cmp"><thead><tr><th>Mô phỏng</th><th class="num">Lãi/lỗ</th><th class="num">So VN-Index</th><th class="num" title="Bình quân mỗi phiên có bao nhiêu % vốn nằm trong cổ phiếu, phần còn lại là tiền mặt">Cổ phiếu bình quân</th><th class="num" title="Lãi/lỗ mỗi lệnh trừ đi mức tăng giảm của VN-Index trong đúng những ngày giữ lệnh, tính cả lệnh đang giữ. Dương là chọn mã tốt hơn thị trường">Mỗi lệnh so VN-Index</th><th class="num">Sụt giảm tối đa</th><th class="num">Cổ phiếu hiện tại</th><th class="num">Đang giữ / đã đóng</th><th class="num">Thắng / đã đóng</th><th class="num">Lãi TB lệnh đóng</th><th class="num">Backtest kỳ vọng</th></tr></thead><tbody></tbody></table></div>
           <p class="atl-note" id="sm-cmp-foot"></p></div>
         <div class="sm-2">
           <div class="sm-li" id="sm-li" role="group" aria-label="Danh sách mô phỏng"></div>
@@ -957,19 +958,26 @@ html.dthi-nav .atl-head{display:none!important}html.dthi-nav #dash-root{max-widt
   var FWD=null,FTEN={sim:/^ATL/,met:/^Macromoku/,ld:/^Long đầu/,dc:/^Dragon/,vt:/^VN Timing/,dg:/^Định giá/,gmma:/^GMMA/,ichimoku:/^Ichimoku/,keltner:/^Keltner/};
   fetch('data/forward_mo_phong.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(d){if(d&&d.danh_muc){FWD=d.danh_muc;if(mode!=='me')drawCmp();}}).catch(function(){});
   function kv(m){return FWD?FWD.filter(function(x){return FTEN[m].test(x.ten);})[0]:null;}
+  function phu(R,m){   /* v176: % vốn nằm trong cổ phiếu bình quân mỗi phiên; lãi bình quân mỗi lệnh trừ VN-Index cùng những ngày giữ */
+    var N=(R.nav||[]).filter(function(x){return x.co_phieu_pct!=null;}),I={},W=R.nav||[],s=0,n=0;if(!N.length)return {};
+    W.forEach(function(x,i){I[x.ngay]=i;});
+    (R.lenh||[]).forEach(function(t){var a=I[t.ngay_mua],b=t.trang_thai==='Đã đóng'?I[t.ngay_thoat]:W.length-1;if(a==null||b==null||t.lai_pct==null)return;
+      if(m==='sim'&&t.loai==='MUA'&&a>0)a--;   /* ATL mua ATO: so từ giá đóng cửa phiên trước */
+      var v0=W[a].vni_pct,v1=W[b].vni_pct;if(v0==null||v1==null)return;s+=t.lai_pct-((1+v1/100)/(1+v0/100)-1)*100;n++;});
+    return {cp:N.reduce(function(q,x){return q+x.co_phieu_pct;},0)/N.length,hon:n?s/n:null,n:n};}
   function drawCmp(){var tb=$('sm-cmp').querySelector('tbody'),li=$('sm-li');tb.textContent='';li.textContent='';var best=null,nOk=0,h=el('div','h');['Mô phỏng','Lãi/lỗ','So VN-Index'].forEach(function(t,i){h.appendChild(el(i?'span':'b',null,t));});li.appendChild(h);
     SIMS.map(function(m){var R=pick(DS[m]);return {m:m,R:R&&R.trang_thai==='ok'&&R.tong?R:null};}).sort(function(a,b){return (b.R?b.R.tong.lai_pct:-1e9)-(a.R?a.R.tong.lai_pct:-1e9);}).forEach(function(q){var m=q.m,T=q.R&&q.R.tong,tr=el('tr');tr.style.cursor='pointer';if(m===mode)tr.style.background='color-mix(in srgb,var(--color-fg) 11%,transparent)';
       var b=el('button');b.type='button';b.setAttribute('aria-pressed',String(m===mode));b.appendChild(el('b',null,NAME[m]));b.appendChild(el('span',T?cls(T.lai_pct):'',T?pc(T.lai_pct):LOADING[m]?'…':'—'));b.appendChild(el('span',T?cls(T.chenh_lech):'',T?pc(T.chenh_lech):''));b.addEventListener('click',function(){setMode(m);});li.appendChild(b);
       var a=el('td',null,NAME[m]);a.style.fontWeight='600';tr.appendChild(a);
-      if(!T){var c=el('td',null,DS[m]?'Chưa có lệnh':(LOADING[m]?'Đang tải…':'Chưa có dữ liệu'));c.colSpan=8;c.style.color='var(--color-fg-muted)';tr.appendChild(c);}
+      if(!T){var c=el('td',null,DS[m]?'Chưa có lệnh':(LOADING[m]?'Đang tải…':'Chưa có dữ liệu'));c.colSpan=10;c.style.color='var(--color-fg-muted)';tr.appendChild(c);}
       else{nOk++;if(best==null||T.lai_pct>best[1])best=[m,T.lai_pct,T];
-        tr.appendChild(el('td','num '+cls(T.lai_pct),pc(T.lai_pct)));tr.appendChild(el('td','num '+cls(T.chenh_lech),pc(T.chenh_lech)));tr.appendChild(el('td','num '+(T.mdd<0?'neg':''),pc(T.mdd)));
+        tr.appendChild(el('td','num '+cls(T.lai_pct),pc(T.lai_pct)));tr.appendChild(el('td','num '+cls(T.chenh_lech),pc(T.chenh_lech)));var ph=phu(q.R,m),hh=el('td','num '+cls(ph.hon),ph.hon==null?'—':pc(ph.hon,1));if(ph.n)hh.title=ph.n+' lệnh, tính cả lệnh đang giữ';tr.appendChild(el('td','num',ph.cp==null?'—':pc(ph.cp,0).replace('+','')));tr.appendChild(hh);tr.appendChild(el('td','num '+(T.mdd<0?'neg':''),pc(T.mdd)));
         var ty=el('td','num',T.co_phieu_pct==null?'—':pc(T.co_phieu_pct,1).replace('+',''));if(T.co_phieu_max!=null)ty.title='Cao nhất '+pc(T.co_phieu_max,0).replace('+','');tr.appendChild(ty);
         tr.appendChild(el('td','num',T.dang_giu+' / '+T.da_dong));tr.appendChild(el('td','num',T.da_dong?T.thang+' / '+T.da_dong:'—'));tr.appendChild(el('td','num '+cls(T.lai_tb_lenh),pc(T.lai_tb_lenh)));
         var f=kv(m),k=el('td','num',f&&f.bt_ky_vong?pc(f.bt_ky_vong.lai_tb):'—');if(f&&f.n_mo)k.title='Sổ ghi nhận: '+f.n_mo+' lệnh, đóng '+f.n_dong+', thắng '+(f.thang_pct==null?'—':f.thang_pct+'%')+', lãi TB lệnh đóng '+pc(f.lai_tb_dong)+', đang giữ '+pc(f.lai_tb_dang_giu)+(f.bt_ky_vong&&f.bt_ky_vong.ghi_chu?'. Backtest '+f.bt_ky_vong.ghi_chu:'');k.style.color='var(--color-fg-muted)';tr.appendChild(k);}
       tr.addEventListener('click',function(){xem('mot');setMode(m);});tb.appendChild(tr);});
     var R0=pick(DS[mode])||pick(DS.sim),n=R0&&R0.tong?R0.tong.so_phien:null;
-    $('sm-cmp-foot').textContent=(nOk>=2&&best?'Đang dẫn đầu về lãi/lỗ: '+NAME[best[0]]+' ('+pc(best[1])+'). ':'')+(n!=null?'Mới '+n+' phiên: chênh lệch giữa các mô phỏng lúc này phần lớn là nhiễu; nên đọc sau ít nhất 60 phiên và vài chục lệnh đã đóng mỗi bên. ':'')+'Lãi/lỗ cao hơn chưa chắc là luật tốt hơn nếu đi kèm tỷ trọng cổ phiếu cao hơn; xem thêm cột sụt giảm tối đa và lãi trung bình mỗi lệnh.';}
+    $('sm-cmp-foot').textContent=(n!=null?'Mới '+n+' phiên, thứ hạng còn nhiều may rủi. ':'')+'Thị trường giảm thì bộ giữ ít cổ phiếu thường đứng đầu, thị trường tăng thì ngược lại. Muốn biết chọn mã tốt hay không, xem cột Mỗi lệnh so VN-Index.';}
   function drawCharts(){if(!D||D.trang_thai!=='ok'||mode==='me')return;chartLines($('sm-ch'),D.nav);chartDD($('sm-dd'),D.nav);}
   function load(m){
     if(DS[m]||LOADING[m])return;LOADING[m]=true;
