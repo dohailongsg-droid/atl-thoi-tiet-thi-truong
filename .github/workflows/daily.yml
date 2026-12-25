@@ -107,9 +107,12 @@ jobs:
         run: |
           npx --yes wrangler@3 pages project create atl-thoi-tiet --production-branch=main 2>&1 | tail -3 || true
           npx --yes wrangler@3 pages deploy site --project-name=atl-thoi-tiet --branch=main --commit-dirty=true
-          # Bản xem công khai (không Access) cho tác vụ đọc web tuần
+          # Bản xem ở công ty: khoá bằng mật khẩu trên trang (pipeline/khoa); bot và video đọc số bằng cùng khoá này
           npx --yes wrangler@3 pages project create atl-view-k7q2x --production-branch=main 2>&1 | tail -3 || true
-          npx --yes wrangler@3 pages deploy site --project-name=atl-view-k7q2x --branch=main --commit-dirty=true
+          K=$(printf 'atl-may:%s' "$CLOUDFLARE_API_TOKEN" | sha256sum | cut -d' ' -f1); echo "::add-mask::$K"
+          cd pipeline/khoa
+          for i in 1 2 3; do printf '%s' "$K" | npx --yes wrangler@3 pages secret put KHOA --project-name=atl-view-k7q2x && break; [ "$i" = 3 ] && exit 1; sleep 10; done
+          npx --yes wrangler@3 pages deploy ../../site --project-name=atl-view-k7q2x --branch=main --commit-dirty=true
 
       - name: Gọi bot Telegram (sau khi trang đã có số mới)
         if: github.event_name != 'push'

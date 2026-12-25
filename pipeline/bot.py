@@ -33,7 +33,7 @@ def flt(x):
     except Exception: return None
 def tai(u):
     for i in range(3):
-        try: return urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0", "Cache-Control": "no-cache"}), timeout=40).read().decode("utf-8")
+        try: return urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0", "Cache-Control": "no-cache", **({"x-atl-may": os.environ["ATL_MAY"]} if os.environ.get("ATL_MAY") and u.startswith(WEB + "/") else {})}), timeout=40).read().decode("utf-8")
         except Exception as x: loi = x; time.sleep(0 if DRY else 3)
     print("Không tải được", u.split("?")[0].rsplit("/", 1)[-1], type(loi).__name__); return None
 def du(ten):

@@ -11,7 +11,7 @@ if not D:
     D=tempfile.mkdtemp()
     for t in "xep_hang co_ban bo_loc_ct nhiet_ke dinh_gia_thi_truong cau_truc_thi_truong ep_thi_truong vin_loai_tru lai_suat tien_cho".split():
         for k in range(3):
-            try: b=urllib.request.urlopen(urllib.request.Request(f"{WEB}/data/{t}.json?t={int(time.time())}",headers={"User-Agent":"Mozilla/5.0"}),timeout=60).read(); json.loads(b); open(f"{D}/{t}.json","wb").write(b); break
+            try: b=urllib.request.urlopen(urllib.request.Request(f"{WEB}/data/{t}.json?t={int(time.time())}",headers={"User-Agent":"Mozilla/5.0","x-atl-may":os.environ.get("ATL_MAY","")}),timeout=60).read(); json.loads(b); open(f"{D}/{t}.json","wb").write(b); break
             except Exception as x: loi=type(x).__name__; time.sleep(3)
         else: print("Thiếu số liệu:",t,loi)
 def moi():  # số liệu trang có phải của phiên gần đây không

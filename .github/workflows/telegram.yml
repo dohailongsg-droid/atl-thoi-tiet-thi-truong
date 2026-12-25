@@ -52,7 +52,9 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           VIEC: ${{ github.event.inputs.viec }}
+          CF: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
+          ATL_MAY=$(printf 'atl-may:%s' "$CF" | sha256sum | cut -d' ' -f1); echo "::add-mask::$ATL_MAY"; export ATL_MAY; unset CF      # khoá để đọc số trên bản có mật khẩu
           git fetch -q --depth=1 origin live && git show FETCH_HEAD:trong_phien.json > /tmp/live.json && export BOT_LIVE=/tmp/live.json || echo "Đọc số trong phiên qua đường dẫn công khai"
           python3 pipeline/bot.py "$VIEC"
 

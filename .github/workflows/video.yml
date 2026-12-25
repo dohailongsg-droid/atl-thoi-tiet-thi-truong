@@ -75,7 +75,10 @@ jobs:
         env:
           LOAI: ${{ github.event.inputs.loai }}
           MA: ${{ github.event.inputs.ma }}
-        run: python3 pipeline/video/lich.py
+          CF: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          ATL_MAY=$(printf 'atl-may:%s' "$CF" | sha256sum | cut -d' ' -f1); echo "::add-mask::$ATL_MAY"; export ATL_MAY      # khoá để đọc số trên bản có mật khẩu
+          unset CF; python3 pipeline/video/lich.py
 
       - name: Đưa lên trang kho
         env:
