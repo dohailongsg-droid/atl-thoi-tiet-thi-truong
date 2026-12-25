@@ -25,7 +25,7 @@ try:
         _f=lambda k: _P[k][_ex].reindex(C.index).fillna(_c)
         C=pd.concat([C,_c],axis=1); H=pd.concat([H,_f("H")],axis=1); L=pd.concat([L,_f("L")],axis=1); O=pd.concat([O,_f("O")],axis=1)
         V=pd.concat([V,_P["VAL"][_ex].reindex(C.index).fillna(0)],axis=1)
-        codes=codes+_ex; names=pd.concat([names,_ng.organShortName]); SAN={m:str(_ng.san[m]) for m in _ex}
+        codes=codes+_ex; names=pd.concat([names,_ng.organShortName]); names=names[~names.index.duplicated()]; SAN={m:str(_ng.san[m]) for m in _ex}
         _t2=V[_ex].rolling(20).mean().iloc[-1]; NHE|={m for m in _ex if not _t2.get(m,0)>=3}
         print("ho_so: thêm %d mã HNX/UPCoM"%len(_ex),file=sys.stderr)
 except Exception as _e:

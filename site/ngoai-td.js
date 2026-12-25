@@ -103,6 +103,8 @@
     else if (nn.p3 > 0 && td.p3 > 0) tieuDe = 'Hai khối tổ chức cùng mua: dòng tiền lớn đang đồng thuận.';
     else if (nn.p3 < 0 && td.p3 < 0) tieuDe = 'Hai khối tổ chức cùng rút: giai đoạn phòng thủ, ưu tiên giữ tiền.';
     else tieuDe = 'Ngoại mua, tự doanh chốt: dòng tiền tổ chức chưa thống nhất.';
+    const cu = J.ngay && (Date.now() - Date.parse(J.ngay + 'T08:00:00Z')) / 864e5 > 5;   /* số chưa cập nhật tới phiên mới: ghi rõ mốc */
+    if (cu) tieuDe = 'Đến ' + dmy(J.ngay) + ', ' + tieuDe.charAt(0).toLowerCase() + tieuDe.slice(1);
     let s = 'Ngoại ' + (nn.p3 < 0 ? 'bán' : 'mua') + ' ròng ' + n0(nn.p3) + ' tỷ trong 3 phiên';
     if (num(nn.phan_vi)) { if (nn.phan_vi <= 10) s += ', thuộc nhóm 10% bán mạnh nhất trong 1 năm'; else if (nn.phan_vi >= 90) s += ', thuộc nhóm 10% mua mạnh nhất trong 1 năm'; }
     if (Math.abs(nn.chuoi) >= 5) s += ', phiên ' + (nn.chuoi < 0 ? 'bán' : 'mua') + ' thứ ' + Math.abs(nn.chuoi) + ' liên tiếp';

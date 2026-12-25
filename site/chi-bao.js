@@ -514,7 +514,6 @@
       wr.push(isna(a) ? NA : (a + 2) / 4 * 100); vr.push(isna(b) ? NA : (b + 2) / 4 * 100);
     }
     var W = ta.ema(wr, EL), V = ta.ema(vr, EL), M = W.map(function (v, k) { return isna(v) || isna(V[k]) ? NA : (v + V[k]) / 2; });
-    /* trạng thái: Bão khi cả hai < 40 từ 2 tuần, tắt khi cả hai > 45; Nắng khi cả hai > 60 từ 2 tuần, tắt khi cả hai < 55 */
     var st = [], rc = 0, gc = 0, red = false, grn = false, run = [], cnt = 0;
     for (j = 0; j < nw; j++) {
       if (isna(M[j])) { st.push(''); run.push(0); continue; }

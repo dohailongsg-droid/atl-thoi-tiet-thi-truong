@@ -256,7 +256,7 @@
       var hs = Q.map(function (q) { return q.hs && q.hs[k]; }).filter(isNum).sort(function (a, b) { return a - b; });
       if (hs.length >= 5) {
         var med = hs[Math.floor(hs.length / 2)], hon = hs.filter(function (v) { return v > hv[k]; }).length, kl = k === '1T' ? 'Tháng' : k.replace('T', ' tháng');
-        put('So với VN-Index', kl + ' qua VN-Index ' + sg(hv[k]) + '%, trung vị quỹ ' + sg(med) + '%: ' + hon + '/' + hs.length + ' quỹ hơn chỉ số' + (hon * 2 < hs.length ? ', phần lớn PM chưa thắng thị trường.' : '.'));
+        put('So với VN-Index', kl + ' qua VN-Index ' + sg(hv[k]) + '%, trung vị quỹ ' + sg(med) + '%: ' + hon + '/' + hs.length + ' quỹ hơn chỉ số' + (hon / hs.length < 0.4 ? ', phần lớn quỹ thua thị trường.' : hon / hs.length <= 0.6 ? ', khoảng một nửa số quỹ thua thị trường.' : '.'));
       }
     }
     // tiền mặt: ai đang giữ sức mua

@@ -38,6 +38,8 @@ def call(url, body=None, tries=3):
                 return json.loads(gzip.decompress(raw))
         except Exception as e:
             last = e
+            if a < tries - 1:
+                time.sleep(3 * (a + 1))      # nguồn hay từ chối nhất thời: nghỉ rồi thử lại
     raise RuntimeError(f"{url.split('/api/')[-1]}: {last}")
 
 
@@ -123,12 +125,12 @@ IQ = "https://iq.vietcap.com.vn/api/iq-insight-service/v1/company/"
 
 
 def lay_free_float(syms):
-    """Số cổ phiếu tự do chuyển nhượng (Vietcap IQ) của từng mã; mã lỗi thì bỏ qua."""
+    """Số cổ phiếu đang lưu hành (Vietcap IQ) của từng mã; mã lỗi thì bỏ qua."""
     def one(t):
         for a in range(3):
             try:
                 req = urllib.request.Request(IQ + t, headers={"User-Agent": "Mozilla/5.0", "Referer": "https://trading.vietcap.com.vn/", "Accept-Encoding": "identity"})
-                v = json.loads(urllib.request.urlopen(req, timeout=30).read())["data"].get("freeFloat")
+                v = json.loads(urllib.request.urlopen(req, timeout=30).read())["data"].get("issueShare")
                 return t, (int(v) if v else None)
             except Exception:
                 time.sleep(1 + a)
@@ -140,23 +142,23 @@ def lay_free_float(syms):
 def free_float_cache(ref, syms, today, canh_bao):
     """Ưu tiên bản của lượt cập nhật hằng ngày (live_ref.json). Nếu chưa có thì dùng bản lưu trên nhánh live (live_out/ff.json),
     quá 5 ngày hoặc chưa có thì tự lấy lại một lần rồi lưu."""
-    if len(ref.get("ff") or {}) >= 200:
-        return ref["ff"]
+    if len(ref.get("cp") or {}) >= 200:
+        return ref["cp"]
     path = os.path.join(OUTDIR, "ff.json")
     try:
         c = json.load(open(path, encoding="utf-8"))
         age = (dt.date.fromisoformat(today) - dt.date.fromisoformat(c["ngay"])).days
-        if len(c.get("ff") or {}) >= 200 and age <= 5:
-            return c["ff"]
+        if len(c.get("cp") or {}) >= 200 and age <= 5:
+            return c["cp"]
     except Exception:
         pass
     try:
         ff = lay_free_float(syms)
         if len(ff) >= 200:
             os.makedirs(OUTDIR, exist_ok=True)
-            json.dump({"ngay": today, "ff": ff}, open(path, "w", encoding="utf-8"), separators=(",", ":"))
+            json.dump({"ngay": today, "cp": ff}, open(path, "w", encoding="utf-8"), separators=(",", ":"))
             return ff
-        canh_bao.append(f"lấy free-float chỉ được {len(ff)} mã")
+        canh_bao.append(f"lấy số cổ phiếu chỉ được {len(ff)} mã")
     except Exception as e:
         canh_bao.append(f"free-float: {str(e)[:80]}")
     return {}
@@ -264,7 +266,7 @@ def main():
     nn_mua_top = [lite(x, {"rong_ty": round(x["nn_rong"], 1)}) for x in sorted(rows, key=lambda x: -x["nn_rong"])[:5]]
     nn_ban_top = [lite(x, {"rong_ty": round(x["nn_rong"], 1)}) for x in sorted(rows, key=lambda x: x["nn_rong"])[:5]]
 
-    # mã tác động đến VN-Index (điểm) = VN-Index tham chiếu × Δ(vốn hóa tự do chuyển nhượng của mã) / tổng vốn hóa tự do chuyển nhượng
+    # mã tác động đến VN-Index (điểm) = VN-Index tham chiếu × thay đổi vốn hóa của mã / tổng vốn hóa (cổ phiếu lưu hành: cộng lại khớp mức tăng giảm thật của VN-Index)
     tac_dong = None
     ff = free_float_cache(ref, syms, today, canh_bao)
     vref = vni.get("refPrice")
@@ -274,8 +276,12 @@ def main():
             pts = sorted(((x["ma"], vref * ff[x["ma"]] * (x["gia"] - x["ref"]) / tot_ff, x["pct"], x["gia"])
                           for x in traded if x["ma"] in ff), key=lambda t: -t[1])
             ups, dns = [t for t in pts if t[1] > 0], [t for t in pts if t[1] < 0]
-            tac_dong = {"tang_diem": round(sum(t[1] for t in ups), 2), "giam_diem": round(sum(t[1] for t in dns), 2),
-                        "ds": [[t[0], round(t[1], 2), round(t[2], 2), t[3]] for t in ups[:9] + dns[-9:]]}
+            lech, tong = abs(sum(t[1] for t in pts) - (vni["price"] - vref)), sum(abs(t[1]) for t in pts)
+            if lech > max(1.5, .15 * tong):      # cộng các mã không khớp chỉ số thật thì ẩn, không hiện số sai
+                canh_bao.append(f"mã tác động lệch {lech:.1f} điểm so với VN-Index, tạm ẩn")
+            else:
+                tac_dong = {"tang_diem": round(sum(t[1] for t in ups), 2), "giam_diem": round(sum(t[1] for t in dns), 2),
+                            "ds": [[t[0], round(t[1], 2), round(t[2], 2), t[3]] for t in ups[:9] + dns[-9:]]}
 
     # --- ô chỉ số: GTGD VN30, VN-Index loại Vin (ước tính), phái sinh VN30F1M. Lỗi phần nào thì bỏ phần đó, không làm hỏng file ---
     gt_hose = sum(x["gt"] for x in rows)

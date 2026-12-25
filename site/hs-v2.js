@@ -202,9 +202,9 @@
 
   function refresh(force) {
     const m = curMa(); if (!m || m === '—') return;
-    tk.replaceChildren(document.createTextNode(m));
+    const coGia = mode === 'moi' && tk.dataset.m === m; if (!coGia) { tk.replaceChildren(document.createTextNode(m)); delete tk.dataset.m; }
     const r = (dd('ho_so') || []).find((x) => x.ma === m);
-    if (r && r.gia != null) { const s = el('small', r.p1 >= 0 ? 'hs2-up' : 'hs2-dn', n1(+r.gia * (r.loai === 'chi_so' ? 1 : 1000), 0) + ' ' + sg(r.p1, 1) + '%'); tk.appendChild(s); }
+    if (!coGia && r && r.gia != null) { const s = el('small', r.p1 >= 0 ? 'hs2-up' : 'hs2-dn', n1(+r.gia * (r.loai === 'chi_so' ? 1 : 1000), 0) + ' ' + sg(r.p1, 1) + '%'); tk.appendChild(s); }
     hideIdxTabs();
     if (mode !== 'moi') return;
     if (m !== CUR || force) {
@@ -271,10 +271,12 @@
   /* --- đầu trang --- */
   const nHead = el('div', 'atl-card atl-wide hs3-head'); nHead.id = 'hs3-head';
   const hdL = el('div'), hdR = el('div', 'hs3-hr'), hdTop = el('div', 'hs3-top'), hdMa = el('span', 'hs3-ma'), hdG = el('span', 'hs3-gia'), hdP = el('b'), hdT = el('span', 'hs2-mu'), hdN = el('div', 'hs3-nh'), hdV = el('div', 'hs3-kl'), hdB = el('div', 'hs3-bt'), hdSk = el('div');
-  hdTop.append(hdMa, hdG, hdP, hdT); hdL.append(hdTop, hdN, hdSk); hdR.append(hdV, hdB); nHead.append(hdL, hdR);
+  const hdNH = el('div', 'hs3-kl u'); hdNH.hidden = true;
+  hdTop.append(hdMa, hdG, hdP, hdT); hdL.append(hdTop, hdN, hdSk); hdR.append(hdNH, hdV, hdB); nHead.append(hdL, hdR);
   function drawHead(F) {
     hdMa.textContent = F.m; const g = ($('hs-gia') || {}).textContent, p = (($('hs-p1') || {}).textContent || '').split('%')[0].trim();
     hdG.textContent = (g || px2(F.P / 1000)).replace('.', ','); hdP.textContent = p ? p.replace('.', ',') + '%' : ''; hdP.className = /^[−-]/.test(p) ? 'hs2-dn' : 'hs2-up';
+    tk.replaceChildren(document.createTextNode(F.m), el('small', hdP.className, hdG.textContent + ' ' + hdP.textContent));   tk.dataset.m = F.m;   /* thanh trên dùng đúng giá của thẻ */
     hdT.textContent = [F.r.ten, F.xr ? 'hạng ' + F.xr.hang + '/' + F.xr.so_ma_nhom + ' ngành ' + F.xr.nhom : ''].filter(Boolean).join(' · ');
     const L = [], T = (v) => v === true || v === 'true', c = F.P / 1000, a50 = +F.r.ma50 ? c > +F.r.ma50 : null, a200 = +F.r.ma200 ? c > +F.r.ma200 : null;
     if (a50 != null && a200 != null) L.push(a50 === a200 ? [(a50 ? 'Trên' : 'Dưới') + ' MA50 và MA200', a50 ? 1 : -1] : a50 ? ['Trên MA50, dưới MA200', 0] : ['Dưới MA50, trên MA200', 0]);
@@ -284,11 +286,16 @@
     const n = F.nnA.length; if (n >= 8 && Math.max(F.ban, F.mua) >= n * 0.6 && Math.abs(F.nn) >= 1) L.push(F.ban > F.mua ? ['Khối ngoại bán ' + F.ban + '/' + n + ' phiên', F.nn < 0 ? -1 : 0] : ['Khối ngoại mua ' + F.mua + '/' + n + ' phiên', F.nn > 0 ? 1 : 0]);
     hdN.replaceChildren(...L.filter(Boolean).map(([t, s]) => el('span', s > 0 ? 'u' : s < 0 ? 'd' : '', t)));
     const k = ketLuan(F); hdV.textContent = k[0]; hdV.className = 'hs3-kl ' + (k[1] > 0 ? 'u' : k[1] < 0 ? 'd' : 'w'); hdV.title = (F.H && F.H.why) || ''; hdV.hidden = !k[0];
+    /* lệnh ngắn hạn đang có thì ghi riêng, để không hiểu nhầm với kết luận trung, dài hạn */
+    const lenh = (dd('hom_nay') || []).filter((x) => x.ma === F.m), nh = lenh.some((x) => x.loai === 'ĐANG GIỮ') ? 'đang giữ' : lenh.some((x) => x.loai === 'MUA') ? 'có tín hiệu mua' + (String(((dd('che_do_bao') || [])[0] || {}).giua_phien) === 'true' ? ' tạm thời' : '') : '';
+    const xh = !nh && (dd('lenh_dai') || []).some((x) => x.ma === F.m && x.trang_thai === 'Đang giữ');
+    hdNH.hidden = !nh && !xh; hdNH.textContent = xh ? 'Theo xu hướng: đang giữ' : 'Ngắn hạn: ' + nh; if (nh && k[0]) hdV.textContent = 'Trung, dài hạn: ' + k[0].charAt(0).toLowerCase() + k[0].slice(1);
   }
   /* cùng một nguồn với Kế hoạch theo mùa và báo cáo PDF */
   function ketLuan(F) {
     const H = F.H; if (!H) return ['', 0];
-    const M = { 'MUA CÓ ĐIỀU KIỆN': ['Mua có điều kiện', 1], 'THĂM DÒ': ['Thăm dò', 1], 'GIAO DỊCH THEO XU HƯỚNG': ['Giao dịch theo xu hướng', 0], 'NẮM GIỮ': ['Nắm giữ', 0], 'CHỐT LỜI DẦN': ['Chốt lời dần', 0] };
+    const M = { 'MUA CÓ ĐIỀU KIỆN': ['Mua có điều kiện', 1], 'THĂM DÒ': ['Mua phần nhỏ', 1], 'GIAO DỊCH THEO XU HƯỚNG': ['Giao dịch theo xu hướng', 0], 'NẮM GIỮ': ['Nắm giữ', 0], 'CHỐT LỜI DẦN': ['Chốt lời dần', 0] };
+    if ((H.rec === 'MUA CÓ ĐIỀU KIỆN' || H.rec === 'GIAO DỊCH THEO XU HƯỚNG') && +F.r.ma50 && F.P / 1000 < +F.r.ma50) return ['Chờ giá vượt MA50', 0];   /* giá trong phiên đã xuống dưới MA50 */
     if (M[H.rec]) return M[H.rec];
     return (H.val || H.gro) && !H.trap && !H.red ? [F.r.ma50 && F.P / 1000 < +F.r.ma50 ? 'Chờ giá vượt MA50' : 'Chờ giá xác nhận', 0] : ['Đứng ngoài', -1];
   }
@@ -364,8 +371,11 @@
     const cao = !!(F.dg.v2 && F.dg.v2.gia_tb && F.P > F.dg.v2.gia_tb * 1.1);   /* rẻ so với lịch sử nhưng vẫn trên giá hợp lý */
     const tg = (v) => Math.abs(v) < 1 ? 'đi ngang' : (v > 0 ? 'tăng ' : 'giảm ') + n1(Math.abs(v), 0) + '%';
     const lai = F.ln < 0 ? 'lỗ ' + n1(-F.ln, 0) + ' tỷ' : F.gln != null ? 'lãi ' + tg(F.gln) : 'có lãi trở lại';
+    const hl_ = F.dg.v2 && F.dg.v2.gia_tb, lech = hl_ > 0 ? F.P / hl_ - 1 : null;   /* lệch xa giá hợp lý thì câu chính phải nói theo giá hợp lý */
     let head;
     if (lo4) head = '4 quý gần nhất đang lỗ: ' + (len ? 'giá tăng là đặt cược vào hồi phục.' : 'chưa có lý do để mua.');
+    else if (lech != null && lech > 0.3 && !(re && kem) && !giam) head = (tang || tot ? 'Kinh doanh tốt nhưng giá cao hơn nhiều so với giá hợp lý: ' : 'Giá cao hơn nhiều so với giá hợp lý: ') + (len ? 'chỉ giữ theo xu hướng, không mua đuổi.' : F.H && F.H.rec === 'THĂM DÒ' ? 'chỉ nên mua phần nhỏ.' : 'chưa phải lúc mua.');
+    else if (lech != null && lech < -0.3 && !re && !kem && !giam) head = (tang || tot ? 'Kinh doanh tốt, giá thấp hơn nhiều so với giá hợp lý: ' : 'Giá thấp hơn nhiều so với giá hợp lý: ') + (len ? 'xu hướng giá đang thuận.' : 'đáng theo dõi, chờ giá xác nhận.');
     else if (re && kem) head = 'Giá rẻ nhưng vốn sinh lời thấp: ' + (len ? 'giá đang đi trước lợi nhuận.' : 'chưa cần mua sớm.');
     else if (re && giam) head = 'Rẻ hơn thường lệ nhưng lãi đang giảm: ' + (len ? 'giá hồi trước, lợi nhuận chưa theo.' : 'chờ lãi quý ngừng giảm.');
     else if (re && (tot || tang)) head = (tang ? 'Lãi tăng mà giá vẫn rẻ' : 'Sinh lời tốt mà giá vẫn rẻ') + (len ? ', xu hướng giá đã xác nhận: đáng ưu tiên.' : ': đáng theo dõi, chờ giá xác nhận.');
@@ -431,14 +441,14 @@
     /* 3. cần thấy gì */
     const C = [], c = F.P / 1000, lv = [['cận dưới vùng cân bằng', +F.r.tl_zd], ['MA50', +F.r.ma50], ['cận trên vùng cân bằng', +F.r.tl_zg], ['MA200', +F.r.ma200]].filter((z) => z[1] > c * 1.003).sort((x, y) => x[1] - y[1]);
     const cb = lo4 ? 'có lãi trở lại' : giam ? (F.gdt <= -10 ? 'doanh thu quý tăng lại so với cùng kỳ' : 'lãi quý ngừng giảm so với cùng kỳ') : kem ? 'ROE vượt ' + n1(Math.max(8, Math.ceil(F.tk || 8)), 0) + '%' : null;
-    if (len) C.push('Giữ khi giá còn trên MA50 (' + px2(F.r.ma50) + '). Đóng cửa dưới mốc này là sai kịch bản.');
+    if (len) C.push(+F.r.ma50 && c < +F.r.ma50 ? 'Giá đã xuống dưới MA50 (' + px2(F.r.ma50) + '): đóng cửa dưới mốc này thì xu hướng tăng không còn, nên bán.' : 'Giữ khi giá còn trên MA50 (' + px2(F.r.ma50) + '). Đóng cửa dưới mốc này thì bán.');
     else {
       const up = lv.slice(0, 2).map((z) => px2(z[1]) + ' (' + z[0] + ')').join(', rồi ');
       if (cb || up) C.push('Tốt lên: ' + [cb, up ? 'giá đóng cửa trên ' + up : ''].filter(Boolean).join('; ') + '.');
       if (F.low20 && F.low20 <= c) C.push('Xấu đi: giá thủng ' + px2(F.low20) + ' (đáy 20 phiên).');
     }
     const z = F.nk ? Math.round(+F.nk.vung) : null, vz = z === 7 ? 2 : z, MU = { 1: 'Nghỉ đông', 2: 'Giáp hạt', 7: 'Đầu xuân', 3: 'Ra hoa', 4: 'Đầu hạ', 5: 'Đầu thu', 6: 'Cuối thu' }, rs = F.xr && F.xr.rs60;
-    if (z && vz <= 4 && rs != null) C.push('Mùa ' + MU[z] + ' chỉ mua mã có sức mạnh giá trên 80 khi giá chỉnh sâu; ' + F.m + ' đang ' + n1(rs, 0) + (rs > 80 ? ', đạt.' : ', chưa đạt.'));
+    if (z && vz <= 4 && rs != null) C.push('Mùa ' + MU[z] + ' chỉ mua mã có sức mạnh giá trên 80 khi giá chỉnh sâu; ' + F.m + ' đang ' + n1(rs, 0) + (rs <= 80 ? ', chưa đạt.' : !+F.r.bb_duoi ? ', sức mạnh giá đạt.' : c > +F.r.bb_duoi ? ': sức mạnh giá đạt, nhưng giá chưa chỉnh đủ sâu.' : ': đạt cả hai.'));
     else if (vz >= 5) C.push('Mùa ' + MU[z] + ' không mở lệnh mới.');
     return { head, cols: [[tA, A], [tB, B.slice(0, 5)], [len ? 'Khi nào phải bán' : 'Cần thấy gì để đổi quan điểm', C]].filter((x) => x[1].length) };
   }

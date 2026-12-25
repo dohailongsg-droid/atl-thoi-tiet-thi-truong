@@ -145,7 +145,7 @@
     'VaR 95%': 'giá trị chịu rủi ro: mức giảm mà chỉ 5% số lần xấu nhất vượt qua trong một khoảng thời gian; CVaR là mức giảm trung bình của nhóm 5% xấu nhất đó',
     'Biến động năm': 'mức dao động giá bình quân quy về một năm (độ lệch chuẩn); càng cao giá càng lên xuống mạnh',
     'Mùa thị trường': 'nhiệt kế ATL chia thị trường thành Nghỉ đông, Giáp hạt, Đầu xuân, Ra hoa, Đầu hạ, Đầu thu, Cuối thu theo độ rộng, số mã tăng trần và thanh khoản; mùa quyết định tổng tỷ trọng cổ phiếu',
-    'Thăm dò': 'mua phần nhỏ khi tín hiệu mới chớm, cắt lỗ gần; chỉ tăng tỷ trọng khi giá xác nhận',
+    'Mua phần nhỏ': 'mua một phần khi tín hiệu mới chớm, cắt lỗ gần; chỉ tăng tỷ trọng khi giá xác nhận',
     'Bẫy giá trị (Value trap)': 'giá trông rẻ vì lợi nhuận đang giảm; nếu lợi nhuận giảm tiếp thì mức rẻ biến mất',
     'Beta': 'mức cổ phiếu dao động so với VN-Index; Beta 1,2 nghĩa là VN-Index giảm 10% thì cổ phiếu thường giảm khoảng 12%'
   };
@@ -638,7 +638,7 @@
       netCash = tv ? tv.v[last(tv.v)] - tv.v2[last(tv.v)] : null;
     }
     var ND = null; try { ND = x && window.atlNhanDinh ? window.atlNhanDinh(ma) : null; } catch (e) { ND = null; }
-    J.recV = J.rec === 'THEO DÕI' && ND && ND.kl ? ND.kl.toUpperCase() : J.rec; var recL = J.recV.charAt(0) + J.recV.slice(1).toLowerCase().replace(/ma50/g, 'MA50');
+    J.recV = J.rec === 'THEO DÕI' && ND && ND.kl ? ND.kl.toUpperCase() : J.rec === 'MUA CÓ ĐIỀU KIỆN' && ND && /^Chờ/.test(ND.kl || '') ? ND.kl.toUpperCase() : J.rec; var recL = J.recV === 'THĂM DÒ' ? 'Mua phần nhỏ' : J.recV.charAt(0) + J.recV.slice(1).toLowerCase().replace(/ma50/g, 'MA50');
     var vciKN = x && dg.vci ? (KNV[dg.vci.khuyen_nghi] || dg.vci.khuyen_nghi || '') : '';
 
     /* ======== trang bìa ======== */
@@ -687,8 +687,8 @@
         if (!fin && m && dg.pe_hien > 0 && roeNow > 0 && m.mos >= 10) { var ke0 = m.ke || 0.12, pe0 = +dg.pe_hien, ro0 = roeNow / 100; if (ro0 * pe0 > 1.05) { var gi0 = (ke0 - 1 / pe0) / (1 - 1 / (ro0 * pe0)); if (isFinite(gi0) && gi0 < -0.1) impl = IK && IK.kePx > ke0 + 0.015 ? 'tức nhà đầu tư đang đòi lợi nhuận khoảng ' + n1(IK.kePx * 100) + '%/năm (ATL dùng ' + n1(ke0 * 100) + '%)' : ''; else if (isFinite(gi0) && gi0 < 0.04) impl = (dg.san_khong_tang_truong && Math.abs(P / dg.san_khong_tang_truong - 1) < 0.08 ? 'gần bằng mức không tăng trưởng (' + n0(dg.san_khong_tang_truong) + 'đ): ' : '') + 'thị trường đang ngầm định lợi nhuận ' + (gi0 < 0 ? 'giảm' : 'tăng') + ' khoảng ' + n1(Math.abs(gi0 * 100)) + '%/năm trong dài hạn'; } }
         var ktx2 = KH.act === 'mua' ? 'xu hướng giá ủng hộ' : KH.act === 'tham_do' ? 'giá đang tạo nền, xu hướng lớn chưa tăng' : KH.cs === 'A' ? 'xu hướng giá còn giảm (giá dưới đường trung bình 50 phiên)' : 'xu hướng giá chưa ủng hộ', mz2 = KH.mua;
         used['Mùa thị trường'] = 1; if (KH.trap) used['Bẫy giá trị (Value trap)'] = 1;
-        view = ['<b>' + recL + '.</b> ' + (m ? 'Giá ' + n0(P) + 'đ ' + (m.mos >= 0 ? 'thấp hơn' : 'cao hơn') + ' giá hợp lý ' + n0(m.gia_tb) + 'đ ' + n0(Math.abs(m.mos)) + '%' + (impl ? ', ' + impl : '') + '. ' : '') + ktx2.charAt(0).toUpperCase() + ktx2.slice(1) + '.' + (KH.trap ? ' Lợi nhuận đang giảm cả quý lẫn 4 quý: rủi ro Bẫy giá trị (Value trap).' : '') + (flags.length ? ' Báo cáo tài chính có ' + flags.length + ' điểm cần lưu ý.' : '') + (mz2 ? ' Thị trường chung ở <b>mùa ' + mz2[0] + '</b> (' + mz2[1] + '): tổng cổ phiếu ' + mz2[2] + (KH.sz && KH.sz[1] ? ', riêng ' + esc(ma) + (KH.act === 'mua' ? '' : ' khi đủ điều kiện') + ' thăm dò ' + KH.sz[0] + '%, tối đa ' + KH.sz[1] + '%' : ', không mở vị thế mới') + ' (xem Kế hoạch hành động).' : '')];
-        if (KH.sz && KH.sz[1]) used['Thăm dò'] = 1;
+        view = ['<b>' + recL + '.</b> ' + (m ? 'Giá ' + n0(P) + 'đ ' + (m.mos >= 0 ? 'thấp hơn' : 'cao hơn') + ' giá hợp lý ' + n0(m.gia_tb) + 'đ ' + n0(Math.abs(m.mos)) + '%' + (impl ? ', ' + impl : '') + '. ' : '') + ktx2.charAt(0).toUpperCase() + ktx2.slice(1) + '.' + (KH.trap ? ' Lợi nhuận đang giảm cả quý lẫn 4 quý: rủi ro Bẫy giá trị (Value trap).' : '') + (flags.length ? ' Báo cáo tài chính có ' + flags.length + ' điểm cần lưu ý.' : '') + (mz2 ? ' Thị trường chung ở <b>mùa ' + mz2[0] + '</b> (' + mz2[1] + '): tổng cổ phiếu ' + mz2[2] + (KH.sz && KH.sz[1] ? ', riêng ' + esc(ma) + (KH.act === 'mua' ? '' : ' khi đủ điều kiện') + ' mua trước ' + KH.sz[0] + '%, tối đa ' + KH.sz[1] + '%' : ', không mở vị thế mới') + ' (xem Kế hoạch hành động).' : '')];
+        if (KH.sz && KH.sz[1]) used['Mua phần nhỏ'] = 1;
       }
       var ndH = '';
       if (ND && ND.head) {
@@ -706,7 +706,7 @@
         (gates.length ? '<h3>Điều gì sẽ làm thay đổi nhận định</h3><ul>' + gates.map(function (g) { return '<li>' + g + '</li>'; }).join('') + '</ul>' : '') +
         '<h3>Lợi nhuận 12 quý gần nhất</h3>' + chart('Lợi nhuận sau thuế của cổ đông công ty mẹ' + (yoyQ != null ? ', quý gần nhất ' + sg(yoyQ) + ' so với cùng kỳ' : ''), 'tỷ đồng · 4 quý gần nhất tô màu xanh', lnS ? cols(lnS.v, Q, { W: 420, H: 96, every: 2 }) : '') + (cf && !ndH ? '<h3>4 quý gần nhất so với cùng kỳ</h3>' + tbl4Html(m, fin) : '') + knBlock(rows, P) +
         '</div><div class="side">' +
-        '<div class="rec"><div class="r"' + (J.recV.length > 14 ? ' style="font-size:15px"' : '') + '>' + J.recV + '</div><div class="l">Kiểu cơ hội: ' + J.label + '</div></div>' +
+        '<div class="rec"><div class="r"' + (J.recV.length > 14 ? ' style="font-size:15px"' : '') + '>' + (J.recV === 'THĂM DÒ' ? 'MUA PHẦN NHỎ' : J.recV) + '</div><div class="l">Kiểu cơ hội: ' + J.label + '</div></div>' +
         '<table class="kv">' +
         '<tr><td>Giá ngày ' + dmy(c.ngay).slice(0, 5) + '</td><td>' + n0(P) + 'đ</td></tr>' +
         (m ? '<tr><td>Giá hợp lý</td><td>' + n0(m.gia_tb) + 'đ</td></tr><tr><td>Giá bất tử</td><td>' + n0(lo) + 'đ</td></tr><tr><td>Vùng mua (từ mức này trở xuống)</td><td>' + n0(m.vung_an_toan) + 'đ</td></tr>' : '') +
@@ -990,12 +990,12 @@
     }
     function planNew() {
       var KH = J.KH, mz = KH.mua, S = KH.steps, nb = { td: '①', tang: '②', thoat: '③' };
-      used['Mùa thị trường'] = 1; used['Thăm dò'] = 1; used['Đường trung bình 50 phiên'] = 1; if (KH.trap) used['Bẫy giá trị (Value trap)'] = 1;
+      used['Mùa thị trường'] = 1; used['Mua phần nhỏ'] = 1; used['Đường trung bình 50 phiên'] = 1; if (KH.trap) used['Bẫy giá trị (Value trap)'] = 1;
       var recC = J.rec === 'THEO DÕI' ? BAD : /MUA|THĂM DÒ|NẮM GIỮ/.test(J.rec) ? GOOD : NAVY;
       var tiles = '<div class="kp2"><div><small>Mùa thị trường</small><b>' + (mz ? mz[0] : '—') + '</b><em>' + (nk && nk.tb7 != null ? 'nhiệt kế ' + n1(+nk.tb7) + ' · ' : '') + (mz ? 'tổng cổ phiếu ' + mz[2].split(',')[0] : '') + '</em></div>'
         + '<div><small>Nhận định</small><b style="color:' + recC + '">' + recL + '</b><em>kiểu cơ hội: ' + esc(J.label) + '</em></div>'
-        + '<div><small>Riêng ' + esc(ma) + '</small><b>' + (KH.sz && KH.sz[1] ? KH.sz[0] + '% → ' + KH.sz[1] + '%' : 'không mở mới') + '</b><em>' + (KH.sz && KH.sz[1] ? 'thăm dò → tối đa mùa này' : 'theo mùa thị trường') + '</em></div>'
-        + '<div><small>Lỗ tối đa nếu sai</small><b>' + (KH.maxLoss != null ? n1(Math.max(0.1, KH.maxLoss)) + '% tài sản' : '—') + '</b><em>' + (KH.maxLoss != null ? 'phần thăm dò' : '') + '</em></div></div>';
+        + '<div><small>Riêng ' + esc(ma) + '</small><b>' + (KH.sz && KH.sz[1] ? KH.sz[0] + '% → ' + KH.sz[1] + '%' : 'không mở mới') + '</b><em>' + (KH.sz && KH.sz[1] ? 'phần đầu → tối đa mùa này' : 'theo mùa thị trường') + '</em></div>'
+        + '<div><small>Lỗ tối đa nếu sai</small><b>' + (KH.maxLoss != null ? n1(Math.max(0.1, KH.maxLoss)) + '% tài sản' : '—') + '</b><em>' + (KH.maxLoss != null ? 'phần mua đầu tiên' : '') + '</em></div></div>';
       var lad = window.atlLadderSvg ? window.atlLadderSvg(KH, { W: 720, fs: 9, pdf: true }) : '';
       var tb = '<table class="tc" style="margin-top:4px"><tr><th style="width:16%">Bước</th><th style="width:53%">Điều kiện</th><th style="width:10%">Tỷ trọng</th><th>Sai thì</th></tr>' + S.map(function (q) { return '<tr><td><b>' + (nb[q.k] ? nb[q.k] + ' ' : '') + q.n + '</b></td><td>' + esc(q.c) + '</td><td class="nw">' + esc(q.s || '') + '</td><td>' + esc(q.x || '') + '</td></tr>'; }).join('') + '</table>';
       var sigTxt = xSig ? xSig.replace(/^<tr><td><b>Tín hiệu chỉ báo<\/b><\/td><td>/, '').replace(/<\/td><\/tr>$/, '') : '';

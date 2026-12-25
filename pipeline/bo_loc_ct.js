@@ -64,7 +64,7 @@ function main() {
   const zs = function (T) { let q = 0; return T.map(function (t) { if (zm[t]) q = zm[t]; return q; }); };   // mùa nhiệt kế theo phiên, thiếu thì lấy phiên trước
   try { const b = rd(path.join(SITE, 'data', 'bao_tg.json')); if (b && b.wv && TH.gsAdd) TH.gsAdd(b.wv); } catch (e) { }   // Global Sentiment tuần mới
   ds.forEach(function (x) {
-    const sym = x[0]; if (sym === 'VNINDEX') return;
+    const sym = x[0]; if (!/^[A-Z0-9]{3}$/.test(sym)) return;   // chỉ cổ phiếu: bỏ VN-Index, VN30, chỉ số ngành, phái sinh
     if (/ · (HNX|UPCoM)$/.test(x[2] || '') || /^(Thế giới|ETF)$/.test(x[2] || '')) return;   // mã HNX/UPCoM chỉ dùng cho Hồ sơ mã và Đồ thị, không vào Bộ lọc
     try {
       const j = rd(path.join(CH, sym + '.json')); if (!j || j.t.length < 120) return;
@@ -134,6 +134,7 @@ function main() {
       rows.push(row);
     } catch (err) { fail++; if (fail < 4) console.error('bo_loc_ct:', sym, err && err.message); }
   });
+  rows.forEach(function (r) { if (r.ngay < last) { r.sg = {}; r.ss = {}; r.vnt = r.vnt_ban = r.drg = r.drg_ban = r.st20 = r.pk = null; r.brk = r.bbd = 0; } });   // mã không có giao dịch phiên này: giữ mã, bỏ tín hiệu
   const nk = rd(path.join(SITE, 'data', 'nhiet_ke.json')), nkl = nk && nk.length ? nk[nk.length - 1] : null;
   const out = { ngay: last, so_ma: rows.length, chi_bao: TH.list.map(function (d) { return [d.id, d.name, d.grp, d.buy_t, d.sell_t]; }), nhiet: nkl ? { ngay: nkl.ngay, diem: nkl.diem, tb7: nkl.tb7, vung: nkl.vung } : null, ma: rows };
   fs.writeFileSync(path.join(SITE, 'data', 'bo_loc_ct.json'), JSON.stringify(out));

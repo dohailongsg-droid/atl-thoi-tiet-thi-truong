@@ -22,6 +22,7 @@ def main():
     full=[]
     with sync_playwright() as p:
         b=p.chromium.launch(); pg=b.new_page(viewport={"width":1400,"height":900})
+        pg.add_init_script("try{localStorage.setItem('atl-tham-khao',String(Date.now()))}catch(e){}")      # máy chụp không cần khung lời tham khảo
         pg.goto(f"http://127.0.0.1:{port}/index.html"); pg.wait_for_timeout(6000)
         for sid,ten in TABS:
             try:

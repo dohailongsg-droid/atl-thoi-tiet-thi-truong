@@ -19,6 +19,7 @@ for i,r in enumerate(R[1:],start=2):
     elif row["trang_thai"].startswith("Thoát"): row["trang_thai"]="Đã bán: "+row["trang_thai"].split(":",1)[-1].strip()
     if row["lai_lo"] is not None and row["gia_hien_tai"]: row["gia_mua"]=round(row["gia_hien_tai"]/(1+row["lai_lo"]/100),2)
     else: row["gia_mua"]=None
+    if row["gia_mua"]: row["cat_lo"]=round(.9*row["gia_mua"],2)   # cắt lỗ 10% tính theo giá mua thật
     out.append(row); seen.add((row["ngay"],row["ma"]))
 for x in A.get("trung_rong",[])+A.get("ve_so",[]):
     if (A["ngay"],x["ma"]) in seen: continue

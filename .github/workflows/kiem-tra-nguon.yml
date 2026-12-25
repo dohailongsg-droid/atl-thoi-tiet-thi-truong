@@ -51,4 +51,4 @@ jobs:
                   print("%s: OK %.1fs | %s" % (name, time.time() - t, b[-230:].replace("\n", " ")))
               except Exception as e:
                   print("%s: LOI %.1fs | %s" % (name, time.time() - t, repr(e)[:120]))
-          EOFA
+          EOF

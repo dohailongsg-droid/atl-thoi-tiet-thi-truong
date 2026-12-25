@@ -5,7 +5,7 @@ Lý do: máy GitHub thỉnh thoảng bị Vietcap hạn chế (tải 400 mã m�
 giá đóng cửa lệch tối đa 0,08%, khối lượng khớp 1,00 (giá đã điều chỉnh như Vietcap).
 
 Giao diện trả về giống phần tử Vietcap: dict(t=[epoch 00:00 UTC của ngày VN], o, h, l, c, v), giá đơn vị VND.
-Chỉ số VNINDEX tính bằng điểm, không nhân 1000.
+Chỉ số (CHI_SO) tính bằng điểm, không nhân 1000.
 
 Biến môi trường GIA_NGUON (kiểm thử): vietcap | vndirect | dnse | vps, ép dùng đúng nguồn đó.
 """
@@ -46,6 +46,9 @@ def _chuan(j, k, n):
     return {"t": ts, **{key: [rows[t][i] for t in ts] for i, key in enumerate("ohlcv")}}
 
 
+CHI_SO = {"VNINDEX", "VN30", "VNMID", "VNMIDCAP", "VNSML", "VNSMALLCAP", "VNSI", "VN100", "VNALL"}      # tính bằng điểm, không nhân 1000
+
+
 def _nguon(src, sym, n, to):
     N = int(time.time()); F = N - int(n * 1.6 + 45) * 86400
     if src == "vietcap":
@@ -54,7 +57,7 @@ def _nguon(src, sym, n, to):
             raise ValueError("rong")
         it = j[0]
         return {"t": [int(x) for x in it["t"]], "o": it["o"], "h": it["h"], "l": it["l"], "c": it["c"], "v": it["v"]}
-    k = 1 if sym == "VNINDEX" else 1000
+    k = 1 if sym in CHI_SO else 1000
     if src == "vndirect":
         url = "https://dchart-api.vndirect.com.vn/dchart/history?resolution=D&symbol=%s&from=%d&to=%d" % (sym, F, N)
     elif src == "dnse":
