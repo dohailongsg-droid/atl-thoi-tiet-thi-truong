@@ -1,4 +1,4 @@
-"""Mục Quỹ quốc tế (tab Quỹ & Tổ chức): đọc 5 tab QQT_* của Sheet công khai, chỉ lấy kỳ mới nhất đã duyệt đủ, ghi site/data/quy_qt.json.
+"""Mục Quỹ quốc tế (tab Quỹ & Tổ chức): đọc 6 tab QQT_* của Sheet công khai, chỉ lấy kỳ mới nhất đã duyệt đủ, ghi site/data/quy_qt.json.
 Sheet lỗi, thiếu cột hoặc sai giá trị thì giữ bản đã duyệt lượt trước (state/quy_qt.json). Không ghi cột nguồn ra trang."""
 import csv, io, json, os, re, sys, urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -9,6 +9,7 @@ COT = {
     "QQT_chu_de": "ky chu_de ai_noi duoc_loi bi_thiet nhin_lai_qua_khu co_so nguon trang_thai ly_do",
     "QQT_nhan_dinh": "ky ngay_cap_nhat ket_luan thich ngai muc_chu_y goc_nhin ngoai_ban_rong_nam moc_mua_ke_tiep trang_thai",
     "QQT_doi_chieu": "ngay_noi ai_noi ho_noi han_kiem thuc_te ket_qua trang_thai",
+    "QQT_the_gioi": "ky ho_chon noi vi_sao voi_viet_nam tac_dong nguon trang_thai",
     "QQT_dieu_kien": "ky viec giai_thich tinh_trang trang_thai",
 }
 BO = ("nguon", "muc_nguon", "trang_thai", "ky")
@@ -40,7 +41,7 @@ def lay():
             x = s(d); x["ly_do"] = {m[1]: m[2].strip() for m in (re.match(r"\s*([A-Z0-9]{3}):\s*(.+)", p, re.S) for p in d["ly_do"].split("|")) if m}
             for c in ("duoc_loi", "bi_thiet"): x[c] = re.findall(r"\b[A-Z0-9]{3}\b", d[c])
             CD.append(x)
-        return {"ky": ky, "nhan_dinh": s(N[-1]), "chu_de": CD, "quy": [s(d) for d in Q], "dieu_kien": [s(d) for d in G["QQT_dieu_kien"]],
+        return {"ky": ky, "nhan_dinh": s(N[-1]), "chu_de": CD, "quy": [s(d) for d in Q], "the_gioi": [s(d) for d in G["QQT_the_gioi"]], "dieu_kien": [s(d) for d in G["QQT_dieu_kien"]],
                 "doi_chieu": [s(d) for d in T["QQT_doi_chieu"] if ok(d)][-6:]}
 
 if __name__ == "__main__":

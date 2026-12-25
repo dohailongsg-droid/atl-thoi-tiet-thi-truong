@@ -18,7 +18,7 @@
     '#qt-root .qt-b td{font-size:14px;white-space:normal}#qt-root .qt-b td.g{white-space:nowrap}.qt-tip{font-family:Inter,system-ui,sans-serif;position:fixed;z-index:9000;width:min(300px,calc(100vw - 24px));background:var(--cds-surface-popover,var(--color-panel));color:var(--color-fg);border:1px solid var(--cds-border,var(--color-border-line));border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.35);padding:12px 14px;font-size:14px;line-height:1.5}.qt-tip p{margin:4px 0 8px}.qt-tip button{font:inherit;font-size:13px;font-weight:600;background:none;border:0;padding:0;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}' +
     '@media(max-width:700px){.qt-b.gap thead{display:none}.qt-b.gap,.qt-b.gap tbody,.qt-b.gap tr,.qt-b.gap td{display:block;width:auto}.qt-b.gap tr{padding:10px 0;border-bottom:1px solid var(--color-border-line)}.qt-b.gap tr:last-child{border-bottom:0}.qt-b.gap td{border:0;padding:3px 0;text-align:left}.qt-b.gap td[data-n]:before{content:attr(data-n)": ";color:var(--color-fg-muted);font-size:13px}.qt-b.gap td.rong{display:none}}';
   document.head.appendChild(h('style', '', CSS));
-  var LOP = { 'Tăng': 'qt-t', 'Hạ': 'qt-x', 'Chọn lọc': 'qt-v', 'Trung lập': 'qt-m', 'Đã kiểm': 'qt-t', 'Có lịch': 'qt-t', 'Đã có': 'qt-t', 'Chưa': 'qt-x', 'Chưa thấy lợi': 'qt-v', 'Chưa kiểm': 'qt-m', 'Đúng': 'qt-t', 'Sai': 'qt-x', 'Một phần': 'qt-v' };
+  var LOP = { 'Tăng': 'qt-t', 'Hạ': 'qt-x', 'Chọn lọc': 'qt-v', 'Trung lập': 'qt-m', 'Đã kiểm': 'qt-t', 'Có lịch': 'qt-t', 'Có lợi': 'qt-t', 'Bất lợi': 'qt-x', 'Chưa tới lượt': 'qt-v', 'Đã có': 'qt-t', 'Chưa': 'qt-x', 'Chưa thấy lợi': 'qt-v', 'Chưa kiểm': 'qt-m', 'Đúng': 'qt-t', 'Sai': 'qt-x', 'Một phần': 'qt-v' };
   function vien(s) { return h('span', 'qt-vien ' + (LOP[s] || 'qt-m'), s); }
   function ng(s) { var p = s.split('-').map(Number); return p.length > 2 ? p[2] + '/' + p[1] : p[1] + '/' + p[0]; }
   function the(k) { return h('div', 'atl-card', k); }
@@ -70,6 +70,10 @@
       bang([['Nếu điều này xảy ra'], ['Được lợi'], ['Bị thiệt'], ['Nhìn lại quá khứ'], ['Cơ sở', 'g']], J.chu_de.map(function (c) {
         var ds = function (l, k) { return l.map(function (m) { return ma(m, k, c.ly_do[m]); }); };
         return h('tr', '', [h('td', '', [h('b', '', c.chu_de), h('div', 'qt-mo', c.ai_noi)]), td(ds(c.duoc_loi, 'l'), 'Được lợi'), td(ds(c.bi_thiet, 't'), 'Bị thiệt'), td(c.nhin_lai_qua_khu), td(vien(c.co_so), '', 'g')]);
+      }), 'gap')]));
+    if ((J.the_gioi || []).length) P.push(the([h('h3', 'qt-h', ['Tiền thế giới đang chọn gì cho ' + (N.ngay_cap_nhat.slice(5, 7) > '10' ? +N.ngay_cap_nhat.slice(0, 4) + 1 : N.ngay_cap_nhat.slice(0, 4)), h('small', '', 'Cột “Với Việt Nam” là nhận định của ATL')]),
+      bang([['Họ làm gì'], ['Vì sao'], ['Với Việt Nam'], ['Tác động', 'g']], J.the_gioi.map(function (c) {
+        return h('tr', '', [h('td', '', [h('b', '', c.ho_chon), h('div', 'qt-mo', c.noi)]), td(c.vi_sao, 'Vì sao'), td(c.voi_viet_nam, 'Với Việt Nam'), td(vien(c.tac_dong), '', 'g')]);
       }), 'gap')]));
     var hang = [];
     J.quy.forEach(function (q) {
