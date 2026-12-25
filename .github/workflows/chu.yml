@@ -1,12 +1,12 @@
 name: Bài chữ TikTok
 
 on:
-  # Lịch tự động bật sau khi bài thử lên kênh ổn
-  # schedule:
-  #   - cron: "7 12 * * *"             # 19:07 và 19:33 giờ Việt Nam → đăng 20:00
-  #   - cron: "33 12 * * *"
-  #   - cron: "7 4 * * 2,4"            # thứ 3, thứ 5: 11:07 và 11:33 → đăng 12:00
-  #   - cron: "33 4 * * 2,4"
+  # Bật 25/12/2026, sau khi bài thử lên kênh ổn
+  schedule:
+    - cron: "7 12 * * *"             # 19:07 và 19:33 giờ Việt Nam → đăng 20:00
+    - cron: "33 12 * * *"
+    - cron: "7 4 * * 2,4"            # thứ 3, thứ 5: 11:07 và 11:33 → đăng 12:00
+    - cron: "33 4 * * 2,4"
   workflow_dispatch:
     inputs:
       dang:
