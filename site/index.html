@@ -1473,8 +1473,8 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
     var TJq=fetch('data/ho_so_tin_hieu.json?v='+new Date().toISOString().slice(0,13),{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}),BLq=fetch('data/bo_loc_ct.json?v='+new Date().toISOString().slice(0,13),{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});
     if(!QKq)QKq=fetch('que_kinh_dich.json?v=2',{cache:'force-cache'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});
     Promise.all([TJq,BLq,QKq]).then(function(z){var TJ=z[0],BL=z[1],Q=z[2];
-      /* Hữu duyên: mã có >=2 tín hiệu mua phiên gần nhất (B2) và RS>80, lấy RS cao nhất; bằng RS thì ưu tiên trên MA200, rồi trên MA50. Mua = đóng cửa, cắt lỗ -7%, chốt +10% */
-      var mua=[];try{var G=(TJ&&TJ.gan)||{};(BL&&BL.ma||[]).forEach(function(r){var g=G[r.ma],nb=g?g.b.filter(function(x){return x[2]===0;}).length:0;if(nb>=2&&r.rs!=null&&r.rs>80&&r.gia>0)mua.push({ma:r.ma,nganh:r.nganh,rs:r.rs,nb:nb,gia:r.gia,t200:r.m200!=null&&r.gia>r.m200?1:0,t50:r.m50!=null&&r.gia>r.m50?1:0});});}catch(e){mua=[];}
+      /* Hữu duyên: mã có >=2 tín hiệu mua phiên gần nhất (B2), RS>80 và GTGD bình quân 20 phiên từ 3 tỷ, lấy RS cao nhất; bằng RS thì ưu tiên trên MA200, rồi trên MA50. Mua = đóng cửa, cắt lỗ -7%, chốt +10% */
+      var mua=[];try{var G=(TJ&&TJ.gan)||{};(BL&&BL.ma||[]).forEach(function(r){var g=G[r.ma],nb=g?g.b.filter(function(x){return x[2]===0;}).length:0;if(nb>=2&&r.rs!=null&&r.rs>80&&r.gia>0&&r.gt20>=3)mua.push({ma:r.ma,nganh:r.nganh,rs:r.rs,nb:nb,gia:r.gia,t200:r.m200!=null&&r.gia>r.m200?1:0,t50:r.m50!=null&&r.gia>r.m50?1:0});});}catch(e){mua=[];}
       mua.sort(function(a,b){return b.rs-a.rs||b.t200-a.t200||b.t50-a.t50||b.nb-a.nb;});
       var hom=new Date(Date.now()+7*3600e3).toISOString().slice(0,10),seed=0;
       hom.split('').forEach(function(ch){seed=(seed*131+ch.charCodeAt(0))%1000003;});
