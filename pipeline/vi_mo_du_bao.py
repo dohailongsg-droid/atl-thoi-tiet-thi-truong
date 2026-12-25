@@ -1,10 +1,10 @@
-"""vi_mo_du_bao.py — "Thời tiết vĩ mô dự VN-Index" -> dash_out/vi_mo_du_bao.json   (v121)
+"""vi_mo_du_bao.py — "Rủi ro vĩ mô và VN-Index" -> dash_out/vi_mo_du_bao.json   (v121)
 
 Ba tín hiệu tháng, mỗi cái XẤU hoặc TỐT (CPI và PMI trễ 1 tháng vì công bố sau, Brent và VN-Index dùng ngay tháng t):
   x_cpi : CPI Mỹ tăng tốc          = CPI yoy(t-1) - CPI yoy(t-7) > 0          (FRED CPIAUCNS)
   x_dau : Brent tăng mạnh          = Brent bình quân tháng so cùng kỳ > +20%  (FRED DCOILBRENTEU; dự phòng Yahoo/Stooq)
   x_pmi : PMI vùng xấu             = PMI(t-1) >= 50 và không cao hơn 6 tháng trước (Sheet Vi_mo PMI_ISM; pmi_seed.csv cho lịch sử còn thiếu)
-Số tín hiệu xấu n_xau 0..3 -> NẮNG · MÂY · GIÔNG · TAM HỎA. Vùng đáy = VN-Index cách đỉnh 12 tháng >= 10% VÀ n_xau <= 1.
+Số tín hiệu xấu n_xau 0..3 -> ỔN ĐỊNH · THẬN TRỌNG · RỦI RO TĂNG · RỦI RO CAO. Vùng đáy = VN-Index cách đỉnh 12 tháng >= 10% VÀ n_xau <= 1.
 Ma trận (n_xau × VN-Index chỉnh/không) = lợi nhuận VN-Index 12 tháng sau, tính lại mỗi lần chạy từ tháng 1/2017.
 Lỗi một nguồn: dùng bản lưu lượt trước (state/vi_mo_cache.json) và gắn cờ cu; không làm dừng pipeline.
 Biến môi trường thử offline: ATL_FRED_DIR (thư mục <mã>.csv), ATL_VIMO_FILE (CSV tab Vi_mo), ATL_VNI_FILE (CSV date,c)."""
@@ -17,7 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "dash_out", "vi_mo_du_bao.json")
 CACHE = os.path.join(HERE, "state", "vi_mo_cache.json")
 SEED = os.path.join(HERE, "pmi_seed.csv")
-TEN = ["NẮNG", "MÂY", "GIÔNG", "TAM HỎA"]
+TEN = ["ỔN ĐỊNH", "THẬN TRỌNG", "RỦI RO TĂNG", "RỦI RO CAO"]
 BAT_DAU = "2017-01"
 
 
@@ -124,7 +124,7 @@ def bottoms(s, dn=0.15, up=0.10):
 # ---------------- v124: Áp lực tỷ giá (lớp phụ, KHÔNG cộng vào n_xau) ----------------
 # Cờ bật khi USD/VND (giá thị trường) cao hơn đáy 13 tuần >= 1,5%. Kiểm định 2017–12/2026 (claude/ty-gia-usdvnd-kiem-dinh.md):
 # thêm làm tín hiệu thứ 4 làm ma trận kém đi (độ chính xác 12 tháng 80% -> 77%) nên chỉ hiển thị như lớp phụ;
-# GIÔNG/TAM HỎA + cờ bật: VN-Index 3 tháng sau TB -6,3% (18% có lãi), mẫu nhỏ (~11 tháng, chủ yếu 2018 và 2022).
+# RỦI RO TĂNG/CAO + cờ bật: VN-Index 3 tháng sau TB -6,3% (18% có lãi), mẫu nhỏ (~11 tháng, chủ yếu 2018 và 2022).
 TG_SEED = os.path.join(HERE, "usdvnd_seed.csv")
 TG_NGUONG = 1.5
 
