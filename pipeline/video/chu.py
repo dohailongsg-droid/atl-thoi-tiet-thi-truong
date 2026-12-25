@@ -1,5 +1,5 @@
 """Bài chữ TikTok: đọc tab TikTok_text (Sheet công khai), dựng 1 ảnh, hẹn đăng qua Buffer. Mỗi khung giờ một bài.
-Cột: Ngày viết | Loại | Câu trên ảnh | Caption | Duyệt | Bình luận đầu tiên. Loại "ca_nhan" tự đăng; "doanh_nghiep" chờ Duyệt = ok; Duyệt = bỏ thì không đăng.
+Cột: Ngày viết | Loại | Câu trên ảnh | Caption | Duyệt | Bình luận đầu tiên. Loại "ca_nhan" tự đăng; "doanh_nghiep" tự đăng khi dòng Nguồn có báo chính thống (BAO); "cho_duyet" hoặc doanh_nghiep thiếu nguồn thì chờ Duyệt = ok; Duyệt = bỏ thì không đăng.
 Khung giờ: 20:00 mỗi ngày; thứ 3 và thứ 5 thêm 12:00 (các trưa khác đã có video).
 Chạy: chu.py chon (chọn bài, dựng ảnh, ghi sổ "đang gửi") rồi đẩy nhánh "chu", sau đó chu.py dang (gọi Buffer). Ghi sổ trước khi gọi nên lỗi giữa chừng không đăng trùng.
 Môi trường: KHO_CHU, BUFFER_API_KEY, GH_RAW, EP_GIO=1 (chạy tay: lấy khung giờ kế tiếp), CHU_CSV (thử), NOW_VN (thử), DRY=1."""
@@ -13,6 +13,8 @@ def khung():
     for k in K:
         tre = (VN - k).total_seconds() / 60
         if EP and tre < 0 or -100 <= tre <= 90: return k
+BAO = "vnexpress|tuổi trẻ|thanh niên|tiền phong|người lao động|vietnamnet|dân trí|cafef|vneconomy|vietstock|tin nhanh chứng khoán|đầu tư chứng khoán|báo đầu tư|thời báo tài chính|thời báo ngân hàng|vietnamplus|ttxvn|bnews|vtv|vov|nhân dân|báo chính phủ|chinhphu|pháp luật|công thương|người quan sát|znews|zing|lao động|reuters|bloomberg|cnbc|hose|hnx|ủy ban chứng khoán|ubcknn|ngân hàng nhà nước|cục thống kê"
+def co_bao(cap): return any(re.search(BAO, l.lower()) for l in cap.splitlines() if l.strip().lower().startswith("nguồn"))
 def bai():
     u = "https://docs.google.com/spreadsheets/d/1S5oWd3ntaJzK8PpnFhe2uBz8Y2J_x0RdBdfIlymh-XI/gviz/tq?tqx=out:csv&headers=1&sheet=TikTok_text"
     t = open(os.environ["CHU_CSV"], encoding="utf-8").read() if os.environ.get("CHU_CSV") else urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"}), timeout=40).read().decode("utf-8")
@@ -25,8 +27,9 @@ def bai():
         except ValueError: continue
         if not cau or len(cau) > 220 or len(cap) < 80 or not 0 <= tuoi <= 4 or d in ("bỏ", "bo", "không", "khong") or any(z["khoa"] == k for z in S): continue
         duyet = d in ("ok", "oke", "x", "duyệt", "duyet")
-        if x[1].strip() != "ca_nhan" and not duyet: continue
-        ra.append(((0 if duyet and x[1].strip() != "ca_nhan" else 1, tuoi, i), dict(khoa=k, cau=cau, caption=cap[:2150])))      # bài công ty đã duyệt đi trước, rồi bài mới nhất
+        lo = x[1].strip()
+        if not (duyet or lo == "ca_nhan" or lo == "doanh_nghiep" and co_bao(cap)): continue
+        ra.append(((0 if duyet else 1, tuoi, i), dict(khoa=k, cau=cau, caption=cap[:2150])))      # bài đã bấm ok đi trước, rồi bài mới nhất
     return [b for _, b in sorted(ra, key=lambda z: z[0])]
 NEN = dict(kem=("#f5eee2", "#13263f", "<i style='left:90px;top:330px;width:150px;height:14px;border-radius:7px;background:#c23820'></i>", "left:90px;right:120px;top:400px;height:1050px"),
     toi=("radial-gradient(circle at 25% 15%,#26364e,#0d141f 65%)", "#f6f1e6", "", "left:90px;right:120px;top:260px;height:1200px;align-items:center"),
