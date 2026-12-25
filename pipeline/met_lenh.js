@@ -1,12 +1,12 @@
 /* met_lenh.js — sổ lệnh nhóm "Trung và dài hạn" của trang Hôm nay mua gì (Macromoku Effective Trend) và cho bot Telegram.
-   Luật như tab Backtest: có tín hiệu thì mua ATO phiên sau, cắt lỗ −7% (giá đóng cửa), bán theo chính chỉ báo đã báo mua, giữ tối đa 250 phiên, GTGD TB20 ≥ 10 tỷ, T+2.
+   Luật như tab Backtest: có tín hiệu thì mua ATO phiên sau, cắt lỗ −7% (giá đóng cửa), bán theo chính chỉ báo đã báo mua, giữ tối đa 250 phiên, GTGD TB20 ≥ 20 tỷ (trước 26/12/2026: 10 tỷ), T+2.
    Sổ chỉ ghi thêm từ ngày bắt đầu chạy (state/met_lenh.json): lệnh đã ghi không bị sửa khi số liệu cũ thay đổi. Phiên chưa đóng cửa thì tính trên phiên trước.
    Đầu vào: site/data/chart/*.json, chart/x/*.json, cb/_dinh_gia_ls.json, bao_tg.json · Đầu ra: site/data/met.json · Chạy: node pipeline/met_lenh.js */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const SITE = process.env.ATL_SITE || path.join(__dirname, '..', 'site'), CH = path.join(SITE, 'data', 'chart');
 const STATE = process.env.ATL_MET_STATE || path.join(__dirname, 'state', 'met_lenh.json');
-const SL = 7, MH = 250, LQ = 10, FEE = 0.3;
+const SL = 7, MH = 250, LQ = 20, FEE = 0.3;
 const rd = function (f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } };
 const r2 = function (x) { return x == null || x !== x ? null : Math.round(x * 100) / 100; };
 const noop = function () {}, el = function () { return { style: {}, classList: { add: noop, remove: noop }, appendChild: noop, addEventListener: noop, setAttribute: noop, getContext: function () { return null; } }; };
