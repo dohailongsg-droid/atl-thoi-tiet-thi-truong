@@ -90,7 +90,7 @@ def headlines(now_utc):
         sys.path.insert(0, HERE)
         import tin
     except Exception as e:
-        return [], [f"không nạp được tin.py: {e}"]
+        return [], [], [f"không nạp được tin.py: {e}"]
     for name, url in tin.FEEDS:
         try:
             raw = tin.fetch(url, timeout=15).decode("utf-8", "replace")
@@ -116,9 +116,7 @@ def headlines(now_utc):
         seen.add(link)
         w = when.astimezone(ICT)
         out.append({"tieu_de": title, "link": link, "nguon": name, "luc": w.strftime("%H:%M"), "ngay": w.date().isoformat()})
-        if len(out) >= 15:
-            break
-    return out, warn
+    return out[:15], [x for x in out if "Straits" not in x["nguon"]][:40], warn
 
 
 IQ = "https://iq.vietcap.com.vn/api/iq-insight-service/v1/company/"
@@ -420,21 +418,23 @@ def main():
     except Exception as e:
         canh_bao.append(f"đường VN-Index/GTGD theo phút: {str(e)[:80]}")
 
-    tin_moi, tin_warn = headlines(now_utc)
+    tin_moi, tin_vn, tin_warn = headlines(now_utc)
     canh_bao += tin_warn
 
     # --- chuỗi điểm trong ngày (đọc bản trước đó nếu cùng ngày) ---
-    chuoi = []
+    chuoi, chuoi_truoc = [], []
     try:
         prev = json.load(open(os.path.join(OUTDIR, "prev.json"), encoding="utf-8"))
         if prev.get("ngay") == today:
-            chuoi = prev.get("chuoi", [])
+            chuoi, chuoi_truoc = prev.get("chuoi", []), prev.get("chuoi_truoc", [])
+        else:      # sang phiên mới: giữ chuỗi phiên trước để so khớp lệnh cùng giờ
+            chuoi_truoc = [{"gio": x["gio"], "gtgd": x["gtgd"]} for x in prev.get("chuoi", [])]
     except Exception:
         pass
     gio = now.strftime("%H:%M")
     if not chuoi or chuoi[-1].get("gio") != gio:
         chuoi.append({"gio": gio, "vni": vni["price"], "diem": diem, "do_rong": tp.get("do_rong"),
-                      "gtgd": round(gtgd, 0), "ngoai": round(nn_mua - nn_ban, 1)})
+                      "gtgd": round(gtgd, 0), "ngoai": round(nn_mua - nn_ban, 1), "tang": tang, "giam": giam, "san": san})
     chuoi = chuoi[-80:]
 
     label, live = phien(now)
@@ -451,7 +451,7 @@ def main():
                           "top_mua": nn_mua_top, "top_ban": nn_ban_top},
            "top_tang": top_tang, "top_giam": top_giam, "top_gtgd": top_gt,
            "nganh": nganh, "bang_dien": bang_dien,
-           "pct_ma": {x["ma"]: [round(x["pct"], 2), round(x["gt"], 1), round(x["gia"] / 1000.0, 2)] for x in traded}, "nn_ma": {x["ma"]: round(x["nn_rong"], 2) for x in rows if x["nn_mua"] or x["nn_ban"]}, "tin_moi": tin_moi, "chuoi": chuoi, "canh_bao": canh_bao}
+           "pct_ma": {x["ma"]: [round(x["pct"], 2), round(x["gt"], 1), round(x["gia"] / 1000.0, 2)] for x in traded}, "nn_ma": {x["ma"]: round(x["nn_rong"], 2) for x in rows if x["nn_mua"] or x["nn_ban"]}, "tin_moi": tin_moi, "tin_vn": tin_vn, "chuoi": chuoi, "chuoi_truoc": chuoi_truoc, "canh_bao": canh_bao}
     os.makedirs(OUTDIR, exist_ok=True)
     with open(os.path.join(OUTDIR, "trong_phien.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))

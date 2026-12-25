@@ -295,6 +295,16 @@ def tuan():
     if giu: T.append("• Đang giữ: " + ", ".join(f"{v['ma']} {pt(v['lai'] or 0)}" for v in giu.values()))
     gui(f"tuan|{cn}", "\n".join(T + ["", KC]))
 
+# ---------- bản tin nhanh trong phiên: 9:15, 10:15, 11:30, 14:15, 14:45 ----------
+def tin_nhanh():
+    import nhanh
+    if THU > 5 or LV.get("ngay") != NAY: return
+    for moc, het in ((915, 1010), (1015, 1110), (1130, 1300), (1415, 1440), (1445, 1530)):
+        if not (moc <= HM < het) or f"nhanh|{NAY}|{moc}" in S["gui"]: continue
+        if int(LV["gio"].replace(":", "")) < moc: print("Số trong phiên chưa tới mốc", moc); return
+        r = nhanh.viet(LV, moc, S["moc"].get("tin_nhanh") or [])
+        if r and gui(f"nhanh|{NAY}|{moc}", r[0] + "\n\n" + KC): S["moc"]["tin_nhanh"] = ((S["moc"].get("tin_nhanh") or []) + r[1])[-40:]; luu()
+
 # ---------- 5. tin ghim ----------
 def ghim():
     if giua: return
@@ -306,14 +316,14 @@ def ghim():
     for nh in ("n", "d"):
         r = [(x[0], k.split("|")[2]) for k, x in X.items() if k[0] == nh]
         if r: w = sum(1 for a in r if a[0] > 0); T += ["" if nh == "n" else None, f"<b>Kết quả {TEN[nh]}</b> từ {dm(min(a[1] for a in r))}: {len(r)} lệnh đã đóng, {w} lãi, {len(r) - w} lỗ, bình quân {pt(sum(a[0] for a in r) / len(r))}/lệnh"]
-    T += ["", "<b>Nhóm này gửi gì?</b>", "• Sáng: tin chính và việc cần làm", "• Chiều: tổng kết phiên, mã mua, mã bán", "• Cuối phiên: chỉ khi có mã chạm điểm bán", "• Tối Chủ nhật: nhận định tuần", "", KC]
+    T += ["", "<b>Nhóm này gửi gì?</b>", "• Sáng: tin chính và việc cần làm", "• Trong phiên: 9:15, 10:15, 11:30, 14:15, 14:45", "• Chiều: tổng kết phiên, mã mua, mã bán", "• Cuối phiên: chỉ khi có mã chạm điểm bán", "• Tối Chủ nhật: nhận định tuần", "", KC]
     t = "\n".join(x for x in T if x is not None)[:4090]; g = S.get("ghim")
     if g and g.get("txt") == t: return
     if g and sua(g["id"], t): g["txt"] = t; luu(); return
     r = api("sendMessage", text=t, parse_mode="HTML", disable_web_page_preview="true", disable_notification="true")
     if r: S["ghim"] = {"id": r["message_id"], "txt": t}; luu(); api("pinChatMessage", message_id=r["message_id"], disable_notification="true")
 
-for f in (sang, cuoi_phien, sau_phien, tuan, ghim):
+for f in (sang, tin_nhanh, cuoi_phien, sau_phien, tuan, ghim):
     try: f()
     except Exception as x:
         import traceback; print("Lỗi ở", f.__name__, "·", type(x).__name__); traceback.print_exc()

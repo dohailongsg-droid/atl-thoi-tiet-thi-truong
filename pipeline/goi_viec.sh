@@ -6,7 +6,12 @@ goi() {   # goi <workflow> <giờ UTC từ lúc nào>
   n=$(gh run list -w "$1" -e workflow_dispatch --created ">=${NAY}T$2:00Z" -L 20 --json databaseId -q length 2>/dev/null) || { echo "Không xem được lịch chạy $1"; return; }
   if [ "$n" = 0 ]; then gh workflow run "$1" --ref main && echo "Đã gọi $1"; else echo "$1 đã được gọi"; fi
 }
-if   [ $HM -ge 900 ]  && [ $HM -lt 1000 ]; then goi telegram.yml 02:00      # tin sáng nếu lịch 07:37 bị trễ
-elif [ $HM -ge 1412 ] && [ $HM -lt 1440 ]; then goi telegram.yml 07:10      # mã chạm điểm bán
+if   [ $HM -ge 900 ]  && [ $HM -lt 915 ];  then goi telegram.yml 02:00      # tin sáng nếu lịch 07:37 bị trễ
+elif [ $HM -ge 915 ]  && [ $HM -lt 1010 ]; then goi telegram.yml 02:15      # bản tin nhanh 9:15
+elif [ $HM -ge 1015 ] && [ $HM -lt 1110 ]; then goi telegram.yml 03:15      # 10:15
+elif [ $HM -ge 1130 ] && [ $HM -lt 1300 ]; then goi telegram.yml 04:30      # 11:30
+elif [ $HM -ge 1412 ] && [ $HM -lt 1415 ]; then goi telegram.yml 07:12      # mã chạm điểm bán
+elif [ $HM -ge 1415 ] && [ $HM -lt 1440 ]; then goi telegram.yml 07:15      # 14:15 và mã chạm điểm bán
+elif [ $HM -ge 1446 ] && [ $HM -lt 1516 ]; then goi telegram.yml 07:46      # tổng kết phiên, sau khi có giá đóng cửa
 elif [ $HM -ge 1516 ] && [ $HM -lt 1800 ]; then goi daily.yml 08:15         # cập nhật sau phiên
 fi
