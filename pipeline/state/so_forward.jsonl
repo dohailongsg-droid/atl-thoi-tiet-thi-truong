@@ -726,3 +726,9 @@
 {"ngay_ghi":"2026-12-24","ev":"dong","dm":"met","ma":"HSG","ngay_mua":"2026-10-23","ngay_thoat":"2026-10-27","ly_do":"Macromoku báo bán","lai_pct":0.15,"phien_ban":"2026-11-v72","bo_sung":true}
 {"ngay_ghi":"2026-12-24","ev":"mo","dm":"met","ma":"PNJ","loai":"Rẻ + Hiệu quả","ngay_tin_hieu":"2026-10-22","ngay_mua":"2026-10-23","gia_mua":17.45,"ty_nav":5.02,"cat_lo":16.23,"phien_ban":"2026-11-v72","bo_sung":true}
 {"ngay_ghi":"2026-12-24","ev":"dong","dm":"met","ma":"PNJ","ngay_mua":"2026-10-23","ngay_thoat":"2026-10-29","ly_do":"Cắt lỗ −7%","lai_pct":-8.3,"phien_ban":"2026-11-v72","bo_sung":true}
+{"ngay_ghi":"2026-12-25","ev":"mo","dm":"atl","ma":"NT2","loai":"MUA","ngay_tin_hieu":"2026-12-24","ngay_mua":"2026-12-25","gia_mua":21.35,"ty_nav":4.9,"cat_lo":19.86,"phien_ban":"2026-11-v72","bo_sung":false}
+{"ngay_ghi":"2026-12-25","ev":"mo","dm":"atl","ma":"HVN","loai":"MUA","ngay_tin_hieu":"2026-12-24","ngay_mua":"2026-12-25","gia_mua":20.7,"ty_nav":4.97,"cat_lo":19.25,"phien_ban":"2026-11-v72","bo_sung":false}
+{"ngay_ghi":"2026-12-25","ev":"dong","dm":"atl","ma":"CTD","ngay_mua":"2026-12-23","ngay_thoat":"2026-12-25","ly_do":"Về MA20","lai_pct":5.15,"phien_ban":"2026-11-v72","bo_sung":false}
+{"ngay_ghi":"2026-12-25","ev":"dong","dm":"vnt","ma":"GAS","ngay_mua":"2026-12-02","ngay_thoat":"2026-12-25","ly_do":"Nhãn SELL","lai_pct":-6.61,"phien_ban":"2026-11-v72","bo_sung":false}
+{"ngay_ghi":"2026-12-25","ev":"dong","dm":"vnt","ma":"PC1","ngay_mua":"2026-12-14","ngay_thoat":"2026-12-25","ly_do":"Nhãn SELL","lai_pct":-6.53,"phien_ban":"2026-11-v72","bo_sung":false}
+{"ngay_ghi":"2026-12-25","ev":"dong","dm":"gmma","ma":"BAF","ngay_mua":"2026-10-30","ngay_thoat":"2026-12-25","ly_do":"Nhãn BÁN","lai_pct":-1.44,"phien_ban":"2026-11-v72","bo_sung":false}
