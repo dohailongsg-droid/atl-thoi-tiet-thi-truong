@@ -16,7 +16,7 @@ SITE = os.environ.get("ATL_SITE") or os.path.join(HERE, "..", "site")
 STATE = os.environ.get("ATL_STATE") or os.path.join(HERE, "state")
 LOG = os.path.join(STATE, "so_forward.jsonl")
 OUT = os.path.join(SITE, "data", "forward_mo_phong.json")
-PHIEN_BAN = "2026-12-v178"          # đổi mã này mỗi khi sửa quy tắc mô phỏng, để biết lệnh nào sinh ra từ quy tắc nào
+PHIEN_BAN = "2026-12-v179"          # đổi mã này mỗi khi sửa quy tắc mô phỏng, để biết lệnh nào sinh ra từ quy tắc nào
 DANH_MUC = [("atl", "ATL (Bollinger + RS, Vé số, Trứng rồng)", "mo_phong.json"),
             ("long_dau", "Long đầu", "mo_phong_long_dau.json"),
             ("dragon", "Dragon Code", "mo_phong_dragon.json"),
@@ -39,7 +39,7 @@ BT_KY_VONG = {"atl": None, "long_dau": None,
               "ichimoku": {"lai_tb": 3.2, "thang": 33, "ghi_chu": "từ 7/2023: +0,9%"},
               "keltner": {"lai_tb": 1.3, "thang": 34, "ghi_chu": "từ 7/2023: +0,4%"},
               "rhq": {"lai_tb": 14.0, "thang": 44, "ghi_chu": "từ 7/2023: +12,3%"},
-              "atr": {"lai_tb": 1.1, "thang": 40, "ghi_chu": "từ 7/2023: +0,4%"}}
+              "atr": {"lai_tb": 2.0, "thang": 40, "ghi_chu": "từ 7/2023: +1,1%"}}
 MAU_NHO = 20
 
 
