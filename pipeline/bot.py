@@ -167,7 +167,7 @@ def sau_phien():
         if ok: S["lenh"].pop(k, None); luu()
     for k, q in S["lenh"].items():                             # cảnh báo cuối phiên nhưng đóng cửa không chạm: sửa lại tin
         if q.get("tam") and not q["tam"].get("xong") and q["tam"]["ngay"] <= NG:
-            sua(q["tam"]["id"], f"↩️ <b>{k.split('|')[1]}: vẫn giữ</b>\nTrong phiên {dm(q['tam']['ngay'])} giá chạm điểm bán nhưng đóng cửa không chạm."); q["tam"]["xong"] = 1; luu()
+            sua(q["tam"]["id"], f"↩️ <b>{k.split('|')[1]}: vẫn giữ</b>\n" + (f"Trong phiên {dm(q['tam']['ngay'])} giá chạm điểm bán nhưng đóng cửa không chạm." if q["tam"].get("g") else "Cảnh báo trước đó sai do lỗi số liệu giá.")); q["tam"]["xong"] = 1; luu()
     # c) mua mới
     for nh in ("n", "d"):
         m = [(k, v) for k, v in cho.items() if v["nhom"] == nh and "mua|" + k not in S["gui"] and v["th"] == NG]
@@ -242,11 +242,11 @@ def cuoi_phien():
         g = G.get(v["ma"]); q = S["lenh"].setdefault(k, {}); n = sum(1 for i in range(1, (NOW.date() - dt.date.fromisoformat(v["th"])).days + 1) if (dt.date.fromisoformat(v["th"]) + dt.timedelta(days=i)).isoweekday() <= 5)
         if not g or n < 3 or not v["cl"] or "xong|" + k in S["gui"]: continue
         if v["gia"] and not .8 < g / v["gia"] < 1.25: print("Giá bất thường, không gửi:", v["ma"], g, "so với", v["gia"]); continue   # lệch quá xa giá đóng cửa trước: số lỗi hoặc ngày chia tách
-        if q.get("tam") and (NOW.date() - dt.date.fromisoformat(q["tam"]["ngay"])).days <= 4: continue
+        if (q.get("tam") or {}).get("g") and (NOW.date() - dt.date.fromisoformat(q["tam"]["ngay"])).days <= 4: continue
         cat, dat = g <= v["cl"], bool(v["mt"]) and g >= v["mt"]
         if not (cat or dat): continue
         i = gui(f"tam|{k}|{NAY}", f"⚠️ <b>{v['ma']} chạm {'mức cắt lỗ ' + gia(v['cl']) if cat else 'mục tiêu ' + gia(v['mt'])}</b>\nĐang {gia(g)}, {'lãi' if g >= v['vao'] else 'lỗ'} {pt((g / v['vao'] - 1) * 100)}. Nếu cuối phiên vẫn vậy thì bán trong phiên đóng cửa (14:30–14:45).", q.get("id"))
-        if i: q["tam"] = {"id": i, "ngay": NAY}; luu()
+        if i: q["tam"] = {"id": i, "ngay": NAY, "g": g}; luu()      # có "g" = cảnh báo đúng giá; cảnh báo trước 28/12/2026 không có "g" là tin sai giá, không dùng để chặn
 
 # ---------- 4. tuần ----------
 def md_tele(t):
