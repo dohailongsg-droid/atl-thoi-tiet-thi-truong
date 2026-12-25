@@ -41,7 +41,7 @@ if not xong: sys.exit("Hôm nay không đề tài nào đủ số liệu.")
 T=json.load(open(the,encoding="utf-8")); loai,ra=xong; ten=f"{NGAY.replace('-','')}-{NOW:%H%M}-{loai.replace('_','')}-{T['khoa'].lower().replace('_','')}.mp4"
 if os.environ.get("CHI_LOI"): print("Chọn:",loai,T["khoa"]); sys.exit(0)
 import shutil; shutil.copy(ra,f"{KHO}/{ten}")
-mt=f"{T['tua']}\n{T['hoi']}\n\n{T.get('nguon') or 'Số liệu: atlinvest.link. Thông tin tham khảo, không phải khuyến nghị đầu tư.'}\n{T['the']}"
+mt=f"{T['tua']}\n{T['hoi']}\n\n{T.get('nguon') or 'Thông tin tham khảo, không phải khuyến nghị đầu tư.'}\n{T['the']}"
 S.append(dict(ngay=NGAY,tu_dong=LOAI=="tu_dong",loai=loai,khoa=T["khoa"],tua=T["tua"],mo_ta=mt,file=ten,url=f"{VID}/{ten}",dang={}))
 giu=[x["file"] for x in S if x.get("file")][-20:]
 for x in os.listdir(KHO):
