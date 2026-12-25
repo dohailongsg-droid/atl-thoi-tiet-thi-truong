@@ -117,7 +117,9 @@ def lenh_nay():
             mt=flt(r.get("muc_tieu_1") if z in (2, 7) else r.get("muc_tieu_2")), rs=r.get("rs"))
     for r in met["moi"] + met["giu"]:
         o[f"d|{r['ma']}|{r['ngay_tin_hieu']}"] = dict(ma=r["ma"], nganh=r.get("nganh"), nhom="d", cho=not r.get("ngay_mua"), th=r["ngay_tin_hieu"], vao=flt(r.get("gia_mua")) or flt(r.get("gia_khuyen_nghi")), gia=flt(r.get("gia_hien_tai")), lai=flt(r.get("lai_lo_pct")), cl=flt(r.get("cat_lo")), mt=None, hl=flt(r.get("gia_hop_ly")), kieu=r.get("kieu"))
-    for r in ld:
+    for r in ld:                                                # chỉ nhóm "Trứng rồng" mới báo mua; "Vé số" chỉ theo dõi
+        if r["trang_thai"].startswith("Mới") and str(r.get("loai")).startswith("Trứng") and flt(r.get("gia_tin_hieu")):
+            g = flt(r["gia_tin_hieu"]); o[f"l|{r['ma']}|{r['ngay']}"] = dict(ma=r["ma"], nganh=r.get("nganh"), nhom="l", cho=True, th=r["ngay"], vao=g, gia=g, lai=None, cl=max(round(.9 * g, 2), min(flt(r.get("nguong_thoat")) or 0, g)), mt=None); continue
         k_ = f"l|{r['ma']}|{r['ngay']}"; con = r["trang_thai"] == "Đang giữ" or (giua and r["trang_thai"].startswith("Đã bán") and k_ in S["lenh"] and "xong|" + k_ not in S["gui"])      # giữa phiên trang ghi "Đã bán" chỉ là tạm, đóng cửa mới chốt
         if not con or not flt(r.get("gia_mua")): continue
         muc = [x for x in (round(.9 * flt(r["gia_mua"]), 2), flt(r.get("nguong_thoat"))) if x]; g = flt(r.get("gia_hien_tai"))      # cắt lỗ 10% tính theo giá mua, không theo giá tín hiệu
@@ -193,17 +195,18 @@ def sau_phien():
         if q.get("tam") and not q["tam"].get("xong") and q["tam"]["ngay"] <= NG:
             sua(q["tam"]["id"], f"↩️ <b>{ten_lenh(k)}: vẫn giữ</b>\n" + (f"Trong phiên {dm(q['tam']['ngay'])} giá chạm điểm bán nhưng đóng cửa không chạm." if q["tam"].get("g") else "Cảnh báo trước đó sai do lỗi số liệu giá.")); q["tam"]["xong"] = 1; luu()
     # c) mua mới
-    for nh in ("n", "d"):
+    for nh in ("n", "d", "l"):
         m = [(k, v) for k, v in cho.items() if v["nhom"] == nh and "mua|" + k not in S["gui"] and v["th"] == NG]
-        def dong(v): return f"Mua giá mở cửa phiên tới, quanh {gia(v['vao'])}" + (f" · bán khi về {gia(v['mt'])}" if v.get("mt") else f" · giá hợp lý {gia(v['hl'])}" if v.get("hl") else "") + f" · cắt lỗ {gia(v['cl'])}"
+        luc = "cuối phiên tới (14:30–14:45)" if nh == "l" else "giá mở cửa phiên tới"
+        def dong(v): return f"Mua {luc}, quanh {gia(v['vao'])}" + (f" · bán khi về {gia(v['mt'])}" if v.get("mt") else f" · giá hợp lý {gia(v['hl'])}" if v.get("hl") else "") + f" · cắt lỗ {gia(v['cl'])}"
         if len(m) > 4:
-            i = gui(f"muanhom|{nh}|{NG}", f"🟢 <b>MUA {len(m)} MÃ · {TEN[nh]}</b>\n" + "\n".join(f"<b>{v['ma']}</b> {gia(v['vao'])}" + (f" → {gia(v['mt'] or v.get('hl'))}" if v.get("mt") or v.get("hl") else "") + f", cắt lỗ {gia(v['cl'])}" for _, v in m[:25]) + "\n\nMua giá mở cửa phiên tới, mỗi mã tối đa 5% tài khoản, không dồn vào một ngành. Tổng cổ phiếu vẫn theo mức " + tt[1] + ".")
+            i = gui(f"muanhom|{nh}|{NG}", f"🟢 <b>MUA {len(m)} MÃ · {TEN[nh]}</b>\n" + "\n".join(f"<b>{v['ma']}</b> {gia(v['vao'])}" + (f" → {gia(v['mt'] or v.get('hl'))}" if v.get("mt") or v.get("hl") else "") + f", cắt lỗ {gia(v['cl'])}" for _, v in m[:25]) + f"\n\nMua {luc}, mỗi mã tối đa 5% tài khoản, không dồn vào một ngành. Tổng cổ phiếu vẫn theo mức " + tt[1] + ".")
             if i:
                 for k, _ in m: danh_dau("mua|" + k); S["lenh"][k] = {"id": i}
                 luu()
         else:
             for k, v in m:
-                ly = (f"Khoẻ hơn {v['rs']}% cổ phiếu trên sàn, vừa chỉnh về vùng giá thấp." if nh == "n" and v.get("rs") else "Giá rẻ so với hiệu quả kinh doanh." if v.get("kieu") == "Rẻ + Hiệu quả" else "Xu hướng tăng mới hình thành.")
+                ly = (f"Khoẻ hơn {v['rs']}% cổ phiếu trên sàn, vừa chỉnh về vùng giá thấp." if nh == "n" and v.get("rs") else "Giá rẻ so với hiệu quả kinh doanh." if v.get("kieu") == "Rẻ + Hiệu quả" else "Thị trường vừa giảm sâu, cổ phiếu này hồi mạnh hơn số đông." if nh == "l" else "Xu hướng tăng mới hình thành.")
                 i = gui("mua|" + k, f"🟢 <b>MUA {v['ma']} · {TEN[nh]}</b>" + (f" ({e(v['nganh'])})" if v.get("nganh") else "") + f"\n{ly}\n{dong(v)}\nTối đa 5% tài khoản.")
                 if i: S["lenh"][k] = {"id": i}; luu()
     for k in giu: S["lenh"].setdefault(k, {})
@@ -253,7 +256,8 @@ def sang():
     if not giua and NG == PHIEN_TRUOC: C = [[v["ma"], v["vao"], v["cl"], v["nhom"]] for v in cho.values()]
     elif S["moc"].get("cho_ngay") == PHIEN_TRUOC: C = S["moc"].get("cho") or []      # số liệu đã sang phiên mới thì lấy danh sách chốt chiều hôm trước
     else: C = None                                                             # lượt chốt phiên trước bị hỏng: không nhắc lại danh sách cũ
-    T += (["", "<b>Mua ở giá mở cửa</b>"] + [f"{m} quanh {gia(a)}, cắt lỗ {gia(b)} ({TEN[n]})" for m, a, b, n in C[:12]]) if C else ["Hôm nay không có mã mới, không mua đuổi."] if C is not None else ["Số chốt phiên trước chưa đủ nên chưa có danh sách mua mới. Không mua theo danh sách cũ."]
+    Cs, Cc = [x for x in C or [] if x[3] != "l"], [x for x in C or [] if x[3] == "l"]
+    T += ((["", "<b>Mua ở giá mở cửa</b>"] + [f"{m} quanh {gia(a)}, cắt lỗ {gia(b)} ({TEN[n]})" for m, a, b, n in Cs[:12]] if Cs else []) + (["", "<b>Mua cuối phiên (14:30–14:45)</b>"] + [f"{m} quanh {gia(a)}, cắt lỗ {gia(b)} ({TEN[n]})" for m, a, b, n in Cc[:12]] if Cc else [])) if C else ["Hôm nay không có mã mới, không mua đuổi."] if C is not None else ["Số chốt phiên trước chưa đủ nên chưa có danh sách mua mới. Không mua theo danh sách cũ."]
     gan = [f"{v['ten']} ({'điểm bán' if v['nhom'] == 'l' else 'cắt lỗ'} {gia(v['cl'])})" for v in giu.values() if v["cl"] and v["gia"] and v["gia"] / v["cl"] - 1 < .035]
     if gan: T += ["", "<b>Để ý:</b> " + ", ".join(gan)]
     if tin:
