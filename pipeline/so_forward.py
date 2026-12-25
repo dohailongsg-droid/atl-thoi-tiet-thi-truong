@@ -134,5 +134,52 @@ def main():
     print("so_forward: +%d dòng, tổng %d; đã đóng cửa=%s" % (len(new), len(log), da_dong_cua()))
 
 
+
+def moc_review():
+    """Đếm số phiên và số lệnh ĐÃ ĐÓNG của từng danh mục (bản không trần), ghi ngày đầu tiên đạt mốc 100 vào state/moc_review.json.
+    Lịch nhắc review hằng tuần đọc file này. Mốc đã đạt thì giữ nguyên ngày, không xoá."""
+    if not da_dong_cua():
+        return
+    fn_moc = os.path.join(STATE, "moc_review.json")
+    try:
+        cu = json.load(open(fn_moc, encoding="utf8"))
+    except Exception:
+        cu = {}
+    out = {"cap_nhat": (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=7)).date().isoformat(), "moc": 100, "phien_ban": PHIEN_BAN, "danh_muc": {}}
+    cu_dm = cu.get("danh_muc") or {}
+    for key, ten, fn in DANH_MUC:
+        x = dict(cu_dm.get(key) or {}, ten=ten)
+        try:
+            d = json.load(open(os.path.join(SITE, "data", fn), encoding="utf8"))
+        except Exception:
+            d = None
+        if d and d.get("trang_thai") == "ok":
+            for ban, q in (("khong_tran", d.get("khong_tran") or {}), ("co_tran", d)):
+                nav, lenh = q.get("nav") or [], q.get("lenh") or []
+                if not nav:
+                    continue
+                dong = [l for l in lenh if l.get("ngay_thoat") and str(l.get("trang_thai", "")).lower().startswith("đã")]
+                lai = [l["lai_pct"] for l in dong if l.get("lai_pct") is not None]
+                x[ban] = {"tu": nav[0].get("ngay"), "den": nav[-1].get("ngay"), "so_phien": len(nav), "da_dong": len(dong), "dang_giu": len(lenh) - len(dong),
+                          "thang": sum(1 for v in lai if v > 0), "lai_tb_lenh": round(st.mean(lai), 2) if lai else None,
+                          "lai_pct": nav[-1].get("nav_pct"), "vni_pct": nav[-1].get("vni_pct"), "sut_max": min([v.get("dd") or 0 for v in nav]),
+                          "co_phieu_tb": round(st.mean([v.get("co_phieu_pct") or 0 for v in nav]), 1)}
+            k = x.get("khong_tran") or x.get("co_tran")
+            if k:
+                if k["so_phien"] >= 100 and not x.get("dat_100_phien"):
+                    x["dat_100_phien"] = k["den"]
+                if k["da_dong"] >= 100 and not x.get("dat_100_lenh"):
+                    x["dat_100_lenh"] = k["den"]
+        x["bt_ky_vong"] = BT_KY_VONG.get(key)
+        out["danh_muc"][key] = x
+    os.makedirs(STATE, exist_ok=True)
+    json.dump(out, open(fn_moc, "w", encoding="utf8"), ensure_ascii=False, indent=1)
+    print("moc_review: " + ", ".join("%s %s phiên/%s lệnh đóng" % (v["ten"], (v.get("khong_tran") or {}).get("so_phien"), (v.get("khong_tran") or {}).get("da_dong")) for v in out["danh_muc"].values()))
+
+
 if __name__ == "__main__":
     main()
+    try:
+        moc_review()
+    except Exception as e:
+        print("moc_review lỗi, bỏ qua:", e)
