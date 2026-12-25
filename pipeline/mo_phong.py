@@ -19,7 +19,7 @@ VON = 1_000_000_000
 TY_MUA, TY_VE = 0.05, 0.03
 FEE = 0.0015
 CAP = {1: 0.30, 2: 0.30, 3: 0.50, 4: 0.80, 5: 0.80, 6: 0.0}
-MAXX, MAXB, LAI_VAY = 2.0, 1.0, 0.12   # bản không trần: cổ phiếu tối đa 200% NAV, vay tối đa 100% NAV, lãi vay 12%/năm
+MAXX, MAXB, LAI_VAY = 1.0, 0.0, 0.12   # bản không trần: cổ phiếu tối đa 100% NAV, không vay (trước 26/12/2026: 200%)
 
 
 def jl(path, default):
@@ -146,7 +146,7 @@ def main():
             if cap is not None:
                 expo = sum(h["sl"] * (close(h["ma"], d) or h["gia_mua"] * 1000) for h in hold.values())
                 if cap <= 0 or expo + t["ty"] * prev_nav > cap * prev_nav + 1:
-                    skipped.append(dict(ma=t["ma"], ngay=d, loai=t["loai"], ly_do=("Vượt trần tỷ trọng vùng %s (%d%%)" % (t["vung"], round(cap * 100))) if mode == "tran" else "Vượt mức tối đa 200% NAV", **hypo(t)))
+                    skipped.append(dict(ma=t["ma"], ngay=d, loai=t["loai"], ly_do=("Vượt trần tỷ trọng vùng %s (%d%%)" % (t["vung"], round(cap * 100))) if mode == "tran" else "Vượt mức tối đa 100% NAV", **hypo(t)))
                     t["bo_qua"] = True
                     return
             sl = int(math.floor(t["ty"] * prev_nav / px / 100) * 100)
@@ -240,12 +240,10 @@ def main():
                                  lai_tb=round(sum(x["lai_pct"] for x in bu) / len(bu), 2) if bu else None,
                                  lai_dong=round(sum(x["lai_dong"] for x in bu)))
     assume2 = [a for a in assume if not a.startswith("Mã MUA chỉ được vào") and not a.startswith("Vốn giả định")]
-    assume2 = ["Vốn giả định 1 tỷ đồng. Bỏ trần tỷ trọng theo vùng nhiệt kế: mọi tín hiệu đều được mua, tổng cổ phiếu tối đa 200% NAV (vay margin tối đa 100% NAV, tức tỷ lệ ký quỹ 50%).",
-               "Lãi vay margin 12%/năm tính trên số tiền vay theo ngày lịch."] + assume2 + [
-               "Bản này để kiểm tra luật MUA/BÁN có hiệu quả không, không phải khuyến nghị dùng margin: backtest 2020–10/2026 cho thấy margin làm lợi nhuận giảm và sụt giảm sâu hơn."]
+    assume2 = ["Vốn giả định 1 tỷ đồng, không dùng margin. Bỏ trần tỷ trọng theo vùng nhiệt kế: tổng cổ phiếu tối đa 100% NAV."] + assume2
     start, nav_rows, lenh, cho, skipped, tong = R["start"], R["nav"], R["lenh"], R["cho"], R["bo_qua"], R["tong"]
     last = nav_rows[-1]
-    khong_tran = dict(nav=R2["nav"], lenh=R2["lenh"], bo_qua=R2["bo_qua"], tong=R2["tong"], gia_dinh=assume2, ten="ATL không trần (tối đa 200%)")
+    khong_tran = dict(nav=R2["nav"], lenh=R2["lenh"], bo_qua=R2["bo_qua"], tong=R2["tong"], gia_dinh=assume2, ten="ATL không trần (tối đa 100%)")
     out = {**base, "trang_thai": "ok", "ngay_bat_dau": start, "ngay_cuoi": last["ngay"], "nav": nav_rows, "lenh": lenh, "cho": cho, "bo_qua": skipped,
            "tong": tong, "gia_dinh": assume, "khong_tran": khong_tran}
     json.dump(out, open("dash_out/mo_phong.json", "w"), ensure_ascii=False, allow_nan=False)

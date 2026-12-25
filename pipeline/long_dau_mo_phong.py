@@ -25,7 +25,7 @@ STOP = 0.10
 STICKY = 20
 REB = 5
 CAP = {1: 0.30, 2: 0.30, 3: 0.50, 4: 0.80, 5: 0.80, 6: 0.0}
-MAXX, MAXB, LAI_VAY = 2.0, 1.0, 0.12   # bản không trần: cổ phiếu tối đa 200% NAV, vay tối đa 100% NAV, lãi vay 12%/năm
+MAXX, MAXB, LAI_VAY = 1.0, 0.0, 0.12   # bản không trần: cổ phiếu tối đa 100% NAV, không vay (trước 26/12/2026: 200%)
 START_DEFAULT = "2026-10-20"
 
 
@@ -134,7 +134,7 @@ def main():
                         continue
                     expo = sum(p["sl"] * (px_of(jj, i) or p["px"]) for jj, p in pos.items())
                     if cap <= 0 or expo + ty * nav_now > cap * nav_now + 1:
-                        skipped.append(dict(ma=cols[j], ngay=d, ly_do=("Vượt trần tỷ trọng vùng %d (%d%%)" % (zone_of[idx[i - 1]], round(cap * 100))) if mode == "tran" else "Vượt mức tối đa 200% NAV"))
+                        skipped.append(dict(ma=cols[j], ngay=d, ly_do=("Vượt trần tỷ trọng vùng %d (%d%%)" % (zone_of[idx[i - 1]], round(cap * 100))) if mode == "tran" else "Vượt mức tối đa 100% NAV"))
                         continue
                     px = float(cv[i, j])
                     sl = int(math.floor(ty * nav_now / px / 100) * 100)
@@ -235,10 +235,8 @@ def main():
         "Phí và thuế 0,3% mỗi vòng, làm tròn lô 100, giá đánh giá theo giá đóng cửa.",
         "Backtest 2020–10/2026 với 2% mỗi mã ở mọi vùng (có thiên lệch người sống sót): khoảng 10,6% mỗi năm, sụt giảm tối đa −20%. Tăng tỷ trọng theo vùng (2% / 3,3% / 5,3%) cho 12,1% mỗi năm, sụt giảm tối đa −24%, Sharpe không đổi (1,1); vùng 4–5 chỉ có 3–4 đợt nên chênh lệch nằm trong khoảng nhiễu. Từ 7/2023 khoảng 8% mỗi năm, vẫn kém VN-Index cùng kỳ. Đây là cách xếp hạng sức mạnh, không phải tín hiệu mua.",
     ]
-    assume2 = ["Vốn giả định 1 tỷ đồng. Bỏ trần tổng tỷ trọng theo vùng nhiệt kế: mọi mã long đầu đều được mua, tổng cổ phiếu tối đa 200% NAV (vay margin tối đa 100% NAV, tức tỷ lệ ký quỹ 50%). Tỷ trọng mỗi mã vẫn theo vùng lúc mua (2% / 3,3% / 5,3%).",
-               "Lãi vay margin 12%/năm tính trên số tiền vay theo ngày lịch."] + assume[1:4] + assume[5:6] + [
-               "Bản này để kiểm tra luật MUA/BÁN có hiệu quả không, không phải khuyến nghị dùng margin."]
-    khong_tran = dict(nav=R2["nav"], lenh=R2["lenh"], bo_qua=R2["bo_qua"], tong=R2["tong"], gia_dinh=assume2, ten="Long đầu không trần (tối đa 200%)")
+    assume2 = ["Vốn giả định 1 tỷ đồng, không dùng margin. Bỏ trần tổng tỷ trọng theo vùng nhiệt kế: tổng cổ phiếu tối đa 100% NAV. Tỷ trọng mỗi mã vẫn theo vùng lúc mua (2% / 3,3% / 5,3%).",] + assume[1:4] + assume[5:6]
+    khong_tran = dict(nav=R2["nav"], lenh=R2["lenh"], bo_qua=R2["bo_qua"], tong=R2["tong"], gia_dinh=assume2, ten="Long đầu không trần (tối đa 100%)")
     out = dict(von=VON, ty_trong=TY, ty_trong_theo_vung={str(k): v for k, v in TY_Z.items()}, phi_moi_chieu=FEE, tran_theo_vung={str(k): v for k, v in CAP.items()},
                cap_nhat=datetime.date.today().isoformat(), trang_thai="ok", ngay_bat_dau=start, ngay_cuoi=last["ngay"],
                nav=nav_rows, lenh=lenh, cho=cho, bo_qua=skipped, tong=tong, gia_dinh=assume, long_dau_nay=long_dau_nay,

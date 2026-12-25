@@ -16,7 +16,7 @@ SITE = os.environ.get("ATL_SITE") or os.path.join(HERE, "..", "site")
 STATE = os.environ.get("ATL_STATE") or os.path.join(HERE, "state")
 LOG = os.path.join(STATE, "so_forward.jsonl")
 OUT = os.path.join(SITE, "data", "forward_mo_phong.json")
-PHIEN_BAN = "2026-11-v72"          # đổi mã này mỗi khi sửa quy tắc mô phỏng, để biết lệnh nào sinh ra từ quy tắc nào
+PHIEN_BAN = "2026-12-v177"          # đổi mã này mỗi khi sửa quy tắc mô phỏng, để biết lệnh nào sinh ra từ quy tắc nào
 DANH_MUC = [("atl", "ATL (Bollinger + RS, Vé số, Trứng rồng)", "mo_phong.json"),
             ("long_dau", "Long đầu", "mo_phong_long_dau.json"),
             ("dragon", "Dragon Code", "mo_phong_dragon.json"),
@@ -25,7 +25,9 @@ DANH_MUC = [("atl", "ATL (Bollinger + RS, Vé số, Trứng rồng)", "mo_phong.
             ("met", "Macromoku Effective Trend", "cb/_mo_phong_met.json"),
             ("gmma", "GMMA", "mo_phong_gmma.json"),
             ("ichimoku", "Ichimoku", "mo_phong_ichimoku.json"),
-            ("keltner", "Keltner Channel", "mo_phong_keltner.json")]
+            ("keltner", "Keltner Channel", "mo_phong_keltner.json"),
+            ("rhq", "Rẻ + Hiệu quả", "cb/_mo_phong_rhq.json"),
+            ("atr", "ATR", "mo_phong_atr.json")]
 # số backtest kỳ vọng MỖI LỆNH của từng danh mục; để None khi chưa có số riêng (không tự bịa). Điền {"lai_tb": %, "thang": %, "ghi_chu": "..."} khi có.
 # (24/12/2026: chạy đúng luật mo_phong_cb.js trên HOSE 1/2020–27/10/2026, mỗi mã một lệnh một lúc, đã trừ phí)
 BT_KY_VONG = {"atl": None, "long_dau": None,
@@ -35,7 +37,9 @@ BT_KY_VONG = {"atl": None, "long_dau": None,
               "met": {"lai_tb": 12.6, "thang": 36, "ghi_chu": "từ 7/2023: +0,4%"},
               "gmma": {"lai_tb": 1.8, "thang": 28, "ghi_chu": "từ 7/2023: +1,0%"},
               "ichimoku": {"lai_tb": 3.2, "thang": 33, "ghi_chu": "từ 7/2023: +0,9%"},
-              "keltner": {"lai_tb": 1.3, "thang": 34, "ghi_chu": "từ 7/2023: +0,4%"}}
+              "keltner": {"lai_tb": 1.3, "thang": 34, "ghi_chu": "từ 7/2023: +0,4%"},
+              "rhq": {"lai_tb": 5.2, "thang": 51, "ghi_chu": "từ 7/2023: +3,2%"},
+              "atr": {"lai_tb": 1.1, "thang": 40, "ghi_chu": "từ 7/2023: +0,3%"}}
 MAU_NHO = 20
 
 
@@ -75,6 +79,7 @@ def main():
         except Exception:
             files[key] = None
     new = []
+    cu = (datetime.date.fromisoformat(today) - datetime.timedelta(days=7)).isoformat()      # lệnh mua đã lâu mới hiện ra (đổi luật): cũng là ghi bổ sung
     if da_dong_cua():
         for key, ten, fn in DANH_MUC:
             d = files[key]
@@ -87,13 +92,13 @@ def main():
                 if k1 not in seen:
                     new.append({"ngay_ghi": today, "ev": "mo", "dm": key, "ma": l["ma"], "loai": l.get("loai"), "ngay_tin_hieu": l.get("ngay_tin_hieu"),
                                 "ngay_mua": l["ngay_mua"], "gia_mua": l.get("gia_mua"), "ty_nav": l.get("ty_nav"), "cat_lo": l.get("cat_lo"),
-                                "phien_ban": PHIEN_BAN, "bo_sung": key not in da_co})
+                                "phien_ban": PHIEN_BAN, "bo_sung": key not in da_co or l["ngay_mua"] < cu})
                     seen.add(k1)
                 if str(l.get("trang_thai", "")).lower().startswith("đã") or l.get("ngay_thoat"):
                     k2 = (key, l["ma"], l["ngay_mua"], "dong")
                     if k2 not in seen and l.get("ngay_thoat"):
                         new.append({"ngay_ghi": today, "ev": "dong", "dm": key, "ma": l["ma"], "ngay_mua": l["ngay_mua"], "ngay_thoat": l["ngay_thoat"],
-                                    "ly_do": l.get("ly_do"), "lai_pct": l.get("lai_pct"), "phien_ban": PHIEN_BAN, "bo_sung": key not in da_co})
+                                    "ly_do": l.get("ly_do"), "lai_pct": l.get("lai_pct"), "phien_ban": PHIEN_BAN, "bo_sung": key not in da_co or l["ngay_thoat"] < cu})
                         seen.add(k2)
         if new:
             os.makedirs(STATE, exist_ok=True)
@@ -118,7 +123,7 @@ def main():
                and cur[(r["ma"], r["ngay_mua"])].get("lai_pct") is not None]
         out["danh_muc"].append({
             "key": key, "ten": ten, "ngay_ghi_so": min(r["ngay_ghi"] for r in mo), "ngay_mo_dau": min(r["ngay_mua"] for r in mo),
-            "n_mo": len(mo), "n_dong": len(q), "n_dang_giu": len(mo) - len(closed),
+            "n_mo": len(mo), "n_dong": len(q), "n_dang_giu": len(giu),
             "n_bo_sung": sum(1 for r in mo if r.get("bo_sung")), "n_truc_tiep": sum(1 for r in mo if not r.get("bo_sung")),
             "thang_pct": round(100 * sum(1 for v in q if v > 0) / len(q)) if q else None,
             "lai_tb_dong": round(st.mean(q), 2) if q else None,
