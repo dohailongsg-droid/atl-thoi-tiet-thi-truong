@@ -28,15 +28,6 @@
       ['Mùa', '#card-mua'], ['Điểm phiên', '#card-thanh-phan'], ['Mua gì', '#card-mua-hom-nay'], ['Lá chắn', '#card-la-chan'],
       ['Đang giữ', '#card-dang-giu'], ['Theo dõi', '#card-theo-doi'], ['Lịch sử', '#card-lich-su-loc'],
       ['Kiểm chứng', '#card-forward'], ['Chưa mua', '#card-theo-doi-ls']
-    ],
-    'backtest': [
-      ['Thiết lập', /^Backtest bộ lọc/], ['Tài sản', /^Tài sản theo thời gian/], ['Lãi theo năm', /^Lãi theo năm/],
-      ['Theo vùng', /^Theo vùng nhiệt kế/], ['So sánh chỉ báo', /^So sánh các chỉ báo/]
-    ],
-    'danh-muc': [
-      ['Bốn mô phỏng', '#sm-cmp-card'], ['Giá trị', /^Giá trị danh mục/], ['Sụt giảm', /^Sụt giảm từ đỉnh/],
-      ['Đang giữ', /^Đang giữ$/], ['Đã đóng', /^Những mã đã đóng/], ['Long đầu', '#sm-ld-card'],
-      ['Chờ vào lệnh', '#sm-cho-card'], ['Bỏ qua', '#sm-bq-card']
     ]
   };
   var MIN = 3;
