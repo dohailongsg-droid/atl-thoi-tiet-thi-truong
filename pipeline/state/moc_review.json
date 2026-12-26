@@ -60,7 +60,7 @@
     "dang_giu": 14,
     "thang": 6,
     "lai_tb_lenh": -5.96,
-    "lai_pct": -3.636,
+    "lai_pct": -3.637,
     "vni_pct": -7.023,
     "sut_max": -3.844,
     "co_phieu_tb": 25.4
@@ -210,6 +210,42 @@
     "vni_pct": -7.023,
     "sut_max": -2.867,
     "co_phieu_tb": 22.7
+   }
+  },
+  "mcd": {
+   "ten": "Macdra System",
+   "bt_ky_vong": {
+    "lai_tb": 4.5,
+    "thang": 37,
+    "ghi_chu": "từ 7/2023: +0,8%"
+   },
+   "khong_tran": {
+    "tu": "2026-10-20",
+    "den": "2026-12-25",
+    "so_phien": 48,
+    "da_mo": 23,
+    "da_dong": 22,
+    "dang_giu": 1,
+    "thang": 5,
+    "lai_tb_lenh": -2.97,
+    "lai_pct": -3.516,
+    "vni_pct": -7.023,
+    "sut_max": -4.918,
+    "co_phieu_tb": 31.8
+   },
+   "co_tran": {
+    "tu": "2026-10-20",
+    "den": "2026-12-25",
+    "so_phien": 48,
+    "da_mo": 8,
+    "da_dong": 8,
+    "dang_giu": 0,
+    "thang": 2,
+    "lai_tb_lenh": -4.48,
+    "lai_pct": -1.793,
+    "vni_pct": -7.023,
+    "sut_max": -1.916,
+    "co_phieu_tb": 14.5
    }
   },
   "gmma": {
