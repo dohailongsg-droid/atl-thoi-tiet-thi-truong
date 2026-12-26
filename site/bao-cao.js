@@ -793,7 +793,7 @@
         var show = list.slice(0, 5), rest = list.length - show.length;
         return '<table class="tc"><tr><th style="width:44%">' + title + '</th><th>Bán khi</th></tr>' + (show.length ? show.map(function (r) {
           var st = stat(r[0]), bd = st ? ' <span class="' + (st[1] < 45 ? 'no_' : st[1] > 55 ? 'ok' : '') + '" style="font-size:8.8px;white-space:nowrap">thắng ' + n0(st[1]) + '%</span>' : '';
-          return '<tr><td><b>' + esc(NMS[r[0]] || r[0]) + '</b>' + bd + '<br><span style="color:' + MUT + ';font-size:8.8px">bật ' + dd(r[1]) + (isR ? ' · ' + r[2] + ' phiên trước' : '') + '</span></td><td>' + esc(r[5]) + '<br><span style="color:' + MUT + ';font-size:8.8px">hoặc cắt lỗ −7% (' + n0(r[4] * K) + 'đ)</span></td></tr>';
+          return '<tr><td><b>' + esc(NMS[r[0]] || r[0]) + '</b>' + bd + '<br><span style="color:' + MUT + ';font-size:8.8px">bật ' + dd(r[1]) + (isR ? ' · ' + r[2] + ' phiên trước' : '') + '</span></td><td>' + esc(r[5]) + '<br><span style="color:' + MUT + ';font-size:8.8px">' + (r[4] == null ? 'không cắt lỗ theo giá' : 'hoặc cắt lỗ −7% (' + n0(r[4] * K) + 'đ)') + '</span></td></tr>';
         }).join('') : '<tr><td colspan="2" style="color:' + MUT + '">Không có</td></tr>') + (rest > 0 ? '<tr><td colspan="2" style="color:' + MUT + '">và ' + rest + ' tín hiệu khác</td></tr>' : '') + '</table>';
       }
       var sigHtml = '', sigSum = '';
@@ -815,7 +815,7 @@
         '<h3>Nếu mua ở giá hiện tại, trong 20 phiên tới điều gì xảy ra trước?</h3>' + bar +
         '<p class="note">' + R.N + ' lần mua thử trong 2 năm qua · chạm mốc tính theo giá cao/thấp trong phiên, từ T+2 · phiên chạm cả hai mốc tính là cắt lỗ.</p>' + '<h3>Quant · Định lượng (Quantitative)</h3>' + tiles + risk +
         (rows ? '<h3>Tín hiệu chỉ báo' + (SEAN[mua] ? ' · mùa ' + esc(SEAN[mua]) : '') + '</h3>' + sigHtml + '<p style="margin-top:5px">' + esc(sigSum) + '</p>' : '') +
-        '<p class="note">Kiểm định 404 mã HOSE 2021–11/2026: vùng 80% chứa giá thật 78% số lần (sau 5 phiên) và 76% (sau 20 phiên); năm 2022 chỉ 73% và 67%. Hình nón nằm ngang vì không tìm thấy chỉ báo, mùa hay mô hình máy học nào dự báo hướng đi ổn định. Thanh 3 kết cục và kỳ vọng tính từ chính 2 năm gần nhất của mã: mã đã tăng mạnh thường cho kỳ vọng dương, không có nghĩa sẽ lặp lại. Thống kê chỉ báo: mua giá đóng cửa phiên sau tín hiệu, bán theo luật của chỉ báo hoặc cắt lỗ −7%, phí 0,3%, T+2, GTGD ≥ 10 tỷ; thứ hạng chỉ báo trong quá khứ không giữ được ở kiểm định walk-forward. Biên độ HOSE ±7%.</p>');
+        '<p class="note">Kiểm định 404 mã HOSE 2021–11/2026: vùng 80% chứa giá thật 78% số lần (sau 5 phiên) và 76% (sau 20 phiên); năm 2022 chỉ 73% và 67%. Hình nón nằm ngang vì không tìm thấy chỉ báo, mùa hay mô hình máy học nào dự báo hướng đi ổn định. Thanh 3 kết cục và kỳ vọng tính từ chính 2 năm gần nhất của mã: mã đã tăng mạnh thường cho kỳ vọng dương, không có nghĩa sẽ lặp lại. Thống kê chỉ báo: mua giá đóng cửa phiên sau tín hiệu, bán theo luật của chỉ báo hoặc cắt lỗ −7%, phí 0,3%, T+2, GTGD ≥ 20 tỷ, giữ tối đa 250 phiên; thứ hạng chỉ báo trong quá khứ không giữ được ở kiểm định walk-forward. Biên độ HOSE ±7%.</p>');
     }
     if (!x) { techPage(); nonPage(); }
 

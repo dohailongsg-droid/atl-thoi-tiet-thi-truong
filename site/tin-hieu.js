@@ -523,6 +523,10 @@
     calc: function (D, P) { var r = paCore(D, +P.p, +P.life); return { buy: r.buy, sell: r.sell, plots: [] }; } });
 
   var BY = {}; DEF.forEach(function (d) { BY[d.id] = d; });
+  /* LUẬT CHUNG cho Backtest, Mùa nào thức nấy, Hồ sơ mã, Khẩu vị, Market Sense, cùng luật với danh mục mô phỏng (mo_phong_cb.js). Đổi luật thì đổi ở đây.
+     lq = GTGD TB20 tối thiểu (tỷ) · mh = giữ tối đa (phiên) · sl = cắt lỗ % (0 = không) · rs = RS 60 phiên tối thiểu · cho = cắt lỗ xong chờ bao nhiêu phiên và giá trên MA5 mới mua lại */
+  var LUAT0 = { lq: 20, mh: 250, sl: 7, rs: 0, cho: 0 }, LUAT = { bb: { lq: 10 }, rhq: { sl: 0 }, atr: { rs: 80 }, dgr: { cho: 10 } };
+  function luat(id) { var o = {}, k; for (k in LUAT0) o[k] = LUAT0[k]; for (k in (LUAT[id] || {})) o[k] = LUAT[id][k]; return o; }
   function params(id, over) { var d = BY[id], P = {}; if (!d) return P; d.p.forEach(function (q) { P[q.k] = over && over[q.k] != null && over[q.k] !== '' ? (typeof q.d === 'number' ? +over[q.k] : (typeof q.d === 'boolean' ? !!over[q.k] : over[q.k])) : q.d; }); return P; }
   function calc(id, D, over) { var d = BY[id]; if (!d) throw new Error('Không có chỉ báo ' + id); var r = d.calc(D, params(id, over)); r.plots = r.plots || []; r.fills = r.fills || []; r.hl = r.hl || []; return r; }
   /* chuyển ngữ cảnh chỉ báo trên đồ thị (c của chi-bao.js) sang D */
@@ -575,7 +579,7 @@
       if (s) { if (sub) c.mark(i, { loc: 'top', kind: 'triDown', color: '#ff5252', text: 'BÁN' }); else c.mark(i, { pos: 'above', shape: 'arrowDown', color: '#ff5252', text: 'BÁN' }); inPos = false; }
     }
   }
-  var api = { ta: ta, list: DEF, get: function (id) { return BY[id]; }, params: params, calc: calc, ctxD: ctxD, preset: preset, faSeries: faSeries, lenh: lenh, paCore: paCore, keyOf: keyOf, isna: isna, gsAdd: gsAdd, gsInfo: function () { var k = GS_W.length - 1; return { w: GS_W[k], v: GS_V[k], m: (GS_W[k] + GS_V[k]) / 2, tuan: new Date(GS_D0 + k * WK).toISOString().slice(0, 10) }; }, gsNow: function () { var g = gsState('Tiêu cực thì nghỉ', 60, 40); return g[g.length - 1]; } };
+  var api = { ta: ta, list: DEF, get: function (id) { return BY[id]; }, params: params, calc: calc, ctxD: ctxD, preset: preset, faSeries: faSeries, lenh: lenh, paCore: paCore, luat: luat, keyOf: keyOf, isna: isna, gsAdd: gsAdd, gsInfo: function () { var k = GS_W.length - 1; return { w: GS_W[k], v: GS_V[k], m: (GS_W[k] + GS_V[k]) / 2, tuan: new Date(GS_D0 + k * WK).toISOString().slice(0, 10) }; }, gsNow: function () { var g = gsState('Tiêu cực thì nghỉ', 60, 40); return g[g.length - 1]; } };
   root.ATLTH = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : this);
