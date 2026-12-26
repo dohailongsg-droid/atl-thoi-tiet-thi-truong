@@ -1,16 +1,16 @@
-ATL Investment · Thời tiết thị trường · bản chụp toàn bộ nội dung trang lúc 26/12/2026 19:59 (giờ VN).
+ATL Investment · Thời tiết thị trường · bản chụp toàn bộ nội dung trang lúc 26/12/2026 23:08 (giờ VN).
 File này chứa TOÀN BỘ nội dung các tab ngay bên dưới (đọc một file này là đủ). Tham khảo, không phải khuyến nghị đầu tư.
 
 - trong-phien: Bảng giá · 11 KB
 - hom-nay: Hôm nay mua gì · 6 KB
-- dong-tien: Thị trường · 19 KB
+- dong-tien: Thị trường · 20 KB
 - nganh: Ngành và dòng tiền · 14 KB
 - ho-so: Hồ sơ mã · 3 KB
 - danh-muc: Danh mục · 0 KB
 - quy-mo: Quỹ mở · 7 KB
 - quy-qt: Quỹ quốc tế · 3 KB
 
-# Bảng giá (cập nhật 26/12/2026 19:59)
+# Bảng giá (cập nhật 26/12/2026 23:08)
 
 Chỉ số
 Thế giới
@@ -88,8 +88,8 @@ USD (DXY)
 106,06
 -0,29%
 Bitcoin
-49.190
--1,34%
+49.321
+-1,07%
 TRONG NGÀY · VN-INDEX · ĐỘ RỘNG · KHỐI NGOẠI
 VN-INDEX
 1.573,1 (+0,13%)
@@ -928,61 +928,61 @@ VPB
 -44,8 tỷ
 GÓC NHÌN
 
-Thị trường chứng khoán đang chịu áp lực kép từ dòng vốn ngoại rút ròng và chi phí vận tải tăng cao, gây khó khăn cho nhóm doanh nghiệp xuất khẩu. Tuy nhiên, các dự án hạ tầng logistics quy mô lớn và kỳ vọng vào việc nâng hạng thị trường đang tạo ra những điểm sáng dài hạn. Nhà đầu tư cần thận trọng theo dõi các thay đổi về chính sách thuế và áp lực đáo hạn trái phiếu doanh nghiệp trong giai đoạn tới.
+Thị trường chứng khoán đang đứng trước sự giằng co giữa vị thế vĩ mô tích cực khi Việt Nam vươn lên top đầu ASEAN và áp lực rút vốn ngoại kéo dài. Việc khôi phục thuế VAT xăng dầu cùng áp lực bán giải chấp tại các mã vốn hóa lớn tạo ra rào cản tâm lý ngắn hạn. Tuy nhiên, các dự án hạ tầng trọng điểm như cảng Lạch Huyện đang tạo nền tảng cho tăng trưởng dài hạn. Nhà đầu tư đang chờ đợi các tín hiệu rõ ràng hơn từ dòng vốn ngoại và chính sách điều hành để xác định xu hướng cho năm 2027.
 
 Tóm tắt tự động bằng AI từ tin công khai. Tham khảo, không phải khuyến nghị đầu tư.
 
 TIÊU ĐIỂM HÔM NAY · TÓM TẮT BẰNG AI
 Cập nhật 26/12/2026
 
-TÁC ĐỘNG THỊ TRƯỜNG
+BỨC TRANH LỚN
 
-1. Khối ngoại bán ròng 4,6 tỷ USD: Kỳ vọng từ FTSE
+1. Việt Nam thành nền kinh tế lớn thứ 2 ASEAN
 
-Dòng vốn ngoại liên tục rút ròng trong năm 2026, tuy nhiên việc nâng hạng thị trường được kỳ vọng tạo bước ngoặt.
+Quy mô kinh tế Việt Nam năm 2026 được IMF ước tính vượt Thái Lan nếu tính theo sức mua.
 
-Bán ròng 4,6 tỷ USD trong 10 tháng đầu năm 2026
-Kỳ vọng dòng vốn từ FTSE Global Equity Index Series
-Nguồn: VnEconomy · Chứng khoán · 26/12/2026
+Vượt Singapore và Thái Lan
+Đứng thứ 2 ASEAN về sức mua
+Nguồn: CafeF · Vĩ mô · 26/12/2026
 
 ĐẰNG SAU CON SỐ
 
-2. THACO đối mặt áp lực nợ trái phiếu lớn năm 2028
+2. Khối ngoại bán ròng 4,6 tỷ USD trong 10 tháng
 
-THACO không có nợ trái phiếu đáo hạn trong năm 2027 nhưng sẽ chịu áp lực lớn vào cuối năm 2028.
+Dòng vốn ngoại liên tục rút ròng từ năm 2023, gây áp lực lớn lên thanh khoản và xu hướng thị trường.
 
-12.380 tỷ đồng nợ trái phiếu đáo hạn trong 47 ngày
-8.680 tỷ đồng là trái phiếu chuyển đổi từ cổ đông lớn
-Nguồn: CafeF · Doanh nghiệp · 26/12/2026
+Bán ròng 4,6 tỷ USD
+Kỳ vọng từ chỉ số FTSE
+Nguồn: VnEconomy · Chứng khoán · 26/12/2026
 
-BỨC TRANH LỚN
+TÁC ĐỘNG THỊ TRƯỜNG
 
-3. Bộ Tài chính khôi phục thuế VAT xăng dầu năm 2027
+3. Bộ Tài chính khôi phục thuế VAT xăng dầu 2027
 
-Chính sách thuế xăng dầu sẽ có sự thay đổi từ đầu năm 2027 nhằm điều chỉnh nguồn thu ngân sách.
+Chính sách thuế mới dự kiến áp dụng từ đầu năm 2027, ảnh hưởng trực tiếp đến chi phí doanh nghiệp và người tiêu dùng.
 
-Khôi phục VAT xăng dầu từ đầu năm 2027
-Duy trì ưu đãi thuế nhập khẩu đến hết quý I
+Thu lại VAT xăng dầu
+Ưu đãi thuế đến hết quý I
 Nguồn: VnExpress · Kinh doanh · 26/12/2026
 
 HÀNH ĐỘNG TIẾP THEO
 
-4. Tân Cảng Sài Gòn khởi công dự án 14.766 tỷ đồng
+4. Khởi công Bến số 7 và 8 cảng Lạch Huyện
 
-Dự án bến cảng mới tại Lạch Huyện được kỳ vọng mở rộng năng lực logistics trọng điểm cho khu vực phía Bắc.
+Dự án hạ tầng logistics quy mô lớn vừa được khởi công, kỳ vọng mở rộng năng lực vận tải cho khu vực phía Bắc.
 
-Tổng vốn đầu tư gần 14.766 tỷ đồng
-Công suất thiết kế đạt 1,9 triệu TEU/năm
+Vốn đầu tư 14.766 tỷ đồng
+Công suất 1,9 triệu TEU/năm
 Nguồn: CafeF · Doanh nghiệp · 26/12/2026
 
-BẢN CHẤT VẤN ĐỀ
+TÁC ĐỘNG THỊ TRƯỜNG
 
-5. Doanh nghiệp xuất khẩu chịu áp lực tăng cước vận tải
+5. Novaland bị bán giải chấp cổ phiếu
 
-Chi phí vận chuyển hàng hóa quốc tế tăng cao đang gây áp lực trực tiếp lên biên lợi nhuận doanh nghiệp xuất khẩu.
+Áp lực bán giải chấp từ cổ đông lớn trong bối cảnh thị giá giảm sâu gây thêm khó khăn cho cổ phiếu NVL.
 
-Cước vận chuyển đi Mỹ, châu Âu tăng trở lại
-Hãng tàu áp dụng phụ phí mới từ đầu năm 2027
+Bán giải chấp 89.455 cổ phiếu
+Giá giảm 50% từ đỉnh
 Nguồn: CafeF · Chứng khoán · 26/12/2026
 
 Tóm tắt tự động bằng AI (gemini) từ tin công khai. Chỉ mang tính tham khảo, không phải khuyến nghị đầu tư.
@@ -1045,7 +1045,7 @@ Xếp hạng các chỉ báo theo kết quả lệnh mua của chúng trong 10 v
 
 ============================================================
 
-# Hôm nay mua gì (cập nhật 26/12/2026 19:59)
+# Hôm nay mua gì (cập nhật 26/12/2026 23:08)
 
 Mùa
 Điểm phiên
@@ -1405,7 +1405,7 @@ Ngày	Mã	Theo dõi	Giá KN	T+3 %	T+10 %	Kết quả
 
 ============================================================
 
-# Thị trường (cập nhật 26/12/2026 19:59)
+# Thị trường (cập nhật 26/12/2026 23:08)
 
 Tổng quan
 VN-Index
@@ -2124,50 +2124,56 @@ Nhiệt kế dưới 45
 MET 100
 4,93
 2
+Macdra System 317
+3,87
+3
 Định giá rẻ 127
 1,55
-3
+4
 Dragon Code 547
 1,49
-4
+5
 Supertrend 324
 1,46
-5
+6
 Chandelier Exit 659
 1,36
-6
+7
 ATL: Bollinger + RS > 80 96
 1,35
-7
+8
 VN Timing 674
 1,34
-8
+9
 MA 200 273
 1,23
-9
+10
 ATR 230
 1,15
-10
+11
 MCDX 187
 1,12
-11
+12
 GTGD đột biến 225
 0,99
-12
+13
 RSI 30/70 520
 0,98
-13
+14
 Ichimoku 133
 0,88
-14
+15
 Volume Profile 219
 0,86
-15
+16
 GMMA 231
 0,85
-16
+17
 Keltner Channels 157
 0,71
+18
+Price Action 86
+0,50
 –
 Rẻ + Hiệu quả 27 · ít
 8,97
@@ -2199,30 +2205,36 @@ Dragon Code 1.175
 Chandelier Exit 1.443
 1,46
 9
+Macdra System 872
+1,43
+10
 GMMA 768
 1,40
-10
+11
 Volume Profile 1.004
 1,39
-11
+12
 RSI 30/70 615
 1,35
-12
+13
+Price Action 423
+1,32
+14
 VN Timing 1.667
 1,30
-13
+15
 Keltner Channels 518
 1,27
-14
+16
 ATR 659
 1,26
-15
+17
 MA 200 849
 1,24
-16
+18
 ATL: Bollinger + RS > 80 220
 0,99
-17
+19
 MCDX 660
 0,97
 Ra hoa
@@ -2237,45 +2249,51 @@ Rẻ + Hiệu quả 38
 MET 305
 3,36
 4
+Macdra System 567
+3,17
+5
 ATL: Bollinger + RS > 80 201
 2,63
-5
+6
 MCDX 719
 2,53
-6
+7
 Dragon Code 707
 2,33
-7
+8
 MA 200 489
 2,19
-8
+9
 ATR 679
 2,12
-9
+10
+Price Action 547
+2,04
+11
 GMMA 815
 1,98
-10
+12
 GTGD đột biến 567
 1,97
-11
+13
 Chandelier Exit 1.112
 1,93
-12
+14
 Keltner Channels 738
 1,85
-13
+15
 Supertrend 658
 1,83
-14
+16
 RSI 30/70 202
 1,83
-15
+17
 VN Timing 1.203
 1,75
-16
+18
 Volume Profile 1.252
 1,73
-17
+19
 Ichimoku 601
 1,67
 Đầu hạ trở lên
@@ -2299,27 +2317,33 @@ Chandelier Exit 208
 Volume Profile 216
 1,07
 7
-MCDX 129
+Macdra System 86
 0,91
 8
+MCDX 129
+0,91
+9
+Price Action 89
+0,78
+10
 Dragon Code 80
 0,70
-9
+11
 VN Timing 209
 0,68
-10
+12
 GMMA 75
 0,67
-11
+13
 RSI 30/70 45
 0,49
-12
+14
 GTGD đột biến 72
 0,48
-13
+15
 Ichimoku 64
 0,44
-14
+16
 MET 48
 0,34
 –
@@ -2332,7 +2356,7 @@ ATL: Bollinger + RS > 80 22 · ít
 Định giá rẻ 14 · ít
 0,96
 
-Mùa hiện tại (Giáp hạt · Đầu xuân (45–55)): tốt nhất là Rẻ + Hiệu quả (>10), Định giá rẻ (3,73), MET (2,43); kém nhất là MCDX (0,97), ATL: dưới dải Bollinger + RS trên 80 (0,99). Mùa Ra hoa cho profit factor từ 1,7 trở lên ở 16 trên 17 chỉ báo: lợi thế nằm ở mùa nhiều hơn ở việc chọn chỉ báo. Cả kỳ gồm 2020–2021, giai đoạn hiếm khi lặp lại; bấm “Từ 2023” để xem giai đoạn gần đây.
+Mùa hiện tại (Giáp hạt · Đầu xuân (45–55)): tốt nhất là Rẻ + Hiệu quả (>10), Định giá rẻ (3,73), MET (2,43); kém nhất là MCDX (0,97), ATL: dưới dải Bollinger + RS trên 80 (0,99). Mùa Ra hoa cho profit factor từ 1,7 trở lên ở 18 trên 19 chỉ báo: lợi thế nằm ở mùa nhiều hơn ở việc chọn chỉ báo. Cả kỳ gồm 2020–2021, giai đoạn hiếm khi lặp lại; bấm “Từ 2023” để xem giai đoạn gần đây.
 
 Thị trường thế giới
 Chỉ số	Giá gần nhất	Tuần	Tháng	Từ đầu năm	So với đỉnh 1 năm	Tuần so với VN-Index
@@ -2350,7 +2374,7 @@ Hang Seng	22.697,41	+3,77 %	+2,15 %	−11,44 %	−18,85 %	+8,04 %
 Vàng	3.646,7	−2,35 %	+2,38 %	−16,00 %	−31,43 %	+1,92 %
 Chỉ số USD (DXY)	106,06	+0,01 %	+2,17 %	+7,92 %	−0,53 %	+4,28 %
 Dầu WTI	80,93	−0,71 %	−1,37 %	+40,94 %	−28,35 %	+3,56 %
-Bitcoin	49.190,08	+4,56 %	−18,69 %	−43,79 %	−49,25 %	+8,83 %
+Bitcoin	49.321,1	+4,83 %	−18,47 %	−43,64 %	−49,12 %	+9,10 %
 Ấn Độ Sensex	82.179,2	−1,68 %	−0,31 %	−3,57 %	−4,18 %	+2,59 %
 STOXX Europe 600	658,61	+3,47 %	+4,09 %	+11,11 %	−0,83 %	+7,74 %
 Indonesia JCI	5.189,21	+2,23 %	−0,51 %	−39,99 %	−43,19 %	+6,50 %
@@ -2359,7 +2383,7 @@ Malaysia KLCI	1.547,52	+2,37 %	−0,91 %	−7,89 %	−12,63 %	+6,64 %
 % thay đổi trong tuần, xếp từ cao xuống thấp
 
 Bitcoin
-+4,56%
++4,83%
 Hang Seng
 +3,77%
 STOXX Europe 600
@@ -2442,7 +2466,7 @@ Tỷ lệ tăng		7/10	8/10	8/10	3/10	7/10	4/10	6/10	8/10	6/10	4/10	7/10	6/9
 
 ============================================================
 
-# Ngành và dòng tiền (cập nhật 26/12/2026 19:59)
+# Ngành và dòng tiền (cập nhật 26/12/2026 23:08)
 
 Long đầu
 RS ngành
@@ -3149,7 +3173,7 @@ Khối ngoại & Tự doanh →
 
 ============================================================
 
-# Hồ sơ mã (cập nhật 26/12/2026 19:59)
+# Hồ sơ mã (cập nhật 26/12/2026 23:08)
 
 Mã
 BAF · theo dõi
@@ -3334,7 +3358,7 @@ Mùa Đầu xuân chỉ mua mã có sức mạnh giá trên 80 khi giá chỉnh 
 
 ============================================================
 
-# Danh mục (cập nhật 26/12/2026 19:59)
+# Danh mục (cập nhật 26/12/2026 23:08)
 
 Của tôi
 Mô phỏng
@@ -3349,7 +3373,7 @@ Danh mục lưu trong trình duyệt của riêng bạn (không gửi đi đâu,
 
 ============================================================
 
-# Quỹ mở (cập nhật 26/12/2026 19:59)
+# Quỹ mở (cập nhật 26/12/2026 23:08)
 
 Tổng quan
 Nhận xét
@@ -4259,7 +4283,7 @@ Danh mục tổng hợp từ báo cáo tháng công khai của các quỹ, chỉ
 
 ============================================================
 
-# Quỹ quốc tế (cập nhật 26/12/2026 19:59)
+# Quỹ quốc tế (cập nhật 26/12/2026 23:08)
 
 Nhìn về Việt Nam
 2 tăng · 1 hạ
