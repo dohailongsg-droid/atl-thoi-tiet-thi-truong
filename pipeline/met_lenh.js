@@ -14,6 +14,7 @@ const sb = { console: console, setTimeout: setTimeout, clearTimeout: clearTimeou
   document: { createElement: el, addEventListener: noop, getElementById: function () { return null; }, body: el() }, addEventListener: noop };
 sb.window = sb; sb.self = sb; vm.createContext(sb);
 vm.runInContext(fs.readFileSync(path.join(SITE, 'tin-hieu.js'), 'utf8'), sb);
+try { vm.runInContext(fs.readFileSync(path.join(SITE, 'chi-bao.js'), 'utf8'), sb); } catch (e) { }   // Macdra System cần nhãn Dragon Code
 const TH = sb.ATLTH;
 
 function main() {
@@ -28,6 +29,7 @@ function main() {
   if (!S && fs.existsSync(STATE)) { console.log('met_lenh: sổ cũ không đọc được, dừng để không ghi đè'); return; }
   S = S || { bat_dau: den, den: null, lenh: [] };
   const tu = S.den, mo = {}; S.lenh.forEach(function (l) { if (!l.ngay_ban) mo[l.ma] = l; });
+  const vm0 = {}; vni.t.forEach(function (t, i) { vm0[t] = vni.c[i]; });
   const gia = {}, sm = {}; let nghi = null, nghiTu = null, loi = 0, nMa = 0;
 
   ds.forEach(function (x) {
@@ -38,6 +40,8 @@ function main() {
       try {                                                              // tín hiệu cho tab Bộ lọc: tính cả phiên đang chạy, tuổi 0 = phiên cuối
         const F = { t: j.t, o: j.o, h: j.h, l: j.l, c: j.c, v: j.v, fa: TH.faSeries(FA[ma], j.t, 0.001) }, m = TH.calc('met', F), z = j.t.length - 1; sm[ma] = [j.t[z], null, m.nghi && m.nghi[z] ? 1 : 0];
         for (let a = 0; a <= 2; a++) if (m.buy[z - a]) { sm[ma][1] = a; break; }
+        F.idx = j.t.map(function (t, i) { return vm0[t] != null ? vm0[t] : (i ? vm0[j.t[i - 1]] : NaN); }); const md = TH.calc('mcd', F); sm[ma][3] = null;
+        for (let a = 0; a <= 2; a++) if (md.buy[z - a]) { sm[ma][3] = a; break; }
       } catch (er) { }
       let n = j.t.length; while (n && j.t[n - 1] > den) n--; if (n < 120) return;
       const cut = function (a) { return a.slice(0, n); }, t = cut(j.t), c = cut(j.c), o = cut(j.o);
@@ -76,7 +80,7 @@ function main() {
   fs.writeFileSync(path.join(SITE, 'data', 'met.json'), JSON.stringify(out));
   try {                                                                  // ghép vào bo_loc_ct.json (tạo trước bước này, lúc đó chưa có định giá theo quý)
     const fb = path.join(SITE, 'data', 'bo_loc_ct.json'), B = rd(fb); let k = 0;
-    if (B && B.ma) { B.ma.forEach(function (r) { const q = sm[r.ma]; if (!q || q[0] !== r.ngay || !r.sg) return; if (q[1] != null) { r.sg.met = q[1]; k++; } else delete r.sg.met; });
+    if (B && B.ma) { B.ma.forEach(function (r) { const q = sm[r.ma]; if (!q || q[0] !== r.ngay || !r.sg) return; if (q[1] != null) { r.sg.met = q[1]; k++; } else delete r.sg.met; if (q[3] != null) r.sg.mcd = q[3]; else delete r.sg.mcd; });
       B.met = { nghi: !!nghi, tu: nghiTu }; fs.writeFileSync(fb, JSON.stringify(B)); console.log('bo_loc_ct + MET: ' + k + ' mã báo mua trong 3 phiên'); }
   } catch (er) { console.error('ghép MET vào bộ lọc lỗi, bỏ qua:', er && er.message); }
   if (!tu || den > tu || xong.length) { S.den = !tu || den > tu ? den : tu; fs.writeFileSync(STATE, JSON.stringify(S)); }
@@ -84,6 +88,6 @@ function main() {
 }
 try { main(); } catch (e) { console.error('met_lenh lỗi, bỏ qua:', e && e.stack || e); }
 /* danh mục mẫu MET của tab Danh mục (có trần và không trần); lỗi thì bỏ qua */
-if (!process.env.ATL_SITE) try { require('child_process').execFileSync(process.execPath, [path.join(__dirname, 'mo_phong_cb.js'), 'met', 'rhq', 'dgr'], { stdio: 'inherit', timeout: 300000 }); } catch (e) { console.error('mô phỏng MET lỗi, bỏ qua:', e && e.message); }
+if (!process.env.ATL_SITE) try { require('child_process').execFileSync(process.execPath, [path.join(__dirname, 'mo_phong_cb.js'), 'met', 'mcd', 'rhq', 'dgr'], { stdio: 'inherit', timeout: 300000 }); } catch (e) { console.error('mô phỏng MET lỗi, bỏ qua:', e && e.message); }
 /* sổ forward-test: ghi Định giá rẻ và MET (hai danh mục nằm trong site/data/cb, lúc run_all.sh chạy thì chưa có); lỗi thì bỏ qua */
 if (!process.env.ATL_SITE) try { require('child_process').execFileSync('python3', [path.join(__dirname, 'so_forward.py')], { stdio: 'inherit', timeout: 60000 }); } catch (e) { console.error('so_forward lỗi, bỏ qua:', e && e.message); }

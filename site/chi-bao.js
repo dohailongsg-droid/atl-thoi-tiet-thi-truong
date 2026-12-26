@@ -852,6 +852,46 @@
     ATLTH.lenh(c, 'met', 7, 0);   /* cắt lỗ 7% · giữ tối đa: 0 = không giới hạn */
   }
 
+  function MCDR(c) {
+    ATLTH.lenh(c, 'mcd', 7, 250);
+  }
+
+  /* ================= PRICE ACTION (cùng phép tính với Backtest) ================= */
+  function PACT(c) {
+    var P = c.input('Đỉnh/đáy: số nến hai bên', 5, { min: 2, max: 20, step: 1, group: 'Cấu trúc' });
+    var SHOWS = c.input('Hiện BOS, CHoCH', true, { group: 'Cấu trúc' });
+    var SHOWB = c.input('Hiện order block', true, { group: 'Order block' });
+    var LIFE = c.input('Vùng sống tối đa (nến)', 120, { min: 20, max: 250, step: 5, group: 'Order block' });
+    var SHOWF = c.input('Hiện khoảng trống giá chưa lấp', true, { group: 'Khoảng trống giá' });
+    var SHOWQ = c.input('Hiện quét đáy', true, { group: 'Quét đáy' });
+    var SHOWM = c.input('Hiện dấu MUA/BÁN', true, { group: 'Hiển thị' });
+    var n = c.n, H = c.high, L = c.low, C = c.close, NA = c.NA, D = ATLTH.ctxD(c), R = ATLTH.paCore(D, P, LIFE), i;
+    function blank() { var a = new Array(n); for (var z = 0; z < n; z++) a[z] = NA; return a; }
+    function ve(ds, mau) {
+      var lop = [];
+      ds.forEach(function (z) {
+        var e = z.e < 0 ? n - 1 : z.e;
+        for (var k = 0; k < 5; k++) { if (!lop[k]) lop[k] = { e: -9, a: blank(), b: blank() }; if (z.s > lop[k].e + 1) { lop[k].e = e; for (var y = z.s; y <= e; y++) { lop[k].a[y] = z.hi; lop[k].b[y] = z.lo; } break; } } });
+      lop.forEach(function (l) { c.fill(l.a, l.b, { up: mau, down: mau }); });
+    }
+    if (SHOWB) { ve(R.boxD, 'rgba(74,163,255,0.20)'); ve(R.boxS, 'rgba(231,76,60,0.17)'); }
+    if (SHOWF) ve(R.fvg.slice(-3), 'rgba(245,166,35,0.22)');
+    if (SHOWS) R.ev.forEach(function (x) { var up = x[1] > 0, m = up ? '#4aa3ff' : '#e74c3c', bos = x[2] === 'BOS'; c.mark(x[0], { pos: up ? 'above' : 'below', text: x[2], box: true, plain: bos, bg: m, fg: bos ? m : '#fff' }); });
+    if (SHOWQ) R.sweep.forEach(function (x) { c.mark(x, { pos: 'below', text: 'QUÉT', box: true, plain: true, bg: '#f5a623', fg: '#f5a623' }); });
+    if (SHOWM) { var giu = false; for (i = 0; i < n; i++) { if (!giu && R.buy[i]) { c.mark(i, { pos: 'below', text: 'MUA', box: true, bg: '#2e9e4f', fg: '#fff' }); giu = true; } else if (giu && R.sell[i]) { c.mark(i, { pos: 'above', text: 'BÁN', box: true, bg: '#f23645', fg: '#fff' }); giu = false; } } }
+    var e = n - 1, h60 = -Infinity, l60 = Infinity; for (i = Math.max(0, n - 60); i < n; i++) { h60 = Math.max(h60, H[i]); l60 = Math.min(l60, L[i]); }
+    var pos = h60 > l60 ? (C[e] - l60) / (h60 - l60) : 0.5, BL = 'rgba(74,163,255,.8)', RE = 'rgba(231,76,60,.8)', GR = 'rgba(138,148,166,.6)';
+    var kc = R.sup.filter(function (z) { return z.hi >= C[e]; }).sort(function (u, v) { return u.lo - v.lo; })[0], ho = R.dem.filter(function (z) { return z.hi <= C[e] * 1.02; }).sort(function (u, v) { return v.hi - u.hi; })[0];
+    var ket = !!(kc && H[e] >= kc.lo), so = function (v) { return v.toFixed(2).replace('.', ','); }, f = function (z) { return z ? so(z.lo) + '–' + so(z.hi) : 'Không có'; };
+    c.table('PRICE ACTION', [
+      ['Cấu trúc', [R.trend === 1 ? 'Tăng' : R.trend === -1 ? 'Giảm' : 'Chưa rõ', R.trend === 1 ? BL : R.trend === -1 ? RE : GR]],
+      ['Vùng mua gần nhất', [f(ho), ho ? BL : GR]],
+      ['Kháng cự gần nhất', [f(kc), kc ? RE : GR]],
+      ['Trong biên 60 nến', [Math.round(pos * 100) + '%', pos < 0.5 ? BL : 'rgba(245,166,35,.8)']],
+      ['Đang vướng kháng cự', [ket ? 'Có' : 'Không', ket ? RE : BL]]
+    ]);
+  }
+
   /* ================= chỉ báo mẫu: Keltner Channel ================= */
   function KELT(c) {
     var ta = c.ta, H = c.high, L = c.low, C = c.close, n = c.n, i;
@@ -893,6 +933,8 @@
   var PRESETS = [
     { id: 'iglo', name: 'MACROMOKU', pane: 'main', code: '//@pane main\n//@name MACROMOKU\n' + body(IGLO) },
     { id: 'met', name: 'MACROMOKU EFFECTIVE TREND', pane: 'main', code: '//@pane main\n//@name MACROMOKU EFFECTIVE TREND\n' + body(METR) },
+    { id: 'mcd', name: 'MACDRA SYSTEM', pane: 'main', code: '//@pane main\n//@name MACDRA SYSTEM\n' + body(MCDR) },
+    { id: 'pact', name: 'PRICE ACTION', pane: 'main', code: '//@pane main\n//@name PRICE ACTION\n' + body(PACT) },
     { id: 'rhq', name: 'RẺ + HIỆU QUẢ', pane: 'main', code: '//@pane main\n//@name RẺ + HIỆU QUẢ\n' + body(RHQ) },
     { id: 'dragon', name: 'DRAGON CODE', pane: 'main', code: '//@pane main\n//@name DRAGON CODE\n' + body(DRAGON) },
     { id: 'mav', name: 'MA tùy chỉnh (SMA · EMA · WMA)', pane: 'main', code: '//@pane main\n//@name MA tùy chỉnh\n' + body(MAV) },

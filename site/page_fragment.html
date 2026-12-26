@@ -256,7 +256,7 @@
   window.addEventListener('load',function(){var n=0,t=setInterval(function(){if(window.atlShow){clearInterval(t);window.atlShow('do-thi');}else if(++n>80)clearInterval(t);},100);});}}catch(e){}})();
 </script>
 <script>
-window.atlLoadTH=function(cb){if(window.ATLTH)return cb();var q=window.__thq||(window.__thq=[]);q.push(cb);if(q.length>1)return;var s=document.createElement('script');s.src='tin-hieu.js?v=81';s.onload=function(){var go=function(){var z=window.__thq;window.__thq=[];z.forEach(function(f){f();});};fetch('data/bao_tg.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(b){if(b&&b.wv&&window.ATLTH&&ATLTH.gsAdd)ATLTH.gsAdd(b.wv);}).catch(function(){}).then(go);};s.onerror=function(){var z=window.__thq;window.__thq=[];z.forEach(function(f){f();});};document.head.appendChild(s);};
+window.atlLoadTH=function(cb){if(window.ATLTH)return cb();var q=window.__thq||(window.__thq=[]);q.push(cb);if(q.length>1)return;var s=document.createElement('script');s.src='tin-hieu.js?v=194';s.onload=function(){var go=function(){var z=window.__thq;window.__thq=[];z.forEach(function(f){f();});};fetch('data/bao_tg.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(b){if(b&&b.wv&&window.ATLTH&&ATLTH.gsAdd)ATLTH.gsAdd(b.wv);}).catch(function(){}).then(go);};s.onerror=function(){var z=window.__thq;window.__thq=[];z.forEach(function(f){f();});};document.head.appendChild(s);};
 </script>
 <div class="atl">
   <header class="atl-head" id="tong-quan">
@@ -867,7 +867,7 @@ html.dthi-nav .atl-head{display:none!important}html.dthi-nav #dash-root{max-widt
   function cls(x){return x==null?'':x>0?'pos':x<0?'neg':'';}
   var VT='tran';try{if(localStorage.getItem('atl-sm-vt')==='mo')VT='mo';}catch(e){}
   function pick(R){if(!R)return R;if(VT==='mo'&&R.khong_tran){var o={};for(var k in R)o[k]=R[k];var K=R.khong_tran;['nav','lenh','bo_qua','tong','gia_dinh'].forEach(function(q){if(K[q]!=null)o[q]=K[q];});o._mo=1;return o;}return R;}
-  var D=null,mode='me',DS={sim:null,met:null,ld:null,dc:null,vt:null,dg:null,gmma:null,ichimoku:null,keltner:null,rhq:null,atr:null},FILE={sim:'mo_phong.json',met:'cb/_mo_phong_met.json',ld:'mo_phong_long_dau.json',dc:'mo_phong_dragon.json',vt:'mo_phong_vnt.json',dg:'cb/_mo_phong_dgr.json',gmma:'mo_phong_gmma.json',ichimoku:'mo_phong_ichimoku.json',keltner:'mo_phong_keltner.json',rhq:'cb/_mo_phong_rhq.json',atr:'mo_phong_atr.json'},LOADING={},NAME={sim:'ATL',met:'MET',ld:'Long đầu',dc:'Dragon Code',vt:'VN Timing',dg:'Định giá rẻ',gmma:'GMMA',ichimoku:'Ichimoku',keltner:'Keltner Channel',rhq:'Rẻ + Hiệu quả',atr:'ATR'},SIMS=['sim','met','ld','dc','vt','dg','gmma','ichimoku','keltner','rhq','atr'];
+  var D=null,mode='me',DS={sim:null,met:null,mcd:null,ld:null,dc:null,vt:null,dg:null,gmma:null,ichimoku:null,keltner:null,rhq:null,atr:null},FILE={sim:'mo_phong.json',met:'cb/_mo_phong_met.json',mcd:'cb/_mo_phong_mcd.json',ld:'mo_phong_long_dau.json',dc:'mo_phong_dragon.json',vt:'mo_phong_vnt.json',dg:'cb/_mo_phong_dgr.json',gmma:'mo_phong_gmma.json',ichimoku:'mo_phong_ichimoku.json',keltner:'mo_phong_keltner.json',rhq:'cb/_mo_phong_rhq.json',atr:'mo_phong_atr.json'},LOADING={},NAME={sim:'ATL',met:'MET',mcd:'Macdra System',ld:'Long đầu',dc:'Dragon Code',vt:'VN Timing',dg:'Định giá rẻ',gmma:'GMMA',ichimoku:'Ichimoku',keltner:'Keltner Channel',rhq:'Rẻ + Hiệu quả',atr:'ATR'},SIMS=['sim','met','mcd','ld','dc','vt','dg','gmma','ichimoku','keltner','rhq','atr'];
   function tile(k,v,s,c){var t=el('div','atl-tile');t.appendChild(el('span','k',k));t.appendChild(el('span','v'+(c?' '+c:''),v));if(s)t.appendChild(el('span','s',s));return t;}
   function chartLines(box,nav){
     box.textContent='';var W=Math.max(300,box.clientWidth||600),H=220,m={l:46,r:16,t:12,b:26};
@@ -915,7 +915,7 @@ html.dthi-nav .atl-head{display:none!important}html.dthi-nav #dash-root{max-widt
     if(D.trang_thai!=='ok'){note.textContent='Chưa có lệnh nào trong nhật ký tín hiệu để mô phỏng.';tiles.textContent='';tb.textContent='';$('sm-tb2').querySelector('tbody').textContent='';$('sm-pg').style.display='none';drawCmp();return;}
     var T=D.tong,n=T.so_phien;$('sm-ten').textContent=NAME[mode];
     var isLd=mode==='ld';$('sm-th-loai').textContent=isLd?'Nhóm':'Loại';
-    note.title=(D._mo?'Bản KHÔNG TRẦN: bỏ trần theo vùng nhiệt kế, cổ phiếu tối đa 100% NAV, không dùng margin. ':(DS[mode]&&DS[mode].khong_tran?'Bản CÓ TRẦN theo vùng nhiệt kế (cách vận hành chuẩn). ':''))+'Mô phỏng '+NAME[mode]+' từ '+dm(D.ngay_bat_dau)+' đến '+dm(D.ngay_cuoi)+': mới '+n+' phiên và '+T.so_lenh+' lệnh, chưa đủ để kết luận hơn hay kém giao dịch tay. Số liệu dài dần mỗi ngày '+(mode==='dg'?'theo giá đóng cửa so với Giá bất tử và Vùng mua của từng mã. Cắt lỗ 7%; cắt xong chờ 10 phiên và giá trên MA5 mới mua lại.':mode==='met'?'theo tín hiệu MET trên nến ngày. Lúc chỉ báo Đứng ngoài, danh mục giữ tiền mặt và không mua mới.':(mode==='dc'||mode==='vt'||mode==='gmma'||mode==='ichimoku'||mode==='keltner'||mode==='rhq'||mode==='atr')?'theo tín hiệu của chỉ báo '+NAME[mode]+' trên nến ngày.':'theo nhật ký tín hiệu của hệ thống.');
+    note.title=(D._mo?'Bản KHÔNG TRẦN: bỏ trần theo vùng nhiệt kế, cổ phiếu tối đa 100% NAV, không dùng margin. ':(DS[mode]&&DS[mode].khong_tran?'Bản CÓ TRẦN theo vùng nhiệt kế (cách vận hành chuẩn). ':''))+'Mô phỏng '+NAME[mode]+' từ '+dm(D.ngay_bat_dau)+' đến '+dm(D.ngay_cuoi)+': mới '+n+' phiên và '+T.so_lenh+' lệnh, chưa đủ để kết luận hơn hay kém giao dịch tay. Số liệu dài dần mỗi ngày '+(mode==='dg'?'theo giá đóng cửa so với Giá bất tử và Vùng mua của từng mã. Cắt lỗ 7%; cắt xong chờ 10 phiên và giá trên MA5 mới mua lại.':mode==='met'||mode==='mcd'?'theo tín hiệu '+NAME[mode]+' trên nến ngày. Lúc chỉ báo Đứng ngoài, danh mục giữ tiền mặt và không mua mới.':(mode==='dc'||mode==='vt'||mode==='gmma'||mode==='ichimoku'||mode==='keltner'||mode==='rhq'||mode==='atr')?'theo tín hiệu của chỉ báo '+NAME[mode]+' trên nến ngày.':'theo nhật ký tín hiệu của hệ thống.');
     note.textContent='Từ '+dm(D.nav&&D.nav.length?D.nav[0].ngay:'')+' · '+n+' phiên'+(T.da_dong<20?' · mẫu nhỏ':'');
     tiles.textContent='';
     function tr(x){return (x/1e6).toLocaleString('vi-VN',{maximumFractionDigits:1})+' tr';}
@@ -944,7 +944,7 @@ html.dthi-nav .atl-head{display:none!important}html.dthi-nav #dash-root{max-widt
     fill(tb,D.lenh.filter(function(r){return r.trang_thai==='Đang giữ';}),'Hiện không giữ mã nào.');
     window.atlMonthPager($('sm-pg'),D.lenh.filter(function(r){return r.trang_thai!=='Đang giữ';}),function(r){return r.ngay_thoat||r.ngay_mua;},function(list){fill(tb2,list,'Chưa có lệnh nào đã đóng.');});
     var cc=$('sm-cho-card'),ch=$('sm-cho');cc.hidden=!(D.cho&&D.cho.length);ch.textContent='';
-    if(!cc.hidden){$('sm-cho-note').textContent=mode==='dg'?'Mã đang thấp hơn Giá bất tử và Vùng mua ở phiên gần nhất. Mô phỏng sẽ mua ở giá đóng cửa phiên tới nếu còn chỗ, ưu tiên mã thấp hơn giá hợp lý nhiều nhất.':(mode==='met'||mode==='dc'||mode==='vt'||mode==='gmma'||mode==='ichimoku'||mode==='keltner')?'Tín hiệu mua của phiên gần nhất. Mô phỏng sẽ mua ở giá đóng cửa phiên tới nếu còn chỗ trong giới hạn tỷ trọng, ưu tiên mã có sức mạnh giá cao hơn.':isLd?'Kết quả lần xét lại gần nhất, sẽ vào hoặc ra ở giá đóng cửa phiên tới, với tỷ trọng dự kiến bên dưới.':'Tín hiệu mới chưa vào lệnh. Mô phỏng sẽ mua khi có giá phiên sau (ATO với mã MUA, giá đóng cửa với vé số), với tỷ trọng dự kiến bên dưới.';
+    if(!cc.hidden){$('sm-cho-note').textContent=mode==='dg'?'Mã đang thấp hơn Giá bất tử và Vùng mua ở phiên gần nhất. Mô phỏng sẽ mua ở giá đóng cửa phiên tới nếu còn chỗ, ưu tiên mã thấp hơn giá hợp lý nhiều nhất.':(mode==='met'||mode==='mcd'||mode==='dc'||mode==='vt'||mode==='gmma'||mode==='ichimoku'||mode==='keltner')?'Tín hiệu mua của phiên gần nhất. Mô phỏng sẽ mua ở giá đóng cửa phiên tới nếu còn chỗ trong giới hạn tỷ trọng, ưu tiên mã có sức mạnh giá cao hơn.':isLd?'Kết quả lần xét lại gần nhất, sẽ vào hoặc ra ở giá đóng cửa phiên tới, với tỷ trọng dự kiến bên dưới.':'Tín hiệu mới chưa vào lệnh. Mô phỏng sẽ mua khi có giá phiên sau (ATO với mã MUA, giá đóng cửa với vé số), với tỷ trọng dự kiến bên dưới.';
       var w=el('div','atl-chips');D.cho.forEach(function(r){var c=el('span','atl-chip',r.ma+' · '+r.loai+' · '+(r.ty*100).toLocaleString('vi-VN',{maximumFractionDigits:1})+'% NAV');w.appendChild(c);});ch.appendChild(w);}
     var bq=$('sm-bq');bq.textContent='';$('sm-bq-card').hidden=!(D.bo_qua&&D.bo_qua.length);
     (D.bo_qua||[]).forEach(function(r){bq.appendChild(el('li',null,r.ma+' ('+dm(r.ngay)+'): '+r.ly_do+(r.lai_pct!=null?' · nếu vẫn mua: '+pc(r.lai_pct)+' ('+(r.trang_thai==='Đã đóng'?'đã bán':'tính tới giá hiện tại')+')':'')));});
@@ -956,7 +956,7 @@ html.dthi-nav .atl-head{display:none!important}html.dthi-nav #dash-root{max-widt
     if(!TB.some(function(x){return x[0]===ct.dataset.t;}))ct.dataset.t='giu';tb0.textContent='';
     TB.forEach(function(x){var b=el('button',null,x[1]);b.type='button';b.setAttribute('aria-pressed',String(x[0]===ct.dataset.t));b.addEventListener('click',function(){ct.dataset.t=x[0];[].forEach.call(tb0.children,function(c){c.setAttribute('aria-pressed',String(c===b));});});tb0.appendChild(b);});
     drawCmp();drawCharts();}
-  var FWD=null,FTEN={sim:/^ATL/,met:/^Macromoku/,ld:/^Long đầu/,dc:/^Dragon/,vt:/^VN Timing/,dg:/^Định giá/,gmma:/^GMMA/,ichimoku:/^Ichimoku/,keltner:/^Keltner/,rhq:/^Rẻ/,atr:/^ATR/};
+  var FWD=null,FTEN={sim:/^ATL/,met:/^Macromoku/,mcd:/^Macdra/,ld:/^Long đầu/,dc:/^Dragon/,vt:/^VN Timing/,dg:/^Định giá/,gmma:/^GMMA/,ichimoku:/^Ichimoku/,keltner:/^Keltner/,rhq:/^Rẻ/,atr:/^ATR/};
   fetch('data/forward_mo_phong.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(d){if(d&&d.danh_muc){FWD=d.danh_muc;if(mode!=='me')drawCmp();}}).catch(function(){});
   function kv(m){return FWD?FWD.filter(function(x){return FTEN[m].test(x.ten);})[0]:null;}
   function phu(R,m){   /* v176: % vốn nằm trong cổ phiếu bình quân mỗi phiên; lãi bình quân mỗi lệnh trừ VN-Index cùng những ngày giữ */
@@ -1523,7 +1523,7 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
     return b;}
   var bdOpen=true,bdSort='gt',bdAll={};
   /* v122: chip B/S = tín hiệu chỉ báo ở phiên đóng cửa gần nhất (nguồn data/ho_so_tin_hieu.json: gan[mã] = {b:[[id,ngày,tuổi]], s:[...]}, tuổi 0 = phiên gần nhất) */
-  var bdTJ=null,bdTJp=null,bdTipEl=null,BDN={st:'Supertrend',drg:'Dragon Code',ichi:'Ichimoku',vnt:'VN Timing',ma200:'MA 200',mcdx:'MCDX',atr:'ATR bứt phá',kc:'Keltner',rsi:'RSI 30/70',bb:'Hôm nay mua gì',dgr:'Định giá rẻ',rhq:'Rẻ + Hiệu quả',met:'Macromoku Effective Trend',gtgd:'GTGD đột biến',vp:'Volume Profile',gmma:'GMMA',chand:'Chandelier'},BDS={'1':'Nghỉ đông','2':'Giáp hạt · Đầu xuân','3':'Ra hoa','4':'Đầu hạ trở lên'};
+  var bdTJ=null,bdTJp=null,bdTipEl=null,BDN={st:'Supertrend',drg:'Dragon Code',ichi:'Ichimoku',vnt:'VN Timing',ma200:'MA 200',mcdx:'MCDX',atr:'ATR bứt phá',kc:'Keltner',rsi:'RSI 30/70',bb:'Hôm nay mua gì',dgr:'Định giá rẻ',rhq:'Rẻ + Hiệu quả',met:'Macromoku Effective Trend',mcd:'Macdra System',pa:'Price Action',gtgd:'GTGD đột biến',vp:'Volume Profile',gmma:'GMMA',chand:'Chandelier'},BDS={'1':'Nghỉ đông','2':'Giáp hạt · Đầu xuân','3':'Ra hoa','4':'Đầu hạ trở lên'};
   function bdLoadTJ(){if(bdTJp)return bdTJp;bdTJp=fetch('data/ho_so_tin_hieu.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}).then(function(j){bdTJ=j;return j;});return bdTJp;}
   function bdSig(ma){var G=bdTJ&&bdTJ.gan&&bdTJ.gan[ma];if(!G)return {b:[],s:[]};function f(a){return (a||[]).filter(function(r){return r[2]===0;});}return {b:f(G.b),s:f(G.s)};}
   function bdStat(id){var T=bdTJ&&bdTJ.thong_ke&&bdTJ.thong_ke[id];if(!T)return '';var se=bdTJ.mua_nay,n=0,w=0,a=0;['A','B'].forEach(function(p){var q=T[p]&&T[p][se];if(q&&q[0]){n+=q[0];w+=q[0]*q[1];a+=q[0]*q[2];}});
@@ -2355,7 +2355,7 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
   function sgn(x, d) { return (x > 0.0005 ? '+' : x < -0.0005 ? '−' : '') + nf(Math.abs(x), d); }
   function fp(v) { return v >= 1000 ? Math.round(v).toLocaleString('vi-VN') : nf(v, v >= 10 ? 1 : 2); }
   function dm(s) { return s ? s.slice(8, 10) + '/' + s.slice(5, 7) : ''; }
-  var NAME = { st: 'Supertrend', drg: 'Dragon Code', ichi: 'Ichimoku', vnt: 'VN Timing', ma200: 'MA 200', mcdx: 'MCDX', atr: 'ATR bứt phá', kc: 'Keltner', rsi: 'RSI 30/70', bb: 'Hôm nay mua gì', dgr: 'Định giá rẻ', rhq: 'Rẻ + Hiệu quả', met: 'Macromoku Effective Trend', gtgd: 'GTGD đột biến', vp: 'Volume Profile', gmma: 'GMMA', chand: 'Chandelier' };
+  var NAME = { st: 'Supertrend', drg: 'Dragon Code', ichi: 'Ichimoku', vnt: 'VN Timing', ma200: 'MA 200', mcdx: 'MCDX', atr: 'ATR bứt phá', kc: 'Keltner', rsi: 'RSI 30/70', bb: 'Hôm nay mua gì', dgr: 'Định giá rẻ', rhq: 'Rẻ + Hiệu quả', met: 'Macromoku Effective Trend', mcd: 'Macdra System', pa: 'Price Action', gtgd: 'GTGD đột biến', vp: 'Volume Profile', gmma: 'GMMA', chand: 'Chandelier' };
   var SEA = { '1': 'Nghỉ đông', '2': 'Giáp hạt · Đầu xuân', '3': 'Ra hoa', '4': 'Đầu hạ trở lên' };
   window.atlNonNames = NAME; window.atlNonSeasons = SEA;
   var _j = {};
@@ -5230,8 +5230,8 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
   window.addEventListener('resize',function(){place();});window.addEventListener('atl-tab',close);
   /* nhóm của từng chỉ báo */
   var G=['Giá & thanh khoản','Sức mạnh giá','Xu hướng','Dao động','Dòng tiền','Triền Luận','Cơ bản','Định giá','ATL tổng hợp'];
-  var GOF={vol:0,gtgd:0,atr:0,vp:0,piv:0,rsvn:1,rsd:1,rsu:1,farrg:1,bbr:3,mdiv:3,hdiv:3,rsi:3,stoch:3,hw:3,uo:3,ao:3,chop:3,cci:3,roc:3,mcdx:4,nn:4,nnk:4,nnl:4,obv:4,mfi:4,chan:5,chan1:5,chan2:5,dgr:7,rhq:7,bb:8,dbot:8,gs:8,met:8};
-  var TEN={vnt:'VN Timing',drg:'Dragon Code',gtgd:'GTGD đột biến',bb:'Hôm nay mua gì',dbot:'Chạm đáy 20 phiên, RS60 > 80',rsd:'Điểm RS',rsu:'RS ≥ 70 tăng tốc',dgr:'Định giá rẻ',rhq:'Rẻ + Hiệu quả',nn:'Khối ngoại mua ròng 2 phiên',nnk:'Khối ngoại mua ròng lũy kế',nnl:'Khối ngoại mua ròng liên tiếp',gs:'Macromoku',met:'Macromoku Effective Trend (MET)',mdiv:'MACD phân kỳ thường dương',atr:'ATR bứt phá',vp:'Volume Profile 60 phiên',farrg:'RRG',vwap:'VWAP',gmma:'GMMA',chan:'Mua 3 sát trung tâm',chan1:'Mua 1 (phân kỳ đáy)',chan2:'Mua 2 (đáy cao hơn Mua 1)'};
+  var GOF={vol:0,gtgd:0,atr:0,vp:0,piv:0,rsvn:1,rsd:1,rsu:1,farrg:1,bbr:3,mdiv:3,hdiv:3,rsi:3,stoch:3,hw:3,uo:3,ao:3,chop:3,cci:3,roc:3,mcdx:4,nn:4,nnk:4,nnl:4,obv:4,mfi:4,chan:5,chan1:5,chan2:5,dgr:7,rhq:7,bb:8,dbot:8,gs:8,met:8,mcd:8,pa:8};
+  var TEN={vnt:'VN Timing',drg:'Dragon Code',gtgd:'GTGD đột biến',bb:'Hôm nay mua gì',dbot:'Chạm đáy 20 phiên, RS60 > 80',rsd:'Điểm RS',rsu:'RS ≥ 70 tăng tốc',dgr:'Định giá rẻ',rhq:'Rẻ + Hiệu quả',nn:'Khối ngoại mua ròng 2 phiên',nnk:'Khối ngoại mua ròng lũy kế',nnl:'Khối ngoại mua ròng liên tiếp',gs:'Macromoku',met:'Macromoku Effective Trend (MET)',mcd:'Macdra System',pa:'Price Action',mdiv:'MACD phân kỳ thường dương',atr:'ATR bứt phá',vp:'Volume Profile 60 phiên',farrg:'RRG',vwap:'VWAP',gmma:'GMMA',chan:'Mua 3 sát trung tâm',chan1:'Mua 1 (phân kỳ đáy)',chan2:'Mua 2 (đáy cao hơn Mua 1)'};
   var SAO={drg:1,kc:1,gtgd:1,ichi:1,st:1,bb:1,dgr:1,bbd:1,cb_dgr:1};   /* đã kiểm định, xếp hạng cao */
   function pick(a,items,tog,fin){   /* items: {id,n,d,g,on,off} */
     var by='g',cur=0,q='',ls,gs;
@@ -5622,7 +5622,7 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
       var PRE=[
         ['Hôm nay mua gì',{sg:['bb'],au:1,sl:7}],['Hôm nay mua gì · Nghỉ đông',{sg:['bb'],z:[1],au:1,sl:7}],['Hôm nay mua gì · Giáp hạt, Đầu xuân',{sg:['bb'],z:[2],au:1,sl:7}],['Hôm nay mua gì · Ra hoa',{sg:['bb'],z:[3],au:1,sl:7}],
         ['VN Timing',{sg:['vnt'],au:1,sl:7}],['Dragon Code',{sg:['drg'],au:1,sl:7}],['VNT + Dragon',{sg:['vnt','drg'],k:2,w:1,au:1,sl:7}],
-        ['MCDX 5→15→5',{sg:['mcdx'],au:1,sl:7}],['Supertrend',{sg:['st'],au:1,sl:7}],['Parabolic 3 chấm',{sg:['psar'],P:{psar:{cf:3}},au:1,sl:7}],['Ichimoku',{sg:['ichi'],au:1,sl:7}],['GMMA',{sg:['gmma'],au:1,sl:7}],['Định giá rẻ',{sg:['dgr'],au:1,sl:0,mh:250,lq:20}],['Rẻ + Hiệu quả',{sg:['rhq'],au:1,sl:0,mh:250,lq:20}],['Macromoku',{sg:['gs'],P:{gs:{}},au:1,sl:7,mh:250}],['Macromoku Effective Trend',{sg:['met'],au:1,sl:7,mh:250}]];
+        ['MCDX 5→15→5',{sg:['mcdx'],au:1,sl:7}],['Supertrend',{sg:['st'],au:1,sl:7}],['Parabolic 3 chấm',{sg:['psar'],P:{psar:{cf:3}},au:1,sl:7}],['Ichimoku',{sg:['ichi'],au:1,sl:7}],['GMMA',{sg:['gmma'],au:1,sl:7}],['Định giá rẻ',{sg:['dgr'],au:1,sl:0,mh:250,lq:20}],['Rẻ + Hiệu quả',{sg:['rhq'],au:1,sl:0,mh:250,lq:20}],['Macromoku',{sg:['gs'],P:{gs:{}},au:1,sl:7,mh:250}],['Macromoku Effective Trend',{sg:['met'],au:1,sl:7,mh:250}],['Macdra System',{sg:['mcd'],au:1,sl:7,mh:250,lq:20}],['Price Action',{sg:['pa'],au:1,sl:7,mh:250,lq:20}]];
       function save(){try{localStorage.setItem('atl-bt3',JSON.stringify(ST));}catch(e){}}
       function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
       function fm(x,s){return x==null||x!==x?'—':(s&&x>0?'+':'')+x.toLocaleString('vi-VN',{maximumFractionDigits:2,minimumFractionDigits:2});}
@@ -5944,7 +5944,7 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
         if(M||loading)return;loading=true;$('bt-src').textContent='Đang tải lịch sử giá…';
         window.atlLoadTH(function(){TH=window.ATLTH;if(!TH){$('bt-src').textContent='Không tải được tin-hieu.js.';loading=false;return;}
           Promise.all([0,1,2,3].map(function(k){return fetch('bt_px_'+k+'.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json();});}).concat([fetch('data/bt_nn.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}),fetch('data/cb/_dinh_gia_ls.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;})])).then(function(a){
-            FA=a.pop();NNJ=a.pop();if(NNJ&&NNJ.s){delete NOH.nn;delete NOH.nnk;delete NOH.nnl;}var FA7=false;if(FA)for(var fk in FA){if(FA[fk].some(function(z){return z[7]>0;})){FA7=true;break;}}if(!FA7)NOH.rhq=NOH.met='có sau lần cập nhật số liệu kế tiếp';if(!FA){NOH.dgr='chưa có lịch sử định giá (file được tạo ở lần chạy cập nhật số liệu sau khi lên bản này)';$('bt-fa-n').textContent='Chưa có lịch sử định giá: các ô lọc cơ bản chưa dùng được.';}else $('bt-fa-n').textContent='';
+            FA=a.pop();NNJ=a.pop();if(NNJ&&NNJ.s){delete NOH.nn;delete NOH.nnk;delete NOH.nnl;}var FA7=false;if(FA)for(var fk in FA){if(FA[fk].some(function(z){return z[7]>0;})){FA7=true;break;}}if(!FA7)NOH.rhq=NOH.met=NOH.mcd='có sau lần cập nhật số liệu kế tiếp';if(!FA){NOH.dgr='chưa có lịch sử định giá (file được tạo ở lần chạy cập nhật số liệu sau khi lên bản này)';$('bt-fa-n').textContent='Chưa có lịch sử định giá: các ô lọc cơ bản chưa dùng được.';}else $('bt-fa-n').textContent='';
             M=a[0];SY={};a.slice(1).forEach(function(p){for(var s in p.s)SY[s]=p.s[s];});ST.sg=ST.sg.filter(function(id){return TH.get(id)&&!NOH[id];});if(!ST.sg.length)ST.sg=['vnt'];ST.xs=ST.xs.filter(function(id){return TH.get(id);});
             $('bt-src').textContent='Đến '+vd(M.d[M.d.length-1])+' · '+Object.keys(SY).length+' mã ·';
             $('bt-d1').max=M.d[M.d.length-1];put();run();}).catch(function(){loading=false;$('bt-src').textContent='Chưa tải được dữ liệu backtest (bt_px_0…3.json).';});});
@@ -5958,7 +5958,7 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
       /* ================= KHẨU VỊ THỊ TRƯỜNG: chỉ báo nào đang thắng VN-Index trong 10 và 20 phiên ================= */
       (function(){
         var STY={tr:'Theo xu hướng',mr:'Bắt nhịp chỉnh',vl:'Khối lượng, dòng tiền',at:'Hệ thống ATL',cb:'Cơ bản, định giá',kh:'Khác'};
-        var SOF={bbr:'mr',rsi:'mr',stoch:'mr',mfi:'mr',cci:'mr',uo:'mr',mdiv:'mr',hdiv:'mr',bb:'mr',dbot:'mr',vol:'vl',gtgd:'vl',obv:'vl',nn:'vl',mcdx:'vl',vp:'kh',vwap:'kh',piv:'kh',chop:'kh',vnt:'at',drg:'at',dgr:'cb',rhq:'cb',gs:'at',met:'at'};
+        var SOF={bbr:'mr',rsi:'mr',stoch:'mr',mfi:'mr',cci:'mr',uo:'mr',mdiv:'mr',hdiv:'mr',bb:'mr',dbot:'mr',vol:'vl',gtgd:'vl',obv:'vl',nn:'vl',mcdx:'vl',vp:'kh',vwap:'kh',piv:'kh',chop:'kh',vnt:'at',drg:'at',dgr:'cb',rhq:'cb',gs:'at',met:'at',mcd:'at',pa:'at'};
         var WINS=[10,20],FEE=0.3,SL=7,MH=60,RES=null,busy=false,views=[],sttEls=[];
         try{var c0=JSON.parse(localStorage.getItem('atl-kv4')||'null');if(c0&&c0.rows&&c0.d1)RES=c0;}catch(e){}
         function whenReady(cb,fail){if(M&&SY&&TH)return cb();load();var t=0;(function w(){if(M&&SY&&TH)return cb();if(++t>400)return fail();setTimeout(w,300);})();}
@@ -6162,7 +6162,7 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
           t2.appendChild(b2);var w2=el('div','atl-tablebox bt-tb');w2.appendChild(t2);o.appendChild(w2);
         }
         function ready(cb){if(M&&SY&&window.ATLTH){TH=window.ATLTH;return cb();}load();var tries=0;(function w(){if(M&&SY&&window.ATLTH){TH=window.ATLTH;return cb();}if(++tries>200){say('Không tải được dữ liệu.');return;}setTimeout(w,300);})();}
-        function ensureCB(cb){if(window.ATLCB)return cb();var s=document.createElement('script');s.src='chi-bao.js?v=192';s.onload=cb;s.onerror=cb;document.head.appendChild(s);}
+        function ensureCB(cb){if(window.ATLCB)return cb();var s=document.createElement('script');s.src='chi-bao.js?v=194';s.onload=cb;s.onerror=cb;document.head.appendChild(s);}
         function go(sym){
           sym=(sym||'').toUpperCase().trim();if(!/^[A-Z0-9]{2,8}$/.test(sym)){say('Nhập mã cổ phiếu.');return;}
           if(busy)return;busy=true;cur=sym;$('ms-sym').value=sym;say('Đang tính '+sym+'…');
@@ -6364,7 +6364,7 @@ render();if(!sec.hidden)show();
     function cbmsg(t,er){var m=$('cb-msg');m.textContent=t||'';m.className=er?'er':'';}
     function loadCBjs(cb){
       if(window.ATLCB)return cb();cbq.push(cb);if(cbState===1)return;cbState=1;
-      window.atlLoadTH(function(){var s=document.createElement('script');s.src='chi-bao.js?v=192';
+      window.atlLoadTH(function(){var s=document.createElement('script');s.src='chi-bao.js?v=194';
       s.onload=function(){cbState=0;var q=cbq;cbq=[];q.forEach(function(f){f();});};
       s.onerror=function(){cbState=2;cbq=[];cbmsg('Không tải được chi-bao.js. Tải lại trang (Ctrl+F5) rồi thử lại.',1);};
       document.head.appendChild(s);});}
@@ -6398,7 +6398,7 @@ render();if(!sec.hidden)show();
     var XC={},xData=null,FAL=null;
     function getX0(sym){return XC[sym]?Promise.resolve(XC[sym]):fetch(BASE+'x/'+sym+'.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){XC[sym]=j;return j;});}
     /* v156: chỉ báo cần định giá theo quý (Rẻ + Hiệu quả, Macromoku Effective Trend) thì mới tải file lịch sử định giá, một lần */
-    function canFA(){return !!(CB.on.rhq||CB.on.met);}
+    function canFA(){return !!(CB.on.rhq||CB.on.met||CB.on.mcd);}
     function getX(sym){if(!canFA())return getX0(sym);if(!FAL)FAL=fetch('data/cb/_dinh_gia_ls.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():{};}).catch(function(){FAL=null;return {};});return Promise.all([getX0(sym).catch(function(){return {t:[]};}),FAL]).then(function(z){z[0].fa=z[1][sym]||null;return z[0];});}
     function loadX(cb){var s0=S.ma;if(s0==='VNINDEX'||(xData&&xData.sym===s0&&(!canFA()||xData.d.fa!==undefined)))return cb();getX(s0).then(function(j){xData={sym:s0,d:j};}).catch(function(){xData=null;}).then(function(){cb();});}
     /* đưa dữ liệu theo ngày (RS, khối ngoại, GTGD, P/E, P/B) về trục nến đang xem; khối ngoại và GTGD cộng dồn theo tuần, còn lại lấy giá trị cuối kỳ */
@@ -6985,7 +6985,7 @@ render();if(!sec.hidden)show();
         h.appendChild(r);});
       if(window.ATLCB)inds().filter(function(x){return CB.on[x.id];}).forEach(function(x){
         var r=document.createElement('span'),hid=!!CB.hid[x.id];r.className='cb-lg'+(hid?' off':'');
-        var nm=document.createElement('span');nm.textContent=cbName(x)+(/^(iglo|rhq|met)/.test(x.id)?'':sumIn(x.id));r.appendChild(nm);var vv=document.createElement('span');vv.className='cb-lgv';vv.dataset.k=x.id;r.appendChild(vv);r.addEventListener('contextmenu',function(e){e.preventDefault();openDlg(x.id);});
+        var nm=document.createElement('span');nm.textContent=cbName(x)+(/^(iglo|rhq|met|mcd|pact)/.test(x.id)?'':sumIn(x.id));r.appendChild(nm);var vv=document.createElement('span');vv.className='cb-lgv';vv.dataset.k=x.id;r.appendChild(vv);r.addEventListener('contextmenu',function(e){e.preventDefault();openDlg(x.id);});
         r.appendChild(lgBtn(hid?'eyeoff':'eye',hid?'Hiện':'Ẩn',function(){CB.hid[x.id]=hid?0:1;saveCB();rebuild();}));
         r.appendChild(lgBtn('gear','Cài đặt',function(){openDlg(x.id);}));
         if(document.documentElement.classList.contains('atl-adm'))r.appendChild(lgBtn('code','Sửa code',function(){$('cb-sel').value=x.clone?x.base:x.id;cbLoad();if($('cb-ed').hidden)$('cb-edit').click();}));
@@ -7366,6 +7366,8 @@ render();if(!sec.hidden)show();
       tr.append(a, mk('td', null, g[3]), mk('td', null, g[4]), mk('td', null, g[5]), mk('td', null, g[6])); tb.appendChild(tr); });
     /* v186 (26/12/2026): cùng luật với tab Danh mục: GTGD TB20 từ 20 tỷ (ATL 10 tỷ), cắt lỗ 7%, giữ tối đa 250 phiên, ATR chỉ mua RS từ 80, Rẻ + Hiệu quả không cắt lỗ, Định giá rẻ cắt xong chờ 10 phiên và trên MA5. Mỗi ô: profit factor, số lệnh (mùa tính ở phiên có tín hiệu) */
     const PFD_ALL = [['MET', 4.93, 100, 2.43, 319, 3.36, 305, 0.34, 48],
+      ['Macdra System', 3.87, 317, 1.43, 872, 3.17, 567, 0.91, 86],
+      ['Price Action', 0.50, 86, 1.32, 423, 2.04, 547, 0.78, 89],
       ['Rẻ + Hiệu quả', 8.97, 27, 12.24, 48, 13.39, 38, 5.14, 4],
       ['Định giá rẻ', 1.55, 127, 3.73, 155, 4.19, 92, 0.96, 14],
       ['Dragon Code', 1.49, 547, 1.55, 1175, 2.33, 707, 0.70, 80],
@@ -7384,6 +7386,8 @@ render();if(!sec.hidden)show();
       ['Chandelier Exit', 1.36, 659, 1.46, 1443, 1.93, 1112, 1.10, 208]];
     /* chỉ lệnh có tín hiệu từ 01/01/2023; ô dưới 30 lệnh không dùng xếp hạng */
     const PFD_23 = [['MET', 2.62, 68, 1.77, 283, 1.59, 106, 0.00, 34],
+      ['Macdra System', 2.82, 226, 1.17, 797, 1.73, 193, 0.71, 51],
+      ['Price Action', 1.27, 38, 1.43, 389, 1.75, 221, 0.70, 61],
       ['Rẻ + Hiệu quả', 13.53, 6, 8.99, 39, 6.57, 16, 4.26, 3],
       ['Định giá rẻ', 3.17, 25, 3.06, 119, 4.71, 18, 0.00, 8],
       ['Dragon Code', 2.33, 252, 1.50, 1096, 1.86, 218, 0.78, 45],

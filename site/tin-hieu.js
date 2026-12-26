@@ -471,10 +471,10 @@
       { k: 'hi', n: 'Theo ngưỡng: chỉ mua khi điểm trên', d: 60, min: 0, max: 100 }, { k: 'lo', n: 'Theo ngưỡng: bán hết khi điểm dưới', d: 40, min: 0, max: 100 }, { k: 'ban', n: 'Bán thêm theo chỉ báo điểm vào', d: 'Không', opt: ['Không', 'Có'] }];
   def({ id: 'gs', name: 'MACROMOKU', grp: 'ATL', chart: false, mh: 9999, p: GS_ADM ? GS_P : [],
     buy_t: 'Nhãn MUA của Macromoku trên đồ thị', sell_t: 'Nhãn BÁN của Macromoku trên đồ thị', src: 'Chỉ báo riêng của ATL. Nên đặt Giữ tối đa 250 phiên, cắt lỗ 7%',
-    calc: function (D, P) { GS_P.forEach(function (q) { if (P[q.k] == null) P[q.k] = q.d; }); var n = D.c.length, b = U(n), s = U(n), g = gsState(P.kieu, +P.hi, +P.lo), id = GS_IN[P.vao] || 'ichi', r = calc(id, D);
+    calc: function (D, P) { GS_P.forEach(function (q) { if (P[q.k] == null) P[q.k] = q.d; }); var n = D.c.length, b = U(n), s = U(n), ok = U(n), g = gsState(P.kieu, +P.hi, +P.lo), id = GS_IN[P.vao] || 'ichi', r = calc(id, D);
       for (var i = 0; i < n; i++) { var k = Math.floor((Date.parse(D.t[i]) - GS_D0) / WK) - 1, z = k < 0 ? 0 : k < g.length ? g[k] : k - g.length < 3 ? g[g.length - 1] : 0;
-        if (z < 0) s[i] = 1; else if (z > 0 && r.buy[i]) b[i] = 1; if (P.ban === 'Có' && r.sell && r.sell[i]) s[i] = 1; }
-      return { buy: b, sell: s, plots: [] }; } });
+        if (z < 0) s[i] = 1; else if (z > 0) { ok[i] = 1; if (r.buy[i]) b[i] = 1; } if (P.ban === 'Có' && r.sell && r.sell[i]) s[i] = 1; }
+      return { buy: b, sell: s, ok: ok, plots: [] }; } });
 
   /* ========== MACROMOKU EFFECTIVE TREND (id met): Macromoku HOẶC Rẻ + Hiệu quả; mua theo bên nào thì bán theo bên đó ========== */
   def({ id: 'met', name: 'MACROMOKU EFFECTIVE TREND', grp: 'ATL', chart: false, mh: 9999, need: 'fa', p: [],
@@ -483,11 +483,50 @@
       for (i = 0; i < n; i++) if (g.buy[i] || (r.buy[i] && !g.sell[i])) b[i] = 1;
       return { buy: b, sell: null, nghi: g.sell, plots: [], sellAt: function (k, e) { var j = e > 0 && b[e - 1] ? e - 1 : e; return !g.buy[j] && r.buy[j] ? !!(r.sellAt && r.sellAt(k, e)) : !!g.sell[k]; } }; } });
 
+  /* ========== MACDRA SYSTEM (id mcd) · quy tắc: xem tài liệu nội bộ. Nhãn Dragon Code lấy sẵn ở D.pre, thiếu thì chạy đúng mã trong chi-bao.js ========== */
+  var DRF = null;
+  function dragonOf(D) { if (D.pre && D.pre.db) return { b: D.pre.db, s: D.pre.ds }; if (D._dr) return D._dr; var A = root.ATLCB, n = D.c.length, b = U(n), s = U(n);
+    if (A) { if (!DRF) DRF = A.compile(A.presets.filter(function (q) { return q.id === 'dragon'; })[0].code);
+      A.exec(DRF, { t: D.t, o: D.o, h: D.h, l: D.l, c: D.c, v: D.v, tf: D.tf || 'D', k: D.k || D.t, sym: '', x: null }, D.idx ? { c: D.idx } : null, {}).marks.forEach(function (m) { var x = m.o.text; if (x === 'MÚC' || x === 'THÊM') b[m.i] = 1; else if (x === 'SÚT') s[m.i] = 1; }); }
+    return (D._dr = { b: b, s: s }); }
+  def({ id: 'mcd', name: 'MACDRA SYSTEM', grp: 'ATL', chart: false, mh: 9999, need: 'fa', p: [],
+    buy_t: 'Nhãn MUA của Macdra System trên đồ thị', sell_t: 'Nhãn BÁN của Macdra System trên đồ thị', src: 'Chỉ báo riêng của ATL. Nên đặt Giữ tối đa 250 phiên, cắt lỗ 7%',
+    calc: function (D) { var n = D.c.length, b = U(n), k = U(n), g = calc('gs', D), r = calc('rhq', D), d = dragonOf(D), i;
+      for (i = 0; i < n; i++) { if (d.b[i] && g.ok[i]) b[i] = k[i] = 1; else if (r.buy[i] && !g.sell[i]) b[i] = 1; }
+      return { buy: b, sell: null, nghi: g.sell, plots: [], sellAt: function (x, e) { var j = e > 0 && b[e - 1] ? e - 1 : e; return !k[j] && r.buy[j] ? !!(r.sellAt && r.sellAt(x, e)) : !!(g.sell[x] || d.s[x]); } }; } });
+
+  /* ========== PRICE ACTION (id pa): cấu trúc đỉnh đáy, order block, vùng thủng thành kháng cự, khoảng trống giá, quét đáy. Mọi thứ chỉ dùng số liệu đến nến i ========== */
+  function paCore(D, P, LIFE) {
+    var O = D.o, H = D.h, L = D.l, C = D.c, n = C.length, buy = U(n), sell = U(n), ev = [], sweep = [], boxD = [], boxS = [], fvg = [], dem = [], sup = [], tr = [], atr = 0, s = 0, sh = null, sl = null, shU = 0, slU = 0, T = 0, last = -99, touch = [], i, q;
+    function add(ds, kho, z) { ds.push(z); kho.push(z); }
+    for (i = 0; i < n; i++) {
+      tr[i] = i ? Math.max(H[i] - L[i], Math.abs(H[i] - C[i - 1]), Math.abs(L[i] - C[i - 1])) : H[0] - L[0]; s += tr[i]; if (i >= 14) s -= tr[i - 14]; atr = s / Math.min(i + 1, 14);
+      var p = i - P, a = 1, b = 1, ob, lo, hi;
+      if (p >= P) { for (q = p - P; q <= i; q++) if (q !== p) { if (H[q] > H[p]) a = 0; if (L[q] < L[p]) b = 0; } if (a) { sh = { i: p, v: H[p] }; shU = 0; } if (b) { sl = { i: p, v: L[p] }; slU = 0; } }
+      if (sl && L[i] < sl.v && C[i] > sl.v) { if (i - last > 5) sweep.push(i); last = i; }
+      if (sh && !shU && C[i] > sh.v) { ev.push([i, 1, T === 1 ? 'BOS' : 'CHoCH']); T = 1; shU = 1; lo = sh.i; for (q = sh.i; q <= i; q++) if (L[q] <= L[lo]) lo = q;
+        ob = -1; for (q = Math.min(i - 1, lo + 2); q >= Math.max(sh.i, lo - 5); q--) if (C[q] < O[q]) { ob = q; break; } if (ob >= 0) add(dem, boxD, { s: i, lo: L[ob], hi: H[ob], e: -1, t: -1 }); }
+      if (sl && !slU && C[i] < sl.v) { if (T !== -1) sell[i] = 1; ev.push([i, -1, T === -1 ? 'BOS' : 'CHoCH']); T = -1; slU = 1; hi = sl.i; for (q = sl.i; q <= i; q++) if (H[q] >= H[hi]) hi = q;
+        ob = -1; for (q = Math.min(i - 1, hi + 2); q >= Math.max(sl.i, hi - 5); q--) if (C[q] > O[q]) { ob = q; break; } if (ob >= 0) add(sup, boxS, { s: i, lo: L[ob], hi: H[ob], e: -1 }); }
+      if (i > 1 && L[i] > H[i - 2] && L[i] - H[i - 2] > 0.25 * atr) fvg.push({ s: i, lo: H[i - 2], hi: L[i], e: -1 });
+      fvg = fvg.filter(function (z) { return C[i] >= z.lo && i - z.s <= 60; });
+      dem = dem.filter(function (z) { if (C[i] < z.lo * 0.97) { z.e = i; add(sup, boxS, { s: i, lo: z.lo, hi: z.hi, e: -1 }); return false; } if (i - z.s > LIFE) { z.e = i; return false; } return true; });
+      sup = sup.filter(function (z) { if (C[i] > z.hi * 1.01 || i - z.s > LIFE) { z.e = i; return false; } return true; });
+      /* MUA: cấu trúc tăng, giá vừa về order block lần đầu (trong 5 nến), nến xanh đóng cửa trên đỉnh nến trước. BÁN: CHoCH giảm */
+      touch[i] = null; dem.forEach(function (z) { if (i > z.s && L[i] <= z.hi * 1.01 && (z.t < 0 || i - z.t <= 3)) { if (z.t < 0) z.t = i; touch[i] = z; } });
+      if (T === 1 && i && C[i] > H[i - 1] && C[i] > O[i]) for (q = Math.max(0, i - 4); q <= i; q++) if (touch[q] && C[i] >= touch[q].lo) { buy[i] = 1; break; }
+    }
+    return { buy: buy, sell: sell, ev: ev, sweep: sweep, boxD: boxD, boxS: boxS, fvg: fvg, dem: dem, sup: sup, trend: T };
+  }
+  def({ id: 'pa', name: 'PRICE ACTION', grp: 'ATL', chart: false, p: [{ k: 'p', n: 'Đỉnh/đáy: số nến hai bên', d: 5, min: 2, max: 20, step: 1 }, { k: 'life', n: 'Vùng sống tối đa (nến)', d: 120, min: 20, max: 250, step: 5 }],
+    buy_t: 'Cấu trúc tăng, giá về order block lần đầu rồi có nến xanh đóng cửa trên đỉnh nến trước', sell_t: 'CHoCH giảm: đóng cửa thủng đáy gần nhất', src: 'Order block, BOS, CHoCH theo Smart Money Concepts; phần còn lại do ATL đặt',
+    calc: function (D, P) { var r = paCore(D, +P.p, +P.life); return { buy: r.buy, sell: r.sell, plots: [] }; } });
+
   var BY = {}; DEF.forEach(function (d) { BY[d.id] = d; });
   function params(id, over) { var d = BY[id], P = {}; if (!d) return P; d.p.forEach(function (q) { P[q.k] = over && over[q.k] != null && over[q.k] !== '' ? (typeof q.d === 'number' ? +over[q.k] : (typeof q.d === 'boolean' ? !!over[q.k] : over[q.k])) : q.d; }); return P; }
   function calc(id, D, over) { var d = BY[id]; if (!d) throw new Error('Không có chỉ báo ' + id); var r = d.calc(D, params(id, over)); r.plots = r.plots || []; r.fills = r.fills || []; r.hl = r.hl || []; return r; }
   /* chuyển ngữ cảnh chỉ báo trên đồ thị (c của chi-bao.js) sang D */
-  function ctxD(c) { return { t: c.time, o: c.open, h: c.high, l: c.low, c: c.close, v: c.volume, idx: c.index ? c.index.close : null, r60: c.x && c.x.r60 ? c.x.r60 : null, rsd: c.x && c.x.rs ? c.x.rs : null, nn: c.x && c.x.nn ? c.x.nn : null, fa: c.x && c.x.fa ? c.x.fa : null }; }
+  function ctxD(c) { return { t: c.time, o: c.open, h: c.high, l: c.low, c: c.close, v: c.volume, idx: c.index ? c.index.close : null, r60: c.x && c.x.r60 ? c.x.r60 : null, rsd: c.x && c.x.rs ? c.x.rs : null, nn: c.x && c.x.nn ? c.x.nn : null, fa: c.x && c.x.fa ? c.x.fa : null, tf: c.tf, k: c.tk }; }
   /* lịch sử định giá theo quý -> theo từng nến (không nhìn trước; quý coi là công bố 1 tháng sau khi hết quý, quá 7 tháng thì hết hiệu lực). he = 0,001 khi giá tính bằng nghìn đồng */
   function faSeries(rows, t, he) {
     if (!rows || !rows.length) return null; var n = t.length, b2 = A(n), h2 = A(n), bt = A(n), hl = A(n), ro = A(n), j = -1;
@@ -499,7 +538,7 @@
   /* vẽ lệnh trên Đồ thị: mua giá đóng cửa phiên sau tín hiệu, bán từ T+2, kèm % và trạng thái hiện tại */
   function lenh(c, id, sl0, mh) {
     var SL = c.input('Cắt lỗ (%), 0 = tắt', sl0, { min: 0, max: 50, step: 0.5 }), MH = c.input('Giữ tối đa (phiên), 0 = không giới hạn', mh || 0, { min: 0, max: 2000, step: 10 }), D = ctxD(c), n = c.n, C = c.close, i;
-    if (!D.fa && id !== 'met') throw new Error('Chỉ báo này cần dữ liệu định giá: chỉ có ở khung Ngày và Tuần của mã HOSE đã có báo cáo tài chính.');
+    if (!D.fa && id === 'rhq') throw new Error('Chỉ báo này cần dữ liệu định giá: chỉ có ở khung Ngày và Tuần của mã HOSE đã có báo cáo tài chính.');
     D.t = c.tk.map(function (t) { return typeof t === 'number' ? new Date(t * 1000).toISOString().slice(0, 10) : String(t).slice(0, 10); });
     var r = calc(id, D), st = A(n), e = -1, p = 0, cho = false, gv = function (v) { return v.toFixed(v < 100 ? 1 : 0).replace('.', ','); }, pt = function (x) { return (x >= p ? '+' : '−') + Math.abs((x / p - 1) * 100).toFixed(0) + '%'; };
     for (i = 0; i < n; i++) {
@@ -536,7 +575,7 @@
       if (s) { if (sub) c.mark(i, { loc: 'top', kind: 'triDown', color: '#ff5252', text: 'BÁN' }); else c.mark(i, { pos: 'above', shape: 'arrowDown', color: '#ff5252', text: 'BÁN' }); inPos = false; }
     }
   }
-  var api = { ta: ta, list: DEF, get: function (id) { return BY[id]; }, params: params, calc: calc, ctxD: ctxD, preset: preset, faSeries: faSeries, lenh: lenh, keyOf: keyOf, isna: isna, gsAdd: gsAdd, gsInfo: function () { var k = GS_W.length - 1; return { w: GS_W[k], v: GS_V[k], m: (GS_W[k] + GS_V[k]) / 2, tuan: new Date(GS_D0 + k * WK).toISOString().slice(0, 10) }; }, gsNow: function () { var g = gsState('Tiêu cực thì nghỉ', 60, 40); return g[g.length - 1]; } };
+  var api = { ta: ta, list: DEF, get: function (id) { return BY[id]; }, params: params, calc: calc, ctxD: ctxD, preset: preset, faSeries: faSeries, lenh: lenh, paCore: paCore, keyOf: keyOf, isna: isna, gsAdd: gsAdd, gsInfo: function () { var k = GS_W.length - 1; return { w: GS_W[k], v: GS_V[k], m: (GS_W[k] + GS_V[k]) / 2, tuan: new Date(GS_D0 + k * WK).toISOString().slice(0, 10) }; }, gsNow: function () { var g = gsState('Tiêu cực thì nghỉ', 60, 40); return g[g.length - 1]; } };
   root.ATLTH = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : this);
