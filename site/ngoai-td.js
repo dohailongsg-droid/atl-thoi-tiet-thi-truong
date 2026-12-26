@@ -155,10 +155,10 @@
   function zone(nk) {
     if (!nk || !num(nk.tb7)) return null;
     const v = nk.tb7;
-    if (v < 45) return { t: 'vùng 1 · Nghỉ đông', w: '10–30%' };
-    if (v < 55) return { t: 'vùng 2 · Gieo hạt (45–55)', w: '30%' };
-    if (v < 65) return { t: 'vùng 3 · Ra hoa', w: '50%' };
-    if (v < 70) return { t: 'vùng 4 · Lúa chín', w: '80–100%, không margin' };
+    if (v < 45) return { t: 'vùng 1 · Nghỉ đông', w: '30–50%, đề xuất khoảng 40%' };
+    if (v < 55) return { t: 'vùng 2 · Gieo hạt (45–55)', w: '30–50%, đề xuất khoảng 40%' };
+    if (v < 65) return { t: 'vùng 3 · Ra hoa', w: '50–70%, đề xuất khoảng 60%' };
+    if (v < 70) return { t: 'vùng 4 · Lúa chín', w: '80–100%, đề xuất khoảng 90%, không margin' };
     if (v < 75) return { t: 'vùng 5 · Thân cá', w: 'giữ, không mở rộng' };
     return { t: 'vùng 6 · Thu hoạch', w: 'hạ về ~40%' };
   }

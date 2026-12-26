@@ -50,16 +50,16 @@ Muốn xem kỹ mùa hiện tại, bấm tab [Hôm nay mua gì](/homnaymuagi).
 
 Đây là quy tắc quan trọng nhất của cả trang. Giả sử bạn có 100 triệu để đầu tư:
 
-| Mùa | Nhiệt kế | Tối đa vào cổ phiếu | Với 100 triệu |
+| Mùa | Nhiệt kế | Tỷ trọng cổ phiếu | Với 100 triệu, đề xuất |
 |---|---|---|---|
-| Nghỉ đông | Dưới 45 | 10–30% | 10–30 triệu |
-| Giáp hạt, Đầu xuân | 45–55 | 30% | 30 triệu |
-| Ra hoa | 55–65 | 50% | 50 triệu |
-| Đầu hạ, Lúa chín | 65–70 | 80–100% | 80–100 triệu |
+| Nghỉ đông | Dưới 45 | 30–50% | Khoảng 40 triệu |
+| Giáp hạt, Đầu xuân | 45–55 | 30–50% | Khoảng 40 triệu |
+| Ra hoa | 55–65 | 50–70% | Khoảng 60 triệu |
+| Đầu hạ, Lúa chín | 65–70 | 80–100% | Khoảng 90 triệu |
 | Đầu thu | 70–75 | Giữ, không mua thêm | Giữ nguyên |
 | Cuối thu, Thu hoạch | Từ 75 | Bán bớt còn khoảng 40% | 40 triệu |
 
-> **Nhớ một điều:** đây là mức tối đa, không phải mức phải mua. Không có mã nào vừa ý thì giữ tiền mặt cũng là một quyết định tốt. Người mới không nên vay tiền để mua cổ phiếu ở bất kỳ mùa nào.
+> **Nhớ một điều:** đây là khoảng để bạn tự chọn theo khả năng chịu lỗ, không phải mức phải mua. Muốn an toàn thì chọn mức thấp. Không có mã nào vừa ý thì giữ tiền mặt cũng là một quyết định tốt. Người mới không nên vay tiền để mua cổ phiếu ở bất kỳ mùa nào.
 
 ## 3. Bảng giá: hôm nay thị trường ra sao?
 

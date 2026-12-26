@@ -35,7 +35,7 @@ bao=bool((a.get("che_do_bao") or {}).get("bat")) or any(t.get("bao_bat") for t i
 ld_key={f"{l['ma']}|{l['ngay_mua']}|{l['trang_thai']}" for l in (ld.get("lenh") or [])}
 tin=[]
 if vung and cu.get("vung") and vung!=cu["vung"]:
-    tin.append(f"🌡 Nhiệt kế đổi vùng: {cu['vung']} → {vung} (TB7 {tb7}). Tỷ trọng tối đa theo vùng mới, xem trang để biết chi tiết.")
+    tin.append(f"🌡 Nhiệt kế đổi vùng: {cu['vung']} → {vung} (TB7 {tb7}). Tỷ trọng theo vùng mới, xem trang để biết chi tiết.")
 new_mua=sorted(mua_key-set(cu.get("mua",[])))
 for k in new_mua:
     r=next(x for x in mua if x["ma"]==k.split("|")[1]); star=" ⭐ (trong watchlist)" if r["ma"].upper() in wl else ""

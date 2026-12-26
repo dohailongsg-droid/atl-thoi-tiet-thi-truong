@@ -17,7 +17,7 @@ NOW = dt.datetime.fromisoformat(_f) if _f else dt.datetime.now(dt.timezone.utc).
 NAY, HM, THU = NOW.date().isoformat(), NOW.hour * 100 + NOW.minute, NOW.isoweekday()
 NGHI_LE = {"01-01", "04-30", "05-01", "09-02"}; NGHI_NGAY = {"2027-04-16", "2028-04-04"}      # Giỗ Tổ; ngày nghỉ bù và ngày kề 2/9 thêm khi HOSE công bố
 TET = [("2027-01-28", "2027-02-19"), ("2028-01-17", "2028-02-08")]   # quanh Tết: chờ có phiên thật mới gửi tin sáng
-MUA = {1: ("Nghỉ đông", "10–30%", 20), 2: ("Giáp hạt", "tối đa 30%", 30), 7: ("Đầu xuân", "tối đa 30%", 30), 3: ("Ra hoa", "tối đa 50%", 50), 4: ("Đầu hạ", "80–100%, không vay ký quỹ", 90), 5: ("Đầu thu", "giữ nguyên, không mua thêm", 90), 6: ("Cuối thu", "hạ về khoảng 40%", 40)}
+MUA = {1: ("Nghỉ đông", "30–50%, đề xuất khoảng 40%", 40), 2: ("Giáp hạt", "30–50%, đề xuất khoảng 40%", 40), 7: ("Đầu xuân", "30–50%, đề xuất khoảng 40%", 40), 3: ("Ra hoa", "50–70%, đề xuất khoảng 60%", 60), 4: ("Đầu hạ", "80–100%, đề xuất khoảng 90%, không vay ký quỹ", 90), 5: ("Đầu thu", "giữ nguyên, không mua thêm", 90), 6: ("Cuối thu", "hạ về khoảng 40%", 40)}
 Y_MUA = {1: "Thị trường lạnh, chỉ mua phần nhỏ.", 2: "Thị trường lưỡng lự, dễ mua sai.", 7: "Thị trường mới ấm lên, đáy chưa được xác nhận.", 3: "Dòng tiền lan ra nhiều nhóm.", 4: "Thị trường khoẻ, giữ cổ phiếu là chính.", 5: "Thị trường nóng, giữ chứ không mua thêm.", 6: "Thị trường quá nóng, chốt lời từng phần."}
 KC = "<i>Tham khảo, không phải khuyến nghị đầu tư chính thức.</i>"
 
@@ -176,7 +176,7 @@ def sau_phien():
     if cv is not None and cv != vung:
         a, b = MUA.get(cv, MUA[2]), tt; dau = "🔻 <b>HẠ TỶ TRỌNG" if b[2] < a[2] else "🔺 <b>NÂNG TỶ TRỌNG" if b[2] > a[2] else "🌡 <b>ĐỔI MÙA"
         lam = "Bán bớt mã yếu trước để về đúng mức, giữ tiền mặt. Mua mới chỉ nên mua phần nhỏ." if b[2] < a[2] else "Tăng dần theo tín hiệu mua, không mua đuổi." if b[2] > a[2] else "Tỷ trọng chưa đổi."
-        if gui(f"vung|{NG}", f"{dau}: {e(a[1])} → {e(b[1])}</b>\n\nVì sao: nhiệt kế thị trường chuyển từ {a[0]} sang {b[0]} (điểm bình quân 7 phiên {so(cu['tb7'])}/100). {Y_MUA[vung]}\nNên làm: {lam}"): S["moc"]["vung"] = vung; luu()
+        if gui(f"vung|{NG}", f"{dau}: " + (f"{e(a[1])} → {e(b[1])}" if a[1] != b[1] else f"{a[0]} → {b[0]}. Tỷ trọng vẫn {e(b[1])}") + f"</b>\n\nVì sao: nhiệt kế thị trường chuyển từ {a[0]} sang {b[0]} (điểm bình quân 7 phiên {so(cu['tb7'])}/100). {Y_MUA[vung]}\nNên làm: {lam}"): S["moc"]["vung"] = vung; luu()
     elif cv is None: S["moc"]["vung"] = vung
     if met.get("nghi") is not None:
         if S["moc"].get("nghi") not in (None, met["nghi"]): gui(f"met|{NG}", "⏸ <b>Nhóm trung và dài hạn: ĐỨNG NGOÀI</b>\nBối cảnh thế giới chuyển xấu. Lệnh đang giữ bán theo điểm bán của từng mã." if met["nghi"] else "▶️ <b>Nhóm trung và dài hạn: SẴN SÀNG MUA</b>\nBối cảnh thế giới đã bớt xấu. Mã mới sẽ báo riêng.")

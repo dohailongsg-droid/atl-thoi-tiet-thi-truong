@@ -133,7 +133,7 @@ Không phải tín hiệu nào cũng có lợi thế. Mục này ghi rõ cái n�
 Mở tab [Bộ lọc](/boloc).
 
 ![Phần đầu tab Bộ lọc](p-loc-1.webp)
-(1) Mùa hiện tại và tỷ trọng tối đa. Bộ lọc chọn mã, mùa quyết định vốn.
+(1) Mùa hiện tại và tỷ trọng cổ phiếu. Bộ lọc chọn mã, mùa quyết định vốn.
 (2) Bộ lọc có sẵn. Hàng đậm phía trên là nhóm đã kiểm định và xếp hạng cao.
 (3) Tự ghép điều kiện. Mọi ô được tick phải cùng đúng.
 
@@ -216,7 +216,7 @@ Trợ lý đọc số liệu ngay trên trang rồi trả lời. Khóa chỉ lư
 
 ## 11. Quy trình gợi ý mỗi tuần
 
-1. **Tối Chủ nhật:** đọc báo cáo tuần trong [ATL Insights](/atlinsights), chốt tỷ trọng tối đa cho tuần mới.
+1. **Tối Chủ nhật:** đọc báo cáo tuần trong [ATL Insights](/atlinsights), chốt tỷ trọng cho tuần mới.
 2. Xem RRG và Ngành chuyển pha, chọn 1–2 ngành.
 3. Dùng Bộ lọc và bảng Long đầu, lấy 3–5 mã vào Watchlist.
 4. Mỗi mã ghi trước ba con số: giá vào, cắt lỗ, khối lượng. Lỗ tối đa mỗi lệnh 1–2% tổng tài sản.

@@ -173,13 +173,13 @@
 
   /* ---------- bối cảnh thị trường chung (không dùng tên mùa nội bộ) ---------- */
   var PHA = {
-    1: ['ảm đạm', 'Thị trường chung đang ảm đạm: ít cổ phiếu tăng giá, giao dịch trầm lắng', '10–30% tài sản'],
-    2: ['giằng co', 'Thị trường chung đang giằng co, chưa rõ xu hướng; theo thống kê của ATL từ năm 2020, đây là giai đoạn khó có lợi nhuận nhất', 'tối đa 30% tài sản'],
-    3: ['hồi phục', 'Thị trường chung đang hồi phục, số cổ phiếu tăng giá lan rộng dần', 'tối đa 50% tài sản'],
-    4: ['tăng mạnh', 'Thị trường chung đang trong nhịp tăng mạnh và lan rộng', '80–100% tài sản, không vay ký quỹ'],
+    1: ['ảm đạm', 'Thị trường chung đang ảm đạm: ít cổ phiếu tăng giá, giao dịch trầm lắng', '30–50% tài sản, đề xuất khoảng 40%'],
+    2: ['giằng co', 'Thị trường chung đang giằng co, chưa rõ xu hướng; theo thống kê của ATL từ năm 2020, đây là giai đoạn khó có lợi nhuận nhất', '30–50% tài sản, đề xuất khoảng 40%'],
+    3: ['hồi phục', 'Thị trường chung đang hồi phục, số cổ phiếu tăng giá lan rộng dần', '50–70% tài sản, đề xuất khoảng 60%'],
+    4: ['tăng mạnh', 'Thị trường chung đang trong nhịp tăng mạnh và lan rộng', '80–100% tài sản, đề xuất khoảng 90%, không vay ký quỹ'],
     5: ['tăng nóng', 'Thị trường chung đang tăng nóng', 'giữ nguyên, không mua thêm'],
     6: ['hưng phấn quá mức', 'Thị trường chung đang hưng phấn quá mức, rủi ro đảo chiều cao', 'hạ dần về khoảng 40% tài sản'],
-    7: ['ấm lên', 'Thị trường chung đang ấm lên từ đáy', 'tối đa 30% tài sản']
+    7: ['ấm lên', 'Thị trường chung đang ấm lên từ đáy', '30–50% tài sản, đề xuất khoảng 40%']
   };
 
   /* ---------- tổng hợp kỹ thuật: ba góc nhìn + sức mạnh giá → một kết luận ---------- */
