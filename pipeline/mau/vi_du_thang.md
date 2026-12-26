@@ -151,10 +151,10 @@ T12: 7282
 **Lợi nhuận tăng mạnh, nhưng ở ít nơi.** Lợi nhuận quý 3 của các công ty trên HOSE tăng 52%. VIC và VHM góp 57% mức tăng đó. Bỏ hai mã này, mức tăng còn 23%. Xếp hạng từ cao xuống thấp, doanh nghiệp đứng chính giữa gần như không tăng. Kinh tế khoẻ, nhưng phần lớn thành quả nằm ở công ty nước ngoài và vài tập đoàn lớn.
 
 ~~~cot Bỏ năm mã lớn, thị trường rẻ hơn hẳn | P/E, lần, 25/12; mã ở giữa chỉ tính công ty có lãi
-5 mã lớn: 13.4
+5 mã lớn: 11.9
 Cả sàn: 10.2
-Mã ở giữa: 8.8
-Bỏ 5 mã: 8.5
+Mã ở giữa: 8.7
+Bỏ 5 mã: 8.7
 ~~~
 
 ~~~ngang Ngành hơn, kém VN-Index trong một tháng | điểm %, từ 27/11 đến 25/12
@@ -168,7 +168,7 @@ Bất động sản: -6.4
 Dầu khí: -7.0
 ~~~
 
-**Tách ra thì đa số cổ phiếu rẻ hơn con số chung.** Năm mã lớn nhất là VIC, VCB, CTG, VHM và BID. Bỏ chúng đi, thị trường chỉ còn khoảng 8,5 lần lợi nhuận, tương đương lợi suất gần 12%/năm. Mức này hơn tiền gửi trên 9%, nhưng đổi lại bạn chịu rủi ro lợi nhuận giảm.
+**Tách ra thì đa số cổ phiếu rẻ hơn con số chung.** Năm mã lớn nhất là VIC, VHM, VCB, CTG và TCB. Bỏ chúng đi, thị trường chỉ còn khoảng 8,7 lần lợi nhuận, tương đương lợi suất hơn 11%/năm. Mức này hơn tiền gửi trên 9%, nhưng đổi lại bạn chịu rủi ro lợi nhuận giảm.
 
 **Rẻ đến đâu tuỳ lợi nhuận năm tới.** Các tổ chức dự báo lợi nhuận 2027 tăng 6–13%. Nếu tăng 10%, P/E hiện tại chỉ còn khoảng 9 lần. Nếu giảm 10%, nó thành hơn 11 lần. Với người nhìn 3–5 năm, chúng tôi thấy giá này đáng mua dần. Người cần tiền trong 1–2 năm thì chưa.
 

@@ -75,8 +75,9 @@ def vbar(rows,W=330,H=150,dec=0,hl=(-1,)):
 fig=lambda t,s,g:f'<div class="fig"><b>{t}</b><span>{s}</span>{g}</div>'
 
 def alloc(a=30,m=40,b=50):
-    return f'''<div class="alloc"><div class="bar"><i style="left:0;width:{a}%;background:{NAVY}"></i><i style="left:{a}%;width:{b-a}%;background:{ACC};opacity:.55"></i><i style="left:calc({m}% - 1px);width:2.5px;top:-4px;bottom:-4px;background:{NAVY}"></i></div>
-<div class="g"><div><b>{a}%</b>Thận trọng: ưu tiên giữ vốn.</div><div><b>Khoảng {m}%</b>Mức chúng tôi đề xuất.</div><div><b>Tối đa {b}%</b>Chấp nhận rủi ro cao, mua từng phần.</div></div><p class="ky">Không vay ký quỹ ở cả ba mức.</p></div>'''
+    vach=''.join(f'<span style="position:absolute;left:{x}%;transform:translateX(-50%);font-size:7.6pt;color:{MUT}">{x}%</span>' for x in (a,m,b))
+    return f'''<div class="alloc"><div style="position:relative;height:18px">{vach}</div><div class="bar"><i style="left:0;width:{a}%;background:{NAVY}"></i><i style="left:{a}%;width:{b-a}%;background:{ACC};opacity:.55"></i><i style="left:calc({m}% - 1px);width:2.5px;top:-4px;bottom:-4px;background:{NAVY}"></i></div>
+<div class="g"><div><b>{a}%</b>Thận trọng: ưu tiên giữ vốn.</div><div><b>Khoảng {m}%</b>Mức chúng tôi đề xuất.</div><div><b>Tối đa {b}%</b>Chấp nhận rủi ro cao.</div></div><p class="ky">Không vay ký quỹ ở cả ba mức.</p></div>'''
 I=lambda t:re.sub(r'\*\*(.+?)\*\*',r'<b>\1</b>',html.escape(t.strip(),quote=False))
 def khoi(k,dau,D):
     D=[x.strip() for x in D if x.strip()];t,_,sub=dau.partition('|');t,sub=I(t),I(sub)

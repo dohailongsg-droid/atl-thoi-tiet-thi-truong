@@ -1,6 +1,6 @@
 """so_bao_cao_thang.py — gom số cho 3 phần: nguyên nhân–hệ quả, dòng tiền, lợi nhuận–định giá của báo cáo tháng.
 Dùng: python3 pipeline/so_bao_cao_thang.py <thư mục site/data của lượt chạy mới nhất>
-In số liệu ra màn hình, không ghi tệp. P/E tách lớp tính theo ngày của ep_thi_truong.json, đối chiếu P/E trên web trước khi dùng."""
+In số liệu ra màn hình, không ghi tệp. P/E tách lớp lấy ở so_bao_cao_tuan.py."""
 import csv, glob, gzip, json, os, statistics as st, sys, collections
 H = os.path.dirname(os.path.abspath(__file__)); D = sys.argv[1] if len(sys.argv) > 1 else os.path.join(H, "..", "site", "data")
 j = lambda f: json.load(open(os.path.join(D, f), encoding="utf8"))
@@ -19,11 +19,6 @@ def loi_nhuan():
     c = collections.Counter(k for x in L.values() for k in x); q = max(k for k, v in c.items() if v >= .85 * len(L)); p = (q[0] - 1, q[1]); K = [m for m in L if q in L[m] and p in L[m]]
     g = lambda S: round((sum(L[m][q] for m in S) / sum(L[m][p] for m in S) - 1) * 100, 1); d = {m: L[m][q] - L[m][p] for m in K}; T = sum(d.values())
     in_(f"LN Q{q[1]}/{q[0]}", dict(chung=g(K), bo_vic_vhm=g([m for m in K if m not in ("VIC", "VHM")]), giua=round(st.median(d[m] / abs(L[m][p]) for m in K if L[m][p] > 0) * 100, 1), gop=[(m, round(d[m] / T * 100)) for m in sorted(d, key=d.get, reverse=True)[:5]]))
-def pe_lop():
-    e = j("ep_thi_truong.json"); G = json.load(open(os.path.join(H, "state", "gia_dong.json"))); ng = e["ep_xvin"]["ngay_ht"]; i = G["d"].index(ng); C = {x["ma"]: x for x in j("co_ban.json")}
-    R = sorted(((x["cp_trieu"] * G["c"][m][i], m) for m, x in C.items() if x.get("cp_trieu") and G["c"].get(m) and G["c"][m][i] and m in e["ma_ep"]), reverse=True)[:5]
-    t = sum(n["vh_ty"] for n in e["nganh"]); E = sum(n["vh_ty"] * n["ep"] / 100 for n in e["nganh"]); c5 = sum(a for a, _ in R); e5 = sum(a * e["ma_ep"][m][0] / 100 for a, m in R)
-    in_("P/E " + ng, dict(chung=round(t / E, 2), nam_ma=[m for _, m in R], pe_nam_ma=round(c5 / e5, 1), bo_nam_ma=round((t - c5) / (E - e5), 2), o_giua=round(st.median(100 / x[0] for x in e["ma_ep"].values() if x[0] and x[0] > 0), 1)))
-for f in (no_ngan_hang, tien, loi_nhuan, pe_lop):
+for f in (no_ngan_hang, tien, loi_nhuan):
     try: f()
     except Exception as x: print("THIẾU", f.__name__, type(x).__name__, x)

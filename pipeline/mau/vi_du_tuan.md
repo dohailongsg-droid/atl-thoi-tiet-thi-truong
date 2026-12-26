@@ -3,7 +3,7 @@ Nhận định tuần 28–31/12/2026
 
 # Cổ phiếu đã rẻ, chờ xác nhận đáy
 
-VN-Index mất 4,3% trong tuần, xuống mức thấp nhất từ tháng 8/2025. Giá rẻ hơn 99% số phiên từ năm 2021, nhưng chưa có phiên tăng đủ mạnh để xác nhận đáy.
+VN-Index mất 4,3% trong tuần, xuống mức thấp nhất từ tháng 8/2025. Giá đã rẻ, nhưng người mua còn mỏng và chưa có phiên tăng đủ mạnh để xác nhận đáy.
 
 ~~~so
 VN-Index | 1.573 | −4,3% trong tuần
@@ -11,6 +11,22 @@ Nhiệt kế thị trường | 41/100 | tuần trước 52
 Tỷ trọng cổ phiếu | 30–50% | đề xuất khoảng 40%
 Dấu hiệu tạo đáy | 1/6 | mới có định giá rẻ
 ~~~
+
+## 1. Nhìn lại tuần trước: đúng gì, sai gì
+
+| Chúng tôi đã nghĩ | Thực tế | Vì sao |
+| --- | --- | --- |
+| VN-Index đi ngang 1.630–1.675 | Sai, thủng 1.630 ngay thứ Hai | Xem nhẹ việc thiếu người mua |
+| Dầu khí đang cải thiện | Sai, yếu nhất trong các ngành | Lợi nhuận tốt là của quý trước |
+| Công nghệ, ngân hàng khoẻ hơn | Đúng, tính theo một tháng | Giá rẻ, lợi nhuận còn tăng |
+
+## 2. Vì sao tuần này giảm mạnh
+
+**Tiền vẫn đắt.** Lãi liên ngân hàng 3 tháng tăng từ 8,3% lên 8,6%, dù lãi qua đêm chỉ khoảng 4,3%. Tín dụng đã tăng 15,5%, nên ngân hàng cần vốn dài hạn và trả lãi cao để giữ tiền gửi. Tiền vì thế chậm vào chứng khoán.
+
+**Người mua mỏng, nợ vay lớn.** Nợ ký quỹ cuối quý 3 bằng khoảng 53 phiên giao dịch hiện nay. Ngày 24/12, một số tài khoản bị bán giải chấp và VN-Index mất 2,15%. Phiên 25/12 chỉ hồi 0,13%.
+
+**Áp lực chủ yếu từ trong nước.** S&P 500 tăng 1,8%, Nhật tăng 1,4%. Cần theo dõi Fed họp ngày 27/1.
 
 ~~~duong VN-Index giảm mạnh từ 21/12 | Điểm đóng cửa, 30/11 đến 25/12
 30/11: 1652.6
@@ -45,67 +61,56 @@ Bất động sản: -11.3
 Dầu khí: -11.9
 ~~~
 
-## 1. Nhìn lại nhận định tuần trước
+## 3. Dòng tiền và giá
 
-Chúng tôi dự báo VN-Index đi ngang 1.630–1.675 và đã sai: mốc 1.630 thủng ngay thứ Hai. Đúng ở công nghệ và ngân hàng, sai ở dầu khí.
+**Khối ngoại bán ít hơn.** Họ bán ròng gần 1.000 tỷ, tuần trước khoảng 1.500 tỷ. Bán nhiều nhất là VJC, VIC và HDB, mua nhiều nhất là FPT và VNM.
 
-## 2. Thị trường tuần qua
+**Mã lớn kéo chỉ số xuống nhiều hơn.** Nếu xếp mọi mã HOSE theo mức tăng giảm, mã đứng chính giữa mất khoảng 3%, nhẹ hơn mức 4,3% của VN-Index. VIC, VHM và VCB kéo mạnh nhất. Nhưng đây vẫn là tuần giảm rộng: 78% số mã đi xuống, hơn một phần ba mất từ 5% trở lên.
 
-- **Phiên 24/12 quyết định cả tuần.** Chỉ số mất 2,15%, bán giải chấp lan sang bất động sản và chứng khoán. Phiên 25/12 hồi nhẹ 0,13%.
-- **Cổ phiếu giảm trên diện rộng.** Nhóm vốn hoá lớn, vừa và nhỏ đều mất khoảng 4–5%.
-- **Áp lực chủ yếu từ trong nước.** S&P 500 tăng 1,8%, Nhật tăng 1,4% trong cùng tuần.
-- **Khối ngoại bán ít hơn.** Họ bán ròng gần 1.000 tỷ đồng, tuần trước là khoảng 1.500 tỷ, và vẫn mua ròng FPT, VNM.
-
-## 3. Nên giữ bao nhiêu cổ phiếu?
-
-Nhiệt kế giảm từ 52 xuống 41/100. Mùa vẫn là "Đầu xuân" nhưng đang lạnh dần, nên chúng tôi chưa đề xuất giữ mức cao nhất.
-
-~~~tytrong 30;40;50
-~~~
+**Nhóm khoẻ đang đổi.** Sau bốn tuần, bán lẻ khoẻ hơn VN-Index, thép và bất động sản yếu hơn.
 
 ## 4. Thị trường đã tạo đáy chưa?
 
 | Dấu hiệu | Hiện tại |
 | --- | --- |
-| ✓ Định giá rẻ | 10,2 lần lợi nhuận, tương đương lợi suất 9,8%/năm |
+| ✓ Định giá rẻ | P/E 10,2 lần, thấp hơn 99% số phiên từ 2021. Bỏ năm mã lớn: khoảng 8,7 |
 | ✗ Nhiệt kế ấm lên và giữ được | Giảm từ 52 xuống 41 |
 | ✗ Bán mạnh rồi bật lên | Đã bán mạnh, chưa bật lên |
 | ✗ Phiên tăng mạnh kèm dòng tiền lớn | Chưa có |
 | ✗ Cổ phiếu ngừng suy yếu dài hạn | 14% cổ phiếu còn giữ xu hướng tăng dài hạn |
 | ✗ Lãi suất liên ngân hàng 3 tháng hạ | Tăng từ 8,3% lên 8,6% |
 
-## 5. Bối cảnh
+## 5. Diễn biến ngành: vì sao mạnh, vì sao yếu
 
-- **Mỹ:** lạm phát lõi 3,4%, cao nhất ba năm. Thị trường tính khoảng 85% khả năng Fed tăng lãi suất ngày 27/1.
-- **Trong nước:** lãi suất qua đêm khoảng 4,3%, kỳ hạn 3 tháng 8,6%. Tín dụng đã tăng 15,5%, ngân hàng cần thêm vốn dài hạn.
+| Ngành, một tháng | Vì sao |
+| --- | --- |
+| **Công nghệ** +7,6% | P/E gần 9 lần, chưa bằng nửa mức thường thấy 5 năm. Khối ngoại mua FPT |
+| **Ngân hàng** −0,1% | Lợi nhuận quý 3 tăng gần 20%, nhưng nợ chậm trả cũng tăng |
+| **Bất động sản** −11,3% | Vay nhiều nên chịu lãi cao trước, lại bị bán giải chấp |
+| **Dầu khí** −11,9% | Lợi nhuận quý 3 cao nhờ giá dầu, khó lặp lại khi dầu hạ |
 
-## 6. Diễn biến ngành
+## 6. Nên làm gì lúc này
 
-So với bốn tuần trước, **bán lẻ** đi từ nhóm tụt lại lên nhóm dẫn dắt, còn **thép** và **bất động sản** đi chiều ngược lại. **Chăn nuôi – nông nghiệp** dẫn dắt lâu nhất, 6 tuần liên tiếp. Dẫn dắt nghĩa là khoẻ hơn VN-Index, chưa phải lý do để mua.
+~~~tytrong 30;40;50
+~~~
 
-| Đang khoẻ hơn thị trường | Nổi bật | Nên tránh lúc này | Một tháng |
-| --- | --- | --- | --- |
-| Công nghệ | FPT | Dầu khí | −11,9% |
-| Ngân hàng, 5 tuần dẫn dắt | MSB | Bất động sản | −11,3% |
-| Bán lẻ, tiêu dùng | VNM, PET | Xây dựng · Thép | −9,2% · −7,5% |
+Nhiệt kế ATL đo tâm lý thị trường. Dưới 55 điểm, khung là 30–50%. Nay còn 41, nên chọn mức giữa.
+
+**Đang giữ nhiều cổ phiếu:** trả nợ ký quỹ trước, đưa dần về khoảng 40%, bán mã yếu vào phiên hồi. **Đang giữ nhiều tiền:** chưa cần vội, chỉ mua từng phần nhỏ khi cổ phiếu khoẻ giảm sâu.
 
 ## 7. Nhận định tuần 28–31/12
 
 ~~~kichban
-Kịch bản chính | Dò đáy trong vùng 1.550–1.600 | Có thể có phiên hồi, nhưng dòng tiền cuối năm mỏng. Chỉ mua từng phần nhỏ khi cổ phiếu khoẻ giảm sâu. Đang theo dõi: BAF, POW.
-Tích cực | Đóng cửa trên 1.600 | Cần một phiên tăng từ 1,5%, dòng tiền lớn và lan rộng. Mua dần, không mua đuổi giá trần.
-Tiêu cực | Đóng cửa dưới 1.550 | Dễ xảy ra nếu bán giải chấp tiếp diễn, vùng kế tiếp là 1.480–1.500. Ngừng mua mới, chờ lực bán cạn.
+Kịch bản chính | Dò đáy trong vùng 1.550–1.600 | Tiền cuối năm mỏng. Chỉ mua phần nhỏ khi cổ phiếu khoẻ giảm sâu.
+Tích cực | Đóng cửa trên 1.600 | Cần một phiên tăng từ 1,5%, dòng tiền lớn và lan rộng. Mua dần, không đuổi giá trần.
+Tiêu cực | Đóng cửa dưới 1.550 | Dễ xảy ra nếu bán giải chấp tiếp diễn, vùng kế tiếp là 1.480–1.500. Ngừng mua mới, lùi dần về 30%.
 ~~~
 
-**Chúng tôi nghiêng về kịch bản chính, rủi ro lệch xuống vì lãi suất kỳ hạn dài còn cao.**
+Chúng tôi nghiêng về kịch bản chính, rủi ro lệch xuống. **Có thể sai nếu** bán giải chấp đã xong.
 
-## 8. Lịch cần chú ý
+**Lịch cần nhớ:** 28/12, 299 cổ phiếu HNX sang HOSE và được tính vào VN-Index. Thứ Sáu 1/1 nghỉ.
 
-| Ngày | Sự kiện |
-| --- | --- |
-| 28/12 | 299 cổ phiếu HNX bắt đầu giao dịch trên HOSE và được tính vào VN-Index |
-| 31/12 | Phiên cuối năm. Thứ Sáu 1/1 thị trường nghỉ |
-| Mốc điểm | 1.556 (đáy phiên 25/12) · 1.590–1.600 (cần lấy lại) |
+Số liệu đến 24–25/12, riêng nợ ký quỹ và lợi nhuận đến quý 3. Nguồn: HOSE, công ty chứng khoán, báo chí.
 
 Trân trọng, ATL Investment
 
