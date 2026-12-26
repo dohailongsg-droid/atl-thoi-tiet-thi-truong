@@ -290,6 +290,9 @@ def cuoi_phien():
 def md_tele(t):
     t = e(t); t = re.sub(r"^#+\s*(.+)$", r"<b>\1</b>", t, flags=re.M); t = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", t); t = re.sub(r"<b><b>(.+?)</b></b>", r"<b>\1</b>", t); return re.sub(r"^\s*[-*]\s+", "• ", t, flags=re.M)
 def pdf_tuan(tua, txt, ra):
+    try:      # mẫu mới (pipeline/mau_bao_cao.py); lỗi thì dùng mẫu đơn giản bên dưới
+        import mau_bao_cao; return mau_bao_cao.lam_pdf(txt, ra, f"{dm(NAY)}/{NAY[:4]}", os.environ.get("CHROME"))
+    except Exception as x: print("Mẫu báo cáo mới lỗi:", type(x).__name__, str(x)[:120])
     import base64, markdown
     from playwright.sync_api import sync_playwright
     try: logo = "<img src='data:image/png;base64," + base64.b64encode(open(os.path.join(HERE, "..", "site", "logo-atl-full.png"), "rb").read()).decode() + "' style='height:46px'>"
@@ -317,11 +320,14 @@ def tuan():
                 if m and dt.date(int(m[3]), int(m[2]), int(m[1])) == cn and len(r[2]) > 400: txt = r[2]
     except Exception as x: print("Tele_tuan:", type(x).__name__)
     if txt:
+        day = txt
+        try: import mau_bao_cao; txt = mau_bao_cao.bo_khoi(txt)      # tin nhắn: đổi khối riêng thành chữ thường
+        except Exception as x: print("bo_khoi:", type(x).__name__)
         dg = [re.sub(r"[*#]", "", x).strip() for x in txt.splitlines() if x.strip()]; tua = dg[0] + (" · " + dg[1] if len(dg) > 1 and dg[1].startswith("Nhận định") else "")
         tom = re.search(r"((?:^\s*[-*•]\s+.+\n?){2,5})", txt, re.M); kb = re.search(r"^[#*\s]*\d*\.?\s*Nhận định tuần.*?\n(.+?)(?=^[#*\s]*\d+\.\s|\Z)", txt[len(dg[0]) + 40:], re.S | re.M)
         i = gui(f"tuan|{cn}", f"📄 <b>{e(tua)}</b>\n\n" + (md_tele(tom[1]).strip() + "\n\n" if tom else "") + ("<b>Kịch bản tuần tới</b>\n" + md_tele(kb[1].strip())[:2200].rsplit("\n" if len(kb[1]) > 2200 else "\0", 1)[0] + "\n\n" if kb else "") + KC)
         if i:
-            try: p = os.path.join("/tmp", "ATL Bao cao tuan " + cn.strftime("%d.%m.%Y") + ".pdf"); pdf_tuan(tua, txt, p); gui_file(p, i)
+            try: p = os.path.join("/tmp", "ATL Bao cao tuan " + cn.strftime("%d.%m.%Y") + ".pdf"); pdf_tuan(tua, day, p); gui_file(p, i)
             except Exception as x: print("PDF tuần lỗi:", type(x).__name__, str(x)[:120])
         return
     if THU == 7 and HM < 2130: print("Chưa có báo cáo tuần, chờ lượt sau."); return
