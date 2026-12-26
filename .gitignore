@@ -12,3 +12,4 @@ site/data/*
 !site/data/co_ban.json
 !site/data/.gitkeep
 site/toan_bo/
+pipeline/ban_tot/

@@ -1,0 +1,58 @@
+name: Khôi phục trang về bản đăng tốt
+# Dùng khi nguồn lỗi làm trang thiếu mục: đưa hai trang về bản đăng trước và lấy số liệu của bản đó làm bản tốt gần nhất.
+on:
+  workflow_dispatch:
+    inputs:
+      ma_trang:
+        description: Mã bản đăng tốt của atl-thoi-tiet (8 ký tự đầu)
+        required: true
+      ma_cong_ty:
+        description: Mã bản đăng tốt của trang xem ở công ty (8 ký tự đầu)
+        required: true
+concurrency:
+  group: daily
+  cancel-in-progress: false
+jobs:
+  khoi_phuc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lấy số liệu của bản tốt
+        env:
+          MA: ${{ inputs.ma_trang }}
+        run: |
+          [[ "$MA" =~ ^[0-9a-f]{8}$ ]] || { echo "Mã không hợp lệ"; exit 1; }
+          mkdir -p site/data
+          for f in $(python3 -c "import sys;sys.path.insert(0,'pipeline');import giu_ban_tot as g;print(*g.CAN)"); do
+            curl -fsS --retry 3 -A Mozilla/5.0 -o "site/data/$f.json" "https://$MA.atl-thoi-tiet.pages.dev/data/$f.json" || { echo "không tải được $f"; rm -f "site/data/$f.json"; }
+          done
+          python3 pipeline/giu_ban_tot.py sau
+          ls -la pipeline/ban_tot
+          python3 -c "
+          import json;d=json.load(open('pipeline/ban_tot/dinh_gia_thi_truong.json'));print('PE',d['pe'].get('hien_tai'),'PB',d['pb'].get('hien_tai'),'cập nhật',d['cap_nhat'])"
+      - uses: actions/cache/save@v4
+        with:
+          path: pipeline/ban_tot
+          key: tot-khoi-phuc-${{ github.run_id }}
+      - name: Đưa hai trang về bản đăng tốt
+        env:
+          T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          A: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          MA: ${{ inputs.ma_trang }}
+          CT: ${{ inputs.ma_cong_ty }}
+        run: |
+          python3 - <<'EOF'
+          import json, os, urllib.request
+          def goi(p, m="GET"):
+              r = urllib.request.Request("https://api.cloudflare.com/client/v4/accounts/%s/pages/projects/%s" % (os.environ["A"], p), method=m, headers={"Authorization": "Bearer " + os.environ["T"]})
+              return json.load(urllib.request.urlopen(r, timeout=30))["result"]
+          viec = []
+          for du_an, ma in (("atl-thoi-tiet", os.environ["MA"]), ("atl-view-k7q2x", os.environ["CT"])):
+              x = [d for d in goi(du_an + "/deployments?env=production&per_page=25") if d["short_id"] == ma]
+              assert len(x) == 1, "không thấy đúng một bản %s của %s" % (ma, du_an)
+              viec.append((du_an, x[0]))
+          for du_an, d in viec:
+              k = goi("%s/deployments/%s/rollback" % (du_an, d["id"]), "POST")
+              print(du_an, "về bản", d["short_id"], d["created_on"], "| kết quả", k["short_id"])
+          EOF
