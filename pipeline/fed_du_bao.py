@@ -13,6 +13,7 @@ import vi_mo_du_bao as vm
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "dash_out", "fed_du_bao.json")
 CACHE = os.path.join(HERE, "state", "fed_cache.json")
+FED_DA_CONG_BO = [["2026-12-10", 4.25, 4.0]]     # họp 9/12/2026, federalreserve.gov
 COT = ["tang", "giu", "cat"]
 KQ_BUOC = {"TANG50": 0.50, "TANG25": 0.25, "GIU": 0.0, "CAT25": -0.25, "CAT50": -0.50}
 KQ_TXT = {"TANG50": "tăng 50 điểm", "TANG25": "tăng 25 điểm", "GIU": "giữ nguyên", "CAT25": "cắt 25 điểm", "CAT50": "cắt 50 điểm"}
@@ -81,6 +82,10 @@ def main():
         return [[d.isoformat(), v, l.get(d.isoformat())] for d, v in u]
 
     fedraw = lay("fed", f_fed)
+    # FRED lỗi thì bản lưu dừng trước ngày Fed đổi lãi suất: bù các quyết định Fed đã công bố (ngày hiệu lực, cận trên, cận dưới)
+    if fedraw:
+        cuoi = fedraw[-1][0]
+        fedraw = fedraw + [x for x in FED_DA_CONG_BO if x[0] > cuoi]
     ur = lay("u", lambda: {d.strftime("%Y-%m"): v for d, v in dls.fred("UNRATE")})
     try:
         vmraw = dls.vi_mo()
