@@ -1,0 +1,180 @@
+{
+"phong": "f2f1bccaf6",
+"gui": {
+"xong|n|HHP|2026-10-20": {
+"luc": "2026-12-23T18:02"
+},
+"xong|n|DGW|2026-10-28": {
+"luc": "2026-12-23T18:02"
+},
+"xong|n|PVP|2026-10-29": {
+"luc": "2026-12-23T18:02"
+},
+"xong|n|PVT|2026-10-29": {
+"luc": "2026-12-23T18:02"
+},
+"xong|n|VPB|2026-11-02": {
+"luc": "2026-12-23T18:02"
+},
+"xong|n|VGC|2026-11-02": {
+"luc": "2026-12-23T18:02"
+},
+"xong|n|GVR|2026-11-02": {
+"luc": "2026-12-23T18:02"
+},
+"xong|n|HHP|2026-11-09": {
+"luc": "2026-12-23T18:02"
+},
+"xong|n|DCL|2026-11-18": {
+"luc": "2026-12-23T18:02"
+},
+"xong|n|NKG|2026-11-25": {
+"luc": "2026-12-23T18:02"
+},
+"xong|n|PET|2026-11-26": {
+"luc": "2026-12-23T18:02"
+},
+"xong|n|HDB|2026-11-26": {
+"luc": "2026-12-23T18:02"
+},
+"xong|n|TPB|2026-11-26": {
+"luc": "2026-12-23T18:02"
+},
+"xong|n|VIC|2026-11-26": {
+"luc": "2026-12-23T18:02"
+},
+"xong|n|DHC|2026-11-26": {
+"luc": "2026-12-23T18:02"
+},
+"xong|n|BAF|2026-11-26": {
+"luc": "2026-12-23T18:02"
+},
+"xong|n|MSN|2026-11-26": {
+"luc": "2026-12-23T18:02"
+},
+"xong|n|MSB|2026-12-04": {
+"luc": "2026-12-23T18:02"
+},
+"phien|2026-12-23": {
+"id": 2,
+"luc": "2026-12-23T18:02"
+},
+"sang|2026-12-24": {
+"id": 5,
+"luc": "2026-12-24T09:01"
+},
+"tam|n|VPL|2026-12-21|2026-12-24": {
+"id": 6,
+"luc": "2026-12-24T14:16"
+},
+"xong|n|VJC|2026-12-03": {
+"id": 7,
+"luc": "2026-12-24T16:13"
+},
+"xong|n|DPG|2026-12-03": {
+"id": 8,
+"luc": "2026-12-24T16:13"
+},
+"mua|n|NT2|2026-12-24": {
+"id": 9,
+"luc": "2026-12-24T16:13"
+},
+"mua|n|HVN|2026-12-24": {
+"id": 10,
+"luc": "2026-12-24T16:13"
+},
+"phien|2026-12-24": {
+"id": 11,
+"luc": "2026-12-24T16:13"
+},
+"vimo|2026-12-24": {
+"id": 12,
+"luc": "2026-12-24T22:55"
+},
+"sang|2026-12-25": {
+"id": 13,
+"luc": "2026-12-25T09:01"
+},
+"nhanh|2026-12-25|1015": {
+"id": 14,
+"luc": "2026-12-25T11:06"
+},
+"nhanh|2026-12-25|1130": {
+"id": 15,
+"luc": "2026-12-25T11:31"
+},
+"nhanh|2026-12-25|1415": {
+"id": 17,
+"luc": "2026-12-25T14:21"
+},
+"tam|n|CTD|2026-12-22|2026-12-25": {
+"id": 18,
+"luc": "2026-12-25T14:21"
+},
+"nhanh|2026-12-25|1445": {
+"id": 19,
+"luc": "2026-12-25T14:51"
+},
+"xong|n|CTD|2026-12-22": {
+"luc": "2026-12-25T16:40"
+},
+"phien|2026-12-25": {
+"id": 20,
+"luc": "2026-12-25T16:40"
+}
+},
+"lenh": {
+"n|VPL|2026-12-21": {
+"tam": {
+"id": 6,
+"ngay": "2026-12-24",
+"xong": 1
+}
+},
+"n|NT2|2026-12-24": {
+"id": 9
+},
+"n|HVN|2026-12-24": {
+"id": 10
+},
+"l|LPS|2026-12-23": {},
+"l|PET|2026-12-16": {},
+"l|VPL|2026-11-17": {},
+"l|VIC|2026-10-22": {}
+},
+"moc": {
+"vung": 7,
+"nghi": true,
+"cho": [],
+"vm": {
+"m3": 8.42,
+"d_m3": 0.64,
+"ap": "Cao",
+"ap_d": 62,
+"ky_cpi": "2026-10",
+"cpi": 4.02,
+"cpi6": 3.81,
+"n": 2,
+"xau": [
+"lạm phát",
+"giá dầu"
+],
+"tg": false,
+"tg_up": 1.23,
+"tg_gia": 25990
+},
+"tin_nhanh": [
+"https://vneconomy.vn/chung-khoan-my-xanh-truoc-dem-giang-sinh-gia-dau-da-tang-hon-40-tu-dau-nam.htm",
+"https://vneconomy.vn/uoc-tinh-loi-nhuan-13-ngan-hang-tang-153-trong-quy-42026-nhom-thuong-mai-co-phan-dan-dat.htm",
+"https://cafef.vn/haxaco-hoan-tat-mua-lai-45-trieu-co-phieu-hax-188261225074129091.chn",
+"https://vneconomy.vn/khoi-ngoai-bat-ngo-gom-hang.htm",
+"https://vneconomy.vn/nhung-co-phieu-tang-giam-gia-dang-chu-y-tren-the-gioi-nam-2026.htm",
+"https://vneconomy.vn/dragon-capital-cu-soc-lai-suat-da-phan-anh-vao-dinh-gia-co-phieu-dang-co-suc-hap-dan-rieng.htm"
+],
+"cho_ngay": "2026-12-25"
+},
+"ghim": {
+"id": 3,
+"txt": "📌 <b>QUAN ĐIỂM HIỆN TẠI</b> · cập nhật 25/12\n\n<b>Tỷ trọng cổ phiếu: 30–50%, đề xuất khoảng 40%</b>\nThị trường đang lạnh lại, chưa vội mua thêm.\nTrung và dài hạn: đứng ngoài, chưa mua mới.\n\n<b>Đang giữ ngắn hạn: 3 mã</b>\nVPL (tín hiệu 21/12) mua 89,0 → 91,1 <b>+2,4%</b>\nNT2 mua 21,4 → 22,8 <b>+6,6%</b>\nHVN mua 20,7 → 20,5 <b>−1,0%</b>\n\n<b>Đang giữ theo xu hướng: 4 mã</b>\nLPS mua 17,70 → 17,90 <b>+1,1%</b>\nPET mua 53,8 → 53,3 <b>−0,9%</b>\nVPL (tín hiệu 17/11) mua 94,5 → 91,1 <b>−3,6%</b>\nVIC mua 236,5 → 236,8 <b>+0,1%</b>\n\n<b>Kết quả ngắn hạn</b> từ 20/10: 21 lệnh đã đóng, 8 lãi, 13 lỗ, bình quân −2,1%/lệnh\n<b>Kết quả theo xu hướng</b> từ 26/10: 4 lệnh đã đóng, 0 lãi, 4 lỗ, bình quân −8,5%/lệnh\n\n<b>Nhóm này gửi gì?</b>\n• Sáng: tin chính và việc cần làm\n• Trong phiên: 9:15, 10:15, 11:30, 14:15, 14:45\n• Chiều: tổng kết phiên, mã mua, mã bán\n• Cuối phiên: chỉ khi có mã chạm điểm bán\n• Tối Chủ nhật: nhận định tuần\n\n<i>Tham khảo, không phải khuyến nghị đầu tư chính thức.</i>"
+}
+}
