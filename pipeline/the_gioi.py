@@ -22,6 +22,10 @@ def yahoo(sym):
             j = json.loads(get(f"https://{host}.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(sym)}?range=1y&interval=1d"))
             r = j["chart"]["result"][0]; ts = r["timestamp"]; c = r["indicators"]["quote"][0]["close"]
             s = [(dt.datetime.fromtimestamp(t, dt.timezone.utc).date(), float(v)) for t, v in zip(ts, c) if v is not None]
+            m = r.get("meta") or {}; g, tg = m.get("regularMarketPrice"), m.get("regularMarketTime")   # v184: nến ngày cuối hay bị để trống dù đã đóng cửa, khi đó lấy giá chốt trong meta
+            if s and g and tg:
+                d = dt.datetime.fromtimestamp(tg, dt.timezone.utc).date()
+                if d > s[-1][0]: s.append((d, float(g)))
             if len(s) > 20: return s
         except Exception: pass
     return None

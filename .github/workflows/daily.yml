@@ -4,6 +4,7 @@ on:
   schedule:
     - cron: "16 2 * * 1-5"    # 09:16 giờ Việt Nam: cập nhật đầu phiên (ngay sau ATO, dữ liệu hôm nay mới có phút đầu)
     - cron: "35 4 * * 1-5"    # 11:35 giờ Việt Nam: cập nhật giữa phiên (có dữ liệu phiên sáng cho phiên chiều)
+    - cron: "47 22 * * 5"     # 05:47 sáng thứ Bảy giờ Việt Nam: lấy giá chốt tuần của Mỹ, châu Âu (lượt nhẹ)
     - cron: "25 8 * * *"      # 15:25 giờ Việt Nam (UTC+7), sau phiên
   workflow_dispatch:          # cho phép bấm chạy tay trong tab Actions
   push:                       # upload file giao diện vào site/ thì tự đăng lại trang (bỏ qua các bước nặng và bước ghi trạng thái)
@@ -49,7 +50,7 @@ jobs:
             cb-
 
       - name: Dữ liệu cơ bản toàn HOSE (Vietcap IQ, lỗi không làm dừng cả lượt)
-        if: github.event_name != 'push' && github.event.schedule != '35 4 * * 1-5' && github.event.schedule != '16 2 * * 1-5'
+        if: github.event_name != 'push' && github.event.schedule != '35 4 * * 1-5' && github.event.schedule != '16 2 * * 1-5' && github.event.schedule != '47 22 * * 5'
         continue-on-error: true
         timeout-minutes: 15
         run: python3 pipeline/co_ban_v2.py --all --workers 6
@@ -67,7 +68,7 @@ jobs:
         run: node pipeline/met_lenh.js
 
       - name: Ghi lại trạng thái (state/), chỉ khi phiên đã đóng cửa (sau 15:10 giờ VN)
-        if: github.event_name != 'push' && github.event.schedule != '35 4 * * 1-5' && github.event.schedule != '16 2 * * 1-5'
+        if: github.event_name != 'push' && github.event.schedule != '35 4 * * 1-5' && github.event.schedule != '16 2 * * 1-5' && github.event.schedule != '47 22 * * 5'
         run: |
           HM=$(TZ=Asia/Ho_Chi_Minh date +%H%M); DOW=$(TZ=Asia/Ho_Chi_Minh date +%u)
           if [ "$DOW" -le 5 ] && [ "$HM" -ge 900 ] && [ "$HM" -lt 1510 ]; then

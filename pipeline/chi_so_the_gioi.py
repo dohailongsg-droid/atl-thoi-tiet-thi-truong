@@ -65,6 +65,13 @@ def yahoo(sym):
                 g = lambda k, dflt: float(dflt if (q.get(k) or [None] * (i + 1))[i] is None else q[k][i])
                 o, h, l = g("open", c), g("high", c), g("low", c)
                 rows[d] = (round(o, 2), round(max(h, o, c), 2), round(min(l, o, c), 2), round(float(c), 2), int(g("volume", 0) or 0))
+            m = r.get("meta") or {}
+            g, tg = m.get("regularMarketPrice"), m.get("regularMarketTime")   # v184: nến ngày cuối hay bị để trống dù đã đóng cửa, khi đó lấy giá chốt trong meta
+            if rows and g and tg:
+                d = dt.datetime.fromtimestamp(int(tg) + off, dt.timezone.utc).date().isoformat()
+                if d > max(rows):
+                    hi, lo = m.get("regularMarketDayHigh") or g, m.get("regularMarketDayLow") or g
+                    rows[d] = (round(float(g), 2), round(max(float(hi), float(g)), 2), round(min(float(lo), float(g)), 2), round(float(g), 2), int(m.get("regularMarketVolume") or 0))
             res = _ket(rows)
             if res:
                 return res
