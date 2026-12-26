@@ -47,10 +47,10 @@ td{{border-bottom:1px solid {LINE};padding:5px 8px 5px 0;vertical-align:top}}td.
 '''
 vn=lambda v,d=1:(f'{v:,.{d}f}').replace(',','_').replace('.',',').replace('_','.').replace('-','−')
 def line(series,labels,W=330,H=150,dec=0,ticks=5):
-    a=[x for s in series for x in s[1]];lo,hi=min(a),max(a);p=(hi-lo)*.12;lo-=p;hi+=p;L,R,T,B=2,46,8,18
+    a=[x for s in series for x in s[1]];lo,hi=min(a),max(a);st=next(x for x in (.1,.2,.5,1,2,5,10,20,50,100,200,500,1000,2000,5000,1e4,2e4,5e4,1e5,1e6) if (hi-lo)/x<=4.2);lo=st*(lo//st);hi=st*-(-hi//st);nk=round((hi-lo)/st);L,R,T,B=24,58,8,18
     X=lambda i,n:L+(W-L-R)*i/(n-1);Y=lambda v:T+(H-T-B)*(hi-v)/(hi-lo);o=''
-    for k in range(4):
-        y=T+(H-T-B)*k/3;o+=f'<line x1="{L}" x2="{W-R}" y1="{y:.1f}" y2="{y:.1f}" stroke="{LINE}" stroke-width=".7"/>'
+    for k in range(nk+1):
+        y=T+(H-T-B)*k/nk;o+=f'<line x1="{L}" x2="{W-R}" y1="{y:.1f}" y2="{y:.1f}" stroke="{LINE}" stroke-width=".7"/><text x="0" y="{y+2.6:.1f}" font-size="7.4" fill="{MUT}">{vn(hi-st*k,0 if st>=1 else 1)}</text>'
     n=len(labels)
     for i in sorted({round(j*(n-1)/(ticks-1)) for j in range(ticks)}):
         o+=f'<text x="{X(i,n):.1f}" y="{H-4}" font-size="8" fill="{MUT}" text-anchor="{"start" if i==0 else "end" if i==n-1 else "middle"}">{labels[i]}</text>'
@@ -70,7 +70,7 @@ def vbar(rows,W=330,H=150,dec=0,hl=(-1,)):
     vs=[abs(v) for _,v in rows];m=max(vs);n=len(rows);st=W/n;o='';hl=[h%n for h in hl]
     for i,(l,v) in enumerate(rows):
         h=(H-34)*abs(v)/m;c=ACC if i in hl else NAVY;y=H-16-h
-        o+=f'<rect x="{i*st+st*.18:.1f}" y="{y:.1f}" width="{st*.64:.1f}" height="{h:.1f}" fill="{c}"/><text x="{i*st+st/2:.1f}" y="{H-4}" font-size="8" fill="{MUT}" text-anchor="middle">{l}</text><text x="{i*st+st/2:.1f}" y="{y-4:.1f}" font-size="7.6" fill="{INK}" text-anchor="middle">{vn(abs(v)/1000,1)}</text>'
+        o+=f'<rect x="{i*st+st*.18:.1f}" y="{y:.1f}" width="{st*.64:.1f}" height="{h:.1f}" fill="{c}"/><text x="{i*st+st/2:.1f}" y="{H-4}" font-size="8" fill="{MUT}" text-anchor="middle">{l}</text><text x="{i*st+st/2:.1f}" y="{y-4:.1f}" font-size="7.6" fill="{INK}" text-anchor="middle">{vn(abs(v)/(1000 if m>=1000 else 1),1)}</text>'
     return f'<svg viewBox="0 0 {W} {H}">{o}</svg>'
 fig=lambda t,s,g:f'<div class="fig"><b>{t}</b><span>{s}</span>{g}</div>'
 
@@ -91,7 +91,7 @@ def khoi(k,dau,D):
     if len(P)<2:return ''
     if k=='duong':
         n=len(P[0][1]);C=[NAVY] if n==1 else [ACC,NAVY,MUT];mx=max(abs(y) for _,v in P for y in v)
-        g=line([(html.escape(ten[i]) if i<len(ten) else '',[v[i] for _,v in P],C[i]) for i in range(min(n,3))],[a for a,_ in P],H=124 if n==1 else 150,dec=0 if mx>=1000 else 2)
+        g=line([(html.escape(ten[i]) if i<len(ten) else '',[v[i] for _,v in P],C[i]) for i in range(min(n,3))],[a for a,_ in P],H=124 if n==1 else 150,dec=0 if mx>=100 else 2)
     elif k=='ngang':g=hbar([(a,v[0]) for a,v in P],rh=18)
     else:
         rows=[(a,v[0]) for a,v in P];g=vbar(rows)
