@@ -222,8 +222,8 @@ def in_update(h):
 
 TEN = {"VN": ("Việt Nam", "Vietcap IQ (HOSE)"), "TW": ("Đài Loan", "TWSE"), "JP": ("Nhật Bản", "JPX"), "KR": ("Hàn Quốc", "KRX"),
        "TH": ("Thái Lan", "SET"), "IN": ("Ấn Độ", "NSDL"), "ID": ("Indonesia", "IDX"), "MY": ("Malaysia", "Bursa"),
-       "PH": ("Philippines", "PSE"), "US": ("Mỹ · quỹ cổ phiếu Mỹ", "ICI"), "UW": ("Mỹ · quỹ cổ phiếu quốc tế", "ICI"),
-       "CN": ("Trung Quốc", "Bloomberg"), "USF": ("Mỹ · khối ngoại", "Bloomberg")}   # CN theo quý, USF theo tháng: chỉ có số chép tay
+       "PH": ("Philippines", "PSE"), "US": ("Quỹ Mỹ → cổ phiếu Mỹ", "ICI"), "UW": ("Quỹ Mỹ → cổ phiếu quốc tế", "ICI"),
+       "CN": ("Trung Quốc", "Bloomberg"), "USF": ("Nước ngoài → cổ phiếu Mỹ", "Bloomberg")}   # CN theo quý, USF theo tháng: chỉ có số chép tay
 
 
 def _ngay(t):
