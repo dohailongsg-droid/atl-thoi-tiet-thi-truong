@@ -864,7 +864,6 @@
     var LIFE = c.input('Vùng sống tối đa (nến)', 120, { min: 20, max: 250, step: 5, group: 'Order block' });
     var SHOWF = c.input('Hiện khoảng trống giá chưa lấp', true, { group: 'Khoảng trống giá' });
     var SHOWQ = c.input('Hiện quét đáy', true, { group: 'Quét đáy' });
-    var SHOWM = c.input('Hiện dấu MUA/BÁN', true, { group: 'Hiển thị' });
     var n = c.n, H = c.high, L = c.low, C = c.close, NA = c.NA, D = ATLTH.ctxD(c), R = ATLTH.paCore(D, P, LIFE), i;
     function blank() { var a = new Array(n); for (var z = 0; z < n; z++) a[z] = NA; return a; }
     function ve(ds, mau) {
@@ -878,7 +877,6 @@
     if (SHOWF) ve(R.fvg.slice(-3), 'rgba(245,166,35,0.22)');
     if (SHOWS) R.ev.forEach(function (x) { var up = x[1] > 0, m = up ? '#4aa3ff' : '#e74c3c', bos = x[2] === 'BOS'; c.mark(x[0], { pos: up ? 'above' : 'below', text: x[2], box: true, plain: bos, bg: m, fg: bos ? m : '#fff' }); });
     if (SHOWQ) R.sweep.forEach(function (x) { c.mark(x, { pos: 'below', text: 'QUÉT', box: true, plain: true, bg: '#f5a623', fg: '#f5a623' }); });
-    if (SHOWM) { var giu = false; for (i = 0; i < n; i++) { if (!giu && R.buy[i]) { c.mark(i, { pos: 'below', text: 'MUA', box: true, bg: '#2e9e4f', fg: '#fff' }); giu = true; } else if (giu && R.sell[i]) { c.mark(i, { pos: 'above', text: 'BÁN', box: true, bg: '#f23645', fg: '#fff' }); giu = false; } } }
     var e = n - 1, h60 = -Infinity, l60 = Infinity; for (i = Math.max(0, n - 60); i < n; i++) { h60 = Math.max(h60, H[i]); l60 = Math.min(l60, L[i]); }
     var pos = h60 > l60 ? (C[e] - l60) / (h60 - l60) : 0.5, BL = 'rgba(74,163,255,.8)', RE = 'rgba(231,76,60,.8)', GR = 'rgba(138,148,166,.6)';
     var kc = R.sup.filter(function (z) { return z.hi >= C[e]; }).sort(function (u, v) { return u.lo - v.lo; })[0], ho = R.dem.filter(function (z) { return z.hi <= C[e] * 1.02; }).sort(function (u, v) { return v.hi - u.hi; })[0];
