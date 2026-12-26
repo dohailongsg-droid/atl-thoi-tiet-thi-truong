@@ -508,7 +508,7 @@ tr.tim-on td{background:color-mix(in srgb,var(--color-warn) 22%,transparent)!imp
 #dthi-tool button{position:relative}#dthi-tool .fv{position:absolute;top:-3px;right:-3px;font-size:11px;line-height:1;font-style:normal;padding:2px;display:none;color:var(--color-fg-muted);cursor:pointer;z-index:2}#dthi-tool button:hover .fv{display:block}#dthi-tool button.isfav .fv{display:block;color:#d9a400}
 #dthi-fav{display:flex;gap:2px;align-items:center;margin-left:auto;padding:2px 6px;border:1px solid var(--cds-chart-grid,#444);border-radius:8px;min-height:32px}#dthi-fav:empty{display:none}#dthi-fav .lb{font-size:12px;color:#d9a400;margin-right:2px}#dthi-fav button{appearance:none;border:0;background:none;color:var(--color-fg-muted);width:30px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}#dthi-fav button:hover{background:rgba(128,128,128,.18);color:var(--color-fg)}#dthi-fav button[aria-pressed="true"]{background:var(--color-fg);color:var(--color-panel)}#dthi-fav .fv{display:none}
 #dthi-tool button[aria-pressed="true"]{background:var(--color-fg);color:var(--color-panel)}
-@media (max-width:700px){#dthi-wrap{flex-direction:column;gap:6px}#dthi-tool{flex-direction:row;flex-wrap:wrap;position:static}}
+@media (max-width:700px){#dthi-wrap{flex-direction:column;align-items:stretch;gap:6px}#dthi-main{flex:none;width:100%}#dthi-tool{flex-direction:row;flex-wrap:wrap;position:static}}
 #dthi-stage.dthi-ex{position:fixed;inset:0;z-index:2147483000;margin:0;max-width:none;width:auto;border-radius:0;overflow:auto;background:var(--color-panel);padding:10px 14px;box-sizing:border-box}
 #dthi-stage.dthi-ex .dthi-head{min-height:2.4em}
 #dthi-stage.dthi-ex #dthi-note{display:none}
@@ -7240,7 +7240,7 @@ render();if(!sec.hidden)show();
   };
   window.atlNap = (id) => {   /* tải phần mã riêng của từng tab */
     const cha = id === 'so-sanh' ? 'ho-so' : id;
-    if (id === 'insights' && !window.__insLoading) { window.__insLoading = 1; const si = document.createElement('script'); si.src = 'insights.js?v=3'; document.head.appendChild(si); }
+    if (id === 'insights' && !window.__insLoading) { window.__insLoading = 1; const si = document.createElement('script'); si.src = 'insights.js?v=4'; document.head.appendChild(si); }
     if (id === 'quy-mo' && !window.__qmLoading) { window.__qmLoading = 1; const sq = document.createElement('script'); sq.src = 'quy-mo.js?v=6'; document.head.appendChild(sq); }
     if (id === 'ngoai-td' && !window.__ntLoading) { window.__ntLoading = 1; const sn = document.createElement('script'); sn.src = 'ngoai-td.js?v=7'; document.head.appendChild(sn); }
     if (id === 'quy-qt' && !window.__qtLoading) { window.__qtLoading = 1; const sq = document.createElement('script'); sq.src = 'quy-qt.js?v=2'; document.head.appendChild(sq); }
