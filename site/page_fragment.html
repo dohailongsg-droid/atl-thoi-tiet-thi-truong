@@ -7196,7 +7196,7 @@ render();if(!sec.hidden)show();
   };
   window.atlNap = (id) => {   /* tải phần mã riêng của từng tab */
     const cha = id === 'so-sanh' ? 'ho-so' : id;
-    if (id === 'insights' && !window.__insLoading) { window.__insLoading = 1; const si = document.createElement('script'); si.src = 'insights.js?v=1'; document.head.appendChild(si); }
+    if (id === 'insights' && !window.__insLoading) { window.__insLoading = 1; const si = document.createElement('script'); si.src = 'insights.js?v=2'; document.head.appendChild(si); }
     if (id === 'quy-mo' && !window.__qmLoading) { window.__qmLoading = 1; const sq = document.createElement('script'); sq.src = 'quy-mo.js?v=6'; document.head.appendChild(sq); }
     if (id === 'ngoai-td' && !window.__ntLoading) { window.__ntLoading = 1; const sn = document.createElement('script'); sn.src = 'ngoai-td.js?v=6'; document.head.appendChild(sn); }
     if (id === 'quy-qt' && !window.__qtLoading) { window.__qtLoading = 1; const sq = document.createElement('script'); sq.src = 'quy-qt.js?v=2'; document.head.appendChild(sq); }

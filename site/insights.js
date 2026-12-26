@@ -69,7 +69,7 @@
     return { slug: 'baocao' + b.loai + b.ngay.replace(/-/g, ''), loai: b.loai, ngay: b.ngay, tua: k[0] || TEN[b.loai], phu: k[1] || '', tom: ngan(sach(tom)), van: L.slice(j).join('\n') };
   }
   function ngan(t) { return t.length <= 170 ? t : t.slice(0, 165).replace(/\s+\S*$/, '') + '…'; }
-  function them(ds) { ds.forEach(function (b) { var i = B.findIndex(function (x) { return x.slug === b.slug; }); if (i >= 0) B[i] = b; else B.push(b); }); B.sort(function (a, b) { return (a.loai === 'hdsd') - (b.loai === 'hdsd') || (a.loai === 'hdsd' ? 0 : b.ngay.localeCompare(a.ngay)); }); }
+  function them(ds) { ds.forEach(function (b) { var i = B.findIndex(function (x) { return x.slug === b.slug; }); if (i >= 0) B[i] = b; else B.push(b); }); B.sort(function (a, b) { return (b.loai === 'hdsd') - (a.loai === 'hdsd') || (a.loai === 'hdsd' ? 0 : b.ngay.localeCompare(a.ngay)); }); }
   function csv(t) { var R = [], d = [], o = '', q = false; for (var i = 0; i < t.length; i++) { var c = t[i]; if (q) { if (c === '"') { if (t[i + 1] === '"') { o += '"'; i++; } else q = false; } else o += c; } else if (c === '"') q = true; else if (c === ',') { d.push(o); o = ''; } else if (c === '\n') { d.push(o); R.push(d); d = []; o = ''; } else if (c !== '\r') o += c; } if (o || d.length) { d.push(o); R.push(d); } return R; }
   function j(u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
   function song(tab, loai) {
