@@ -895,3 +895,21 @@
 {"ngay_ghi":"2026-12-26","ev":"mo","dm":"rhq","ma":"VCB","loai":"Rẻ + Hiệu quả","ngay_tin_hieu":"2026-11-26","ngay_mua":"2026-11-27","gia_mua":49.2,"ty_nav":5.12,"cat_lo":null,"phien_ban":"2026-12-v181","bo_sung":true}
 {"ngay_ghi":"2026-12-26","ev":"mo","dm":"rhq","ma":"DGC","loai":"Rẻ + Hiệu quả","ngay_tin_hieu":"2026-12-16","ngay_mua":"2026-12-17","gia_mua":35.3,"ty_nav":5.16,"cat_lo":null,"phien_ban":"2026-12-v181","bo_sung":true}
 {"ngay_ghi":"2026-12-26","ev":"mo","dm":"rhq","ma":"PAN","loai":"Rẻ + Hiệu quả","ngay_tin_hieu":"2026-12-18","ngay_mua":"2026-12-21","gia_mua":16.35,"ty_nav":5.04,"cat_lo":null,"phien_ban":"2026-12-v181","bo_sung":true}
+{"ngay_ghi":"2026-12-26","ev":"mo","dm":"dgr","ma":"HAG","loai":"RẺ","ngay_tin_hieu":"2026-11-18","ngay_mua":"2026-11-19","gia_mua":13.5,"ty_nav":5.01,"cat_lo":12.56,"phien_ban":"2026-12-v181","bo_sung":true}
+{"ngay_ghi":"2026-12-26","ev":"mo","dm":"dgr","ma":"FPT","loai":"RẺ","ngay_tin_hieu":"2026-11-19","ngay_mua":"2026-11-20","gia_mua":43.99,"ty_nav":5.16,"cat_lo":40.91,"phien_ban":"2026-12-v181","bo_sung":true}
+{"ngay_ghi":"2026-12-26","ev":"mo","dm":"dgr","ma":"PAN","loai":"RẺ","ngay_tin_hieu":"2026-12-18","ngay_mua":"2026-12-21","gia_mua":16.35,"ty_nav":5.02,"cat_lo":15.21,"phien_ban":"2026-12-v181","bo_sung":false}
+{"ngay_ghi":"2026-12-26","ev":"mo","dm":"dgr","ma":"DGC","loai":"RẺ","ngay_tin_hieu":"2026-12-21","ngay_mua":"2026-12-22","gia_mua":32.85,"ty_nav":4.86,"cat_lo":30.55,"phien_ban":"2026-12-v181","bo_sung":false}
+{"ngay_ghi":"2026-12-26","ev":"mo","dm":"dgr","ma":"TCB","loai":"RẺ","ngay_tin_hieu":"2026-11-02","ngay_mua":"2026-11-03","gia_mua":21.4,"ty_nav":4.93,"cat_lo":19.9,"phien_ban":"2026-12-v181","bo_sung":true}
+{"ngay_ghi":"2026-12-26","ev":"dong","dm":"dgr","ma":"TCB","ngay_mua":"2026-11-03","ngay_thoat":"2026-11-26","ly_do":"Cắt lỗ −7%","lai_pct":-8.45,"phien_ban":"2026-12-v181","bo_sung":true}
+{"ngay_ghi":"2026-12-26","ev":"mo","dm":"dgr","ma":"VPB","loai":"RẺ","ngay_tin_hieu":"2026-11-02","ngay_mua":"2026-11-03","gia_mua":21.2,"ty_nav":5.11,"cat_lo":19.72,"phien_ban":"2026-12-v181","bo_sung":true}
+{"ngay_ghi":"2026-12-26","ev":"dong","dm":"dgr","ma":"VPB","ngay_mua":"2026-11-03","ngay_thoat":"2026-11-26","ly_do":"Cắt lỗ −7%","lai_pct":-7.35,"phien_ban":"2026-12-v181","bo_sung":true}
+{"ngay_ghi":"2026-12-26","ev":"mo","dm":"dgr","ma":"BSR","loai":"RẺ","ngay_tin_hieu":"2026-11-06","ngay_mua":"2026-11-09","gia_mua":25.95,"ty_nav":5.13,"cat_lo":24.13,"phien_ban":"2026-12-v181","bo_sung":true}
+{"ngay_ghi":"2026-12-26","ev":"dong","dm":"dgr","ma":"BSR","ngay_mua":"2026-11-09","ngay_thoat":"2026-11-18","ly_do":"Cắt lỗ −7%","lai_pct":-7.6,"phien_ban":"2026-12-v181","bo_sung":true}
+{"ngay_ghi":"2026-12-26","ev":"mo","dm":"dgr","ma":"VCB","loai":"RẺ","ngay_tin_hieu":"2026-11-19","ngay_mua":"2026-11-20","gia_mua":50.2,"ty_nav":4.81,"cat_lo":46.69,"phien_ban":"2026-12-v181","bo_sung":true}
+{"ngay_ghi":"2026-12-26","ev":"dong","dm":"dgr","ma":"VCB","ngay_mua":"2026-11-20","ngay_thoat":"2026-12-21","ly_do":"Cắt lỗ −7%","lai_pct":-10.03,"phien_ban":"2026-12-v181","bo_sung":false}
+{"ngay_ghi":"2026-12-26","ev":"mo","dm":"dgr","ma":"PNJ","loai":"RẺ","ngay_tin_hieu":"2026-12-01","ngay_mua":"2026-12-02","gia_mua":12.4,"ty_nav":4.98,"cat_lo":11.53,"phien_ban":"2026-12-v181","bo_sung":true}
+{"ngay_ghi":"2026-12-26","ev":"dong","dm":"dgr","ma":"PNJ","ngay_mua":"2026-12-02","ngay_thoat":"2026-12-08","ly_do":"Cắt lỗ −7%","lai_pct":-10.75,"phien_ban":"2026-12-v181","bo_sung":true}
+{"ngay_ghi":"2026-12-26","ev":"mo","dm":"dgr","ma":"TCB","loai":"RẺ","ngay_tin_hieu":"2026-12-14","ngay_mua":"2026-12-15","gia_mua":21,"ty_nav":4.94,"cat_lo":19.53,"phien_ban":"2026-12-v181","bo_sung":true}
+{"ngay_ghi":"2026-12-26","ev":"dong","dm":"dgr","ma":"TCB","ngay_mua":"2026-12-15","ngay_thoat":"2026-12-21","ly_do":"Cắt lỗ −7%","lai_pct":-7.66,"phien_ban":"2026-12-v181","bo_sung":false}
+{"ngay_ghi":"2026-12-26","ev":"mo","dm":"rhq","ma":"TCB","loai":"Rẻ + Hiệu quả","ngay_tin_hieu":"2026-11-17","ngay_mua":"2026-11-18","gia_mua":20.75,"ty_nav":5.09,"cat_lo":null,"phien_ban":"2026-12-v181","bo_sung":true}
+{"ngay_ghi":"2026-12-26","ev":"mo","dm":"rhq","ma":"VPB","loai":"Rẻ + Hiệu quả","ngay_tin_hieu":"2026-12-24","ngay_mua":"2026-12-25","gia_mua":18,"ty_nav":5.07,"cat_lo":null,"phien_ban":"2026-12-v181","bo_sung":false}
