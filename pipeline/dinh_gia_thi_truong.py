@@ -39,10 +39,55 @@ def get(url, tries=3):
     return None
 
 
-def series(kind, d0, d1):
-    d = get(IQ + "market-watch/index-valuation?type=%s&comGroupCode=VNINDEX&fromDate=%s&toDate=%s" % (kind, d0, d1))
+def _tho(kind, d0, d1, ma="VNINDEX"):
+    d = get(IQ + "market-watch/index-valuation?type=%s&comGroupCode=%s&fromDate=%s&toDate=%s" % (kind, ma, d0, d1))
     v = (d or {}).get("values") or []
     return [(x["date"], float(x["value"])) for x in v if x.get("value") is not None]
+
+
+def loc_nhay(X, R, nguong=0.04, ve=0.025):
+    """Chặn lỗi nguồn: P/E và P/B của VN-Index CÙNG nhảy từ 4% so với VN100 trong 1 phiên thì không phải do giá hay lợi nhuận
+    (kiểm 6/2020–12/2026, 1.638 phiên: chỉ báo 18/3/2022 và 24/12/2026, đều là số hỏng). Từ phiên đó lấy số cũ nhân theo thay đổi của VN100
+    cho tới khi số nguồn về lại sát mức cũ (lệch dưới 2,5%). 24/12/2026: nguồn cộng lợi nhuận và vốn chủ của các công ty HNX sắp sang HOSE
+    vào mẫu số nhưng chưa cộng vốn hoá (suy từ P/E ra 5,5%, từ P/B ra 5,7% vốn hoá, khớp nhau).
+    X, R: {"PE": [(ngày, số)], "PB": [...]} của VN-Index và VN100. Trả về (X đã sửa, danh sách ngày bị sửa)."""
+    K = ("PE", "PB")
+    x = {k: {d[:10]: v for d, v in X[k]} for k in K}
+    r = {k: {d[:10]: v for d, v in R[k]} for k in K}
+    ng = sorted(d for d in set(x["PE"]) & set(x["PB"]) & set(r["PE"]) & set(r["PB"]) if d >= "2020-06-01")   # trước đó hai chuỗi tính khác cách, không so được
+    ty = lambda k, d: x[k][d] / r[k][d]
+    sua, moc, tr = {}, None, None
+    for d in ng:
+        if tr:
+            m = moc or tr
+            l = [ty(k, d) / ty(k, m) - 1 for k in K]
+            if moc is None:
+                if min(map(abs, l)) >= nguong and l[0] * l[1] > 0:
+                    moc = tr
+            elif max(map(abs, l)) < ve:
+                moc = None
+            if moc:
+                sua[d] = {k: x[k][moc] * r[k][d] / r[k][moc] for k in K}
+        tr = d
+    return {k: [(d, sua[d[:10]][k] if d[:10] in sua else v) for d, v in X[k]] for k in K}, sorted(sua), moc
+
+
+_NHO = {}
+
+
+def series(kind, d0, d1):
+    if (d0, d1) in _NHO:
+        return _NHO[(d0, d1)][kind]
+    X = {k: _tho(k, d0, d1) for k in ("PE", "PB")}
+    R = {k: _tho(k, d0, d1, "VN100") or _tho(k, d0, d1, "VN30") for k in ("PE", "PB")}
+    if all(X.values()) and all(R.values()):
+        X, sua, dang = loc_nhay(X, R)
+        if sua:
+            print("dinh_gia_thi_truong: P/E, P/B nguồn hỏng, đã thay %d phiên (%s)%s" % (len(sua), ", ".join(sua[-5:]), "; CÒN HỎNG từ sau " + dang if dang else ""))
+    else:
+        print("dinh_gia_thi_truong: thiếu số VN100 để đối chiếu, dùng số nguồn")
+    _NHO[(d0, d1)] = X
+    return X[kind]
 
 
 def stat(s):

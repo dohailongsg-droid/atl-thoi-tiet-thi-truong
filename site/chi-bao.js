@@ -1194,6 +1194,12 @@
 
   /* ================= công cụ vẽ (đường xu hướng, tia, đường ngang, Fibonacci, hình chữ nhật, chữ, thước đo) ================= */
   var DS = { tool: 'cursor', magnet: false }, DR_KEY = 'atl-dthi-dr', CUR = null, HIST = {};
+  /* v192: mỗi khung đồ thị có bộ vẽ riêng (main, m1, m2, m3) nhưng chung công cụ đang chọn và chung nét vẽ của cùng một mã */
+  var REG = {}, ACT = null;
+  function regEach(f) { Object.keys(REG).forEach(function (k) { try { f(REG[k], k); } catch (e) {} }); }
+  function regOff(role) { var c = REG[role]; if (!c) return; try { c.dispose(); } catch (e) {} if (ACT === c) ACT = null; delete REG[role]; }
+  function actC() { return ACT || REG.main || CUR; }
+  function setTool(t) { DS.tool = t; regEach(function (c) { c.applyTool(t); }); var m = REG.main; if (m && m.env.onTool) m.env.onTool(t); }
   function drLoad() { try { return JSON.parse(localStorage.getItem(DR_KEY) || '{}') || {}; } catch (e) { return {}; } }
   function drSave(o) { try { localStorage.setItem(DR_KEY, JSON.stringify(o)); } catch (e) {} }
   var FIB = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1], FIBC = ['#9e9e9e', '#f23645', '#ff9800', '#4caf50', '#089981', '#00bcd4', '#9e9e9e'];
@@ -1201,8 +1207,9 @@
   function dayDiff(a, b) { if (typeof a === 'number') return Math.round((b - a) / 86400); return Math.round((new Date(b + 'T00:00:00Z') - new Date(a + 'T00:00:00Z')) / 864e5); }
 
   function drawMount(env) {
+    var role = env.role || 'main', prev = REG[role], keep = prev && role !== 'main' && prev.env.key === env.key ? prev.carry() : null; regOff(role);
     var chart = env.chart, se = env.candle, box = env.box, ts = chart.timeScale(), sym = env.sym;
-    var all = drLoad(), list = vpMerge(all, sym), pend = null, hov = null, ruler = null, sel = null, req = null;
+    var all = drLoad(), list = vpMerge(all, sym), pend = keep ? keep.pend : null, hov = keep ? keep.hov : null, ruler = keep ? keep.ruler : null, sel = null, req = null, ctl = null;
     var HS = HIST[sym] || (HIST[sym] = { st: [], cur: JSON.stringify(list) });
     function vpMerge(all, sym) {
       function ok(x) { return x && x.type && x.a && typeof x.a.p === 'number'; }
@@ -1211,7 +1218,7 @@
       own.forEach(function (x) { if (x.type === 'vpfr' && !seen[x.id]) { gv.push(x); seen[x.id] = 1; } });
       return own.filter(function (x) { return x.type !== 'vpfr'; }).concat(gv);
     }
-    function store() { all[sym] = list.filter(function (x) { return x.type !== 'vpfr'; }); all['*vp'] = list.filter(function (x) { return x.type === 'vpfr'; }); drSave(all); }
+    function store() { all = drLoad(); all[sym] = list.filter(function (x) { return x.type !== 'vpfr'; }); all['*vp'] = list.filter(function (x) { return x.type === 'vpfr'; }); drSave(all); regEach(function (c) { if (c !== ctl) c.reload(); }); }
     function syncVP() {
       var d = data(); if (!d || !d.t) return;
       list.forEach(function (it) {
@@ -1245,7 +1252,7 @@
     /* ---- hình học & hit-test ---- */
     function dseg(px_, py_, x1, y1, x2, y2) { var dx = x2 - x1, dy = y2 - y1, L2 = dx * dx + dy * dy, t = L2 ? Math.max(0, Math.min(1, ((px_ - x1) * dx + (py_ - y1) * dy) / L2)) : 0; return Math.hypot(px_ - (x1 + t * dx), py_ - (y1 + t * dy)); }
     function hit(it, x, y, W) {
-      if (it.type === 'vpvr') return x > W * 0.68 ? 8 : 1e9;
+      if (it.type === 'vpvr') return role === 'main' && x > W * 0.68 ? 8 : 1e9;
       var A = px(it.a), B = it.b ? px(it.b) : null; if (!A) return 1e9;
       if (it.type === 'hline') return Math.abs(y - A.y);
       if (it.type === 'vline') return Math.abs(x - A.x);
@@ -1423,7 +1430,7 @@
         }
         ctx.globalAlpha = 1;
       }
-      list.forEach(function (it) { if (it.type === 'vpvr') vpvrPaint(ctx, W); else one(it, false); });
+      list.forEach(function (it) { if (it.type === 'vpvr') { if (role === 'main') vpvrPaint(ctx, W); } else one(it, false); });
       if (pend && hov && pend.pts) one({ type: pend.type, a: pend.pts[0], pts: pend.pts.concat([hov]), color: '#4aa3ff' }, true);
       else if (pend && hov) { if (pend.type === 'channel' && pend.b) one({ type: 'channel', a: pend.a, b: pend.b, off: offOf(pend.a, pend.b, hov), color: '#4aa3ff' }, true); else one({ type: pend.type, a: pend.a, b: hov, color: pend.type === 'ruler' ? '#bbb' : (pend.type === 'channel' ? '#4aa3ff' : undefined) }, true); }
       if (ruler) rulerPaint(ctx, ruler);
@@ -1503,9 +1510,9 @@
       redraw();
     }
     function dragEnd() { if (drag && drag.moved) persist(); drag = null; }
-    window.addEventListener('pointermove', function (e) { if (drag) dragMove(e); });
-    window.addEventListener('pointerup', function () { dragEnd(); });
-    function setTool(t) { DS.tool = t; pend = null; hov = null; if (t !== 'cursor') select(null); box.style.cursor = t === 'cursor' ? '' : 'crosshair'; if (env.onTool) env.onTool(t); redraw(); }
+    function wMove(e) { if (drag) dragMove(e); }
+    window.addEventListener('pointermove', wMove); window.addEventListener('pointerup', dragEnd);
+    function applyTool(t) { pend = null; hov = null; if (t !== 'cursor') select(null); box.style.cursor = t === 'cursor' ? '' : 'crosshair'; redraw(); }
     function finishPath() { if (pend && pend.type === 'path' && pend.pts.length >= 2) add({ type: 'path', a: pend.pts[0], pts: pend.pts.slice(), color: '#4aa3ff' }); setTool('cursor'); }
     function add(it) { it.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5); list.push(it); persist(); }
     function onClick(pm) {
@@ -1542,6 +1549,7 @@
     var down = null;
     box._atlclk = {
       d: function (e) {
+        ACT = ctl; regEach(function (c) { if (c !== ctl) c.idle(); });
         down = e.button === 0 ? { x: e.clientX, y: e.clientY } : null;
         if (!down || DS.tool !== 'cursor') return;
         var r0 = box.getBoundingClientRect(), x0 = e.clientX - r0.left, y0 = e.clientY - r0.top, pw0 = chart.priceScale('right', 0).width(), p0el = chart.panes()[0].getHTMLElement().getBoundingClientRect();
@@ -1563,22 +1571,27 @@
     box._atldb = function (e) { if (DS.tool === 'path' && pend) { e.stopPropagation(); finishPath(); return; } if (DS.tool !== 'cursor') return; var r = box.getBoundingClientRect(), it = pick(e.clientX - r.left, e.clientY - r.top, box.clientWidth); if (it && it.type === 'text') { e.stopPropagation(); select(it); editText(it); } };
     box.addEventListener('dblclick', box._atldb, true);
     chart.subscribeCrosshairMove(function (pm) { if (!pend || !pm || !pm.point) return; var a = resolve(pm.point); if (a) { hov = a; redraw(); } });
-    function onKey(e) {
-      var tg = e.target && e.target.tagName; if (tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT') return;
-      if ((e.key === 'Enter' || e.key === 'Escape') && pend && pend.type === 'path' && pend.pts.length >= 2) { finishPath(); e.preventDefault(); return; }
-      if (e.key === 'Escape') { if (pend || DS.tool !== 'cursor') { setTool('cursor'); } ruler = null; select(null); }
-      else if ((e.key === 'Delete' || e.key === 'Backspace') && sel) { delSel(); e.preventDefault(); }
-      else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === 'z' || e.key === 'Z') && (window.atlTab === 'do-thi' || window.atlTab == null)) { if (undo()) e.preventDefault(); }
-    }
-    if (ATLCB_KEY.fn) document.removeEventListener('keydown', ATLCB_KEY.fn);
-    ATLCB_KEY.fn = onKey; document.addEventListener('keydown', onKey);
     box.style.cursor = DS.tool === 'cursor' ? '' : 'crosshair';
     function vpIdx() { for (var i = 0; i < list.length; i++) if (list[i].type === 'vpvr') return i; return -1; }
     tbBuild();
-    CUR = { toggleVP: function () { var i = vpIdx(); if (i >= 0) list.splice(i, 1); else { var d = data(); list.push({ id: 'vpvr', type: 'vpvr', a: { t: d.t[0], f: 0, p: 1 } }); } persist(); redraw(); }, vpOn: function () { return vpIdx() >= 0; }, vpItems: function () { return list.filter(function (it) { return it.type === 'vpvr' || it.type === 'vpfr'; }).map(function (it) { return { id: it.id, type: it.type }; }); }, delVP: function (id) { var i = -1; list.forEach(function (it, k) { if (it.id === id) i = k; }); if (i >= 0) { list.splice(i, 1); persist(); select(null); redraw(); } }, hasVP: function () { return list.some(function (it) { return it.type === 'vpvr' || it.type === 'vpfr'; }); }, clearVP: function () { list = list.filter(function (it) { return it.type !== 'vpvr' && it.type !== 'vpfr'; }); persist(); select(null); redraw(); }, setTool: setTool, clearAll: function () { list = []; ruler = null; persist(); select(null); }, count: function () { return list.length; }, redraw: redraw, undo: undo, canUndo: function () { return !!pend || HS.st.length > 0; } };
-    return CUR;
+    ctl = { toggleVP: function () { var i = vpIdx(); if (i >= 0) list.splice(i, 1); else { var d = data(); list.push({ id: 'vpvr', type: 'vpvr', a: { t: d.t[0], f: 0, p: 1 } }); } persist(); redraw(); }, vpOn: function () { return vpIdx() >= 0; }, vpItems: function () { return list.filter(function (it) { return it.type === 'vpvr' || it.type === 'vpfr'; }).map(function (it) { return { id: it.id, type: it.type }; }); }, delVP: function (id) { var i = -1; list.forEach(function (it, k) { if (it.id === id) i = k; }); if (i >= 0) { list.splice(i, 1); persist(); select(null); redraw(); } }, hasVP: function () { return list.some(function (it) { return it.type === 'vpvr' || it.type === 'vpfr'; }); }, clearVP: function () { list = list.filter(function (it) { return it.type !== 'vpvr' && it.type !== 'vpfr'; }); persist(); select(null); redraw(); }, env: env, sym: sym, applyTool: applyTool, clearAll: function () { list = []; ruler = null; persist(); select(null); }, count: function () { return list.length; }, redraw: redraw, undo: undo, canUndo: function () { return !!pend || HS.st.length > 0; },
+      carry: function () { return { pend: pend, hov: hov, ruler: ruler }; },
+      reload: function () { all = drLoad(); list = vpMerge(all, sym); if (sel) select(null); else redraw(); },
+      idle: function () { if (pend || hov || sel) { pend = null; hov = null; select(null); } },
+      isPath: function () { return !!(pend && pend.type === 'path' && pend.pts.length >= 2); }, isPend: function () { return !!pend; }, finishPath: finishPath,
+      esc: function () { ruler = null; select(null); }, hasSel: function () { return !!sel; }, delSel: delSel,
+      dispose: function () { window.removeEventListener('pointermove', wMove); window.removeEventListener('pointerup', dragEnd); if (tbEl) tbEl.remove(); req = null; } };
+    REG[role] = ctl; if (role === 'main') CUR = ctl;
+    return ctl;
   }
-  var ATLCB_KEY = { fn: null };
+  document.addEventListener('keydown', function (e) {
+    var tg = e.target && e.target.tagName; if (tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT') return;
+    var done = false, busy = DS.tool !== 'cursor';
+    if (e.key === 'Enter' || e.key === 'Escape') { regEach(function (c) { if (!done && c.isPath()) { done = true; c.finishPath(); } }); if (done) { e.preventDefault(); return; } }
+    if (e.key === 'Escape') { regEach(function (c) { if (c.isPend()) busy = true; }); if (busy) setTool('cursor'); regEach(function (c) { c.esc(); }); }
+    else if (e.key === 'Delete' || e.key === 'Backspace') { regEach(function (c) { if (!done && c.hasSel()) { done = true; c.delSel(); } }); if (done) e.preventDefault(); }
+    else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === 'z' || e.key === 'Z') && (window.atlTab === 'do-thi' || window.atlTab == null)) { var c = actC(); if (c && c.undo()) e.preventDefault(); }
+  });
 
   /* Con lăn: trên vùng giá (cột phải) thì phóng to/thu nhỏ trục giá, nhấp đúp để về tự động; ở giữa biểu đồ thì phóng to/thu nhỏ theo thời gian. */
   function wheelFix(chart, box) {
@@ -1597,5 +1610,5 @@
     box.addEventListener('dblclick', box._atld, true);
   }
 
-  window.ATLCB = { setWorld: function (w) { WORLD = w; }, hasWorld: function () { return !!WORLD; }, ta: ta, presets: PRESETS, template: TEMPLATE, meta: meta, compile: compile, exec: exec, mount: mount, makeCtx: makeCtx, draw: { toggleVP: function () { if (CUR) CUR.toggleVP(); }, vpOn: function () { return !!(CUR && CUR.vpOn()); }, hasVP: function () { return !!(CUR && CUR.hasVP()); }, vpItems: function () { return CUR ? CUR.vpItems() : []; }, delVP: function (id) { if (CUR) CUR.delVP(id); }, clearVP: function () { if (CUR) CUR.clearVP(); }, mount: drawMount, state: DS, tool: function (t) { if (CUR) CUR.setTool(t); else DS.tool = t; }, clearAll: function () { if (CUR) CUR.clearAll(); }, count: function () { return CUR ? CUR.count() : 0; }, undo: function () { return CUR ? CUR.undo() : false; }, canUndo: function () { return !!(CUR && CUR.canUndo()); } }, wheelFix: wheelFix };
+  window.ATLCB = { setWorld: function (w) { WORLD = w; }, hasWorld: function () { return !!WORLD; }, ta: ta, presets: PRESETS, template: TEMPLATE, meta: meta, compile: compile, exec: exec, mount: mount, makeCtx: makeCtx, draw: { toggleVP: function () { if (CUR) CUR.toggleVP(); }, vpOn: function () { return !!(CUR && CUR.vpOn()); }, hasVP: function () { return !!(CUR && CUR.hasVP()); }, vpItems: function () { return CUR ? CUR.vpItems() : []; }, delVP: function (id) { if (CUR) CUR.delVP(id); }, clearVP: function () { if (CUR) CUR.clearVP(); }, mount: drawMount, state: DS, tool: setTool, unmount: regOff, sym: function () { var c = actC(); return c ? c.sym.split('|')[0] : ''; }, clearAll: function () { var c = actC(); if (c) c.clearAll(); }, count: function () { var c = actC(); return c ? c.count() : 0; }, undo: function () { var c = actC(); return c ? c.undo() : false; }, canUndo: function () { var c = actC(); return !!(c && c.canUndo()); } }, wheelFix: wheelFix };
 })();

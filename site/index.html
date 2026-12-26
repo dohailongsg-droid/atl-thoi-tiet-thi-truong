@@ -600,7 +600,7 @@ html.dthi-nav .atl-head{display:none!important}html.dthi-nav #dash-root{max-widt
 @media (max-width:700px){#dthi-wrap.lay2{grid-template-columns:minmax(0,1fr)}#dthi-wrap.lay2 #dthi-tool,#dthi-wrap.lay2 #dthi-main,#dthi-wrap.lay2 #dthi-side{grid-column:1;grid-row:auto;max-height:none}}
 /* toàn màn hình / mở rộng: nội dung cao hơn màn hình thì cuộn, không bóp hàng nút phía trên (trước đây hàng nút bị cắt nửa chữ) */
 #dthi-stage.dthi-ex>*{flex-shrink:0}
-.dthi-mini{display:flex;flex-direction:column;min-width:0;border:1px solid var(--cds-chart-grid,#333);border-radius:8px;overflow:hidden}
+.dthi-mini>.cb-dtb{top:38px}.dthi-mini{position:relative;display:flex;flex-direction:column;min-width:0;border:1px solid var(--cds-chart-grid,#333);border-radius:8px;overflow:hidden}
 .dthi-mh{display:flex;align-items:center;gap:6px;padding:3px 6px;font-size:11.5px;color:var(--color-fg-muted);flex-wrap:wrap}
 .dthi-mh b{color:var(--color-fg);font-size:12.5px}
 .dthi-mh input{width:5.4rem;box-sizing:border-box;background:var(--color-panel);color:var(--color-fg);border:1px solid var(--cds-chart-grid,#555);border-radius:5px;padding:2px 6px;font:inherit;font-size:12px;text-transform:uppercase}
@@ -6209,7 +6209,7 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
           t2.appendChild(b2);var w2=el('div','atl-tablebox bt-tb');w2.appendChild(t2);o.appendChild(w2);
         }
         function ready(cb){if(M&&SY&&window.ATLTH){TH=window.ATLTH;return cb();}load();var tries=0;(function w(){if(M&&SY&&window.ATLTH){TH=window.ATLTH;return cb();}if(++tries>200){say('Không tải được dữ liệu.');return;}setTimeout(w,300);})();}
-        function ensureCB(cb){if(window.ATLCB)return cb();var s=document.createElement('script');s.src='chi-bao.js?v=173';s.onload=cb;s.onerror=cb;document.head.appendChild(s);}
+        function ensureCB(cb){if(window.ATLCB)return cb();var s=document.createElement('script');s.src='chi-bao.js?v=192';s.onload=cb;s.onerror=cb;document.head.appendChild(s);}
         function go(sym){
           sym=(sym||'').toUpperCase().trim();if(!/^[A-Z0-9]{2,8}$/.test(sym)){say('Nhập mã cổ phiếu.');return;}
           if(busy)return;busy=true;cur=sym;$('ms-sym').value=sym;say('Đang tính '+sym+'…');
@@ -6400,7 +6400,7 @@ render();if(!sec.hidden)show();
     var S={ma:window.__atlWS?'VNINDEX':'HAH',tf:'D',rg:250,ind:{ma20:1,ma50:1,ma200:0,bb:0,vol:1,macd:1,rsi:0}};
     if(window.__atlWS){try{var qm=(new URLSearchParams(location.search).get('m')||'').toUpperCase();if(/^[A-Z0-9]{2,8}$/.test(qm)&&!localStorage.getItem(KS))S.ma=qm;}catch(e){}}
     try{var sv=JSON.parse(localStorage.getItem(KS)||'null');if(sv){S.tf=sv.tf==='W'?'W':(sv.tf==='H'?'H':'D');S.rg=[0,60,125,250].indexOf(+sv.rg)>=0?+sv.rg:250;if(sv.vb&&typeof sv.vb==='object'){S.vb={};for(var q in sv.vb){var vv=Math.round(+sv.vb[q]);if(/^(D|W|H|m[123][DWH])$/.test(q)&&vv>=15&&vv<=3000)S.vb[q]=vv;}}if(sv.ind)for(var k in S.ind)if(k in sv.ind)S.ind[k]=sv.ind[k]?1:0;if(sv.ma&&/^[A-Z0-9]{2,8}$/.test(sv.ma))S.ma=sv.ma;}}catch(e){}
-    try{var sv2=JSON.parse(localStorage.getItem(KS)||'null');if(sv2){S.grid=sv2.grid?1:0;S.exOff=sv2.exOff?1:0;S.lgc=sv2.lgc?1:0;S.lay=[1,2,3].indexOf(sv2.lay)>=0?sv2.lay:1;if(sv2.m3)S.m3={s:/^[A-Z0-9]{2,8}$/.test(sv2.m3.s||'')?sv2.m3.s:'',tf:['H','D','W'].indexOf(sv2.m3.tf)>=0?sv2.m3.tf:'D',ind:sv2.m3.ind||{ma20:1,ma50:1,vol:1,macd:1},on:sv2.m3.on||{},hid:sv2.m3.hid||{},h:sv2.m3.h>200&&sv2.m3.h<1400?sv2.m3.h:420,lgc:sv2.m3.lgc};if(sv2.sw>0.15&&sv2.sw<0.65)S.sw=sv2.sw;if(sv2.sh>0.2&&sv2.sh<0.8)S.sh=sv2.sh;if(sv2.m1&&/^[A-Z0-9]{2,8}$/.test(sv2.m1.s||''))S.m1={s:sv2.m1.s,tf:['H','W'].indexOf(sv2.m1.tf)>=0?sv2.m1.tf:'D',ind:sv2.m1.ind||{ma20:1,ma50:1,vol:1},on:sv2.m1.on||{},hid:sv2.m1.hid||{},lgc:sv2.m1.lgc};if(sv2.m2)S.m2={tf:['H','D'].indexOf(sv2.m2.tf)>=0?sv2.m2.tf:'W',ind:sv2.m2.ind||{ma20:1,ma50:1,vol:1},on:sv2.m2.on||{},hid:sv2.m2.hid||{},lgc:sv2.m2.lgc};if(sv2.ph&&typeof sv2.ph==='object'){S.ph={};Object.keys(sv2.ph).slice(0,40).forEach(function(k){var v=+sv2.ph[k];if(v>0.2&&v<30)S.ph[k]=v;});}if(Array.isArray(sv2.po))S.po=sv2.po.filter(function(x){return typeof x==='string';}).slice(0,30);}}catch(e){}
+    try{var sv2=JSON.parse(localStorage.getItem(KS)||'null');if(sv2){S.grid=sv2.grid?1:0;S.exOff=sv2.exOff?1:0;S.lgc=sv2.lgc?1:0;S.lay=[1,2,3].indexOf(sv2.lay)>=0?sv2.lay:1;if(sv2.m3)S.m3={s:/^[A-Z0-9]{2,8}$/.test(sv2.m3.s||'')?sv2.m3.s:'',tf:['H','D','W'].indexOf(sv2.m3.tf)>=0?sv2.m3.tf:'D',ind:sv2.m3.ind||{ma20:1,ma50:1,vol:1,macd:1},on:sv2.m3.on||{},hid:sv2.m3.hid||{},h:sv2.m3.h>200&&sv2.m3.h<1400?sv2.m3.h:420,lgc:sv2.m3.lgc,par:sv2.m3.par?1:0};if(sv2.sw>0.15&&sv2.sw<0.65)S.sw=sv2.sw;if(sv2.sh>0.2&&sv2.sh<0.8)S.sh=sv2.sh;if(sv2.m1&&/^[A-Z0-9]{2,8}$/.test(sv2.m1.s||''))S.m1={s:sv2.m1.s,tf:['H','W'].indexOf(sv2.m1.tf)>=0?sv2.m1.tf:'D',ind:sv2.m1.ind||{ma20:1,ma50:1,vol:1},on:sv2.m1.on||{},hid:sv2.m1.hid||{},lgc:sv2.m1.lgc};if(sv2.m2)S.m2={tf:['H','D'].indexOf(sv2.m2.tf)>=0?sv2.m2.tf:'W',ind:sv2.m2.ind||{ma20:1,ma50:1,vol:1},on:sv2.m2.on||{},hid:sv2.m2.hid||{},lgc:sv2.m2.lgc};if(sv2.ph&&typeof sv2.ph==='object'){S.ph={};Object.keys(sv2.ph).slice(0,40).forEach(function(k){var v=+sv2.ph[k];if(v>0.2&&v<30)S.ph[k]=v;});}if(Array.isArray(sv2.po))S.po=sv2.po.filter(function(x){return typeof x==='string';}).slice(0,30);}}catch(e){}
     S.m1=S.m1||{s:'VNINDEX',tf:'D',ind:{ma20:1,ma50:1,vol:1},on:{},hid:{}};S.m2=S.m2||{tf:'W',ind:{ma20:1,ma50:1,vol:1},on:{},hid:{}};S.m3=S.m3||{s:'',tf:'D',ind:{ma20:1,ma50:1,vol:1,macd:1},on:{},hid:{},h:420};
     function save(){try{localStorage.setItem(KS,JSON.stringify(S));}catch(e){}}
     function $(i){return document.getElementById(i);}
@@ -6411,7 +6411,7 @@ render();if(!sec.hidden)show();
     function cbmsg(t,er){var m=$('cb-msg');m.textContent=t||'';m.className=er?'er':'';}
     function loadCBjs(cb){
       if(window.ATLCB)return cb();cbq.push(cb);if(cbState===1)return;cbState=1;
-      window.atlLoadTH(function(){var s=document.createElement('script');s.src='chi-bao.js?v=173';
+      window.atlLoadTH(function(){var s=document.createElement('script');s.src='chi-bao.js?v=192';
       s.onload=function(){cbState=0;var q=cbq;cbq=[];q.forEach(function(f){f();});};
       s.onerror=function(){cbState=2;cbq=[];cbmsg('Không tải được chi-bao.js. Tải lại trang (Ctrl+F5) rồi thử lại.',1);};
       document.head.appendChild(s);});}
@@ -6619,7 +6619,9 @@ render();if(!sec.hidden)show();
       var acts=window.ATLCB?inds().filter(function(x){return cfg.on&&cfg.on[x.id]&&!(cfg.hid&&cfg.hid[x.id]);}):[];
       if(acts.some(function(x){return ATLCB.meta(x.code).world;})&&!ATLCB.hasWorld()){loadWorld();acts=acts.filter(function(x){return !ATLCB.meta(x.code).world;});}
       if(acts.length){var fl=[];ATLCB.mount({L:L,chart:ch,candle:cd,feeds:fl,data:d,active:acts,getLab:function(id){return CB.lab[ns+id]||{};},getIdx:function(){return idxObj;},tblBox:document.createElement('div'),getSettings:function(id){return CB.set[id]||{};},getStyle:function(id){return CB.sty[id]||{};},onSpecs:function(id,i,p,hl,ex){SP[id]=SP[id]||{inputs:i,plots:p,hl:hl||[],ex:ex||{}};},onError:function(en,e){ov.textContent=ATLCB.meta(en.code).name+': '+((e&&e.message)||e);}});fl.forEach(function(f){f(d);});}
+      ch.__t=d.t;ch.__tf=cfg.tf;
       if(ATLCB.wheelFix)ATLCB.wheelFix(ch,cb);
+      if(ATLCB.draw&&ATLCB.draw.mount)ATLCB.draw.mount({role:ns.slice(0,2),key:sym+cfg.tf,L:L,chart:ch,candle:cd,box:cb,getVP:function(id){return {set:CB.set['vp:'+id]||CB.set.vp||{},sty:CB.sty['vp:'+id]||CB.sty.vp||{}};},getData:function(){return d;},sym:sym+(cfg.tf==='H'?'|H':''),fg:fg});
       var ps=ch.panes();if(ps.length>1){ps[0].setStretchFactor(3);for(var q=1;q<ps.length;q++)ps[q].setStretchFactor(1);}
       var zk=(cfg===S.m1?'m1':cfg===S.m2?'m2':'m3')+cfg.tf,N=(S.vb&&S.vb[zk])||(cfg.tf==='W'?90:(cfg.tf==='H'?260:130));if(n>N)ch.timeScale().setVisibleLogicalRange({from:n-N,to:n+3});else ch.timeScale().fitContent();rememberZoom(ch,cb,zk,3,null);labHook(cb,ch,cd,ns,sym);cd.applyOptions({title:(CB.lab[ns+'_sym']||{}).v?sym:''});if((CB.lab[ns+'_px']||{}).v===false)cd.applyOptions({lastValueVisible:false});ctxHook(cb,ch);labNS='';if(cb._lg)cb._fill=legBind(cb._lg,ch);
       function show(i){var c=d.c[i],p=i>0?d.c[i-1]:null,chg=p?(c/p-1)*100:null;ov.textContent='';
@@ -6683,19 +6685,37 @@ render();if(!sec.hidden)show();
     function tkey(x){return x&&typeof x==='object'?x.year*1e4+x.month*100+x.day:x;}
     function valAt(se,t){var a;try{a=se.data();}catch(e){return null;}var lo=0,hi=a.length-1,k=-1,tk=tkey(t);while(lo<=hi){var m=(lo+hi)>>1;if(tkey(a[m].time)<=tk){k=m;lo=m+1;}else hi=m-1;}if(k<0)return null;var q=a[k];return {time:q.time,value:q.close!=null?q.close:q.value};}
     function syncHook(){syncOff();if(S.lay!==2||!S.m3||(S.m3.s&&!S.m3.par)||!chart||!mainCd||!m3c||!m3c.__cd)return;
-      var A={k:'a',c:chart,s:mainCd},B={k:'b',c:m3c,s:m3c.__cd};
-      var same=!S.m3.s&&(S.m3.tf||'D')===S.tf;   /* cùng khung thời gian: khớp theo số nến tính từ nến cuối (giữ cả khoảng trống bên phải) */
-      function nb(X){try{return X.s.data().length;}catch(e){return 0;}}
+      var A={k:'a',c:chart,s:mainCd,tf:S.tf,t:function(){var v=view();return v?v.t:[];}},B={k:'b',c:m3c,s:m3c.__cd,tf:m3c.__tf||'D',t:function(){return m3c.__t||[];}};
+      var same=!S.m3.s&&B.tf===S.tf;   /* cùng khung thời gian: khớp theo số nến tính từ nến cuối (giữ cả khoảng trống bên phải) */
+      function nb(X){return X.t().length;}
+      function mp(){var ta=A.t(),tb=B.t(),k=ta.length+'|'+tb.length+'|'+ta[ta.length-1]+'|'+tb[tb.length-1];if(SY.mk!==k){SY.mk=k;SY.m=syMap(ta,A.tf,tb,B.tf);}return SY.m;}
+      SY.mk=null;
+      function conv(P,r){if(same){var d=P===A?nb(B)-nb(A):nb(A)-nb(B);return {from:r.from+d,to:r.to+d};}var m=mp();return P===A?{from:m.ab(r.from),to:m.ab(r.to)}:{from:m.ba(r.from),to:m.ba(r.to)};}
+      function put(P,Q,r){var z=conv(P,r);if(isFinite(z.from)&&isFinite(z.to)&&z.to>z.from){SY.ign[Q.k]=Date.now();try{Q.c.timeScale().setVisibleLogicalRange(z);}catch(e){}}}
       function link(P,Q){var ts=P.c.timeScale();
-        if(same){var h=function(r){if(!r||Date.now()-(SY.ign[P.k]||0)<200)return;var d=nb(Q)-nb(P);SY.ign[Q.k]=Date.now();try{Q.c.timeScale().setVisibleLogicalRange({from:r.from+d,to:r.to+d});}catch(e){}};
-          ts.subscribeVisibleLogicalRangeChange(h);SY.un.push(function(){ts.unsubscribeVisibleLogicalRangeChange(h);});}
-        else{var h=function(r){if(!r||Date.now()-(SY.ign[P.k]||0)<200)return;SY.ign[Q.k]=Date.now();try{Q.c.timeScale().setVisibleRange(r);}catch(e){}};
-          ts.subscribeVisibleTimeRangeChange(h);SY.un.push(function(){ts.unsubscribeVisibleTimeRangeChange(h);});}
-        var x=function(p){if(SY.lk||(p&&p.time!=null&&!p.point))return;SY.lk=1;try{var v=p&&p.time!=null&&p.point?valAt(Q.s,p.time):null;if(v)Q.c.setCrosshairPosition(v.value,v.time,Q.s);else Q.c.clearCrosshairPosition();}catch(e){}SY.lk=0;};
+        var h=function(r){if(!r||Date.now()-(SY.ign[P.k]||0)<200)return;put(P,Q,r);};
+        ts.subscribeVisibleLogicalRangeChange(h);SY.un.push(function(){ts.unsubscribeVisibleLogicalRangeChange(h);});
+        var x=function(p){if(SY.lk||(p&&p.time!=null&&!p.point))return;SY.lk=1;try{var v=null;if(p&&p.time!=null&&p.point){if(same)v=valAt(Q.s,p.time);else{var i=P.t().indexOf(p.time),j=i<0?-1:(P===A?mp().iab(i):mp().iba(i)),q=j>=0?Q.s.data()[j]:null;if(q)v={time:q.time,value:q.close};}}if(v)Q.c.setCrosshairPosition(v.value,v.time,Q.s);else Q.c.clearCrosshairPosition();}catch(e){}SY.lk=0;};
         P.c.subscribeCrosshairMove(x);SY.un.push(function(){P.c.unsubscribeCrosshairMove(x);});}
-      link(A,B);link(B,A);
-      try{SY.ign.b=Date.now();if(same){var r=chart.timeScale().getVisibleLogicalRange(),d=nb(B)-nb(A);if(r)m3c.timeScale().setVisibleLogicalRange({from:r.from+d,to:r.to+d});}
-        else{var r2=chart.timeScale().getVisibleRange();if(r2)m3c.timeScale().setVisibleRange(r2);}}catch(e){}}
+      function init(){try{var w=Math.max(chart.priceScale('right',0).width(),m3c.priceScale('right',0).width());if(w>0){chart.applyOptions({rightPriceScale:{minimumWidth:w}});m3c.applyOptions({rightPriceScale:{minimumWidth:w}});}}catch(e){}   /* cột giá rộng bằng nhau thì hai khung thẳng hàng */
+        try{var r=chart.timeScale().getVisibleLogicalRange();if(r)put(A,B,r);}catch(e){}}
+      if(!same)try{m3c.applyOptions({timeScale:{minBarSpacing:0.05}});}catch(e){}
+      link(A,B);link(B,A);init();var tI=setTimeout(init,350);SY.un.push(function(){clearTimeout(tI);});}
+    /* v192: khớp nến giữa hai khung khác nhau (Giờ, Ngày, Tuần) hoặc khác mã: mỗi nến to ứng với đúng các nến nhỏ nằm trong nó, ngoài vùng dữ liệu thì nối dài theo tỷ lệ */
+    function syMap(ta,fa,tb,fb){
+      var RK={H:0,D:1,W:2},sw=RK[fa]<RK[fb],C=sw?tb:ta,F=sw?ta:tb,cf=sw?fb:fa;
+      function pid(t){if(typeof t==='number'){if(cf==='H')return t;t=dayOf(t);}var d=Math.round(Date.parse(t+'T00:00:00Z')/864e5);return cf==='W'?Math.floor((d+3)/7):d;}
+      var pc=C.map(pid),pf=F.map(pid),n=pc.length,m=pf.length,u=0,E=[],i,j=0,k0=-1,k1=-1;
+      for(i=0;i<m;i++)if(!i||pf[i]!==pf[i-1])u++;var q=u?m/u:1;
+      for(i=0;i<n;i++){while(j<m&&pf[j]<pc[i])j++;E.push(j);if(m&&pc[i]>=pf[0]&&k0<0)k0=i;if(m&&pc[i]<=pf[m-1])k1=i;}
+      while(n&&j<m&&pf[j]<=pc[n-1])j++;E.push(j);
+      if(k0<0)k0=n;for(i=k0-1;i>=0;i--)E[i]=E[i+1]-q;for(i=k1+2;i<=n;i++)E[i]=E[i-1]+q;
+      function up(x){x+=0.5;if(x<0)return E[0]+x*q-0.5;if(x>=n)return E[n]+(x-n)*q-0.5;var k=Math.floor(x);return E[k]+(x-k)*(E[k+1]-E[k])-0.5;}
+      function fk(y){var lo=0,hi=n;while(lo<hi){var z=(lo+hi+1)>>1;if(E[z]<=y)lo=z;else hi=z-1;}return lo;}
+      function dn(y){y+=0.5;if(y<E[0])return (y-E[0])/q-0.5;if(y>=E[n])return n+(y-E[n])/q-0.5;var k=fk(y),w=E[k+1]-E[k];return k+(w?(y-E[k])/w:0)-0.5;}
+      function iup(k){var z=Math.floor((E[k]+Math.ceil(E[k+1])-1)/2);return z>=0&&z<m&&z>=E[k]&&z<E[k+1]?z:-1;}   /* nến giữa kỳ, để vạch con trỏ hai khung thẳng nhau */
+      function idn(i){if(i<E[0]||i>=E[n])return -1;return fk(i);}
+      return sw?{ab:dn,ba:up,iab:idn,iba:iup}:{ab:up,ba:dn,iab:iup,iba:idn};}
 
     /* mốc so sánh: bấm đúp vào nến (khi đang dùng con trỏ) để ghim; bấm vào thanh mốc để bỏ */
     var MS=null,msCb={},msMk=null;
@@ -6728,13 +6748,14 @@ render();if(!sec.hidden)show();
       b.addEventListener('dblclick',function(ev){try{if(!chart||!raw||S.tf==='H')return;if(window.ATLCB&&ATLCB.draw&&ATLCB.draw.state.tool!=='cursor')return;
         var r=b.getBoundingClientRect(),x=ev.clientX-r.left,w=chart.priceScale('right',0).width();if(x>=r.width-w)return;
         var t=chart.timeScale().coordinateToTime(x);if(typeof t!=='string')return;MS={sym:S.ma,date:t};msMark();msDraw();}catch(x){}});}
+    function drOff(k){if(window.ATLCB&&ATLCB.draw&&ATLCB.draw.unmount)ATLCB.draw.unmount(k);}
     function buildMinis(force){
       var side=$('dthi-side');if(!side)return;
       var key=[S.lay,JSON.stringify(S.m1),JSON.stringify(S.m2),JSON.stringify(S.m3),liveD&&liveD.cap_nhat,$('dthi-box').offsetHeight,S.grid,css('--color-panel'),JSON.stringify(CB.on)+JSON.stringify(CB.hid)+JSON.stringify(CB.set)+JSON.stringify(CB.sty)].join('|');
       if(!force&&key===miniKey&&S.ma===miniMa)return;
       if(!force&&key===miniKey&&S.lay===3&&miniFix&&miniFix.cb.isConnected){miniMa=S.ma;refreshFix();return;}
       miniKey=key;miniMa=S.ma;miniFix=null;
-      syncOff();m3c=null;minis.forEach(function(m){try{m.chart.remove();}catch(e){}});minis=[];side.textContent='';
+      syncOff();m3c=null;if(S.lay!==2)drOff('m3');if(S.lay!==3){drOff('m1');drOff('m2');}minis.forEach(function(m){try{m.chart.remove();}catch(e){}});minis=[];side.textContent='';
       var wrp=$('dthi-wrap');if(wrp)wrp.classList.toggle('lay2',S.lay===2);
       side.hidden=S.lay===1;if($('dthi-sp'))$('dthi-sp').hidden=S.lay!==3;spInit();if(S.lay===1||!window.LightweightCharts)return;
       if(S.lay===2){side.style.flexBasis='100%';build2(side);return;}
@@ -6923,7 +6944,7 @@ render();if(!sec.hidden)show();
         if(k==='magnet'){ATLCB.draw.state.magnet=!ATLCB.draw.state.magnet;syncTools(ATLCB.draw.state.tool);return;}
         if(k==='vpvr'){ATLCB.draw.toggleVP();setTimeout(renderLeg,30);syncTools(ATLCB.draw.state.tool);return;}
         if(k==='eye'){S.eye=S.eye?0:1;save();syncTools(ATLCB.draw.state.tool);if(raw)build();return;}
-        if(k==='clear'){if(ATLCB.draw.count()&&window.confirm('Xoá hết nét vẽ của mã '+S.ma+'?'))ATLCB.draw.clearAll();return;}
+        if(k==='clear'){if(ATLCB.draw.count()&&window.confirm('Xoá hết nét vẽ của mã '+(ATLCB.draw.sym()||S.ma)+'?'))ATLCB.draw.clearAll();return;}
         ATLCB.draw.tool(k);syncTools(k);});
       $('dthi-tool').addEventListener('contextmenu',function(e){var b=e.target.closest('button');if(!b)return;e.preventDefault();favToggle(b.dataset.t);});
       favDraw();syncTools('cursor');}
@@ -7390,38 +7411,42 @@ render();if(!sec.hidden)show();
     G.forEach((g) => { const tr = mk('tr', g[0] === last.vung ? 'on' : null), a = mk('td'), d = mk('i', 'zd'); d.style.background = 'var(--z' + g[0] + ')'; a.append(d, mk('b', null, g[1]));
       if (g[0] === last.vung) a.appendChild(mk('span', 'mua-now', last.vung === 7 && last.tb7 < 45 ? 'mùa hiện tại, điểm đã xuống ' + f1(last.tb7).replace('.', ',') : 'đang ở đây')); a.append(mk('br'), mk('small', null, g[2]));
       tr.append(a, mk('td', null, g[3]), mk('td', null, g[4]), mk('td', null, g[5]), mk('td', null, g[6])); tb.appendChild(tr); });
-    /* bán theo luật riêng của từng chỉ báo, không cắt lỗ cố định, giữ tối đa 250 phiên (cùng cách chạy tab Backtest, kiểm tra 15/11/2026) */
-    const PFD_ALL = [['Supertrend', 1.39, 438, 1.63, 983, 2.27, 907, 1.34, 90],
-      ['Dragon Code', 1.57, 707, 1.55, 1551, 2.41, 938, 0.89, 98],
-      ['Ichimoku', 1.23, 172, 1.60, 718, 1.93, 817, 0.55, 89],
-      ['VN Timing', 1.27, 836, 1.30, 2120, 1.91, 1610, 0.74, 232],
-      ['MA 200', 1.26, 306, 1.15, 1045, 2.51, 600, 1.07, 134],
-      ['MCDX', 0.86, 120, 1.33, 494, 1.94, 631, 0.42, 145],
-      ['ATR', 1.39, 884, 1.09, 2463, 1.78, 2481, 1.06, 484],
-      ['Keltner Channels', 1.47, 163, 1.02, 553, 2.20, 841, 1.72, 80],
-      ['RSI 30/70', 0.53, 225, 1.54, 476, 1.71, 211, 0.64, 52],
-      ['ATL: dưới dải Bollinger + RS trên 80', 0.93, 94, 0.79, 213, 1.68, 105, 13.77, 18],
-      ['Định giá rẻ', 2.84, 72, 4.41, 137, 4.44, 98, 0.19, 15],
-      ['GTGD đột biến', 1.13, 98, 2.37, 351, 2.02, 431, 0.37, 60],
-      ['Volume Profile', 0.85, 258, 1.26, 1232, 1.94, 1622, 0.98, 253],
-      ['GMMA', 0.90, 258, 1.24, 965, 2.44, 1025, 1.44, 93],
-      ['Chandelier Exit', 1.28, 792, 1.54, 1848, 2.11, 1478, 1.11, 248]];
-    /* chỉ lệnh mua từ 01/01/2023; ô ít lệnh (<100) không dùng xếp hạng */
-    const PFD_23 = [['Supertrend', 2.69, 187, 1.52, 882, 1.07, 306, 2.30, 44],
-      ['Dragon Code', 2.14, 332, 1.47, 1402, 1.62, 291, 1.33, 51],
-      ['Ichimoku', 1.49, 117, 1.37, 663, 1.01, 275, 0.81, 70],
-      ['VN Timing', 1.86, 379, 1.10, 1923, 1.19, 496, 0.66, 147],
-      ['MA 200', 3.45, 151, 1.12, 1006, 1.51, 303, 1.29, 96],
-      ['MCDX', 4.49, 83, 1.22, 456, 2.47, 209, 0.56, 87],
-      ['ATR', 2.55, 428, 1.03, 2181, 1.07, 760, 1.13, 329],
-      ['Keltner Channels', 2.91, 84, 1.09, 509, 1.25, 296, 1.44, 49],
-      ['RSI 30/70', 3.34, 82, 1.61, 408, 1.56, 73, 2.46, 10],
-      ['ATL: dưới dải Bollinger + RS trên 80', 65.86, 22, 1.95, 180, 2.49, 47, 0.00, 4],
-      ['Định giá rẻ', 4.94, 48, 3.11, 104, 1.88, 12, 0.13, 8],
-      ['GTGD đột biến', 6.54, 91, 1.92, 283, 1.53, 177, 0.19, 31],
-      ['Volume Profile', 1.10, 126, 1.19, 1127, 1.41, 597, 1.09, 185],
-      ['GMMA', 2.18, 147, 1.25, 890, 1.76, 375, 1.39, 50],
-      ['Chandelier Exit', 2.36, 332, 1.33, 1675, 0.87, 486, 0.95, 156]];
+    /* v186 (26/12/2026): cùng luật với tab Danh mục: GTGD TB20 từ 20 tỷ (ATL 10 tỷ), cắt lỗ 7%, giữ tối đa 250 phiên, ATR chỉ mua RS từ 80, Rẻ + Hiệu quả không cắt lỗ, Định giá rẻ cắt xong chờ 10 phiên và trên MA5. Mỗi ô: profit factor, số lệnh (mùa tính ở phiên có tín hiệu) */
+    const PFD_ALL = [['MET', 4.93, 100, 2.43, 319, 3.36, 305, 0.34, 48],
+      ['Rẻ + Hiệu quả', 8.97, 27, 12.24, 48, 13.39, 38, 5.14, 4],
+      ['Định giá rẻ', 1.55, 127, 3.73, 155, 4.19, 92, 0.96, 14],
+      ['Dragon Code', 1.49, 547, 1.55, 1175, 2.33, 707, 0.70, 80],
+      ['VN Timing', 1.34, 674, 1.30, 1667, 1.75, 1203, 0.68, 209],
+      ['ATR', 1.15, 230, 1.26, 659, 2.12, 679, 1.22, 136],
+      ['Supertrend', 1.46, 324, 1.64, 745, 1.83, 658, 1.16, 66],
+      ['Ichimoku', 0.88, 133, 1.77, 582, 1.67, 601, 0.44, 64],
+      ['MA 200', 1.23, 273, 1.24, 849, 2.19, 489, 1.19, 106],
+      ['MCDX', 1.12, 187, 0.97, 660, 2.53, 719, 0.91, 129],
+      ['Keltner Channels', 0.71, 157, 1.27, 518, 1.85, 738, 1.44, 87],
+      ['RSI 30/70', 0.98, 520, 1.35, 615, 1.83, 202, 0.49, 45],
+      ['ATL: dưới dải Bollinger + RS trên 80', 1.35, 96, 0.99, 220, 2.63, 201, 1.99, 22],
+      ['GTGD đột biến', 0.99, 225, 1.95, 554, 1.97, 567, 0.48, 72],
+      ['Volume Profile', 0.86, 219, 1.39, 1004, 1.73, 1252, 1.07, 216],
+      ['GMMA', 0.85, 231, 1.40, 768, 1.98, 815, 0.67, 75],
+      ['Chandelier Exit', 1.36, 659, 1.46, 1443, 1.93, 1112, 1.10, 208]];
+    /* chỉ lệnh có tín hiệu từ 01/01/2023; ô dưới 30 lệnh không dùng xếp hạng */
+    const PFD_23 = [['MET', 2.62, 68, 1.77, 283, 1.59, 106, 0.00, 34],
+      ['Rẻ + Hiệu quả', 13.53, 6, 8.99, 39, 6.57, 16, 4.26, 3],
+      ['Định giá rẻ', 3.17, 25, 3.06, 119, 4.71, 18, 0.00, 8],
+      ['Dragon Code', 2.33, 252, 1.50, 1096, 1.86, 218, 0.78, 45],
+      ['VN Timing', 1.81, 299, 1.14, 1544, 1.21, 379, 0.52, 140],
+      ['ATR', 2.78, 104, 1.23, 601, 1.24, 239, 1.24, 95],
+      ['Supertrend', 2.53, 144, 1.57, 689, 1.09, 230, 1.88, 37],
+      ['Ichimoku', 0.93, 88, 1.58, 542, 0.83, 215, 0.44, 49],
+      ['MA 200', 2.54, 138, 1.15, 815, 1.54, 255, 1.70, 76],
+      ['MCDX', 2.00, 97, 1.01, 625, 1.96, 263, 1.04, 80],
+      ['Keltner Channels', 2.29, 57, 1.24, 484, 1.45, 251, 0.89, 49],
+      ['RSI 30/70', 2.64, 124, 1.40, 540, 1.72, 62, 1.03, 11],
+      ['ATL: dưới dải Bollinger + RS trên 80', 1.51, 20, 1.44, 179, 3.42, 69, 99.00, 4],
+      ['GTGD đột biến', 1.23, 80, 1.77, 497, 0.78, 206, 0.43, 40],
+      ['Volume Profile', 1.72, 90, 1.23, 937, 1.26, 477, 1.10, 155],
+      ['GMMA', 2.22, 123, 1.28, 721, 1.85, 298, 0.70, 44],
+      ['Chandelier Exit', 2.20, 279, 1.35, 1342, 0.99, 383, 1.01, 136]];
     let per = 'all'; try { per = localStorage.getItem('atl-mua-per') === '23' ? '23' : 'all'; } catch (err) {}
     const PFD = per === '23' ? PFD_23 : PFD_ALL;
     drawGuide.last = last;
@@ -7432,22 +7457,22 @@ render();if(!sec.hidden)show();
     const cur = G.filter((g) => g[0] === last.vung)[0]; const g1 = document.getElementById('mua-g1'); if (g1 && cur) g1.textContent = cur[1] + ': tỷ trọng ' + cur[4].toLowerCase() + '. ' + cur[5];
     const SEA = [['Nghỉ đông', 'Nhiệt kế dưới 45', 1], ['Giáp hạt · Đầu xuân', 'Nhiệt kế 45–55', 2], ['Ra hoa', 'Nhiệt kế 55–65', 3], ['Đầu hạ trở lên', 'Nhiệt kế từ 65', 4]], fx = (v) => (v >= 10 ? '>10' : v.toFixed(2).replace('.', ',')), MAXPF = 3.1;
     pf.replaceChildren();
-    const rank = (i) => { const a = PFD.map((r) => [r[0], r[1 + i * 2], r[2 + i * 2]]); return a.filter((x) => x[2] >= 100).sort((p, q) => q[1] - p[1]).concat(a.filter((x) => x[2] < 100).sort((p, q) => q[1] - p[1])); };
+    const rank = (i) => { const a = PFD.map((r) => [r[0], r[1 + i * 2], r[2 + i * 2]]); return a.filter((x) => x[2] >= 30).sort((p, q) => q[1] - p[1]).concat(a.filter((x) => x[2] < 30).sort((p, q) => q[1] - p[1])); };
     SEA.forEach((sv, i) => { const box = mk('div', 'mua-col' + (i === col ? ' on' : '')), h3 = mk('h3'), d = mk('i', 'zd'); d.style.background = 'var(--z' + sv[2] + ')'; h3.append(d, document.createTextNode(sv[0]), mk('small', null, sv[1])); if (i === col) h3.appendChild(mk('span', 'mua-now', 'đang ở đây')); box.appendChild(h3);
-      let k = 0; rank(i).forEach((x) => { const few = x[2] < 100, r = mk('div', 'mua-r' + (few ? ' few' : '')), nm = mk('span', 'nm', x[0].replace('ATL: dưới dải Bollinger + RS trên 80', 'ATL: Bollinger + RS > 80') + ' '), pv = mk('span', 'pf', fx(x[1])), br = mk('span', 'br'), fill = mk('i'), tick = mk('u');
+      let k = 0; rank(i).forEach((x) => { const few = x[2] < 30, r = mk('div', 'mua-r' + (few ? ' few' : '')), nm = mk('span', 'nm', x[0].replace('ATL: dưới dải Bollinger + RS trên 80', 'ATL: Bollinger + RS > 80') + ' '), pv = mk('span', 'pf', fx(x[1])), br = mk('span', 'br'), fill = mk('i'), tick = mk('u');
         r.title = x[0] + ': profit factor ' + fx(x[1]) + ', ' + x[2].toLocaleString('vi-VN') + ' lệnh' + (few ? ' (ít lệnh, không dùng để xếp hạng)' : '');
         nm.appendChild(mk('small', null, x[2].toLocaleString('vi-VN') + (few ? ' · ít' : ''))); const c = x[1] >= 1.5 ? 'var(--color-ok)' : x[1] < 1 ? 'var(--color-bad)' : 'var(--color-fg-muted)'; pv.style.color = x[1] >= 1.5 ? 'var(--color-ok)' : x[1] < 1 ? 'var(--color-bad)' : '';
         fill.style.width = Math.min(100, x[1] / MAXPF * 100) + '%'; fill.style.background = c; tick.style.left = (1 / MAXPF * 100) + '%'; br.append(fill, tick);
         r.append(mk('span', 'rk', few ? '–' : String(++k)), nm, pv, br); box.appendChild(r); });
       pf.appendChild(box); });
-    const best = rank(col).filter((x) => x[2] >= 100), names = ['Nghỉ đông', 'Giáp hạt · Đầu xuân (45–55)', 'Ra hoa', 'từ 65 trở lên'];
+    const best = rank(col).filter((x) => x[2] >= 30), names = ['Nghỉ đông', 'Giáp hạt · Đầu xuân (45–55)', 'Ra hoa', 'từ 65 trở lên'];
     const top3 = best.slice(0, 3).map((x) => x[0] + ' ' + fx(x[1])).join(' · ');
     const g2 = document.getElementById('mua-g2'); if (g2) g2.textContent = 'Mùa hiện tại (' + names[col] + '): ' + top3;
     document.getElementById('mua-kl').textContent = 'Mùa hiện tại (' + names[col] + '): tốt nhất là ' + best.slice(0, 3).map((x) => x[0] + ' (' + fx(x[1]) + ')').join(', ')
       + '; kém nhất là ' + best.slice(-2).reverse().map((x) => x[0] + ' (' + fx(x[1]) + ')').join(', ')
       + (per === '23'
-        ? '. Chỉ tính lệnh mua từ 2023: mùa Ra hoa chỉ còn ' + rank(2).filter((x) => x[2] >= 100 && x[1] >= 1.7).length + ' trên ' + rank(2).filter((x) => x[2] >= 100).length + ' chỉ báo có profit factor từ 1,7, còn mùa Nghỉ đông là mùa có profit factor cao nhất ở ' + PFD.filter((r) => { const c = [0, 1, 2, 3].filter((i) => r[2 + 2 * i] >= 100); return c.length && c.reduce((a, i) => (r[1 + 2 * i] > r[1 + 2 * a] ? i : a), c[0]) === 0; }).length + ' chỉ báo. Hai năm 2020–2021 kéo kết quả cả kỳ lên; số lệnh ít hơn nên kết quả dễ do may rủi.'
-        : '. Mùa Ra hoa cho profit factor từ 1,7 trở lên ở ' + rank(2).filter((x) => x[2] >= 100 && x[1] >= 1.7).length + ' trên ' + rank(2).filter((x) => x[2] >= 100).length + ' chỉ báo: lợi thế nằm ở mùa nhiều hơn ở việc chọn chỉ báo. Cả kỳ gồm 2020–2021, giai đoạn hiếm khi lặp lại; bấm “Từ 2023” để xem giai đoạn gần đây.');
+        ? '. Chỉ tính lệnh mua từ 2023: mùa Ra hoa chỉ còn ' + rank(2).filter((x) => x[2] >= 30 && x[1] >= 1.7).length + ' trên ' + rank(2).filter((x) => x[2] >= 30).length + ' chỉ báo có profit factor từ 1,7, còn mùa Nghỉ đông là mùa có profit factor cao nhất ở ' + PFD.filter((r) => { const c = [0, 1, 2, 3].filter((i) => r[2 + 2 * i] >= 30); return c.length && c.reduce((a, i) => (r[1 + 2 * i] > r[1 + 2 * a] ? i : a), c[0]) === 0; }).length + ' chỉ báo. Hai năm 2020–2021 kéo kết quả cả kỳ lên; số lệnh ít hơn nên kết quả dễ do may rủi.'
+        : '. Mùa Ra hoa cho profit factor từ 1,7 trở lên ở ' + rank(2).filter((x) => x[2] >= 30 && x[1] >= 1.7).length + ' trên ' + rank(2).filter((x) => x[2] >= 30).length + ' chỉ báo: lợi thế nằm ở mùa nhiều hơn ở việc chọn chỉ báo. Cả kỳ gồm 2020–2021, giai đoạn hiếm khi lặp lại; bấm “Từ 2023” để xem giai đoạn gần đây.');
     ['mua-f1', 'mua-f2'].forEach((id) => { const e = document.getElementById(id); if (!e || e.dataset.b) return; e.dataset.b = '1';
       try { if (localStorage.getItem('atl-' + id) === '0') e.open = false; } catch (err) {}
       e.addEventListener('toggle', () => { try { localStorage.setItem('atl-' + id, e.open ? '1' : '0'); } catch (err) {} }); });
