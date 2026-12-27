@@ -5625,7 +5625,7 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
       var ZN={1:'1 · Nghỉ đông (<45)',2:'2 · Hỗn độn (45–55)',3:'3 · Ra hoa (55–65)',4:'4+ · ≥65'};
       var NOH={nn:'chưa có dữ liệu khối ngoại từ 2020',nnk:'chưa có dữ liệu khối ngoại từ 2020',nnl:'chưa có dữ liệu khối ngoại từ 2020'},NNJ=null;
       var ST={sg:['vnt'],P:{},k:1,w:0,lq:10,rs:0,rsd:0,m200:0,fbt:0,fvm:0,fln:0,fdt:0,fcf:0,xhl:0,sym:'',z:[1,2,3,4],d0:'2020-01-01',d1:'',au:1,xs:[],sl:7,tp:0,tr:0,atr:0,n:0,ma:0,m20:0,bu:0,mh:250,cho:0,fee:0.3,cap:1000,pp:5,lev:100,mr:12,sv:6,cm:'sys'};
-      try{var sv=JSON.parse(localStorage.getItem('atl-bt3')||'null');if(sv){for(var q in sv)ST[q]=sv[q];if(!sv.v5){if(ST.lq===20)ST.lq=10;if(ST.mh===60)ST.mh=250;ST.lu=null;}}ST.v5=1;}catch(e){}
+      try{var sv=JSON.parse(localStorage.getItem('atl-bt3')||'null');if(sv){for(var q in sv)ST[q]=sv[q];if(!sv.v5){if(ST.lq===20)ST.lq=10;if(ST.mh===60)ST.mh=250;ST.lu=null;}if(!sv.v6){if(ST.sl===0)ST.sl=7;if(ST.rs===80)ST.rs=0;ST.cho=0;ST.lu=null;}}ST.v5=1;ST.v6=1;/* v6: bỏ cài đặt cũ còn sót (không cắt lỗ của Rẻ + Hiệu quả, RS 80 của ATR); chọn riêng chỉ báo đó thì luật riêng tự áp lại */}catch(e){}
       /* luật chung nằm ở ATLTH.luat (tin-hieu.js). chuan(): đang để đúng luật chung thì mỗi chỉ báo dùng luật riêng của nó, giống Mô phỏng; người dùng tự sửa thì dùng đúng số đã sửa */
       var LK=['lq','mh','sl','rs','cho'];
       function khop(L){return LK.every(function(k){return (ST[k]||0)===L[k];});}
