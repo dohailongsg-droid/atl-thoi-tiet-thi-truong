@@ -38,23 +38,6 @@ function main() {
   /* chỉ in ra log để so mức cắt lỗ 0 / 7 / 8%, không ghi vào web */
   IDS.forEach(function (id) { if (!K.tom[id]) return; const L = sb.ATLTH.luat(id); for (const k in L) B.ST[k] = L[k];
     console.log('cat_lo ' + id.padEnd(6) + [0, 7, 8].map(function (x) { B.ST.sl = x; const T = B.simulate([id], { au: 1, xs: [] }), S = B.navSim(T, false); return x + '%: ' + r2(S.cagr) + '/' + r2(S.mdd) + ' (' + T.length + ')'; }).join('  ')); });
-  /* THỬ (27/12/2026, chỉ in log): Macdra giữ đến khi vĩ mô xấu, không bán theo SÚT. Thiếu file định giá thì chỉ còn nhánh kỹ thuật */
-  try {
-    const TH = sb.ATLTH, goc = TH.calc, A = sb.ATLCB; let DR = null;
-    const muc = function (D) { const b = new Uint8Array(D.c.length); if (!DR) DR = A.compile(A.presets.filter(function (q) { return q.id === 'dragon'; })[0].code);
-      A.exec(DR, { t: D.t, o: D.o, h: D.h, l: D.l, c: D.c, v: D.v, tf: 'D', k: D.t, sym: '', x: null }, { c: D.idx }, {}).marks.forEach(function (m) { if (m.o.text === 'MÚC') b[m.i] = 1; }); return b; };
-    TH.calc = function (id, D, P) {
-      if (id !== 'thu_giu' && id !== 'thu_muc') return goc(id, D, P);
-      const n = D.c.length, b = new Uint8Array(n), k = new Uint8Array(n), g = goc('gs', D), r = goc('rhq', D), d = id === 'thu_muc' ? muc(D) : D.pre.db;
-      for (let i = 0; i < n; i++) { if (d[i] && g.ok[i]) b[i] = k[i] = 1; else if (r.buy[i] && !g.sell[i]) b[i] = 1; }
-      return { buy: b, sell: null, sellAt: function (x, e) { const j = e > 0 && b[e - 1] ? e - 1 : e; return !k[j] && r.buy[j] ? !!(r.sellAt && r.sellAt(x, e)) : !!g.sell[x]; } };
-    };
-    for (const k in TH.luat('')) B.ST[k] = TH.luat('')[k];
-    ['mcd', 'thu_giu', 'thu_muc', 'met', 'gs'].forEach(function (id) { [0, 8].forEach(function (sl) { B.ST.sl = sl; const T = B.simulate([id], { au: 1, xs: [] }); if (!T.length) return; const S = B.navSim(T, false), a = B.agg(T);
-      const tu = function (d) { const t = T.filter(function (x) { return M.d[x.e] >= d; }); return t.length ? r2(B.agg(t).a) : null; };
-      console.log('thu ' + id.padEnd(8) + 'cl' + sl + ' lai_nam ' + r2(S.cagr) + ' sut ' + r2(S.mdd) + ' lenh ' + T.length + ' thang ' + r2(a.w) + ' moi_lenh ' + r2(a.a) + ' tu2023_7 ' + tu('2023-07-01')); }); });
-    TH.calc = goc;
-  } catch (e) { console.log('thu lỗi:', e && e.message); }
   fs.mkdirSync(path.join(SITE, 'data'), { recursive: true }); fs.writeFileSync(path.join(SITE, 'data', 'mua_pf.json'), JSON.stringify(K));
   console.log('mua_pf: ' + Object.keys(K.tom).length + '/' + IDS.length + ' chỉ báo, GTGD từ ' + K.lq + ' tỷ, đến ' + K.den);
 }
