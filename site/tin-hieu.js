@@ -525,6 +525,7 @@
   var BY = {}; DEF.forEach(function (d) { BY[d.id] = d; });
   /* LUẬT CHUNG cho Backtest, Hôm nay mua gì, Bộ lọc, Hồ sơ mã, Khẩu vị, cùng luật với danh mục mô phỏng (mo_phong_cb.js). Đổi luật thì đổi ở đây.
      lq = GTGD TB20 tối thiểu (tỷ) · mh = giữ tối đa (phiên, 0 = không giới hạn) · sl = cắt lỗ % (0 = không) · rs = RS 60 phiên tối thiểu · cho = cắt lỗ xong chờ bao nhiêu phiên và giá trên MA5 mới mua lại */
+  // 27/12: chạy lại để in log phép thử Macdra (pipeline/mua_pf.js)
   var LUAT0 = { lq: 10, mh: 0, sl: 8, rs: 0, cho: 0 }, LUAT = {};   // 27/12/2026: thuần tác giả + cắt lỗ 8%, mọi chỉ báo như nhau
   function luat(id) { var o = {}, k; for (k in LUAT0) o[k] = LUAT0[k]; for (k in (LUAT[id] || {})) o[k] = LUAT[id][k]; return o; }
   /* thuần tác giả: như luật chung nhưng không cắt lỗ. Dùng cho Mùa nào thức nấy (mua_pf.js) và Market Sense */
