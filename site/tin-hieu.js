@@ -271,13 +271,13 @@
     buy_t: 'GTGD ≥ 2 lần trung bình 20 phiên và giá tăng ≥ 2%', sell_t: 'Không có (chọn cách bán)', src: 'Quy ước ATL',
     calc: function (D, P) { var c = D.c, g = c.map(function (x, i) { return x * D.v[i]; }), a = ta.sma(g, 20); return { buy: mk(c.length, function (i) { return g[i] >= P.k * a[i - 1] && (c[i] / c[i - 1] - 1) * 100 >= P.up; }), sell: null, plots: [] }; } });
   def({ id: 'dgr', name: 'ĐỊNH GIÁ RẺ: dưới Giá bất tử + Vùng mua', grp: 'ATL', chart: false, need: 'fa', p: [],
-    buy_t: 'Giá đóng cửa thấp hơn Giá bất tử VÀ thấp hơn Vùng mua (giá hợp lý trừ 20%) của mô hình định giá 3 kịch bản, theo báo cáo quý đã công bố tại ngày đó', sell_t: 'Sau khi giá đã về tới giá hợp lý, bán khi đóng cửa dưới MA50', src: 'Quy ước ATL; mô hình định giá ở tab Hồ sơ mã. Nên đặt Giữ tối đa 250 phiên và tắt cắt lỗ theo giá',
+    buy_t: 'Giá đóng cửa thấp hơn Giá bất tử VÀ thấp hơn Vùng mua (giá hợp lý trừ 20%) của mô hình định giá 3 kịch bản, theo báo cáo quý đã công bố tại ngày đó', sell_t: 'Sau khi giá đã về tới giá hợp lý, bán khi đóng cửa dưới MA50', src: 'Quy ước ATL; mô hình định giá ở tab Hồ sơ mã',
     calc: function (D, P) { var n = D.c.length, b = new Uint8Array(n), fa = D.fa; if (!fa) return { buy: b, sell: null, plots: [] };
       var m50 = ta.sma(D.c, 50), hit = new Int32Array(n), last = -1;
       for (var i = 0; i < n; i++) { if (D.c[i] < fa.bt[i] && D.c[i] < fa.hl[i] * 0.8) b[i] = 1; if (D.c[i] >= fa.hl[i]) last = i; hit[i] = last; }
       return { buy: b, sell: null, sellAt: function (k, e) { return hit[k] > e && D.c[k] < m50[k]; }, plots: [] }; } });
   def({ id: 'rhq', name: 'RẺ + HIỆU QUẢ: giá rẻ, ROE cao', grp: 'ATL', chart: false, need: 'fa', p: [{ k: 'r', n: 'ROE 4 quý tối thiểu (%)', d: 10, min: 0, max: 40, step: 1 }],
-    buy_t: 'Giá đóng cửa thấp hơn giá bất tử VÀ thấp hơn giá hợp lý trừ 20% (tính theo vốn chủ và ROE bình quân nhiều năm), ROE 4 quý ≥ 10%, theo báo cáo quý đã công bố tại ngày đó', sell_t: 'Sau khi giá đã về tới giá hợp lý, bán khi đóng cửa dưới MA50', src: 'Quy ước ATL. Nên đặt Giữ tối đa 250 phiên và tắt cắt lỗ theo giá',
+    buy_t: 'Giá đóng cửa thấp hơn giá bất tử VÀ thấp hơn giá hợp lý trừ 20% (tính theo vốn chủ và ROE bình quân nhiều năm), ROE 4 quý ≥ 10%, theo báo cáo quý đã công bố tại ngày đó', sell_t: 'Sau khi giá đã về tới giá hợp lý, bán khi đóng cửa dưới MA50', src: 'Quy ước ATL',
     calc: function (D, P) { var n = D.c.length, b = new Uint8Array(n), fa = D.fa; if (!fa || !fa.b2) return { buy: b, sell: null, plots: [] };
       var m50 = ta.sma(D.c, 50), hit = new Int32Array(n), last = -1;
       for (var i = 0; i < n; i++) { if (D.c[i] < fa.b2[i] && D.c[i] < fa.h2[i] * 0.8 && fa.ro[i] >= P.r) b[i] = 1; if (D.c[i] >= fa.h2[i]) last = i; hit[i] = last; }
@@ -470,7 +470,7 @@
   var GS_P = [{ k: 'vao', n: 'Điểm vào', d: 'Ichimoku', opt: Object.keys(GS_IN) }, { k: 'kieu', n: 'Công tắc', d: 'Tiêu cực thì nghỉ', opt: ['Tiêu cực thì nghỉ', 'Theo ngưỡng'] },
       { k: 'hi', n: 'Theo ngưỡng: chỉ mua khi điểm trên', d: 60, min: 0, max: 100 }, { k: 'lo', n: 'Theo ngưỡng: bán hết khi điểm dưới', d: 40, min: 0, max: 100 }, { k: 'ban', n: 'Bán thêm theo chỉ báo điểm vào', d: 'Không', opt: ['Không', 'Có'] }];
   def({ id: 'gs', name: 'MACROMOKU', grp: 'ATL', chart: false, mh: 9999, p: GS_ADM ? GS_P : [],
-    buy_t: 'Nhãn MUA của Macromoku trên đồ thị', sell_t: 'Nhãn BÁN của Macromoku trên đồ thị', src: 'Chỉ báo riêng của ATL. Nên đặt Giữ tối đa 250 phiên, cắt lỗ 7%',
+    buy_t: 'Nhãn MUA của Macromoku trên đồ thị', sell_t: 'Nhãn BÁN của Macromoku trên đồ thị', src: 'Chỉ báo riêng của ATL',
     calc: function (D, P) { GS_P.forEach(function (q) { if (P[q.k] == null) P[q.k] = q.d; }); var n = D.c.length, b = U(n), s = U(n), ok = U(n), g = gsState(P.kieu, +P.hi, +P.lo), id = GS_IN[P.vao] || 'ichi', r = calc(id, D);
       for (var i = 0; i < n; i++) { var k = Math.floor((Date.parse(D.t[i]) - GS_D0) / WK) - 1, z = k < 0 ? 0 : k < g.length ? g[k] : k - g.length < 3 ? g[g.length - 1] : 0;
         if (z < 0) s[i] = 1; else if (z > 0) { ok[i] = 1; if (r.buy[i]) b[i] = 1; } if (P.ban === 'Có' && r.sell && r.sell[i]) s[i] = 1; }
@@ -478,7 +478,7 @@
 
   /* ========== MACROMOKU EFFECTIVE TREND (id met): Macromoku HOẶC Rẻ + Hiệu quả; mua theo bên nào thì bán theo bên đó ========== */
   def({ id: 'met', name: 'MACROMOKU EFFECTIVE TREND', grp: 'ATL', chart: false, mh: 9999, need: 'fa', p: [],
-    buy_t: 'Macromoku báo MUA hoặc Rẻ + Hiệu quả báo MUA (một trong hai là đủ); không mua khi Macromoku báo Đứng ngoài', sell_t: 'Bán theo chính chỉ báo đã báo mua', src: 'Chỉ báo riêng của ATL. Nên đặt Giữ tối đa 250 phiên, cắt lỗ 7%',
+    buy_t: 'Macromoku báo MUA hoặc Rẻ + Hiệu quả báo MUA (một trong hai là đủ); không mua khi Macromoku báo Đứng ngoài', sell_t: 'Bán theo chính chỉ báo đã báo mua', src: 'Chỉ báo riêng của ATL',
     calc: function (D) { var n = D.c.length, b = U(n), g = calc('gs', D), r = calc('rhq', D), i;
       for (i = 0; i < n; i++) if (g.buy[i] || (r.buy[i] && !g.sell[i])) b[i] = 1;
       return { buy: b, sell: null, nghi: g.sell, plots: [], sellAt: function (k, e) { var j = e > 0 && b[e - 1] ? e - 1 : e; return !g.buy[j] && r.buy[j] ? !!(r.sellAt && r.sellAt(k, e)) : !!g.sell[k]; } }; } });
@@ -490,7 +490,7 @@
       A.exec(DRF, { t: D.t, o: D.o, h: D.h, l: D.l, c: D.c, v: D.v, tf: D.tf || 'D', k: D.k || D.t, sym: '', x: null }, D.idx ? { c: D.idx } : null, {}).marks.forEach(function (m) { var x = m.o.text; if (x === 'MÚC' || x === 'THÊM') b[m.i] = 1; else if (x === 'SÚT') s[m.i] = 1; }); }
     return (D._dr = { b: b, s: s }); }
   def({ id: 'mcd', name: 'MACDRA SYSTEM', grp: 'ATL', chart: false, mh: 9999, need: 'fa', p: [],
-    buy_t: 'Nhãn MUA của Macdra System trên đồ thị', sell_t: 'Nhãn BÁN của Macdra System trên đồ thị', src: 'Chỉ báo riêng của ATL. Nên đặt Giữ tối đa 250 phiên, cắt lỗ 7%',
+    buy_t: 'Nhãn MUA của Macdra System trên đồ thị', sell_t: 'Nhãn BÁN của Macdra System trên đồ thị', src: 'Chỉ báo riêng của ATL',
     calc: function (D) { var n = D.c.length, b = U(n), k = U(n), g = calc('gs', D), r = calc('rhq', D), d = dragonOf(D), i;
       for (i = 0; i < n; i++) { if (d.b[i] && g.ok[i]) b[i] = k[i] = 1; else if (r.buy[i] && !g.sell[i]) b[i] = 1; }
       return { buy: b, sell: null, nghi: g.sell, plots: [], sellAt: function (x, e) { var j = e > 0 && b[e - 1] ? e - 1 : e; return !k[j] && r.buy[j] ? !!(r.sellAt && r.sellAt(x, e)) : !!(g.sell[x] || d.s[x]); } }; } });
@@ -523,10 +523,12 @@
     calc: function (D, P) { var r = paCore(D, +P.p, +P.life); return { buy: r.buy, sell: r.sell, plots: [] }; } });
 
   var BY = {}; DEF.forEach(function (d) { BY[d.id] = d; });
-  /* LUẬT CHUNG cho Backtest, Mùa nào thức nấy, Hồ sơ mã, Khẩu vị, Market Sense, cùng luật với danh mục mô phỏng (mo_phong_cb.js). Đổi luật thì đổi ở đây.
-     lq = GTGD TB20 tối thiểu (tỷ) · mh = giữ tối đa (phiên) · sl = cắt lỗ % (0 = không) · rs = RS 60 phiên tối thiểu · cho = cắt lỗ xong chờ bao nhiêu phiên và giá trên MA5 mới mua lại */
-  var LUAT0 = { lq: 10, mh: 250, sl: 7, rs: 0, cho: 0 }, LUAT = { rhq: { sl: 0 }, atr: { rs: 80 }, dgr: { cho: 10 } };
+  /* LUẬT CHUNG cho Backtest, Hôm nay mua gì, Bộ lọc, Hồ sơ mã, Khẩu vị, cùng luật với danh mục mô phỏng (mo_phong_cb.js). Đổi luật thì đổi ở đây.
+     lq = GTGD TB20 tối thiểu (tỷ) · mh = giữ tối đa (phiên, 0 = không giới hạn) · sl = cắt lỗ % (0 = không) · rs = RS 60 phiên tối thiểu · cho = cắt lỗ xong chờ bao nhiêu phiên và giá trên MA5 mới mua lại */
+  var LUAT0 = { lq: 10, mh: 0, sl: 8, rs: 0, cho: 0 }, LUAT = {};   // 27/12/2026: thuần tác giả + cắt lỗ 8%, mọi chỉ báo như nhau
   function luat(id) { var o = {}, k; for (k in LUAT0) o[k] = LUAT0[k]; for (k in (LUAT[id] || {})) o[k] = LUAT[id][k]; return o; }
+  /* thuần tác giả: như luật chung nhưng không cắt lỗ. Dùng cho Mùa nào thức nấy (mua_pf.js) và Market Sense */
+  function goc(id) { var o = luat(id); o.sl = 0; return o; }
   function params(id, over) { var d = BY[id], P = {}; if (!d) return P; d.p.forEach(function (q) { P[q.k] = over && over[q.k] != null && over[q.k] !== '' ? (typeof q.d === 'number' ? +over[q.k] : (typeof q.d === 'boolean' ? !!over[q.k] : over[q.k])) : q.d; }); return P; }
   function calc(id, D, over) { var d = BY[id]; if (!d) throw new Error('Không có chỉ báo ' + id); var r = d.calc(D, params(id, over)); r.plots = r.plots || []; r.fills = r.fills || []; r.hl = r.hl || []; return r; }
   /* chuyển ngữ cảnh chỉ báo trên đồ thị (c của chi-bao.js) sang D */
@@ -579,7 +581,7 @@
       if (s) { if (sub) c.mark(i, { loc: 'top', kind: 'triDown', color: '#ff5252', text: 'BÁN' }); else c.mark(i, { pos: 'above', shape: 'arrowDown', color: '#ff5252', text: 'BÁN' }); inPos = false; }
     }
   }
-  var api = { ta: ta, list: DEF, get: function (id) { return BY[id]; }, params: params, calc: calc, ctxD: ctxD, preset: preset, faSeries: faSeries, lenh: lenh, paCore: paCore, luat: luat, keyOf: keyOf, isna: isna, gsAdd: gsAdd, gsInfo: function () { var k = GS_W.length - 1; return { w: GS_W[k], v: GS_V[k], m: (GS_W[k] + GS_V[k]) / 2, tuan: new Date(GS_D0 + k * WK).toISOString().slice(0, 10) }; }, gsNow: function () { var g = gsState('Tiêu cực thì nghỉ', 60, 40); return g[g.length - 1]; } };
+  var api = { ta: ta, list: DEF, get: function (id) { return BY[id]; }, params: params, calc: calc, ctxD: ctxD, preset: preset, faSeries: faSeries, lenh: lenh, paCore: paCore, luat: luat, goc: goc, keyOf: keyOf, isna: isna, gsAdd: gsAdd, gsInfo: function () { var k = GS_W.length - 1; return { w: GS_W[k], v: GS_V[k], m: (GS_W[k] + GS_V[k]) / 2, tuan: new Date(GS_D0 + k * WK).toISOString().slice(0, 10) }; }, gsNow: function () { var g = gsState('Tiêu cực thì nghỉ', 60, 40); return g[g.length - 1]; } };
   root.ATLTH = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : this);

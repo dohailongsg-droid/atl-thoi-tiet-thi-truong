@@ -94,14 +94,15 @@ for s in C.columns:
     dc_buy=(zn==2) and Lw.iloc[-1][s]<=dcl.iloc[-1][s] and not bb_buy
     if bb_buy or (bb_watch and not dc_buy):
         rows.append({**b,"tin_hieu":"MUA BB (đóng cửa dưới dải dưới)" if bb_buy else "THEO DÕI BB (sát dải dưới)","pctB":round(pb[s],2),
-          "muc_tieu_1":r2(ma.iloc[-1][s]),"muc_tieu_2":r2(upb.iloc[-1][s]),"cat_lo":r2(p*0.93)})
+          "muc_tieu_1":r2(ma.iloc[-1][s]),"muc_tieu_2":r2(upb.iloc[-1][s]),"cat_lo":r2(p*0.92)})
     if dc_buy:
         rows.append({**b,"tin_hieu":"MUA Donchian (chạm đáy 20 phiên)","pctB":round(pb[s],2),
-          "muc_tieu_1":r2(ma.iloc[-1][s]),"muc_tieu_2":r2(dcu.iloc[-1][s]),"cat_lo":r2(p*0.93)})
+          "muc_tieu_1":r2(ma.iloc[-1][s]),"muc_tieu_2":r2(dcu.iloc[-1][s]),"cat_lo":r2(p*0.92)})
 rows.sort(key=lambda r:(r["tin_hieu"][0]!="M",-r["rs"]))
 # cap nhat ket qua tin hieu cu: boloc_in.json = [[dong, ngay, ma, gia_nghin, tin_hieu, vung], ...]
 import os
 upd=[]
+CL=lambda ngay: 0.08 if str(ngay)[:10]>="2026-12-27" else 0.07   # cắt lỗ 8% cho tín hiệu từ 27/12/2026; lệnh cũ giữ 7% như lúc báo mua
 if os.path.exists("boloc_in.json"):
     idx=list(dates)
     dt=lambda k: " ("+pd.Timestamp(idx[k]).strftime("%d/%m")+")"   # v1.5.4: ghi ngày thoát vào lý do, vd "Về MA20 (27/10)"
@@ -117,7 +118,7 @@ if os.path.exists("boloc_in.json"):
         i=idx.index(ngay); s=C[mac]; e=ato(mac,i); u={"dong":row}
         if e is None: continue
         mua=tin.startswith("MUA")
-        if mua: u["gia_ato"]=round(e/1000,2); u["cat_lo"]=round(e*0.93/1000,2); base=e
+        if mua: u["gia_ato"]=round(e/1000,2); u["cat_lo"]=round(e*(1-CL(ngay))/1000,2); base=e
         else: u["gia_ato"]="—"; base=gia*1000      # THEO DOI: khong mua, chi theo doi so voi gia khuyen nghi
         for k,nm in [(3,"t3"),(10,"t10")]:
             if i+k<len(idx) and s.iloc[i+k]==s.iloc[i+k]: u[nm]=[round(s.iloc[i+k]/1000,2),round((s.iloc[i+k]/base-1)*100,2)]
@@ -127,7 +128,7 @@ if os.path.exists("boloc_in.json"):
                 p=s.iloc[k]
                 if p!=p: continue
                 q=[round(p/1000,2),round((p/e-1)*100,2)]
-                if p/e-1<=-0.07: res=q+["Cắt lỗ −7%"+dt(k)]; break
+                if p/e-1<=-CL(ngay): res=q+["Cắt lỗ −%d%%"%round(CL(ngay)*100)+dt(k)]; break
                 if rule=="ma20" and p>=ma[mac].iloc[k]: res=q+["Về MA20"+dt(k)]; break
                 if rule=="upb" and p>=upb[mac].iloc[k]: res=q+["Chạm dải trên"+dt(k)]; break
                 if rule=="dcu" and p>=dcu[mac].iloc[k]: res=q+["Chạm biên trên Donchian"+dt(k)]; break
@@ -170,7 +171,7 @@ if os.path.exists("boloc_in.json"):
         _i=list(dates).index(pd.Timestamp(str(r[1])[:10]).date()); _s=C[mac]; _t={}
         for _k,_nm in [(3,"lai_t3"),(10,"lai_t10")]:
             _t[_nm]=round((_s.iloc[_i+_k]/e-1)*100,2) if _i+_k<len(dates) and _s.iloc[_i+_k]==_s.iloc[_i+_k] else None
-        dang_giu.append({**_t,"ma":mac,"ngay_mua":str(r[1])[:10],"tin_hieu":tin,"gia_tin_hieu":gia,"gia_mua_ato":r2(e),"gia_hien_tai":r2(p),"lai_lo_pct":round((p/e-1)*100,2),"ma20":r2(ma.iloc[-1][mac]),"dai_tren":r2(upb.iloc[-1][mac]),"cat_lo":r2(e*0.93),"nhan_thoat":nhan_thoat(tin, str(r[5]) if len(r)>5 else ""),"tam_thoi":(_tam.get(row) or None)})
+        dang_giu.append({**_t,"ma":mac,"ngay_mua":str(r[1])[:10],"tin_hieu":tin,"gia_tin_hieu":gia,"gia_mua_ato":r2(e),"gia_hien_tai":r2(p),"lai_lo_pct":round((p/e-1)*100,2),"ma20":r2(ma.iloc[-1][mac]),"dai_tren":r2(upb.iloc[-1][mac]),"cat_lo":r2(e*(1-CL(r[1]))),"nhan_thoat":nhan_thoat(tin, str(r[5]) if len(r)>5 else ""),"tam_thoi":(_tam.get(row) or None)})
 if dang_giu and any(x.get("tam_thoi") for x in dang_giu):
     for x in dang_giu:
         if x.get("tam_thoi"): x["nhan_thoat"]="⚠ "+x["tam_thoi"]+" trong phiên (tạm thời, chốt sau 15:15). Nếu đóng cửa vẫn ở mức này, lệnh thoát theo quy tắc."

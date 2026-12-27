@@ -846,14 +846,14 @@
 
   /* ================= RẺ + HIỆU QUẢ · MACROMOKU EFFECTIVE TREND (cùng phép tính với Backtest) ================= */
   function RHQ(c) {
-    ATLTH.lenh(c, 'rhq', 0, 250);
+    ATLTH.lenh(c, 'rhq', 8, 0);
   }
   function METR(c) {
-    ATLTH.lenh(c, 'met', 7, 0);   /* cắt lỗ 7% · giữ tối đa: 0 = không giới hạn */
+    ATLTH.lenh(c, 'met', 8, 0);   /* cắt lỗ 8% · giữ tối đa: 0 = không giới hạn */
   }
 
   function MCDR(c) {
-    ATLTH.lenh(c, 'mcd', 7, 250);
+    ATLTH.lenh(c, 'mcd', 8, 0);
   }
 
   /* ================= PRICE ACTION (cùng phép tính với Backtest) ================= */

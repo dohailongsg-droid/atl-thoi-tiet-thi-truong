@@ -42,7 +42,7 @@ BT_KY_VONG = {"atl": None, "long_dau": None,
               "keltner": {"lai_tb": 1.3, "thang": 34, "ghi_chu": "từ 7/2023: +0,4%"},
               "rhq": {"lai_tb": 28.2, "thang": 78, "ghi_chu": "từ 7/2023: +17,9%"},
               "atr": {"lai_tb": 2.3, "thang": 41, "ghi_chu": "từ 7/2023: +1,1%"}}
-try:   # các bộ mô phỏng cùng luật với Backtest: lấy số mua_pf.js vừa tính theo luật chung (10 tỷ, 250 phiên), không có file thì giữ số trên
+try:   # các bộ mô phỏng cùng luật với Backtest: lấy số mua_pf.js vừa tính theo luật chung (10 tỷ, cắt lỗ 8%), không có file thì giữ số trên
     with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site", "data", "mua_pf.json"), encoding="utf8") as _f:
         _t = json.load(_f)["tom"]
     for _k in ("met", "mcd", "dgr", "rhq", "atr"):

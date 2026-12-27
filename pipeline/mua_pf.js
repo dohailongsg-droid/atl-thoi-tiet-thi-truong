@@ -26,14 +26,19 @@ function main() {
     ['faAvail', 'faOf', 'nnOf', 'dOf', 'sig', 'aux', 'agg', 'simulate', 'rng', 'navSim'].map(ham).join('\n') + ';return {ST:ST,simulate:simulate,navSim:navSim,agg:agg};})()', sb);
   const B = sb.B, r2 = function (x) { return Math.round(x * 100) / 100; }, mua = function (z) { return z === 1 ? 0 : z === 2 || z === 7 ? 1 : z === 3 ? 2 : z >= 4 ? 3 : -1; };
   const bang = function (T, tu) { const o = []; for (let k = 0; k < 4; k++) { let g = 0, l = 0, n = 0; T.forEach(function (t) { if (M.d[t.e - 1] < tu || mua(M.z[t.e - 1]) !== k) return; n++; if (t.r > 0) g += t.r; else l -= t.r; }); o.push(n ? (l ? Math.min(99, r2(g / l)) : 99) : 0, n); } return o; };
-  const K = { den: M.d[M.d.length - 1], lq: sb.ATLTH.luat('').lq, all: {}, y23: {}, tom: {} };
+  const K = { den: M.d[M.d.length - 1], lq: sb.ATLTH.luat('').lq, all: {}, y23: {}, all8: {}, tom: {} };
   IDS.forEach(function (id) {
     if (CAN_FA[id] && !FA) return; const L = sb.ATLTH.luat(id); for (const k in L) B.ST[k] = L[k];
+    /* all, y23: thuần tác giả (Mùa nào thức nấy). all8, tom: có cắt lỗ theo luật chung (ghi chú Bộ lọc, Mô phỏng). gtgd không có tín hiệu bán nên không xếp ở Mùa */
+    B.ST.sl = 0; const T0 = id === 'gtgd' ? [] : B.simulate([id], { au: 1, xs: [] }); B.ST.sl = L.sl;
     const T = B.simulate([id], { au: 1, xs: [] }); if (!T.length) return; const S = B.navSim(T, false), a = B.agg(T);
-    K.all[id] = bang(T, '2020-01-01'); K.y23[id] = bang(T, '2023-01-01'); K.tom[id] = { n: a.n, w: r2(a.w), a: r2(a.a), cagr: r2(S.cagr), mdd: r2(S.mdd) }; const T2 = T.filter(function (t) { return M.d[t.e] >= '2023-07-01'; }); K.tom[id].a23 = T2.length ? r2(B.agg(T2).a) : null;
-    console.log('mua_pf ' + id.padEnd(6) + JSON.stringify(K.tom[id]) + ' ' + K.all[id].join(' ') + ' | ' + K.y23[id].join(' '));
+    if (T0.length) { K.all[id] = bang(T0, '2020-01-01'); K.y23[id] = bang(T0, '2023-01-01'); } K.all8[id] = bang(T, '2020-01-01'); K.tom[id] = { n: a.n, w: r2(a.w), a: r2(a.a), cagr: r2(S.cagr), mdd: r2(S.mdd) }; const T2 = T.filter(function (t) { return M.d[t.e] >= '2023-07-01'; }); K.tom[id].a23 = T2.length ? r2(B.agg(T2).a) : null;
+    console.log('mua_pf ' + id.padEnd(6) + JSON.stringify(K.tom[id]) + ' ' + (K.all[id] || []).join(' ') + ' | ' + (K.y23[id] || []).join(' '));
   });
+  /* chỉ in ra log để so mức cắt lỗ 0 / 7 / 8%, không ghi vào web */
+  IDS.forEach(function (id) { if (!K.tom[id]) return; const L = sb.ATLTH.luat(id); for (const k in L) B.ST[k] = L[k];
+    console.log('cat_lo ' + id.padEnd(6) + [0, 7, 8].map(function (x) { B.ST.sl = x; const T = B.simulate([id], { au: 1, xs: [] }), S = B.navSim(T, false); return x + '%: ' + r2(S.cagr) + '/' + r2(S.mdd) + ' (' + T.length + ')'; }).join('  ')); });
   fs.mkdirSync(path.join(SITE, 'data'), { recursive: true }); fs.writeFileSync(path.join(SITE, 'data', 'mua_pf.json'), JSON.stringify(K));
-  console.log('mua_pf: ' + Object.keys(K.all).length + '/' + IDS.length + ' chỉ báo, GTGD từ ' + K.lq + ' tỷ, đến ' + K.den);
+  console.log('mua_pf: ' + Object.keys(K.tom).length + '/' + IDS.length + ' chỉ báo, GTGD từ ' + K.lq + ' tỷ, đến ' + K.den);
 }
 try { main(); } catch (e) { console.log('mua_pf lỗi, bỏ qua:', e && e.stack || e); }

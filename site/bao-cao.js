@@ -793,7 +793,7 @@
         var show = list.slice(0, 5), rest = list.length - show.length;
         return '<table class="tc"><tr><th style="width:44%">' + title + '</th><th>Bán khi</th></tr>' + (show.length ? show.map(function (r) {
           var st = stat(r[0]), bd = st ? ' <span class="' + (st[1] < 45 ? 'no_' : st[1] > 55 ? 'ok' : '') + '" style="font-size:8.8px;white-space:nowrap">thắng ' + n0(st[1]) + '%</span>' : '';
-          return '<tr><td><b>' + esc(NMS[r[0]] || r[0]) + '</b>' + bd + '<br><span style="color:' + MUT + ';font-size:8.8px">bật ' + dd(r[1]) + (isR ? ' · ' + r[2] + ' phiên trước' : '') + '</span></td><td>' + esc(r[5]) + '<br><span style="color:' + MUT + ';font-size:8.8px">' + (r[4] == null ? 'không cắt lỗ theo giá' : 'hoặc cắt lỗ −7% (' + n0(r[4] * K) + 'đ)') + '</span></td></tr>';
+          return '<tr><td><b>' + esc(NMS[r[0]] || r[0]) + '</b>' + bd + '<br><span style="color:' + MUT + ';font-size:8.8px">bật ' + dd(r[1]) + (isR ? ' · ' + r[2] + ' phiên trước' : '') + '</span></td><td>' + esc(r[5]) + '<br><span style="color:' + MUT + ';font-size:8.8px">' + (r[4] == null ? 'không cắt lỗ theo giá' : 'hoặc cắt lỗ −8% (' + n0(r[4] * K) + 'đ)') + '</span></td></tr>';
         }).join('') : '<tr><td colspan="2" style="color:' + MUT + '">Không có</td></tr>') + (rest > 0 ? '<tr><td colspan="2" style="color:' + MUT + '">và ' + rest + ' tín hiệu khác</td></tr>' : '') + '</table>';
       }
       var sigHtml = '', sigSum = '';
@@ -802,7 +802,7 @@
         else sigHtml = '<div class="g2" style="gap:12px;align-items:start">' + side(Lr, 'Đang bật (≤ 5 phiên)', false) + side(Rr, 'Bật trước đó', true) + '</div>';
         if (Lr.length) {
           var ws = Lr.map(function (r) { var q = stat(r[0]); return q ? q[1] : null; }).filter(function (v) { return v != null; }), mnw = Math.min.apply(null, ws), mxw = Math.max.apply(null, ws);
-          sigSum = Lr.length + ' chỉ báo đang bật: ' + Lr.map(function (r) { return NMS[r[0]] || r[0]; }).join(', ') + '.' + (ws.length ? ' Trong mùa ' + (SEAN[mua] || '') + ', giai đoạn 7/2023–nay, tỷ lệ thắng của các chỉ báo này từ ' + n0(mnw) + '% đến ' + n0(mxw) + '%' + (mxw < 45 ? ': đều thấp, tín hiệu chưa đáng tin trong mùa này.' : mnw >= 55 ? ': đều khá, có thể dùng làm điểm vào kèm cắt lỗ −7%.' : ': không đồng đều, ưu tiên chỉ báo có tỷ lệ thắng cao hơn.') : '');
+          sigSum = Lr.length + ' chỉ báo đang bật: ' + Lr.map(function (r) { return NMS[r[0]] || r[0]; }).join(', ') + '.' + (ws.length ? ' Trong mùa ' + (SEAN[mua] || '') + ', giai đoạn 7/2023–nay, tỷ lệ thắng của các chỉ báo này từ ' + n0(mnw) + '% đến ' + n0(mxw) + '%' + (mxw < 45 ? ': đều thấp, tín hiệu chưa đáng tin trong mùa này.' : mnw >= 55 ? ': đều khá, có thể dùng làm điểm vào kèm cắt lỗ −8%.' : ': không đồng đều, ưu tiên chỉ báo có tỷ lệ thắng cao hơn.') : '');
         } else sigSum = 'Không có chỉ báo nào vừa bật; nếu muốn mua, chờ tín hiệu mới thay vì mua ở giữa nhịp.';
       }
       var tiles = '<div class="kp"><div><small>Kỳ vọng mỗi lệnh</small><b style="color:' + (R.ev > 0 ? GOOD : R.ev < 0 ? BAD : INK) + '">' + sg(R.ev, 1) + '</b><em>lãi/lỗ bình quân một lệnh mua hôm nay, đã trừ phí</em></div>' +
@@ -815,7 +815,7 @@
         '<h3>Nếu mua ở giá hiện tại, trong 20 phiên tới điều gì xảy ra trước?</h3>' + bar +
         '<p class="note">' + R.N + ' lần mua thử trong 2 năm qua · chạm mốc tính theo giá cao/thấp trong phiên, từ T+2 · phiên chạm cả hai mốc tính là cắt lỗ.</p>' + '<h3>Quant · Định lượng (Quantitative)</h3>' + tiles + risk +
         (rows ? '<h3>Tín hiệu chỉ báo' + (SEAN[mua] ? ' · mùa ' + esc(SEAN[mua]) : '') + '</h3>' + sigHtml + '<p style="margin-top:5px">' + esc(sigSum) + '</p>' : '') +
-        '<p class="note">Kiểm định 404 mã HOSE 2021–11/2026: vùng 80% chứa giá thật 78% số lần (sau 5 phiên) và 76% (sau 20 phiên); năm 2022 chỉ 73% và 67%. Hình nón nằm ngang vì không tìm thấy chỉ báo, mùa hay mô hình máy học nào dự báo hướng đi ổn định. Thanh 3 kết cục và kỳ vọng tính từ chính 2 năm gần nhất của mã: mã đã tăng mạnh thường cho kỳ vọng dương, không có nghĩa sẽ lặp lại. Thống kê chỉ báo: mua giá đóng cửa phiên sau tín hiệu, bán theo luật của chỉ báo hoặc cắt lỗ −7%, phí 0,3%, T+2, GTGD ≥ 10 tỷ, giữ tối đa 250 phiên; thứ hạng chỉ báo trong quá khứ không giữ được ở kiểm định walk-forward. Biên độ HOSE ±7%.</p>');
+        '<p class="note">Kiểm định 404 mã HOSE 2021–11/2026: vùng 80% chứa giá thật 78% số lần (sau 5 phiên) và 76% (sau 20 phiên); năm 2022 chỉ 73% và 67%. Hình nón nằm ngang vì không tìm thấy chỉ báo, mùa hay mô hình máy học nào dự báo hướng đi ổn định. Thanh 3 kết cục và kỳ vọng tính từ chính 2 năm gần nhất của mã: mã đã tăng mạnh thường cho kỳ vọng dương, không có nghĩa sẽ lặp lại. Thống kê chỉ báo: mua giá đóng cửa phiên sau tín hiệu, bán theo luật của chỉ báo hoặc cắt lỗ −8%, phí 0,3%, T+2, GTGD ≥ 10 tỷ; thứ hạng chỉ báo trong quá khứ không giữ được ở kiểm định walk-forward. Biên độ HOSE ±7%.</p>');
     }
     if (!x) { techPage(); nonPage(); }
 
@@ -986,7 +986,7 @@
     if (NO && (NB.rows || NB.tj)) {
       var Lr2 = (NB.rows || []).filter(function (r) { return r[2] <= 4; }), mu2 = NB.mua || '2', best = null;
       Lr2.forEach(function (r) { var s2 = NB.tj && NB.tj.thong_ke && NB.tj.thong_ke[r[0]], B2 = s2 && s2.B, q = B2 && (B2[mu2] && B2[mu2][0] >= 30 ? B2[mu2] : B2.tat_ca && B2.tat_ca[0] >= 30 ? B2.tat_ca : null); var w2 = q ? q[1] : -1; if (!best || w2 > best.w) best = { r: r, w: w2 }; });
-      xSig = best ? '<tr><td><b>Tín hiệu chỉ báo</b></td><td>Nếu mua theo ' + esc((window.atlNonNames || {})[best.r[0]] || best.r[0]) + ', bán khi ' + esc(best.r[5].charAt(0).toLowerCase() + best.r[5].slice(1)) + ' hoặc cắt lỗ −7%.' + (best.w >= 0 ? ' (Tỷ lệ thắng mùa này: ' + n0(best.w) + '%.)' : '') + '</td></tr>' : '<tr><td><b>Tín hiệu chỉ báo</b></td><td>Không có chỉ báo nào vừa bật; không mua chỉ vì giá đang nằm trong vùng xác suất.</td></tr>';
+      xSig = best ? '<tr><td><b>Tín hiệu chỉ báo</b></td><td>Nếu mua theo ' + esc((window.atlNonNames || {})[best.r[0]] || best.r[0]) + ', bán khi ' + esc(best.r[5].charAt(0).toLowerCase() + best.r[5].slice(1)) + ' hoặc cắt lỗ −8%.' + (best.w >= 0 ? ' (Tỷ lệ thắng mùa này: ' + n0(best.w) + '%.)' : '') + '</td></tr>' : '<tr><td><b>Tín hiệu chỉ báo</b></td><td>Không có chỉ báo nào vừa bật; không mua chỉ vì giá đang nằm trong vùng xác suất.</td></tr>';
     }
     function planNew() {
       var KH = J.KH, mz = KH.mua, S = KH.steps, nb = { td: '①', tang: '②', thoat: '③' };

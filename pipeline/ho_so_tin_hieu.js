@@ -2,7 +2,7 @@
    1. Thống kê từng chỉ báo × mùa × giai đoạn (A: 2020–6/2023, B: 7/2023–nay): [số lệnh, % thắng, lãi TB %/lệnh].
    2. Tín hiệu MUA đang bật (chưa có tín hiệu bán / cắt lỗ) của từng mã trong 60 phiên gần nhất.
    Mô phỏng lệnh COPY ĐÚNG hàm simulate() của tab Backtest (page_fragment.html): mua giá đóng cửa phiên sau tín hiệu, bán theo luật của chính chỉ báo
-   hoặc cắt lỗ −7% (theo giá đóng cửa), phí 0,3%, T+2; mức GTGD, cắt lỗ, hạn giữ theo ATLTH.luat (10 tỷ, 7%, 250 phiên), mỗi mã một lệnh tại một thời điểm.
+   hoặc cắt lỗ −8% (theo giá đóng cửa), phí 0,3%, T+2; mức GTGD, cắt lỗ, hạn giữ theo ATLTH.luat (10 tỷ, 8%, không giới hạn phiên), mỗi mã một lệnh tại một thời điểm.
    Đầu vào : site/bt_px_0..3.json, site/data/bt_nn.json, site/data/cb/_dinh_gia_ls.json, site/data/chart/<MÃ>.json (đổi tỉ lệ giá), site/tin-hieu.js
    Đầu ra  : site/data/ho_so_tin_hieu.json
    Chạy    : node pipeline/ho_so_tin_hieu.js   (lỗi một mã chỉ bỏ mã đó; lỗi chung in ra và thoát mã 0)
@@ -16,7 +16,7 @@ const ST = { fee: 0.3, d0: '2020-01-01' };
 const SPLIT = '2023-07-01', LOOK = 60;
 /* câu "Bán khi" ngắn gọn cho giao diện (mặc định lấy từ TH.list[].sell_t) */
 const BAN = { mcdx: 'Banker đã lên trên 15 rồi rơi dưới 5', dgr: 'Giá về giá hợp lý rồi đóng cửa dưới MA50', rhq: 'Giá về giá hợp lý rồi đóng cửa dưới MA50', chand: 'Giá đóng cửa thủng dải dừng lỗ dưới (Chandelier chuyển BÁN)', vnt: 'Nhãn SELL hoặc TP của VN Timing', drg: 'Nhãn SÚT của Dragon Code',
-  gtgd: 'Không có tín hiệu bán riêng: chỉ còn cắt lỗ hoặc hết 250 phiên' };
+  gtgd: 'Không có tín hiệu bán riêng: chỉ còn cắt lỗ' };
 
 function rd(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } }
 function r1(x) { return Math.round(x * 10) / 10; }
@@ -85,7 +85,7 @@ function main() {
       try {
         const def = TH.get(id); if (!def) return;
         const VAO = function (e) { return def.ato && D.o[e] > 0 ? D.o[e] : c[e]; };
-        const LU = TH.luat(id), r = TH.calc(id, D), B = LU.rs ? r.buy.map(function (q, i) { return q && D.r60[i] >= LU.rs ? 1 : 0; }) : r.buy, M5 = LU.cho ? TH.ta.sma(c, 5) : null, SE = r.sell || null, SA = r.sellAt || null;
+        const LU = TH.luat(id), MH = LU.mh || 1e9, r = TH.calc(id, D), B = LU.rs ? r.buy.map(function (q, i) { return q && D.r60[i] >= LU.rs ? 1 : 0; }) : r.buy, M5 = LU.cho ? TH.ta.sma(c, 5) : null, SE = r.sell || null, SA = r.sellAt || null;
         const ex = new Uint8Array(n); if (SE) for (let i = 0; i < n; i++) if (SE[i]) ex[i] = 1;
         /* --- thống kê: lặp lại simulate() --- */
         let busy = -1, cat = -1;
@@ -93,12 +93,12 @@ function main() {
           if (i <= busy) continue; const gi = a + i; if (gi + 1 < i0) continue; if (!B[i]) continue;
           if (!(D.g20[i] >= LU.lq)) continue; if (LU.cho && cat >= 0 && !(i > cat + LU.cho && c[i] > M5[i])) continue; cat = -1;
           const z = M.z[gi + 1], e = i + 1, pe = VAO(e); let x = -1, open = false;
-          for (let k = e + 1; k < n && k <= e + LU.mh; k++) {
+          for (let k = e + 1; k < n && k <= e + MH; k++) {
             if (k < e + 2) continue; const ret = (c[k] / pe - 1) * 100;
             if (LU.sl && ret <= -LU.sl) { x = k; cat = k; break; }
             if (ex[k]) { x = k; break; } if (SA && SA(k, e)) { x = k; break; }
           }
-          if (x < 0) { x = Math.min(n - 1, e + LU.mh); open = x === n - 1 && x < e + LU.mh; }
+          if (x < 0) { x = Math.min(n - 1, e + MH); open = x === n - 1 && x < e + MH; }
           busy = x;
           if (open) continue;                                           // lệnh đang mở: bỏ khỏi thống kê
           const se = season(z); if (!se) continue;
@@ -118,7 +118,7 @@ function main() {
         }
         let li = -1; for (let i = n - 1; i >= Math.max(1, n - LOOK); i--) if (B[i]) { li = i; break; } if (li < 0) return;
         const e = li + 1, tam = li === n - 1; let closed = false;
-        if (!tam) { const pe = VAO(e); for (let k = e + 2; k < n && k <= e + LU.mh; k++) { if ((LU.sl && (c[k] / pe - 1) * 100 <= -LU.sl) || ex[k] || (SA && SA(k, e))) { closed = true; break; } } if (!closed && n - 1 >= e + LU.mh) closed = true; }
+        if (!tam) { const pe = VAO(e); for (let k = e + 2; k < n && k <= e + MH; k++) { if ((LU.sl && (c[k] / pe - 1) * 100 <= -LU.sl) || ex[k] || (SA && SA(k, e))) { closed = true; break; } } if (!closed && n - 1 >= e + MH) closed = true; }
         if (closed) return;
         const gv = tam ? c[n - 1] : VAO(e);
         let ban = BAN[id] || def.sell_t || '';

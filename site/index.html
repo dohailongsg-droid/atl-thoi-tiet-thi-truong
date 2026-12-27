@@ -303,7 +303,7 @@ var s=document.createElement("script");s.async=true;s.src="https://www.googletag
   window.addEventListener('load',function(){var n=0,t=setInterval(function(){if(window.atlShow){clearInterval(t);window.atlShow('do-thi');}else if(++n>80)clearInterval(t);},100);});}}catch(e){}})();
 </script>
 <script>
-window.atlLoadTH=function(cb){if(window.ATLTH)return cb();var q=window.__thq||(window.__thq=[]);q.push(cb);if(q.length>1)return;var s=document.createElement('script');s.src='tin-hieu.js?v=199';s.onload=function(){var go=function(){var z=window.__thq;window.__thq=[];z.forEach(function(f){f();});};fetch('data/bao_tg.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(b){if(b&&b.wv&&window.ATLTH&&ATLTH.gsAdd)ATLTH.gsAdd(b.wv);}).catch(function(){}).then(go);};s.onerror=function(){var z=window.__thq;window.__thq=[];z.forEach(function(f){f();});};document.head.appendChild(s);};
+window.atlLoadTH=function(cb){if(window.ATLTH)return cb();var q=window.__thq||(window.__thq=[]);q.push(cb);if(q.length>1)return;var s=document.createElement('script');s.src='tin-hieu.js?v=201';s.onload=function(){var go=function(){var z=window.__thq;window.__thq=[];z.forEach(function(f){f();});};fetch('data/bao_tg.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(b){if(b&&b.wv&&window.ATLTH&&ATLTH.gsAdd)ATLTH.gsAdd(b.wv);}).catch(function(){}).then(go);};s.onerror=function(){var z=window.__thq;window.__thq=[];z.forEach(function(f){f();});};document.head.appendChild(s);};
 </script>
 <div class="atl">
   <header class="atl-head" id="tong-quan">
@@ -962,7 +962,7 @@ html.dthi-nav .atl-head{display:none!important}html.dthi-nav #dash-root{max-widt
     if(D.trang_thai!=='ok'){note.textContent='Chưa có lệnh nào trong nhật ký tín hiệu để mô phỏng.';tiles.textContent='';tb.textContent='';$('sm-tb2').querySelector('tbody').textContent='';$('sm-pg').style.display='none';drawCmp();return;}
     var T=D.tong,n=T.so_phien;$('sm-ten').textContent=NAME[mode];
     var isLd=mode==='ld';$('sm-th-loai').textContent=isLd?'Nhóm':'Loại';
-    note.title=(D._mo?'Bản KHÔNG TRẦN: bỏ trần theo vùng nhiệt kế, cổ phiếu tối đa 100% NAV, không dùng margin. ':(DS[mode]&&DS[mode].khong_tran?'Bản CÓ TRẦN theo vùng nhiệt kế (cách vận hành chuẩn). ':''))+'Mô phỏng '+NAME[mode]+' từ '+dm(D.ngay_bat_dau)+' đến '+dm(D.ngay_cuoi)+': mới '+n+' phiên và '+T.so_lenh+' lệnh, chưa đủ để kết luận hơn hay kém giao dịch tay. Số liệu dài dần mỗi ngày '+(mode==='dg'?'theo giá đóng cửa so với Giá bất tử và Vùng mua của từng mã. Cắt lỗ 7%; cắt xong chờ 10 phiên và giá trên MA5 mới mua lại.':mode==='met'||mode==='mcd'?'theo tín hiệu '+NAME[mode]+' trên nến ngày. Lúc chỉ báo Đứng ngoài, danh mục giữ tiền mặt và không mua mới.':(mode==='dc'||mode==='vt'||mode==='gmma'||mode==='ichimoku'||mode==='keltner'||mode==='rhq'||mode==='atr')?'theo tín hiệu của chỉ báo '+NAME[mode]+' trên nến ngày.':'theo nhật ký tín hiệu của hệ thống.');
+    note.title=(D._mo?'Bản KHÔNG TRẦN: bỏ trần theo vùng nhiệt kế, cổ phiếu tối đa 100% NAV, không dùng margin. ':(DS[mode]&&DS[mode].khong_tran?'Bản CÓ TRẦN theo vùng nhiệt kế (cách vận hành chuẩn). ':''))+'Mô phỏng '+NAME[mode]+' từ '+dm(D.ngay_bat_dau)+' đến '+dm(D.ngay_cuoi)+': mới '+n+' phiên và '+T.so_lenh+' lệnh, chưa đủ để kết luận hơn hay kém giao dịch tay. Số liệu dài dần mỗi ngày '+(mode==='dg'?'theo giá đóng cửa so với Giá bất tử và Vùng mua của từng mã. Cắt lỗ 8%.':mode==='met'||mode==='mcd'?'theo tín hiệu '+NAME[mode]+' trên nến ngày. Lúc chỉ báo Đứng ngoài, danh mục giữ tiền mặt và không mua mới.':(mode==='dc'||mode==='vt'||mode==='gmma'||mode==='ichimoku'||mode==='keltner'||mode==='rhq'||mode==='atr')?'theo tín hiệu của chỉ báo '+NAME[mode]+' trên nến ngày.':'theo nhật ký tín hiệu của hệ thống.');
     note.textContent='Từ '+dm(D.nav&&D.nav.length?D.nav[0].ngay:'')+' · '+n+' phiên'+(T.da_dong<20?' · mẫu nhỏ':'');
     tiles.textContent='';
     function tr(x){return (x/1e6).toLocaleString('vi-VN',{maximumFractionDigits:1})+' tr';}
@@ -2209,7 +2209,7 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
 <div class="atl-card atl-wide" id="card-hs-th" hidden>
   <h2 class="atl-h">Tín hiệu kỹ thuật <small class="atl-note" id="th-sea" style="font-weight:400"></small></h2>
   <div id="th-box"></div>
-  <p class="dg-note" style="margin-top:var(--cds-gap-md)">Mua giá đóng cửa phiên sau tín hiệu, bán theo luật của chỉ báo hoặc cắt lỗ −7%, phí 0,3%, T+2, GTGD ≥ 10 tỷ, giữ tối đa 250 phiên. Bên "Bật trước đó" giá đã chạy một đoạn nên thống kê chỉ để tham khảo. Thứ hạng chỉ báo trong quá khứ không giữ được ở kiểm định walk-forward; tỷ trọng vẫn theo mùa thị trường. <span id="th-late"></span></p>
+  <p class="dg-note" style="margin-top:var(--cds-gap-md)">Mua giá đóng cửa phiên sau tín hiệu, bán theo luật của chỉ báo hoặc cắt lỗ −8%, phí 0,3%, T+2, GTGD ≥ 10 tỷ. Bên "Bật trước đó" giá đã chạy một đoạn nên thống kê chỉ để tham khảo. Thứ hạng chỉ báo trong quá khứ không giữ được ở kiểm định walk-forward; tỷ trọng vẫn theo mùa thị trường. <span id="th-late"></span></p>
 </div>
       <div class="atl-card atl-wide" id="card-hs-kt">
         <h2 class="atl-h">Kết luận kỹ thuật: ba góc nhìn đang nói gì</h2>
@@ -2526,7 +2526,7 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
       var row = document.createElement('div'); row.className = 'th-r ' + key; var a = document.createElement('div'), b = document.createElement('div');
       var nm = document.createElement('b'); nm.textContent = NAME[r[0]] || r[0]; a.appendChild(nm); var bd = badge(TJ, r[0], mua); if (bd) { a.appendChild(document.createTextNode(' ')); a.appendChild(bd); }
       var sm = document.createElement('small'); sm.textContent = 'bật ' + dm(r[1]) + (key === 'r' ? ' · ' + r[2] + ' phiên trước' : ''); a.appendChild(sm);
-      b.appendChild(document.createTextNode(r[5])); var sm2 = document.createElement('small'); sm2.textContent = (r[4] == null ? 'không cắt lỗ theo giá' : 'hoặc cắt lỗ −7% (' + fp(r[4]) + ')') + (r[6] ? ' · giá vào tạm tính' : ''); b.appendChild(sm2);
+      b.appendChild(document.createTextNode(r[5])); var sm2 = document.createElement('small'); sm2.textContent = (r[4] == null ? 'không cắt lỗ theo giá' : 'hoặc cắt lỗ −8% (' + fp(r[4]) + ')') + (r[6] ? ' · giá vào tạm tính' : ''); b.appendChild(sm2);
       row.append(a, b); s.appendChild(row);
     });
     if (more) { var m = document.createElement('button'); m.type = 'button'; m.className = 'th-more'; m.textContent = '+' + more + ' tín hiệu khác ▾'; m.addEventListener('click', function () { OPEN[key] = true; if (CUR) drawB(CUR); }); s.appendChild(m); }
@@ -3210,7 +3210,7 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
       w.document.write('<p style="font:16px Arial;padding:24px">Đang dựng báo cáo '+ma+'…</p>');
       var x=window.__dgCur&&window.__dgCur.ma===ma?window.__dgCur:null;
       var run=function(){ttLoad(function(){try{window.atlBaoCao(x,w,ma);}catch(e){w.document.body.textContent='Không dựng được báo cáo: '+e.message;}});};
-      var go=function(){if(window.atlBaoCao)run();else{var sc=document.createElement('script');sc.src='bao-cao.js?v=130';sc.onload=run;sc.onerror=function(){w.document.body.textContent='Không tải được bao-cao.js';};document.head.appendChild(sc);}};
+      var go=function(){if(window.atlBaoCao)run();else{var sc=document.createElement('script');sc.src='bao-cao.js?v=131';sc.onload=run;sc.onerror=function(){w.document.body.textContent='Không tải được bao-cao.js';};document.head.appendChild(sc);}};
       if(x||(ma in cache))go();
       else fetch('data/cb/'+encodeURIComponent(ma)+'.json?v='+(new Date().toISOString().slice(0,10)),{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}).then(function(j){x=j&&j.ma===ma?window.__gmoi(j):null;go();});});})();
   function mtDs(dg){var a=[];if(dg.vci)a.push('Vietcap '+n0(dg.vci.gia));(dg.ctck||[]).forEach(function(c){a.push(c.cty+' '+n0(c.gia));});return 'mục tiêu 12 tháng: '+a.join(' · ');}
@@ -4936,6 +4936,7 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
         <details class="mua-fold" id="mua-f2" open>
           <summary><span class="atl-h">Mùa nào thức nấy</span><span class="mua-gist" id="mua-g2"></span><span class="mua-tog"></span></summary>
           <div class="kn-seg" id="mua-per" role="group" aria-label="Giai đoạn tính" style="margin:.7rem 0 .6rem"><button type="button" data-p="all" aria-pressed="true">2020–2026</button><button type="button" data-p="23" aria-pressed="false">Từ 2023</button></div>
+          <p class="atl-note" style="margin:0 0 .5rem">Thuần tác giả: GTGD từ 10 tỷ, mua bán theo đúng luật của từng chỉ báo, không cắt lỗ.</p>
           <div class="mua-pfg" id="mua-pf"></div>
           <p class="atl-note" id="mua-kl"></p>
         </details>
@@ -5415,8 +5416,8 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
       /* số kiểm định trong ghi chú: pipeline/mua_pf.js tính lại mỗi lượt theo ATLTH.luat */
       (window.__mpf = window.__mpf || fetch('data/mua_pf.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })).then(function (K) {
         if (!K || !K.tom) return; var vn = function (x, d) { return Math.abs(x).toLocaleString('vi-VN', { minimumFractionDigits: d, maximumFractionDigits: d }); };
-        PRE.forEach(function (p) { var q = p.bt && K.tom[p.bt]; if (!q) return; var m = p.mua != null && K.all[p.bt] ? K.all[p.bt][p.mua * 2] : null;
-          p.note = 'Kiểm định 2020–' + K.den.slice(5, 7) + '/' + K.den.slice(0, 4) + ' (GTGD từ ' + K.lq + ' tỷ, ' + (p.bt === 'rhq' ? 'không cắt lỗ' : 'cắt lỗ 7%') + ', giữ tối đa 250 phiên): lãi kép ' + (q.cagr < 0 ? '−' : '+') + vn(q.cagr, 1) + '%/năm, sụt giảm −' + vn(q.mdd, 1) + '%, thắng ' + vn(q.w, 0) + '%, ' + q.n.toLocaleString('vi-VN') + ' lệnh. ' +
+        PRE.forEach(function (p) { var q = p.bt && K.tom[p.bt]; if (!q) return; var A8 = K.all8 || K.all, m = p.mua != null && A8[p.bt] ? A8[p.bt][p.mua * 2] : null;
+          p.note = 'Kiểm định 2020–' + K.den.slice(5, 7) + '/' + K.den.slice(0, 4) + ' (GTGD từ ' + K.lq + ' tỷ, ' + 'cắt lỗ 8%): lãi kép ' + (q.cagr < 0 ? '−' : '+') + vn(q.cagr, 1) + '%/năm, sụt giảm −' + vn(q.mdd, 1) + '%, thắng ' + vn(q.w, 0) + '%, ' + q.n.toLocaleString('vi-VN') + ' lệnh. ' +
             (m != null ? 'Mùa ' + ['Nghỉ đông', 'Giáp hạt · Đầu xuân', 'Ra hoa', 'Đầu hạ'][p.mua] + ' có profit factor ' + vn(m, 2) + '. ' : '') + p.duoi; });
       });
       var Z = function () { return window.atlZ || {}; };
@@ -5624,7 +5625,7 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
       <details class="bt-box" open><summary>2 · Điều kiện bán <span>cái nào đến trước thì bán, sớm nhất sau 2 phiên theo T+2</span></summary>
         <div class="bt-r"><label><input type="checkbox" id="bt-au" checked> <b>Bán theo tác giả</b> (tín hiệu bán của chỉ báo mua)</label><span class="atl-note" style="margin:0" id="bt-aut"></span></div>
         <div class="bt-r"><span>Bán khi có tín hiệu bán của chỉ báo khác:</span><select id="bt-xs"><option value="">+ thêm chỉ báo…</option></select><span id="bt-xl" class="bt-chips"></span></div>
-        <div class="bt-r"><label>Cắt lỗ −<input type="number" id="bt-sl" min="0" max="50" step="0.5" value="7">%</label>
+        <div class="bt-r"><label>Cắt lỗ −<input type="number" id="bt-sl" min="0" max="50" step="0.5" value="8">%</label>
           <label>Chốt lời +<input type="number" id="bt-tp" min="0" max="200" step="1" value="0">%</label>
           <label>Dừng lỗ di động −<input type="number" id="bt-tr" min="0" max="50" step="0.5" value="0">% từ đỉnh</label>
           <label>Dừng theo ATR <input type="number" id="bt-atr" min="0" max="10" step="0.5" value="0">×ATR22 từ đỉnh</label></div>
@@ -5633,9 +5634,9 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
           <label><input type="checkbox" id="bt-m20"> Giá về MA20 (chốt lời)</label>
           <label><input type="checkbox" id="bt-bu"> Đóng cửa trên dải BB trên</label>
           <label title="Bán khi giá đóng cửa về tới giá hợp lý của mô hình định giá tại ngày đó."><input type="checkbox" id="bt-xhl"> Giá về Giá hợp lý</label>
-          <label>Giữ tối đa <input type="number" id="bt-mh" min="5" max="500" value="60"> phiên</label>
+          <label>Giữ tối đa <input type="number" id="bt-mh" min="0" max="2000" value="0"> phiên</label>
           <label>Phí khứ hồi <input type="number" id="bt-fee" min="0" max="2" step="0.05" value="0.3">%</label></div>
-        <p class="atl-note" style="margin:2px 0">0 = tắt. Mọi mức tính theo giá đóng cửa.</p>
+        <p class="atl-note" style="margin:2px 0">0 = tắt (Giữ tối đa 0 = không giới hạn). Mọi mức tính theo giá đóng cửa.</p>
       </details>
       <details class="bt-box" open><summary>3 · Vốn mô phỏng <span>để quy kết quả ra tiền, lãi kép năm và mức sụt giảm</span></summary>
         <div class="bt-r"><label>Vốn ban đầu <input type="number" id="bt-cap" min="1" max="1000000" step="100" value="1000" style="width:6em"> triệu</label>
@@ -5659,7 +5660,7 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
           <div data-p="so"><div class="bt-g" id="bt-kp"></div></div>
         </div>
         <div id="bt-cmpw" data-p="ss">
-          <div class="pk-r" style="margin-bottom:8px"><span class="bt-seg" id="bt-cm"><button type="button" data-m="sys">Hệ thống trọn bộ (mua + bán theo tác giả)</button><button type="button" data-m="buy">Chỉ so điểm mua (cùng một cách bán)</button></span><button id="bt-all" class="pk-b" type="button">Tính lại</button></div>
+          <div class="pk-r" style="margin-bottom:8px"><span class="bt-seg" id="bt-cm"><button type="button" data-m="goc" title="Chỉ lọc GTGD từ 10 tỷ. Giữ đến khi chính chỉ báo báo bán, không cắt lỗ, không giới hạn số phiên">Thuần tác giả</button><button type="button" data-m="cl8" title="Như thuần tác giả, thêm cắt lỗ khi giá đóng cửa giảm từ 8% so với giá mua">Thuần tác giả + cắt lỗ 8%</button></span><button id="bt-all" class="pk-b" type="button">Tính lại</button></div>
           <div class="atl-tablebox bt-tb"><table id="bt-cmp"><thead><tr></tr></thead><tbody></tbody></table></div>
           <details class="bt-more"><summary>Cách chấm điểm</summary><p class="atl-note" id="bt-cmpn"></p></details>
         </div>
@@ -5671,13 +5672,18 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
       var $=function(i){return document.getElementById(i);},M=null,SY=null,TH=null,loading=false,CACHE={};
       var ZN={1:'1 · Nghỉ đông (<45)',2:'2 · Hỗn độn (45–55)',3:'3 · Ra hoa (55–65)',4:'4+ · ≥65'};
       var NOH={nn:'chưa có dữ liệu khối ngoại từ 2020',nnk:'chưa có dữ liệu khối ngoại từ 2020',nnl:'chưa có dữ liệu khối ngoại từ 2020'},NNJ=null;
-      var ST={sg:['vnt'],P:{},k:1,w:0,lq:10,rs:0,rsd:0,m200:0,fbt:0,fvm:0,fln:0,fdt:0,fcf:0,xhl:0,sym:'',z:[1,2,3,4],d0:'2020-01-01',d1:'',au:1,xs:[],sl:7,tp:0,tr:0,atr:0,n:0,ma:0,m20:0,bu:0,mh:250,cho:0,fee:0.3,cap:1000,pp:5,lev:100,mr:12,sv:6,cm:'sys'};
-      try{var sv=JSON.parse(localStorage.getItem('atl-bt3')||'null');if(sv){for(var q in sv)ST[q]=sv[q];if(!sv.v5){if(ST.lq===20)ST.lq=10;if(ST.mh===60)ST.mh=250;ST.lu=null;}if(!sv.v6){if(ST.sl===0)ST.sl=7;if(ST.rs===80)ST.rs=0;ST.cho=0;ST.lu=null;}}ST.v5=1;ST.v6=1;/* v6: bỏ cài đặt cũ còn sót (không cắt lỗ của Rẻ + Hiệu quả, RS 80 của ATR); chọn riêng chỉ báo đó thì luật riêng tự áp lại */}catch(e){}
+      var ST={sg:['vnt'],P:{},k:1,w:0,lq:10,rs:0,rsd:0,m200:0,fbt:0,fvm:0,fln:0,fdt:0,fcf:0,xhl:0,sym:'',z:[1,2,3,4],d0:'2020-01-01',d1:'',au:1,xs:[],sl:8,tp:0,tr:0,atr:0,n:0,ma:0,m20:0,bu:0,mh:0,cho:0,fee:0.3,cap:1000,pp:5,lev:100,mr:12,sv:6,cm:'cl8'};
+      try{var sv=JSON.parse(localStorage.getItem('atl-bt3')||'null');if(sv){for(var q in sv)ST[q]=sv[q];if(!sv.v7){ST.lq=10;ST.mh=0;ST.sl=8;ST.rs=0;ST.cho=0;ST.lu=null;ST.cm='cl8';}}ST.v5=ST.v6=ST.v7=1;/* v7 (27/12/2026): về luật chung mới một lần */}catch(e){}
       /* luật chung nằm ở ATLTH.luat (tin-hieu.js). chuan(): đang để đúng luật chung thì mỗi chỉ báo dùng luật riêng của nó, giống Mô phỏng; người dùng tự sửa thì dùng đúng số đã sửa */
       var LK=['lq','mh','sl','rs','cho'];
       function khop(L){return LK.every(function(k){return (ST[k]||0)===L[k];});}
       function chuan(){return khop(TH.luat(''))||(ST.sg.length===1&&khop(TH.luat(ST.sg[0])))||(!!ST.lu&&khop(TH.luat(ST.lu)));}
       function datLuat(L){LK.forEach(function(k){ST[k]=L[k];});}
+      /* hai nút ở bảng So sánh: goc = thuần tác giả, cl8 = thuần tác giả + cắt lỗ 8% (luật chung của cả web). Bấm nút thì xoá các điều kiện thêm; tự sửa số thì không nút nào sáng */
+      var CX=['tp','tr','atr','n','ma','m20','bu','xhl','rsd','m200','fbt','fvm','fln','fdt','fcf'];
+      function cach(m){var L=TH.luat('');if(m==='goc')L.sl=0;return L;}
+      function datCach(m){datLuat(cach(m));CX.forEach(function(k){ST[k]=0;});ST.xs=[];ST.au=1;ST.z=[1,2,3,4];ST.cm=m;ST.lu=null;}
+      function cachNay(){if(!TH||!ST.au||ST.xs.length||ST.z.length<4||CX.some(function(k){return ST[k];}))return '';return khop(cach('goc'))?'goc':khop(cach('cl8'))?'cl8':'';}
       var PRE=[
         ['Hôm nay mua gì',{sg:['bb'],au:1}],['Hôm nay mua gì · Nghỉ đông',{sg:['bb'],z:[1],au:1}],['Hôm nay mua gì · Giáp hạt, Đầu xuân',{sg:['bb'],z:[2],au:1}],['Hôm nay mua gì · Ra hoa',{sg:['bb'],z:[3],au:1}],
         ['VN Timing',{sg:['vnt'],au:1}],['Dragon Code',{sg:['drg'],au:1}],['VNT + Dragon',{sg:['vnt','drg'],k:2,w:1,au:1}],
@@ -5724,7 +5730,7 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
       function get(){
         ['k','w','lq','rs','rsd','sl','tp','tr','atr','n','ma','mh','fee','cap','pp','lev','mr','sv','fln','fdt'].forEach(function(k){var v=parseFloat($('bt-'+k).value);ST[k]=isNaN(v)?0:v;});
         ['fbt','fvm','fcf','xhl'].forEach(function(k){ST[k]=$('bt-'+k).checked?1:0;});
-        ST.k=Math.max(1,ST.k);ST.mh=Math.max(5,ST.mh||250);ST.cap=Math.max(1,ST.cap||1000);ST.pp=Math.min(100,Math.max(0.1,ST.pp||5));ST.lev=Math.min(300,Math.max(10,ST.lev||100));ST.mr=Math.max(0,ST.mr);ST.sv=Math.max(0,ST.sv);ST.d0=$('bt-d0').value||'2020-01-01';ST.d1=$('bt-d1').value||'';ST.sym=($('bt-sym').value||'').toUpperCase().trim();
+        ST.k=Math.max(1,ST.k);ST.mh=ST.mh>0?Math.max(5,ST.mh):0;ST.cap=Math.max(1,ST.cap||1000);ST.pp=Math.min(100,Math.max(0.1,ST.pp||5));ST.lev=Math.min(300,Math.max(10,ST.lev||100));ST.mr=Math.max(0,ST.mr);ST.sv=Math.max(0,ST.sv);ST.d0=$('bt-d0').value||'2020-01-01';ST.d1=$('bt-d1').value||'';ST.sym=($('bt-sym').value||'').toUpperCase().trim();
         ST.m200=$('bt-m200').checked?1:0;ST.au=$('bt-au').checked?1:0;ST.m20=$('bt-m20').checked?1:0;ST.bu=$('bt-bu').checked?1:0;
         ST.z=Array.prototype.map.call($('bt-zs').querySelectorAll('input:checked'),function(c){return +c.value;});save();
       }
@@ -5770,7 +5776,7 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
       $('bt-blu').addEventListener('click',function(){PK.luu(this,'atl-bt-my',function(){return JSON.parse(JSON.stringify(ST));});});
       /* từ Bộ lọc sang: điều kiện nào backtest không có thì nói rõ */
       function TH0L(id){var t=window.ATLTH;return t&&t.luat?t.luat(id):null;}
-      window.atlBTtu=function(f){var MAPS={vnt:'vnt',drg:'drg',st:'stoch',bbd:'bb',cb_dgr:'dgr',cb_rhq:'rhq'},sg=f.lib.slice(),bo=[],d={P:{},k:Math.max(1,f.libk||1),w:f.w||0,lq:0,rs:0,rsd:0,m200:0,fbt:0,fvm:0,fln:0,fdt:0,fcf:0,xhl:0,sym:'',z:[1,2,3,4],au:1,xs:[],sl:7,tp:0,tr:0,atr:0,n:0,ma:0,m20:0,bu:0,mh:250,cho:0,lu:null},on=f.on,TN={nn:'Khối ngoại',rsu:'RS tăng',gv:'GTGD hôm nay',up:'Giá tăng',brk:'Vượt đỉnh',m50:'Giá trên MA50',ex:'Dragon Exposure',cf:'Hội tụ',cb_roe:'ROE'},co=0;
+      window.atlBTtu=function(f){var MAPS={vnt:'vnt',drg:'drg',st:'stoch',bbd:'bb',cb_dgr:'dgr',cb_rhq:'rhq'},sg=f.lib.slice(),bo=[],d={P:{},k:Math.max(1,f.libk||1),w:f.w||0,lq:0,rs:0,rsd:0,m200:0,fbt:0,fvm:0,fln:0,fdt:0,fcf:0,xhl:0,sym:'',z:[1,2,3,4],au:1,xs:[],sl:8,tp:0,tr:0,atr:0,n:0,ma:0,m20:0,bu:0,mh:0,cho:0,lu:null},on=f.on,TN={nn:'Khối ngoại',rsu:'RS tăng',gv:'GTGD hôm nay',up:'Giá tăng',brk:'Vượt đỉnh',m50:'Giá trên MA50',ex:'Dragon Exposure',cf:'Hội tụ',cb_roe:'ROE'},co=0;
         Object.keys(on).forEach(function(k){if(!on[k])return;if(MAPS[k]){if(sg.indexOf(MAPS[k])<0){sg.push(MAPS[k]);co++;}}else if(k==='pk'){var v=f.P('pk_t','RB'),i2=v==='HB'?'hdiv':'mdiv';if(v==='RS'||v==='HS')bo.push('Phân kỳ âm');else{sg.push(i2);co++;}}else if(k==='liq')d.lq=f.P('liq',10);else if(k==='rs')d.rsd=f.P('rs',70);else if(k==='m200')d.m200=1;else if(k==='cb_bt')d.fbt=1;else if(k==='cb_vm')d.fvm=1;else if(k==='cb_ln')d.fln=f.P('cb_ln',20);else if(k==='cb_dt')d.fdt=f.P('cb_dt',15);else if(k==='cb_cfo')d.fcf=1;else if(TN[k])bo.push(TN[k]);});
         if(co)d.k=co+(f.lib.length?Math.min(f.libk||1,f.lib.length):0);
         if(!sg.length&&d.fbt&&d.fvm){sg=['dgr'];d.fbt=d.fvm=0;}if(sg.length===1&&TH0L(sg[0])){var L1=TH0L(sg[0]);d.sl=L1.sl;d.cho=L1.cho;if(!d.rs)d.rs=L1.rs;d.lu=sg[0];}
@@ -5817,7 +5823,7 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
           var mA=ST.ma>0?aux(D,'ma'+ST.ma,function(){return TH.ta.sma(c,ST.ma);}):null,m20=(ST.m20||ST.bu)?aux(D,'ma20',function(){return TH.ta.sma(c,20);}):null,bu=ST.bu?aux(D,'bu',function(){var s=TH.ta.stdev(c,20);return m20.map(function(x,i){return x+2*s[i];});}):null;
           var at=ST.atr>0?aux(D,'atr22',function(){return TH.ta.atr(D.h,D.l,c,22);}):null,m200=ST.m200?aux(D,'ma200',function(){return TH.ta.sma(c,200);}):null;
           var useFa=ST.fbt||ST.fvm||ST.fln||ST.fdt||ST.fcf,fa=useFa?D.fa:null,xhl=ST.xhl&&D.fa?D.fa.hl:null;if(useFa&&!fa)return;
-          var busy=-1,cat=-1,mA5=ST.cho?aux(D,'ma5',function(){return TH.ta.sma(c,5);}):null,ATO=buyIds.length===1&&(TH.get(buyIds[0])||{}).ato;
+          var MH=ST.mh||1e9,busy=-1,cat=-1,mA5=ST.cho?aux(D,'ma5',function(){return TH.ta.sma(c,5);}):null,ATO=buyIds.length===1&&(TH.get(buyIds[0])||{}).ato;
           for(var i=1;i<n-1;i++){
             if(i<=busy)continue;var gi=a+i;if(gi+1<i0||gi+1>i1)continue;
             if(cnt){if(cnt[i]<need)continue;}else if(!S[0].b[i])continue;
@@ -5825,7 +5831,7 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
             if(fa){if(ST.fbt&&!(c[i]<fa.bt[i]))continue;if(ST.fvm&&!(c[i]<=fa.hl[i]*0.8))continue;if(ST.fln&&!(fa.ln[i]>=ST.fln))continue;if(ST.fdt&&!(fa.dt[i]>=ST.fdt))continue;if(ST.fcf&&fa.cf[i]!==1)continue;}
             var z=M.z[gi+1];if(ST.z.length<4&&ST.z.indexOf(z)<0)continue;
             var e=i+1,pe=ATO&&D.o[e]>0?D.o[e]:c[e],x=-1,why='Hết hạn giữ',pk=pe;
-            for(var k=e+1;k<n&&k<=e+ST.mh;k++){var ck=c[k];if(ck>pk&&k>e)pk=Math.max(pk,ck);if(k<e+2)continue;var ret=(ck/pe-1)*100;
+            for(var k=e+1;k<n&&k<=e+MH;k++){var ck=c[k];if(ck>pk&&k>e)pk=Math.max(pk,ck);if(k<e+2)continue;var ret=(ck/pe-1)*100;
               if(ST.sl&&ret<=-ST.sl){x=k;why='Cắt lỗ';break;}
               if(ST.tp&&ret>=ST.tp){x=k;why='Chốt lời';break;}
               if(ST.tr&&(ck/pk-1)*100<=-ST.tr){x=k;why='Dừng lỗ di động';break;}
@@ -5837,7 +5843,7 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
               if(bu&&ck>bu[k]){x=k;why='Trên dải BB';break;}
               if(xhl&&ck>=xhl[k]){x=k;why='Về giá hợp lý';break;}
               if(ST.n&&k-e>=ST.n){x=k;why='Hết '+ST.n+' phiên';break;}}
-            if(x<0){x=Math.min(n-1,e+ST.mh);why=x===n-1&&x<e+ST.mh?'Đang giữ (chưa bán)':'Hết hạn giữ';}
+            if(x<0){x=Math.min(n-1,e+MH);why=x===n-1&&x<e+MH?'Đang giữ (chưa bán)':'Hết hạn giữ';}
             busy=x;cat=why==='Cắt lỗ'?x:-1;tr.push({s:sym,e:a+e,x:a+x,h:x-e,r:(c[x]/pe-1)*100-ST.fee,why:why,z:z,y:D0[a+e].slice(0,4),rs:D.r60[i]||0});}
         });
         return tr;
@@ -5921,7 +5927,7 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
       function show(tr){
         var D0=M.d,o=agg(tr);$('bt-out').hidden=!tr.length;$('bt-top').hidden=false;$('bt-trong').hidden=!!tr.length;$('bt-cn').hidden=true;
         if(!tr.length){$('bt-hero').textContent='';$('bt-trong').textContent='Không có lệnh nào thỏa điều kiện.';$('bt-d').textContent='';LAST=null;return;}
-        var ex=[];if(ST.au)ex.push('theo tác giả');ST.xs.forEach(function(id){ex.push('bán của '+nameOf(id));});if(ST.sl)ex.push('cắt lỗ −'+ST.sl+'%');if(ST.tp)ex.push('chốt lời +'+ST.tp+'%');if(ST.tr)ex.push('dừng di động −'+ST.tr+'%');if(ST.atr)ex.push(ST.atr+'×ATR');if(ST.n)ex.push('sau '+ST.n+' phiên');if(ST.ma)ex.push('dưới MA'+ST.ma);if(ST.m20)ex.push('về MA20');if(ST.bu)ex.push('trên dải BB');ex.push('giữ tối đa '+ST.mh+' phiên');
+        var ex=[];if(ST.au)ex.push('theo tác giả');ST.xs.forEach(function(id){ex.push('bán của '+nameOf(id));});if(ST.sl)ex.push('cắt lỗ −'+ST.sl+'%');if(ST.tp)ex.push('chốt lời +'+ST.tp+'%');if(ST.tr)ex.push('dừng di động −'+ST.tr+'%');if(ST.atr)ex.push(ST.atr+'×ATR');if(ST.n)ex.push('sau '+ST.n+' phiên');if(ST.ma)ex.push('dưới MA'+ST.ma);if(ST.m20)ex.push('về MA20');if(ST.bu)ex.push('trên dải BB');if(ST.mh)ex.push('giữ tối đa '+ST.mh+' phiên');
         $('bt-d').textContent='Mua: '+ST.sg.map(nameOf).join(' · ')+(ST.sg.length>1?' (đúng ít nhất '+Math.min(ST.k,ST.sg.length)+')':'')+(ST.sym?' · mã '+ST.sym:'')+'. Bán: '+ex.join(', ')+'. Vốn '+fmM(ST.cap)+', mỗi lệnh '+ST.pp+'% NAV, tỷ trọng tối đa '+ST.lev+'% NAV'+(ST.lev>100?' (margin, lãi vay '+String(ST.mr).replace('.',',')+'%/năm)':'')+'.';
         var S=navSim(tr,true);LAST=S;var hb=$('bt-hero');hb.textContent='';
         function hk(lab,val,sub,col){var d=el('div','bt-hk');d.appendChild(el('small',null,lab));var b=el('b',null,val);if(col)b.style.color=col;d.appendChild(b);if(sub)d.appendChild(el('span',null,sub));hb.appendChild(d);}
@@ -5972,10 +5978,10 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
       function drawCmp(){
         var tb=$('bt-cmp').tBodies[0],th=$('bt-cmp').tHead.rows[0];tb.textContent='';th.textContent='';
         CCOLS.forEach(function(col,i){var c=el('th',i?'num':'',col[1]+(CSORT.k===col[0]?(CSORT.d>0?' ▲':' ▼'):''));if(col[2])c.dataset.k=col[0];else c.style.cursor='default';if(col[3])c.title=col[3];th.appendChild(c);});
-        [].forEach.call($('bt-cm').children,function(b){b.setAttribute('aria-pressed',String(b.dataset.m===ST.cm));});
+        [].forEach.call($('bt-cm').children,function(b){b.setAttribute('aria-pressed',String(b.dataset.m===cachNay()));});
         var R=CMP.slice(),k=CSORT.k,d=CSORT.d;R.sort(function(x,y){var u=x[k],v=y[k];if(k==='name')return d*String(u).localeCompare(String(v),'vi');u=u==null?-1e9:u;v=v==null?-1e9:v;if(u===v)return (y.score-x.score);return d*(u-v);});
         var ok='var(--color-ok)',bad='var(--color-bad)';
-        R.forEach(function(r){var tr=el('tr');if(ST.sg.indexOf(r.id)>=0)tr.className='on';var a=el('td');var b=el('button','bt-sym',r.name);b.type='button';b.title='Chạy chi tiết chỉ báo này';b.addEventListener('click',function(){if(chuan()){datLuat(TH.luat(ST.cm==='buy'?'':r.id));}ST.sg=[r.id];ST.lu=r.id;ST.au=ST.cm==='buy'?0:1;save();put();run(true);drawCmp();tab('ts');var o=$('bt-top');if(o&&o.scrollIntoView)o.scrollIntoView({behavior:'smooth',block:'center'});});a.appendChild(b);tr.appendChild(a);
+        R.forEach(function(r){var tr=el('tr');if(ST.sg.indexOf(r.id)>=0)tr.className='on';var a=el('td');var b=el('button','bt-sym',r.name);b.type='button';b.title='Chạy chi tiết chỉ báo này';b.addEventListener('click',function(){ST.sg=[r.id];ST.lu=r.id;ST.au=1;save();put();run(true);drawCmp();tab('ts');var o=$('bt-top');if(o&&o.scrollIntoView)o.scrollIntoView({behavior:'smooth',block:'center'});});a.appendChild(b);tr.appendChild(a);
           function td(t,col,ti){var e=el('td','num',t);if(col)e.style.color=col;if(ti)e.title=ti;tr.appendChild(e);return e;}
           if(!r.n){td('0');for(var j=0;j<CCOLS.length-2;j++)td('—');}else{
             var sc=td(String(r.score),r.score>=60?ok:r.score<35?bad:null);sc.style.fontWeight='700';
@@ -5984,17 +5990,17 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
             td(String(r.ls));td(String(r.ws));td(r.yw+'/'+r.ny);td(r.ymed==null?'—':pc(r.ymed),r.ymed>0?ok:bad);var ys=el('td');ys.appendChild(spark(r.yr));tr.appendChild(ys);td(r.h.toFixed(1));td(r.expo==null?'—':r.expo.toFixed(0)+'%',r.expo>100?'var(--color-warn)':null);}
           tb.appendChild(tr);});
       }
-      function copt(){return {au:ST.cm==='buy'?0:1,xs:ST.xs};}
-      function runAll(quiet){get();var L=TH.list.filter(function(d){return !NOH[d.id];}),res=[],i=0,t0=performance.now(),k0=ST.k,tok=++cmpTok,o2=copt(),cu={},theo=ST.cm!=='buy'&&chuan();LK.forEach(function(k){cu[k]=ST[k]||0;});$('bt-cmpw').hidden=false;
-        [].forEach.call($('bt-cm').children,function(b){b.setAttribute('aria-pressed',String(b.dataset.m===ST.cm));});
+      function copt(){return {au:1,xs:ST.xs};}
+      function runAll(quiet){get();var L=TH.list.filter(function(d){return !NOH[d.id];}),res=[],i=0,t0=performance.now(),k0=ST.k,tok=++cmpTok,o2=copt(),cu={},cn=cachNay();LK.forEach(function(k){cu[k]=ST[k]||0;});$('bt-cmpw').hidden=false;
+        [].forEach.call($('bt-cm').children,function(b){b.setAttribute('aria-pressed',String(b.dataset.m===cachNay()));});
         $('bt-cmpn').textContent='Đang tính '+L.length+' chỉ báo…';
         function step(){if(tok!==cmpTok)return;
           if(i>=L.length){ST.k=k0;CMP=res;cmpScore(CMP);drawCmp();
-            var cx=[];if(ST.sl)cx.push('cắt lỗ −'+ST.sl+'%');if(ST.tp)cx.push('chốt lời +'+ST.tp+'%');if(ST.tr)cx.push('dừng di động −'+ST.tr+'%');if(ST.atr)cx.push(ST.atr+'×ATR');if(ST.n)cx.push('bán sau '+ST.n+' phiên');if(ST.ma)cx.push('dưới MA'+ST.ma);if(ST.m20)cx.push('về MA20');if(ST.bu)cx.push('trên dải BB');ST.xs.forEach(function(id){cx.push('tín hiệu bán của '+nameOf(id));});cx.push('giữ tối đa '+ST.mh+' phiên');
-            $('bt-cmpn').textContent=(ST.cm==='buy'?'Chỉ so điểm mua: mọi chỉ báo dùng chung một cách bán ở mục 2, bỏ tín hiệu bán của tác giả ('+cx.join(', ')+'). Dùng để xem tín hiệu mua nào chọn điểm vào tốt hơn.':'Hệ thống trọn bộ: mỗi chỉ báo mua và bán theo đúng cách của tác giả, kèm các điều kiện bán chung ở mục 2 ('+cx.join(', ')+'). Dùng để chọn chiến lược giao dịch thật.')+
-              (theo?' Đang dùng cùng luật với danh mục Mô phỏng: GTGD từ 10 tỷ, cắt lỗ 7%, giữ tối đa 250 phiên. Riêng Rẻ + Hiệu quả không cắt lỗ, ATR chỉ mua RS từ 80, Định giá rẻ cắt lỗ xong chờ 10 phiên và giá trên MA5 mới mua lại. Sửa số ở trên thì mọi chỉ báo dùng số bạn sửa.':'')+' Mỗi dòng chỉ dùng một chỉ báo để mua, cùng bộ lọc và vốn mô phỏng đang chọn. Lãi kép/năm màu đỏ là thua lãi tiết kiệm '+String(ST.sv).replace('.',',')+'%/năm. Bấm tên cột để sắp xếp, rê chuột vào tên cột để xem giải thích. "Điểm" 0–100 là xếp hạng tương đối giữa các chỉ báo, tính trên cả giai đoạn (gồm sóng lớn 2020–2021 và năm giảm 2022): Calmar (lãi kép ÷ sụt giảm) 25%, Expectancy 15%, lãi năm điển hình 15%, lãi kép/năm 10%, R:R 10%, số năm thắng 10%, chuỗi thua ngắn 10%, tỷ lệ thắng 5%. Dưới 300 lệnh trừ 20%; sụt giảm sâu hơn −50% thì điểm tối đa 60; Expectancy âm thì 0 điểm. Tính trong '+Math.round((performance.now()-t0)/1000)+' giây.';
+            var cx=[];if(ST.sl)cx.push('cắt lỗ −'+ST.sl+'%');if(ST.tp)cx.push('chốt lời +'+ST.tp+'%');if(ST.tr)cx.push('dừng di động −'+ST.tr+'%');if(ST.atr)cx.push(ST.atr+'×ATR');if(ST.n)cx.push('bán sau '+ST.n+' phiên');if(ST.ma)cx.push('dưới MA'+ST.ma);if(ST.m20)cx.push('về MA20');if(ST.bu)cx.push('trên dải BB');ST.xs.forEach(function(id){cx.push('tín hiệu bán của '+nameOf(id));});if(ST.mh)cx.push('giữ tối đa '+ST.mh+' phiên');
+            $('bt-cmpn').textContent=(cn==='goc'?'Thuần tác giả: chỉ lọc GTGD từ '+ST.lq+' tỷ, giữ đến khi chính chỉ báo báo bán, không cắt lỗ, không giới hạn số phiên. Đây là luật dùng cho Mùa nào thức nấy và Market Sense. Chỉ báo không có tín hiệu bán riêng (Giá trị giao dịch đột biến) thì giữ mãi.':cn==='cl8'?'Thuần tác giả + cắt lỗ 8%: lọc GTGD từ '+ST.lq+' tỷ, bán khi chính chỉ báo báo bán hoặc giá đóng cửa giảm từ 8% so với giá mua, không giới hạn số phiên. Đây là luật dùng cho Hôm nay mua gì, Bộ lọc, Hồ sơ mã và Mô phỏng.':'Theo số bạn tự đặt: bán theo tác giả'+(cx.length?', '+cx.join(', '):'')+', GTGD từ '+ST.lq+' tỷ.')+
+              ' Mỗi dòng chỉ dùng một chỉ báo để mua, cùng bộ lọc và vốn mô phỏng đang chọn. Lãi kép/năm màu đỏ là thua lãi tiết kiệm '+String(ST.sv).replace('.',',')+'%/năm. Bấm tên cột để sắp xếp, rê chuột vào tên cột để xem giải thích. "Điểm" 0–100 là xếp hạng tương đối giữa các chỉ báo, tính trên cả giai đoạn (gồm sóng lớn 2020–2021 và năm giảm 2022): Calmar (lãi kép ÷ sụt giảm) 25%, Expectancy 15%, lãi năm điển hình 15%, lãi kép/năm 10%, R:R 10%, số năm thắng 10%, chuỗi thua ngắn 10%, tỷ lệ thắng 5%. Dưới 300 lệnh trừ 20%; sụt giảm sâu hơn −50% thì điểm tối đa 60; Expectancy âm thì 0 điểm. Tính trong '+Math.round((performance.now()-t0)/1000)+' giây.';
             if(!quiet)$('bt-t').textContent='Đã so sánh '+L.length+' chỉ báo.';return;}
-          var d=L[i++];if(!quiet)$('bt-t').textContent='So sánh '+i+'/'+L.length+': '+d.name+'…';ST.k=1;LK.forEach(function(k){cu[k]=ST[k]||0;});if(theo)datLuat(TH.luat(d.id));var tr;try{tr=simulate([d.id],o2);}finally{datLuat(cu);ST.k=k0;}var by={};tr.forEach(function(x){(by[x.y]=by[x.y]||[]).push(x);});var ly=0,ny=0;Object.keys(by).forEach(function(y){ny++;if(agg(by[y]).a<0)ly++;});
+          var d=L[i++];if(!quiet)$('bt-t').textContent='So sánh '+i+'/'+L.length+': '+d.name+'…';ST.k=1;LK.forEach(function(k){cu[k]=ST[k]||0;});var tr;try{tr=simulate([d.id],o2);}finally{datLuat(cu);ST.k=k0;}var by={};tr.forEach(function(x){(by[x.y]=by[x.y]||[]).push(x);});var ly=0,ny=0;Object.keys(by).forEach(function(y){ny++;if(agg(by[y]).a<0)ly++;});
           var o=agg(tr),S=o.n?navSim(tr,false):null,yv=[],yw=0;if(S){Object.keys(S.yr).forEach(function(y){var v=S.yr[y].s;yv.push(v);if(v>0)yw++;});yv.sort(function(p,q){return p-q;});}
           res.push({id:d.id,name:d.name,n:o.n||0,w:o.w,a:o.a,pf:o.pf,h:o.h,aw:o.aw,al:o.al,rr:o.rr,ls:o.ls,ws:o.ws,yw:yw,ny:yv.length,ymed:yv.length?(yv.length%2?yv[yv.length>>1]:(yv[yv.length/2-1]+yv[yv.length/2])/2):null,
             cagr:S?S.cagr:null,mdd:S?S.mdd:null,cal:S&&S.mdd<0?S.cagr/-S.mdd:null,expo:S?S.expo:null,yr:S?S.yr:{},tot:S?S.end-ST.cap:null});setTimeout(step,0);}
@@ -6010,9 +6016,9 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
             $('bt-src').textContent='Đến '+vd(M.d[M.d.length-1])+' · '+Object.keys(SY).length+' mã ·';
             $('bt-d1').max=M.d[M.d.length-1];put();run();}).catch(function(){loading=false;$('bt-src').textContent='Chưa tải được dữ liệu backtest (bt_px_0…3.json).';});});
       }
-      var pb=$('bt-pre');PRE.forEach(function(p){var b=el('button','bt-chip',p[0]);b.type='button';b.addEventListener('click',function(){if(!M)return;var d={sg:[],P:{},k:1,w:0,z:[1,2,3,4],au:1,xs:[],sl:7,tp:0,tr:0,atr:0,n:0,ma:0,m20:0,bu:0,fbt:0,fvm:0,fln:0,fdt:0,fcf:0,xhl:0},L=TH.luat(p[1].sg.length===1?p[1].sg[0]:'');for(var q0 in L)d[q0]=L[q0];d.lu=p[1].sg.length===1?p[1].sg[0]:'';for(var q in p[1])d[q]=p[1][q];for(var q2 in d)ST[q2]=d[q2];put();run();});pb.appendChild(b);});
+      var pb=$('bt-pre');PRE.forEach(function(p){var b=el('button','bt-chip',p[0]);b.type='button';b.addEventListener('click',function(){if(!M)return;var d={sg:[],P:{},k:1,w:0,z:[1,2,3,4],au:1,xs:[],sl:8,tp:0,tr:0,atr:0,n:0,ma:0,m20:0,bu:0,fbt:0,fvm:0,fln:0,fdt:0,fcf:0,xhl:0},L=TH.luat(p[1].sg.length===1?p[1].sg[0]:'');for(var q0 in L)d[q0]=L[q0];d.lu=p[1].sg.length===1?p[1].sg[0]:'';for(var q in p[1])d[q]=p[1][q];for(var q2 in d)ST[q2]=d[q2];put();run();});pb.appendChild(b);});
       $('bt-run').addEventListener('click',function(){if(M)run();});
-      $('bt-cm').addEventListener('click',function(e){var b=e.target.closest('button');if(!b||!M)return;ST.cm=b.dataset.m;save();runAll();});
+      $('bt-cm').addEventListener('click',function(e){var b=e.target.closest('button');if(!b||!M)return;datCach(b.dataset.m);save();put();runAll();});
       ['bt-cap','bt-pp','bt-lev','bt-mr','bt-sv'].forEach(function(id){$(id).addEventListener('change',function(){if(M)run();});});
       (function(){var tm=0,lw=0;function rd(){var w=$('bt-nav').parentNode.clientWidth;if(!w||w===lw)return;lw=w;drawNav();drawYr();}
         if(window.ResizeObserver){try{new ResizeObserver(function(){clearTimeout(tm);tm=setTimeout(rd,120);}).observe($('bt-out'));}catch(e){}}else window.addEventListener('resize',function(){clearTimeout(tm);tm=setTimeout(rd,150);});})();
@@ -6021,11 +6027,11 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
         var STY={tr:'Theo xu hướng',mr:'Bắt nhịp chỉnh',vl:'Khối lượng, dòng tiền',at:'Hệ thống ATL',cb:'Cơ bản, định giá',kh:'Khác'};
         var SOF={bbr:'mr',rsi:'mr',stoch:'mr',mfi:'mr',cci:'mr',uo:'mr',mdiv:'mr',hdiv:'mr',bb:'mr',dbot:'mr',vol:'vl',gtgd:'vl',obv:'vl',nn:'vl',mcdx:'vl',vp:'kh',vwap:'kh',piv:'kh',chop:'kh',vnt:'at',drg:'at',dgr:'cb',rhq:'cb',gs:'at',met:'at',mcd:'at',pa:'at'};
         var WINS=[10,20],FEE=0.3,RES=null,busy=false,views=[],sttEls=[];
-        try{var c0=JSON.parse(localStorage.getItem('atl-kv5')||'null');if(c0&&c0.rows&&c0.d1)RES=c0;}catch(e){}
+        try{var c0=JSON.parse(localStorage.getItem('atl-kv6')||'null');if(c0&&c0.rows&&c0.d1)RES=c0;}catch(e){}
         function whenReady(cb,fail){if(M&&SY&&TH)return cb();load();var t=0;(function w(){if(M&&SY&&TH)return cb();if(++t>400)return fail();setTimeout(w,300);})();}
         function stt(x){sttEls.forEach(function(e){e.textContent=x;});}
         /* mọi lệnh của một chỉ báo: mua ở giá đóng cửa phiên sau tín hiệu, bán theo tác giả, cắt lỗ và hạn giữ theo ATLTH.luat */
-        function tradesOf(id,from,syms){var out=[],LU=TH.luat(id),SL=LU.sl||1e9,MH=LU.mh;
+        function tradesOf(id,from,syms){var out=[],LU=TH.luat(id),SL=LU.sl||1e9,MH=LU.mh||1e9;
           syms.forEach(function(q){var D=q.D,c=D.c,n=c.length,S=sig(q.s,id,ST.P[id]),b=S.b,s=S.s,sa=S.sa,bz=-1;
             for(var i=Math.max(1,from-D.a-1);i<n-2;i++){if(i<=bz||!b[i]||!(D.g20[i]>=LU.lq)||(LU.rs&&!(D.r60[i]>=LU.rs)))continue;
               var e=i+1,pe=c[e],x=-1;for(var k=e+2;k<n&&k<=e+MH;k++){if((c[k]/pe-1)*100<=-SL||(s&&s[k])||(sa&&sa(k,e))){x=k;break;}}
@@ -6052,7 +6058,7 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
           step();
         }
         function go(){if(busy)return;busy=true;stt('Đang tải lịch sử giá (khoảng 15 MB, tải một lần)…');
-          whenReady(function(){setTimeout(function(){calc(function(R){busy=false;stt('');RES=R;try{localStorage.setItem('atl-kv5',JSON.stringify(R));}catch(e){}views.forEach(function(f){f();});});},30);},function(){busy=false;stt('Chưa tải được lịch sử giá.');});}
+          whenReady(function(){setTimeout(function(){calc(function(R){busy=false;stt('');RES=R;try{localStorage.setItem('atl-kv6',JSON.stringify(R));}catch(e){}views.forEach(function(f){f();});});},30);},function(){busy=false;stt('Chưa tải được lịch sử giá.');});}
         function stale(){try{var TH0=window.ATLTH;if(RES&&TH0&&TH0.list&&RES.ni!==TH0.list.filter(function(d){return !NOH[d.id];}).length)return 'Danh sách chỉ báo đã thay đổi sau lần tính này. Bấm "Tính lại" để có đủ chỉ báo mới. ';var nk=(typeof dash!=='undefined')?dash.data('nhiet_ke'):null;if(RES&&nk&&nk.status==='ok'&&nk.data.length&&String(nk.data[nk.data.length-1].ngay)>RES.d1)return 'Đã có dữ liệu phiên mới hơn ('+vd(String(nk.data[nk.data.length-1].ngay))+'). Bấm "Tính lại" để cập nhật. ';}catch(e){}return '';}
         function staleP(out){var t=stale();if(!t)return;var e=el('p','lv-note',t);e.style.cssText='max-width:none;color:var(--color-warn,#d9a441);font-weight:600';out.insertBefore(e,out.firstChild);}
         function toBL(id){if(window.atlBLsetLib)window.atlBLsetLib([id],1);if(window.atlShow)window.atlShow('bo-loc');}
@@ -6075,7 +6081,7 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
               var p2=el('p','lv-note');p2.style.maxWidth='none';p2.appendChild(document.createTextNode('Tăng mạnh nhất 10 phiên (GTGD ≥ 10 tỷ): '));
               R.top.slice(0,12).forEach(function(q,i){if(i)p2.appendChild(document.createTextNode(' · '));p2.appendChild(symBtn(q.s));p2.appendChild(document.createTextNode(' '+pc(q.ret,1)));});out.appendChild(p2);
               var w=el('div','hot-tb'),t=el('table'),h=el('thead'),hr=el('tr');
-              [['Chỉ báo',''],['Kiểu',''],['Thắng VN-Index','num','Số khung (trong 2 khung 10 và 20 phiên) mà lệnh của chỉ báo lãi hơn VN-Index. Bảng xếp theo cột này trước, bằng nhau thì xét Điểm'],['Điểm','num','0–100: thứ hạng trung bình của chỉ báo so với các chỉ báo khác ở 2 khung. Chỉ dùng để phân hạng khi số khung thắng bằng nhau']].concat(WINS.map(function(N){return [N+' phiên','num','Lãi bình quân của các lệnh mở trong '+N+' phiên gần nhất, trừ đi mức tăng của VN-Index cùng quãng. Mua bán theo đúng quy tắc của chỉ báo, cắt lỗ 7%, đã trừ phí; lệnh chưa bán tính theo giá mới nhất'];})).concat([['Lệnh 10 phiên','num','Số lệnh mở trong 10 phiên gần nhất'],['% lệnh đang lãi','num','Trong các lệnh 10 phiên đó, bao nhiêu phần trăm số lệnh đang có lãi (không phải mức lãi)'],['Lãi TB lệnh','num','Lãi bình quân của các lệnh 10 phiên đó, CHƯA trừ mức tăng của VN-Index. Cột "10 phiên" bên trái = cột này trừ mức tăng VN-Index cùng quãng'],['Bắt mã tăng mạnh','num','Trong 20 mã tăng mạnh nhất 10 phiên, chỉ báo đã mua bao nhiêu mã'],['Trùng khối ngoại mua','num','Trong các mã khối ngoại mua ròng nhiều nhất phiên này, chỉ báo đã mua bao nhiêu mã trong 10 phiên'],['','']]).forEach(function(c){var th=el('th',c[1],c[0]);if(c[2])th.title=c[2];hr.appendChild(th);});
+              [['Chỉ báo',''],['Kiểu',''],['Thắng VN-Index','num','Số khung (trong 2 khung 10 và 20 phiên) mà lệnh của chỉ báo lãi hơn VN-Index. Bảng xếp theo cột này trước, bằng nhau thì xét Điểm'],['Điểm','num','0–100: thứ hạng trung bình của chỉ báo so với các chỉ báo khác ở 2 khung. Chỉ dùng để phân hạng khi số khung thắng bằng nhau']].concat(WINS.map(function(N){return [N+' phiên','num','Lãi bình quân của các lệnh mở trong '+N+' phiên gần nhất, trừ đi mức tăng của VN-Index cùng quãng. Mua bán theo đúng quy tắc của chỉ báo, cắt lỗ 8%, đã trừ phí; lệnh chưa bán tính theo giá mới nhất'];})).concat([['Lệnh 10 phiên','num','Số lệnh mở trong 10 phiên gần nhất'],['% lệnh đang lãi','num','Trong các lệnh 10 phiên đó, bao nhiêu phần trăm số lệnh đang có lãi (không phải mức lãi)'],['Lãi TB lệnh','num','Lãi bình quân của các lệnh 10 phiên đó, CHƯA trừ mức tăng của VN-Index. Cột "10 phiên" bên trái = cột này trừ mức tăng VN-Index cùng quãng'],['Bắt mã tăng mạnh','num','Trong 20 mã tăng mạnh nhất 10 phiên, chỉ báo đã mua bao nhiêu mã'],['Trùng khối ngoại mua','num','Trong các mã khối ngoại mua ròng nhiều nhất phiên này, chỉ báo đã mua bao nhiêu mã trong 10 phiên'],['','']]).forEach(function(c){var th=el('th',c[1],c[0]);if(c[2])th.title=c[2];hr.appendChild(th);});
               h.appendChild(hr);t.appendChild(h);var tb=el('tbody');
               rk.forEach(function(r){var tr=el('tr'),a=el('td'),b=el('button','bt-sym',r.name);b.type='button';b.title='Mở backtest chỉ báo này';
                 b.addEventListener('click',function(){ST.sg=[r.id];ST.au=1;save();put();run();if(window.atlShow)window.atlShow('backtest');});a.appendChild(b);tr.appendChild(a);tr.appendChild(el('td',null,STY[r.sty]));
@@ -6137,7 +6143,7 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
           '#market-sense h3{font-size:14px;margin:14px 0 4px}'+
           '</style>'+
           '<h2 class="atl-h" style="margin:0 0 4px;font-size:16px">MARKET SENSE · Đám đông đang nghĩ gì về mã này</h2>'+
-          '<p class="atl-note" style="margin:0 0 6px">Mỗi chỉ báo kỹ thuật của web được xem như một "người chơi" tuân thủ đúng luật của chỉ báo đó (mua theo tín hiệu tác giả, bán theo tín hiệu bán tác giả hoặc cắt lỗ −7%, giữ tối đa 250 phiên). Từ đó đếm xem có bao nhiêu người đang mua, đang giữ có lãi, đang giữ bị lỗ, hoặc đã bán/đứng ngoài.</p>'+
+          '<p class="atl-note" style="margin:0 0 6px">Mỗi chỉ báo kỹ thuật của web được xem như một "người chơi" tuân thủ đúng luật của chỉ báo đó (mua theo tín hiệu tác giả, bán theo tín hiệu bán của tác giả, không cắt lỗ). Từ đó đếm xem có bao nhiêu người đang mua, đang giữ có lãi, đang giữ bị lỗ, hoặc đã bán/đứng ngoài.</p>'+
           '<div class="ms-top"><label>Mã <input id="ms-sym" maxlength="8" aria-label="Mã cổ phiếu"></label><button class="bt-btn" id="ms-go" type="button">Xem</button><button class="bt-btn s" id="ms-follow" type="button">Theo mã trên đồ thị</button><span class="atl-note" id="ms-st"></span></div>'+
           '<div id="ms-out"></div>';
         var bt=document.getElementById('backtest');if(bt&&bt.parentNode)bt.parentNode.insertBefore(sec,bt.nextSibling);
@@ -6168,7 +6174,7 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
             D._added=added;return D;});
         }
         function simOne(D,s,start,L){
-          var c=D.c,n=c.length,tr=[],busy=-1,SL=L.sl||1e9,MH=L.mh,FEE=0.3;
+          var c=D.c,n=c.length,tr=[],busy=-1,SL=L.sl||1e9,MH=L.mh||1e9,FEE=0.3;
           for(var i=Math.max(1,start);i<n-1;i++){
             if(i<=busy||!s.b[i])continue;var e=i+1,pe=c[e],x=-1,why='';
             for(var k=e+2;k<n&&k<=e+MH;k++){var ret=(c[k]/pe-1)*100;
@@ -6183,7 +6189,8 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
           var n=D.c.length,start=0;while(start<n&&D.t[start]<'2020-01-01')start++;var out=[];
           TH.list.forEach(function(df){
             if(NOH[df.id])return;var r;try{r=TH.calc(df.id,D);}catch(e){return;}
-            var s={b:r.buy,s:r.sell,sa:r.sellAt||null},tr=simOne(D,s,start,TH.luat(df.id)),cl=tr.filter(function(x){return !x.open;}),o=agg(cl),lt=tr.length?tr[tr.length-1]:null,st,info={};
+            if(!r.sell&&!r.sellAt)return;/* không có tín hiệu bán của tác giả thì không biết lúc nào thoát: không đếm */
+            var s={b:r.buy,s:r.sell,sa:r.sellAt||null},tr=simOne(D,s,start,TH.goc(df.id)),cl=tr.filter(function(x){return !x.open;}),o=agg(cl),lt=tr.length?tr[tr.length-1]:null,st,info={};
             if(lt&&lt.open){var pe=D.c[lt.e],now=D.c[n-1];info={from:D.t[lt.e],pe:pe,now:now,pl:(now/pe-1)*100,h:lt.h};st=lt.h<=3?'M':(now>=pe?'W':'L');}
             else if(s.b[n-1]){st='M';info={from:D.t[n-1],pe:D.c[n-1],now:D.c[n-1],pl:0,h:0,sig:1};}
             else{st='O';if(lt&&n-1-lt.x<=5)info={sold:n-1-lt.x};}
@@ -6210,7 +6217,7 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
           var tp=R.filter(function(r){return r.n>=8;}).sort(function(a,b){return (b.w-a.w)||(b.a-a.a);}).slice(0,5);
           if(tp.length){var gd=tp.filter(function(r){return r.st==='M'||r.st==='W';}).length;vv.appendChild(el('p',null,'Trong 5 chỉ báo có tỷ lệ thắng cao nhất với riêng '+sym+' từ 2020 ('+tp.map(function(r){return r.name+' '+r.w.toFixed(0)+'%';}).join(', ')+'), hiện có '+gd+'/'+tp.length+' đang mua hoặc giữ có lãi.'));}
           vv.appendChild(el('p','atl-note','Dữ liệu đến '+D.t[D.c.length-1]+(D._added?' (đã nối thêm '+D._added+' phiên mới nhất từ dữ liệu đồ thị; RS lấy theo phiên gần nhất có sẵn)':'')+'. "Giữ" tính từ phiên thứ 4 sau khi mua; trước đó là "Mua". Đây là mô phỏng theo luật chỉ báo, không phải dữ liệu lệnh thật của nhà đầu tư. Tham khảo, không phải khuyến nghị đầu tư.'));o.appendChild(vv);
-          o.appendChild(el('h3',null,'Chỉ báo hiệu quả nhất với '+sym+' (từ 2020, bán theo tác giả hoặc cắt lỗ −7%)'));
+          o.appendChild(el('h3',null,'Chỉ báo hiệu quả nhất với '+sym+' (từ 2020, thuần tác giả)'));
           var t1=el('table'),h1=el('thead'),hr=el('tr');['Chỉ báo','Thắng','Số lệnh','Lãi TB','PF','Hiện tại'].forEach(function(x,i){hr.appendChild(el('th',i&&i<5?'num':'',x));});h1.appendChild(hr);t1.appendChild(h1);var b1=el('tbody');
           R.filter(function(r){return r.n>=8;}).sort(function(a,b){return (b.w-a.w)||(b.a-a.a);}).slice(0,8).forEach(function(r){var tr=el('tr');tr.appendChild(el('td',null,r.name));tr.appendChild(el('td','num',r.w.toFixed(0)+'%'));tr.appendChild(el('td','num',String(r.n)));var ta=el('td','num',fm(r.a,1)+'%');ta.style.color=r.a>0?'var(--color-ok)':'var(--color-bad)';tr.appendChild(ta);tr.appendChild(el('td','num',r.pf==null?'—':r.pf.toFixed(2)));var tc=el('td');tc.appendChild(tag(r.st));tr.appendChild(tc);b1.appendChild(tr);});
           if(!b1.children.length){var tr0=el('tr'),t0=el('td',null,'Chưa đủ lệnh (cần ≥ 8 lệnh mỗi chỉ báo).');t0.colSpan=6;tr0.appendChild(t0);b1.appendChild(tr0);}
@@ -6223,7 +6230,7 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
           t2.appendChild(b2);var w2=el('div','atl-tablebox bt-tb');w2.appendChild(t2);o.appendChild(w2);
         }
         function ready(cb){if(M&&SY&&window.ATLTH){TH=window.ATLTH;return cb();}load();var tries=0;(function w(){if(M&&SY&&window.ATLTH){TH=window.ATLTH;return cb();}if(++tries>200){say('Không tải được dữ liệu.');return;}setTimeout(w,300);})();}
-        function ensureCB(cb){if(window.ATLCB)return cb();var s=document.createElement('script');s.src='chi-bao.js?v=199';s.onload=cb;s.onerror=cb;document.head.appendChild(s);}
+        function ensureCB(cb){if(window.ATLCB)return cb();var s=document.createElement('script');s.src='chi-bao.js?v=201';s.onload=cb;s.onerror=cb;document.head.appendChild(s);}
         function go(sym){
           sym=(sym||'').toUpperCase().trim();if(!/^[A-Z0-9]{2,8}$/.test(sym)){say('Nhập mã cổ phiếu.');return;}
           if(busy)return;busy=true;cur=sym;$('ms-sym').value=sym;say('Đang tính '+sym+'…');
@@ -6425,7 +6432,7 @@ render();if(!sec.hidden)show();
     function cbmsg(t,er){var m=$('cb-msg');m.textContent=t||'';m.className=er?'er':'';}
     function loadCBjs(cb){
       if(window.ATLCB)return cb();cbq.push(cb);if(cbState===1)return;cbState=1;
-      window.atlLoadTH(function(){var s=document.createElement('script');s.src='chi-bao.js?v=199';
+      window.atlLoadTH(function(){var s=document.createElement('script');s.src='chi-bao.js?v=201';
       s.onload=function(){cbState=0;var q=cbq;cbq=[];q.forEach(function(f){f();});};
       s.onerror=function(){cbState=2;cbq=[];cbmsg('Không tải được chi-bao.js. Tải lại trang (Ctrl+F5) rồi thử lại.',1);};
       document.head.appendChild(s);});}
@@ -7425,40 +7432,38 @@ render();if(!sec.hidden)show();
     G.forEach((g) => { const tr = mk('tr', g[0] === last.vung ? 'on' : null), a = mk('td'), d = mk('i', 'zd'); d.style.background = 'var(--z' + g[0] + ')'; a.append(d, mk('b', null, g[1]));
       if (g[0] === last.vung) a.appendChild(mk('span', 'mua-now', last.vung === 7 && last.tb7 < 45 ? 'mùa hiện tại, điểm đã xuống ' + f1(last.tb7).replace('.', ',') : 'đang ở đây')); a.append(mk('br'), mk('small', null, g[2]));
       tr.append(a, mk('td', null, g[3]), mk('td', null, g[4]), mk('td', null, g[5]), mk('td', null, g[6])); tb.appendChild(tr); });
-    /* v186 (26/12/2026): cùng luật với tab Danh mục: GTGD TB20 từ 10 tỷ, cắt lỗ 7%, giữ tối đa 250 phiên, ATR chỉ mua RS từ 80, Rẻ + Hiệu quả không cắt lỗ, Định giá rẻ cắt xong chờ 10 phiên và trên MA5. Số thật lấy từ data/mua_pf.json (pipeline/mua_pf.js, tính lại mỗi lượt); bảng dưới chỉ để phòng khi không tải được file. Mỗi ô: profit factor, số lệnh (mùa tính ở phiên có tín hiệu) */
-    const PFD_ALL = [['Price Action', 0.60, 112, 1.26, 530, 2.08, 711, 0.83, 106],
-      ['Dragon Code', 1.46, 736, 1.61, 1529, 2.41, 942, 0.99, 102],
-      ['VN Timing', 1.33, 893, 1.37, 2119, 1.82, 1626, 0.83, 241],
-      ['ATR', 1.20, 284, 1.35, 798, 2.15, 932, 1.05, 159],
-      ['Supertrend', 1.63, 447, 1.71, 962, 2.21, 910, 1.38, 82],
-      ['Ichimoku', 1.23, 177, 1.90, 738, 1.90, 801, 0.46, 80],
-      ['MA 200', 1.22, 338, 1.23, 1073, 2.63, 651, 1.14, 137],
-      ['MCDX', 1.17, 233, 1.02, 811, 2.53, 989, 1.18, 167],
-      ['Keltner Channels', 0.75, 209, 1.35, 647, 2.35, 938, 1.57, 92],
-      ['RSI 30/70', 1.02, 697, 1.32, 824, 1.92, 285, 0.73, 63],
-      ['ATL: dưới dải Bollinger + RS trên 80', 1.65, 91, 0.95, 219, 3.06, 200, 1.61, 20],
-      ['GTGD đột biến', 1.32, 299, 2.09, 675, 2.26, 782, 0.53, 69],
-      ['Volume Profile', 0.90, 280, 1.33, 1254, 1.95, 1649, 1.05, 261],
-      ['GMMA', 0.96, 280, 1.33, 980, 2.45, 1054, 1.18, 96],
-      ['Chandelier Exit', 1.38, 866, 1.55, 1868, 2.10, 1504, 1.09, 257]];
+    /* v186 (26/12/2026): thuần tác giả: GTGD TB20 từ 10 tỷ, bán theo tác giả, không cắt lỗ. Số thật lấy từ data/mua_pf.json (pipeline/mua_pf.js, tính lại mỗi lượt); bảng dưới chỉ để phòng khi không tải được file. Mỗi ô: profit factor, số lệnh (mùa tính ở phiên có tín hiệu) */
+    const PFD_ALL = [['Price Action', 0.56, 106, 1.19, 511, 2.08, 686, 0.74, 98],
+      ['Dragon Code', 1.58, 725, 1.59, 1511, 2.37, 932, 0.96, 101],
+      ['VN Timing', 1.29, 859, 1.34, 2072, 1.85, 1592, 0.77, 238],
+      ['ATR', 1.43, 886, 1.12, 2388, 1.75, 2505, 1.03, 481],
+      ['Supertrend', 1.42, 446, 1.69, 961, 2.22, 910, 1.31, 82],
+      ['Ichimoku', 1.28, 177, 1.85, 732, 1.76, 799, 0.39, 80],
+      ['MA 200', 1.75, 309, 1.23, 1017, 2.40, 607, 0.95, 134],
+      ['MCDX', 0.87, 100, 1.23, 396, 2.36, 599, 0.37, 120],
+      ['Keltner Channels', 1.58, 168, 1.17, 547, 2.15, 819, 1.65, 75],
+      ['RSI 30/70', 0.57, 221, 1.50, 463, 1.93, 211, 0.61, 50],
+      ['ATL: dưới dải Bollinger + RS trên 80', 1.57, 85, 0.92, 216, 3.26, 186, 3.43, 20],
+      ['Volume Profile', 0.92, 257, 1.28, 1220, 1.90, 1612, 1.13, 253],
+      ['GMMA', 1.01, 264, 1.31, 942, 2.38, 1019, 1.31, 91],
+      ['Chandelier Exit', 1.31, 812, 1.59, 1802, 2.09, 1468, 1.04, 253]];
     /* chỉ lệnh có tín hiệu từ 01/01/2023; ô dưới 30 lệnh không dùng xếp hạng */
-    const PFD_23 = [['Price Action', 1.70, 49, 1.35, 482, 1.54, 279, 0.75, 71],
-      ['Dragon Code', 2.26, 331, 1.51, 1380, 1.50, 285, 1.30, 57],
-      ['VN Timing', 1.82, 392, 1.13, 1923, 1.03, 493, 0.66, 155],
-      ['ATR', 2.61, 126, 1.25, 722, 1.48, 307, 0.98, 110],
-      ['Supertrend', 2.90, 194, 1.57, 864, 1.05, 300, 2.44, 45],
-      ['Ichimoku', 1.45, 120, 1.52, 677, 0.84, 266, 0.53, 61],
-      ['MA 200', 2.62, 163, 1.14, 1032, 1.35, 327, 1.47, 100],
-      ['MCDX', 2.22, 118, 0.99, 753, 1.70, 346, 1.24, 106],
-      ['Keltner Channels', 1.47, 84, 1.28, 594, 1.46, 306, 1.45, 53],
-      ['RSI 30/70', 2.83, 156, 1.35, 699, 1.62, 84, 1.51, 12],
-      ['ATL: dưới dải Bollinger + RS trên 80', 1.89, 20, 1.40, 178, 3.10, 70, 5.53, 4],
-      ['GTGD đột biến', 1.45, 112, 1.70, 593, 0.95, 269, 0.64, 39],
-      ['Volume Profile', 1.47, 122, 1.22, 1145, 1.31, 590, 1.12, 190],
-      ['GMMA', 2.21, 148, 1.32, 907, 1.57, 368, 1.27, 53],
-      ['Chandelier Exit', 2.31, 358, 1.32, 1693, 0.92, 486, 1.01, 161]];
+    const PFD_23 = [['Price Action', 1.61, 48, 1.27, 469, 1.50, 273, 0.67, 66],
+      ['Dragon Code', 2.35, 326, 1.51, 1366, 1.56, 285, 1.27, 56],
+      ['VN Timing', 1.79, 383, 1.13, 1882, 1.14, 485, 0.62, 152],
+      ['ATR', 2.66, 403, 1.06, 2113, 1.06, 768, 1.08, 337],
+      ['Supertrend', 2.66, 193, 1.57, 863, 1.06, 300, 2.11, 45],
+      ['Ichimoku', 1.48, 120, 1.53, 671, 0.82, 265, 0.53, 61],
+      ['MA 200', 3.69, 145, 1.15, 977, 1.75, 303, 1.11, 98],
+      ['MCDX', 6.77, 45, 1.12, 359, 2.45, 171, 0.40, 73],
+      ['Keltner Channels', 2.09, 53, 1.17, 499, 1.14, 277, 1.35, 48],
+      ['RSI 30/70', 4.52, 71, 1.53, 393, 2.11, 73, 1.58, 8],
+      ['ATL: dưới dải Bollinger + RS trên 80', 9.16, 20, 1.76, 176, 5.42, 65, 5.53, 4],
+      ['Volume Profile', 1.23, 113, 1.21, 1117, 1.36, 580, 1.22, 185],
+      ['GMMA', 2.41, 140, 1.32, 870, 1.64, 363, 1.38, 51],
+      ['Chandelier Exit', 2.33, 338, 1.37, 1637, 0.88, 477, 0.85, 160]];
     let per = 'all'; try { per = localStorage.getItem('atl-mua-per') === '23' ? '23' : 'all'; } catch (err) {}
-    const MID = { 'MET': 'met', 'Macdra System': 'mcd', 'Price Action': 'pa', 'Rẻ + Hiệu quả': 'rhq', 'Định giá rẻ': 'dgr', 'Dragon Code': 'drg', 'VN Timing': 'vnt', 'ATR': 'atr', 'Supertrend': 'st', 'Ichimoku': 'ichi', 'MA 200': 'ma200', 'MCDX': 'mcdx', 'Keltner Channels': 'kc', 'RSI 30/70': 'rsi', 'ATL: dưới dải Bollinger + RS trên 80': 'bb', 'GTGD đột biến': 'gtgd', 'Volume Profile': 'vp', 'GMMA': 'gmma', 'Chandelier Exit': 'chand' };
+    const MID = { 'MET': 'met', 'Macdra System': 'mcd', 'Price Action': 'pa', 'Rẻ + Hiệu quả': 'rhq', 'Định giá rẻ': 'dgr', 'Dragon Code': 'drg', 'VN Timing': 'vnt', 'ATR': 'atr', 'Supertrend': 'st', 'Ichimoku': 'ichi', 'MA 200': 'ma200', 'MCDX': 'mcdx', 'Keltner Channels': 'kc', 'RSI 30/70': 'rsi', 'ATL: dưới dải Bollinger + RS trên 80': 'bb', 'Volume Profile': 'vp', 'GMMA': 'gmma', 'Chandelier Exit': 'chand' };
     const MK = drawGuide.k && (per === '23' ? drawGuide.k.y23 : drawGuide.k.all);
     const PFD = MK ? Object.keys(MID).filter((t) => MK[MID[t]]).map((t) => [t].concat(MK[MID[t]])) : per === '23' ? PFD_23 : PFD_ALL;
     if (!drawGuide.w) { drawGuide.w = 1; (window.__mpf = window.__mpf || fetch('data/mua_pf.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null)).then((K) => { if (K && K.all && K.y23) { drawGuide.k = K; drawGuide(drawGuide.last); } }); }
@@ -8116,8 +8121,8 @@ render();if(!sec.hidden)show();
       if (r.loai === 'ĐANG GIỮ') {
         add('Giá mua ATO', f2(num(r.gia_mua))); add('Giá hiện tại', f2(num(r.gia_hien_tai)));
         add('Lãi/lỗ', r.lai_lo_pct == null ? '—' : fp(num(r.lai_lo_pct)) + '%', null, num(r.lai_lo_pct) >= 0 ? 'pos' : 'neg');
-        add('Cắt lỗ −7%', f2(num(r.cat_lo))); add('Đã giữ', (r.so_phien || 0) + ' phiên');
-      } else { add('Giá tín hiệu', f2(num(r.gia_khuyen_nghi))); add('Cắt lỗ −7%', f2(num(r.cat_lo))); add('Thanh khoản (tỷ)', r.gtgd_tb20 == null ? '—' : f0(num(r.gtgd_tb20))); }
+        add('Cắt lỗ', f2(num(r.cat_lo))); add('Đã giữ', (r.so_phien || 0) + ' phiên');
+      } else { add('Giá tín hiệu', f2(num(r.gia_khuyen_nghi))); add('Cắt lỗ', f2(num(r.cat_lo))); add('Thanh khoản (tỷ)', r.gtgd_tb20 == null ? '—' : f0(num(r.gtgd_tb20))); }
       if (r.gia_hop_ly != null) add('Giá hợp lý', f2(num(r.gia_hop_ly)));
     } else if (r.loai === 'ĐANG GIỮ' && r.dai) {
       add('Giá mua', f2(num(r.gia_mua)), 'gia_mua');
@@ -8148,14 +8153,14 @@ render();if(!sec.hidden)show();
       d.appendChild(v); kv.appendChild(d);
       add('Mục tiêu 1', f2(num(r.muc_tieu_1)), 'muc_tieu_1');
       add('Mục tiêu 2', f2(num(r.muc_tieu_2)), 'muc_tieu_2');
-      add('Cắt lỗ −7%', f2(num(r.cat_lo)), 'cat_lo');
+      add('Cắt lỗ', f2(num(r.cat_lo)), 'cat_lo');
       add('Sức mạnh giá', f0(num(r.rs)), 'rs');
       add('Thanh khoản (tỷ)', r.gtgd_tb20 == null ? '—' : f0(num(r.gtgd_tb20)), 'gtgd_tb20');
     } else {
       add('Giá khuyến nghị', f2(num(r.gia_khuyen_nghi)), 'gia_khuyen_nghi');
       add('Mục tiêu 1', f2(num(r.muc_tieu_1)), 'muc_tieu_1');
       add('Mục tiêu 2', f2(num(r.muc_tieu_2)), 'muc_tieu_2');
-      add('Cắt lỗ −7%', f2(num(r.cat_lo)), 'cat_lo');
+      add('Cắt lỗ', f2(num(r.cat_lo)), 'cat_lo');
       add('Sức mạnh giá', f0(num(r.rs)), 'rs');
       add('Thanh khoản (tỷ)', r.gtgd_tb20 == null ? '—' : f0(num(r.gtgd_tb20)), 'gtgd_tb20');
     }

@@ -1,12 +1,12 @@
 /* met_lenh.js — sổ lệnh nhóm "Trung và dài hạn" của trang Hôm nay mua gì (Macromoku Effective Trend) và cho bot Telegram.
-   Luật như tab Backtest: có tín hiệu thì mua ATO phiên sau, cắt lỗ −7% (giá đóng cửa), bán theo chính chỉ báo đã báo mua, giữ tối đa 250 phiên, GTGD TB20 theo luật chung ATLTH.luat (10 tỷ từ 27/12/2026), T+2.
+   Luật như tab Backtest: có tín hiệu thì mua ATO phiên sau, cắt lỗ −8% (giá đóng cửa), bán theo chính chỉ báo đã báo mua, không giới hạn số phiên, GTGD TB20 theo luật chung ATLTH.luat (10 tỷ, 8% từ 27/12/2026), T+2.
    Sổ chỉ ghi thêm từ ngày bắt đầu chạy (state/met_lenh.json): lệnh đã ghi không bị sửa khi số liệu cũ thay đổi. Phiên chưa đóng cửa thì tính trên phiên trước.
    Đầu vào: site/data/chart/*.json, chart/x/*.json, cb/_dinh_gia_ls.json, bao_tg.json · Đầu ra: site/data/met.json · Chạy: node pipeline/met_lenh.js */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const SITE = process.env.ATL_SITE || path.join(__dirname, '..', 'site'), CH = path.join(SITE, 'data', 'chart');
 const STATE = process.env.ATL_MET_STATE || path.join(__dirname, 'state', 'met_lenh.json');
-const SL = 7, MH = 250, FEE = 0.3;
+const FEE = 0.3;
 const rd = function (f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } };
 const r2 = function (x) { return x == null || x !== x ? null : Math.round(x * 100) / 100; };
 const noop = function () {}, el = function () { return { style: {}, classList: { add: noop, remove: noop }, appendChild: noop, addEventListener: noop, setAttribute: noop, getContext: function () { return null; } }; };
@@ -15,7 +15,7 @@ const sb = { console: console, setTimeout: setTimeout, clearTimeout: clearTimeou
 sb.window = sb; sb.self = sb; vm.createContext(sb);
 vm.runInContext(fs.readFileSync(path.join(SITE, 'tin-hieu.js'), 'utf8'), sb);
 try { vm.runInContext(fs.readFileSync(path.join(SITE, 'chi-bao.js'), 'utf8'), sb); } catch (e) { }   // Macdra System cần nhãn Dragon Code
-const TH = sb.ATLTH, LQ = TH.luat('met').lq;
+const TH = sb.ATLTH, LQ = TH.luat('met').lq, SL = TH.luat('met').sl || 1e9, MH = TH.luat('met').mh || 1e9;
 
 function main() {
   const ds = rd(path.join(CH, '_ds.json')), FA = rd(path.join(SITE, 'data', 'cb', '_dinh_gia_ls.json')), vni = rd(path.join(CH, 'VNINDEX.json'));
@@ -57,7 +57,7 @@ function main() {
         const p = o[b] > 0 ? o[b] : c[b]; l.ngay_mua = t[b]; l.gia_mua = r2(p); l._p = p; l._b = b;
         for (let k = b + 2; k <= e; k++) {
           const lai = (c[k] / p - 1) * 100; let w = '';
-          if (lai <= -SL) w = 'Cắt lỗ'; else if (l.nguon === 'r' ? r.sellAt && r.sellAt(k, b) : g.sell[k]) w = l.nguon === 'r' ? 'Đạt giá hợp lý rồi yếu đi' : 'Macromoku báo bán'; else if (k - b >= MH) w = 'Hết 250 phiên';
+          if (lai <= -SL) w = 'Cắt lỗ'; else if (l.nguon === 'r' ? r.sellAt && r.sellAt(k, b) : g.sell[k]) w = l.nguon === 'r' ? 'Đạt giá hợp lý rồi yếu đi' : 'Macromoku báo bán'; else if (k - b >= MH) w = 'Hết ' + MH + ' phiên';
           if (w) { l.ngay_ban = t[k]; l.gia_ban = r2(c[k]); l.lai = r2(lai - FEE); l.ly_do = w; return k; } }
         return -1; };
       if (l) { const k = xet(); if (k < 0) tuI = n; else { delete mo[ma]; tuI = k + 1; } }
