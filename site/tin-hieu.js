@@ -559,7 +559,8 @@
     /* bảng định giá góc trên bên phải: đúng ba điều kiện của điểm mua Rẻ + Hiệu quả tại nến cuối */
     var bang = null, F = D.fa, z = n - 1; if (F && F.h2[z] > 0 && F.b2[z] > 0) {
       var g0 = C[z], up = (F.h2[z] / g0 - 1) * 100, ro = F.ro[z], re = g0 < F.b2[z] && g0 < F.h2[z] * 0.8, tot = ro >= 10, XA = 'rgba(46,139,87,.9)', DO = 'rgba(229,83,75,.85)', XM = 'rgba(120,123,134,.75)';
-      bang = [['Định giá', re && tot ? ['RẺ', XA] : re ? ['Rẻ, ROE thấp', XM] : up < -20 ? ['ĐẮT', DO] : ['Chưa rẻ', XM]], ['Upside', [(up >= 0 ? '+' : '−') + Math.abs(up).toFixed(0) + '%', up >= 25 ? XA : up < 0 ? DO : XM]], ['ROE', [isna(ro) ? '—' : ro.toFixed(1).replace('.', ',') + '%', tot ? XA : XM]]];
+      var vm = Math.min(F.b2[z], F.h2[z] * 0.8); // đúng ngưỡng giá của điều kiện "rẻ" ở trên
+      bang = [['Định giá', re && tot ? ['RẺ', XA] : re ? ['Rẻ, ROE thấp', XM] : up < -20 ? ['ĐẮT', DO] : ['Chưa rẻ', XM]], ['Vùng mua', ['< ' + vm.toFixed(vm < 100 ? 1 : 0).replace('.', ','), g0 < vm ? XA : XM]], ['Upside', [(up >= 0 ? '+' : '−') + Math.abs(up).toFixed(0) + '%', up >= 25 ? XA : up < 0 ? DO : XM]], ['ROE', [isna(ro) ? '—' : ro.toFixed(1).replace('.', ',') + '%', tot ? XA : XM]]];
     }
     c.status([[ten, nghi ? 'rgba(229,83,75,.95)' : ten === 'SẴN SÀNG MUA' ? 'rgba(120,123,134,.9)' : 'rgba(46,139,87,.95)']].concat(giu && SL ? [['Cắt lỗ ' + (p * (1 - SL / 100)).toFixed(2).replace('.', ','), null]] : []), bang);
   }

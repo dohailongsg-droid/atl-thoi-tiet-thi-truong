@@ -256,7 +256,7 @@
   window.addEventListener('load',function(){var n=0,t=setInterval(function(){if(window.atlShow){clearInterval(t);window.atlShow('do-thi');}else if(++n>80)clearInterval(t);},100);});}}catch(e){}})();
 </script>
 <script>
-window.atlLoadTH=function(cb){if(window.ATLTH)return cb();var q=window.__thq||(window.__thq=[]);q.push(cb);if(q.length>1)return;var s=document.createElement('script');s.src='tin-hieu.js?v=201';s.onload=function(){var go=function(){var z=window.__thq;window.__thq=[];z.forEach(function(f){f();});};fetch('data/bao_tg.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(b){if(b&&b.wv&&window.ATLTH&&ATLTH.gsAdd)ATLTH.gsAdd(b.wv);}).catch(function(){}).then(go);};s.onerror=function(){var z=window.__thq;window.__thq=[];z.forEach(function(f){f();});};document.head.appendChild(s);};
+window.atlLoadTH=function(cb){if(window.ATLTH)return cb();var q=window.__thq||(window.__thq=[]);q.push(cb);if(q.length>1)return;var s=document.createElement('script');s.src='tin-hieu.js?v=202';s.onload=function(){var go=function(){var z=window.__thq;window.__thq=[];z.forEach(function(f){f();});};fetch('data/bao_tg.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(b){if(b&&b.wv&&window.ATLTH&&ATLTH.gsAdd)ATLTH.gsAdd(b.wv);}).catch(function(){}).then(go);};s.onerror=function(){var z=window.__thq;window.__thq=[];z.forEach(function(f){f();});};document.head.appendChild(s);};
 </script>
 <div class="atl">
   <header class="atl-head" id="tong-quan">
