@@ -2,7 +2,7 @@
    1. Thống kê từng chỉ báo × mùa × giai đoạn (A: 2020–6/2023, B: 7/2023–nay): [số lệnh, % thắng, lãi TB %/lệnh].
    2. Tín hiệu MUA đang bật (chưa có tín hiệu bán / cắt lỗ) của từng mã trong 60 phiên gần nhất.
    Mô phỏng lệnh COPY ĐÚNG hàm simulate() của tab Backtest (page_fragment.html): mua giá đóng cửa phiên sau tín hiệu, bán theo luật của chính chỉ báo
-   hoặc cắt lỗ −7% (theo giá đóng cửa), phí 0,3%, T+2; mức GTGD, cắt lỗ, hạn giữ theo ATLTH.luat (20 tỷ, 7%, 250 phiên), mỗi mã một lệnh tại một thời điểm.
+   hoặc cắt lỗ −7% (theo giá đóng cửa), phí 0,3%, T+2; mức GTGD, cắt lỗ, hạn giữ theo ATLTH.luat (10 tỷ, 7%, 250 phiên), mỗi mã một lệnh tại một thời điểm.
    Đầu vào : site/bt_px_0..3.json, site/data/bt_nn.json, site/data/cb/_dinh_gia_ls.json, site/data/chart/<MÃ>.json (đổi tỉ lệ giá), site/tin-hieu.js
    Đầu ra  : site/data/ho_so_tin_hieu.json
    Chạy    : node pipeline/ho_so_tin_hieu.js   (lỗi một mã chỉ bỏ mã đó; lỗi chung in ra và thoát mã 0)

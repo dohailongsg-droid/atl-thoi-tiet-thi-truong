@@ -10,7 +10,7 @@
     '.in-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0 14px}.in-top h2{font-size:24px;margin:0 14px 0 0;font-weight:600}',
     '.in-p,.in-b{font:inherit;font-size:14px;border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg);border-radius:8px;padding:7px 13px;cursor:pointer}.in-p[aria-pressed=true],.in-b.d{background:var(--color-fg);color:var(--color-bg);border-color:var(--color-fg)}.in-p:focus-visible,.in-b:focus-visible,.in-k:focus-visible{outline:2px solid var(--color-fg);outline-offset:2px}',
     '.in-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}.in-k{font:inherit;text-align:left;color:inherit;cursor:pointer;border:1px solid var(--color-border-line);background:var(--color-panel);border-radius:12px;padding:0;overflow:hidden;display:flex;flex-direction:column}.in-k:hover{border-color:var(--color-fg-muted)}',
-    '.in-a{aspect-ratio:16/8;overflow:hidden;border-bottom:1px solid var(--color-border-line);background:var(--color-bg)}.in-a img{width:100%;height:100%;object-fit:cover;object-position:top left;display:block}.in-a.n{display:flex;align-items:flex-end;padding:16px 18px;box-sizing:border-box;background:#12305a;color:#fff;font-family:Georgia,"Times New Roman",serif;font-size:25px;line-height:1.2}',
+    '.in-a{aspect-ratio:16/8;overflow:hidden;border-bottom:1px solid var(--color-border-line);background:var(--color-bg)}.in-a img{width:100%;height:100%;object-fit:cover;object-position:top left;display:block}.in-a.n{position:relative;container-type:inline-size;background:#f3ede2;color:#2b2826}.in-a.n svg{position:absolute;inset:0;width:100%;height:100%}.in-a.n .bt{position:absolute;left:4.6cqw;top:4.4cqw}.in-a.n .bt small{display:block;font-size:max(12px,3.6cqw);color:#6d655c}.in-a.n .bt b{display:block;font-size:9cqw;line-height:1.12;font-weight:700;letter-spacing:-.02em;font-variant-numeric:lining-nums tabular-nums}.in-a.n .bv{font-size:max(11px,3.4cqw);margin-top:1cqw;color:#6d655c;font-variant-numeric:lining-nums tabular-nums}.in-a.n .bv b{display:inline;font-size:inherit;letter-spacing:0;font-weight:600;color:#2b2826}',
     '.in-t{padding:14px 18px 18px;display:grid;gap:6px}.in-t small{color:var(--color-fg-muted);font-size:13px}.in-t b{font-size:17px;line-height:1.35}.in-t span{color:var(--color-fg-muted);font-size:14px;line-height:1.5}',
     '.in-bar{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}.in-bar i{flex:1}',
     '.in-r{display:grid;grid-template-columns:minmax(0,820px) 230px;gap:36px;align-items:start}.in-c{min-width:0;max-width:820px;font-size:17px;line-height:1.68;background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:12px;padding:30px 38px 40px;box-sizing:border-box}',
@@ -107,10 +107,10 @@
     var L = String(b.van).replace(/\r/g, '').split('\n'), k = [], j = 0, sach = function (x) { return x.replace(/^#+\s*/, '').replace(/\*\*/g, '').trim(); };
     while (j < L.length && k.length < 2) { if (L[j].trim()) { if (k.length && !/^(Nhận định|Dự phóng)/.test(sach(L[j]))) break; k.push(sach(L[j])); } j++; }
     var tv = L.slice(j).join('\n').replace(/^~~~\s*\w[\s\S]*?^~~~\s*$/gm, ''), kl = tv.match(/^\s*#\s+(.+)$/m), tom = kl ? kl[1] : (tv.match(/^\s*[-*•]\s+(.+)$/m) || [])[1] || '';
-    return { slug: 'baocao' + b.loai + b.ngay.replace(/-/g, ''), loai: b.loai, ngay: b.ngay, tua: k[0] || TEN[b.loai], phu: k[1] || '', tom: ngan(sach(tom)), van: L.slice(j).join('\n') };
+    return { slug: 'baocao' + b.loai + b.ngay.replace(/-/g, ''), loai: b.loai, ngay: b.ngay, tua: k[0] || TEN[b.loai], phu: k[1] || '', tom: ngan(sach(tom)), van: L.slice(j).join('\n'), vni: b.vni };
   }
   function ngan(t) { return t.length <= 170 ? t : t.slice(0, 165).replace(/\s+\S*$/, '') + '…'; }
-  function them(ds) { ds.forEach(function (b) { var i = B.findIndex(function (x) { return x.slug === b.slug; }); if (i >= 0) B[i] = b; else B.push(b); }); B.sort(function (a, b) { return (b.loai === 'hdsd') - (a.loai === 'hdsd') || (a.loai === 'hdsd' ? 0 : b.ngay.localeCompare(a.ngay)); }); }
+  function them(ds) { ds.forEach(function (b) { var i = B.findIndex(function (x) { return x.slug === b.slug; }); if (i >= 0) { b.vni = b.vni || B[i].vni; B[i] = b; } else B.push(b); }); B.sort(function (a, b) { return (b.loai === 'hdsd') - (a.loai === 'hdsd') || (a.loai === 'hdsd' ? 0 : b.ngay.localeCompare(a.ngay)); }); }
   function csv(t) { var R = [], d = [], o = '', q = false; for (var i = 0; i < t.length; i++) { var c = t[i]; if (q) { if (c === '"') { if (t[i + 1] === '"') { o += '"'; i++; } else q = false; } else o += c; } else if (c === '"') q = true; else if (c === ',') { d.push(o); o = ''; } else if (c === '\n') { d.push(o); R.push(d); d = []; o = ''; } else if (c !== '\r') o += c; } if (o || d.length) { d.push(o); R.push(d); } return R; }
   function j(u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
   function song(tab, loai) {
@@ -121,13 +121,21 @@
   }
 
   /* ---- hiển thị ---- */
+  function bia(b) {   /* bìa báo cáo: hình trang trí theo logo ATL (vòng tròn mực, dòng sông vọt lên, mặt trời đỏ), giống nhau ở mọi kỳ, KHÔNG phải đồ thị. Số VN-Index lấy từ khối so trong bài, bài cũ lấy từ bao_cao.py */
+    var a = el('div', 'in-a n'), h = b.tua.replace(/^Báo cáo\s*/i, ''), m = h.match(/^(tuần|tháng)\s*(.+)$/i), t = el('div', 'bt'), g = el('div');
+    g.innerHTML = '<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M326 36.5A74 74 0 1 0 366.6 76.6" fill="none" stroke="#2b2826" stroke-width="12" stroke-linecap="round"/><path d="M-8 146C8 138 20 138 34 145S62 152 76 145 104 138 118 145 146 152 160 145 188 138 202 145 230 152 244 145 266 140 280 144C318 150 336 98 364 40" fill="none" stroke="#6f7f62" stroke-width="9" stroke-linecap="round"/><circle cx="371" cy="24" r="12.5" fill="#a8432f"/></svg>'; a.appendChild(g.firstChild);
+    t.appendChild(el('small', null, m ? 'Báo cáo ' + m[1].toLowerCase() : 'Báo cáo')); t.appendChild(el('b', null, m ? m[2] : h));
+    var so = b.van.match(/^VN-Index\s*\|\s*([^|\n]+)\|\s*([+\-−]?[\d.,]+%)/m), V = so ? [so[1].trim(), so[2]] : b.vni;
+    if (V) { var e = el('div', 'bv', 'VN-Index '); e.appendChild(el('b', null, V[0] + ' (' + V[1] + ')')); t.appendChild(e); }
+    a.appendChild(t); return a;
+  }
   function danhSach() {
     root.textContent = ''; var t = el('div', 'in-top'); t.appendChild(el('h2', null, 'ATL Insights'));
     var co = ['tuan', 'thang', 'hdsd'].filter(function (k) { return B.some(function (b) { return b.loai === k; }); }); if (loc && co.indexOf(loc) < 0) loc = '';
     if (co.length > 1) [''].concat(co).forEach(function (k) { var p = nut('in-p', k ? TEN[k] : 'Tất cả', function () { loc = k; danhSach(); }); p.setAttribute('aria-pressed', String(loc === k)); t.appendChild(p); });
     root.appendChild(t); var l = el('div', 'in-l');
     B.filter(function (b) { return !loc || b.loai === loc; }).forEach(function (b) {
-      var k = nut('in-k', null, function () { mo(b.slug); }), a = el('div', 'in-a' + (b.anh ? '' : ' n'), b.anh ? null : b.tua); if (b.anh) { var im = el('img'); im.src = 'bai/hinh/' + b.anh; im.alt = ''; im.loading = 'lazy'; a.appendChild(im); }
+      var k = nut('in-k', null, function () { mo(b.slug); }), a = b.anh ? el('div', 'in-a') : bia(b); if (b.anh) { var im = el('img'); im.src = 'bai/hinh/' + b.anh; im.alt = ''; im.loading = 'lazy'; a.appendChild(im); }
       var d = el('div', 'in-t'); d.appendChild(el('small', null, TEN[b.loai] + ' · ' + dmy(b.ngay))); d.appendChild(el('b', null, b.anh ? b.tua : b.phu || b.tua)); if (b.tom) d.appendChild(el('span', null, b.tom)); k.appendChild(a); k.appendChild(d); l.appendChild(k);
     });
     root.appendChild(l);

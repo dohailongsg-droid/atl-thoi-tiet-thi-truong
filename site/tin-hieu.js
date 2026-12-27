@@ -525,7 +525,7 @@
   var BY = {}; DEF.forEach(function (d) { BY[d.id] = d; });
   /* LUẬT CHUNG cho Backtest, Mùa nào thức nấy, Hồ sơ mã, Khẩu vị, Market Sense, cùng luật với danh mục mô phỏng (mo_phong_cb.js). Đổi luật thì đổi ở đây.
      lq = GTGD TB20 tối thiểu (tỷ) · mh = giữ tối đa (phiên) · sl = cắt lỗ % (0 = không) · rs = RS 60 phiên tối thiểu · cho = cắt lỗ xong chờ bao nhiêu phiên và giá trên MA5 mới mua lại */
-  var LUAT0 = { lq: 20, mh: 250, sl: 7, rs: 0, cho: 0 }, LUAT = { bb: { lq: 10 }, rhq: { sl: 0 }, atr: { rs: 80 }, dgr: { cho: 10 } };
+  var LUAT0 = { lq: 10, mh: 250, sl: 7, rs: 0, cho: 0 }, LUAT = { rhq: { sl: 0 }, atr: { rs: 80 }, dgr: { cho: 10 } };
   function luat(id) { var o = {}, k; for (k in LUAT0) o[k] = LUAT0[k]; for (k in (LUAT[id] || {})) o[k] = LUAT[id][k]; return o; }
   function params(id, over) { var d = BY[id], P = {}; if (!d) return P; d.p.forEach(function (q) { P[q.k] = over && over[q.k] != null && over[q.k] !== '' ? (typeof q.d === 'number' ? +over[q.k] : (typeof q.d === 'boolean' ? !!over[q.k] : over[q.k])) : q.d; }); return P; }
   function calc(id, D, over) { var d = BY[id]; if (!d) throw new Error('Không có chỉ báo ' + id); var r = d.calc(D, params(id, over)); r.plots = r.plots || []; r.fills = r.fills || []; r.hl = r.hl || []; return r; }

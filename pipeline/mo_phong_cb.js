@@ -3,7 +3,7 @@
    Đầu ra  : site/data/mo_phong_dragon.json, site/data/mo_phong_vnt.json (cùng định dạng mo_phong.json, có cả bản không trần)
    Quy tắc (giống tab Backtest để hai nơi khớp nhau):
    - Chạy ĐÚNG mã chỉ báo của trang (site/chi-bao.js). Dragon Code: mua nhãn MÚC / THÊM, bán nhãn SÚT. VN Timing: mua B / SB / BR / SPr, SELL bán hết, TP bán 50%.
-   - Chỉ mã HOSE có GTGD trung bình 20 phiên ≥ 20 tỷ tại phiên có tín hiệu.
+   - Chỉ mã HOSE có GTGD trung bình 20 phiên ≥ 10 tỷ tại phiên có tín hiệu.
    - Mua từng phần theo nhãn, ở giá đóng cửa phiên sau tín hiệu, tổng tối đa 5% NAV mỗi mã:
        Dragon Code: MÚC 3% NAV, THÊM 2% NAV.   VN Timing: B 2%, SB 1%, SPr 1%, BR 1% NAV.
      Mỗi nhãn chỉ mua một lần cho một vị thế. Nhiều tín hiệu cùng ngày: ưu tiên mã có RS 60 phiên cao hơn.
@@ -19,7 +19,7 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const SITE = path.join(__dirname, '..', 'site'), CH = path.join(SITE, 'data', 'chart');
 const START = process.env.MP_START || '2026-10-20';
-const VON = 1e9, TY = 0.05 /* tổng tối đa mỗi mã */, FEE = 0.0015, SL = 7, MH = 250, G20 = 20, MAXX = 1.0, MAXB = 0, LAI_VAY = 0.12;
+const VON = 1e9, TY = 0.05 /* tổng tối đa mỗi mã */, FEE = 0.0015, SL = 7, MH = 250, MAXX = 1.0, MAXB = 0, LAI_VAY = 0.12;
 const CAP = { 1: 0.30, 2: 0.30, 3: 0.50, 4: 0.80, 5: 0.80, 6: 0.0 };
 
 const noop = function () {};
@@ -29,15 +29,19 @@ const sb = { console: console, setTimeout: setTimeout, clearTimeout: clearTimeou
 sb.window = sb; sb.self = sb; vm.createContext(sb);
 vm.runInContext(fs.readFileSync(path.join(SITE, 'tin-hieu.js'), 'utf8'), sb);
 vm.runInContext(fs.readFileSync(path.join(SITE, 'chi-bao.js'), 'utf8'), sb);
-const A = sb.ATLCB, TH = sb.ATLTH, FN = {};
+const A = sb.ATLCB, TH = sb.ATLTH, FN = {}, G20 = TH.luat('').lq;   // mức thanh khoản lấy từ luật chung ở tin-hieu.js
 function rd(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } }
 function r2(x) { return Math.round(x * 100) / 100; }
+/* câu kiểm định của từng danh mục: số do mua_pf.js tính lại mỗi lượt theo luật chung; chưa có số thì không ghi */
+const PF = rd(path.join(SITE, 'data', 'mua_pf.json')), KD = function (id, them) {
+  const q = PF && PF.tom && PF.tom[id], v = function (x, d) { return Math.abs(x).toFixed(d).replace('.', ','); };
+  return (q ? 'Kiểm định ở tab Backtest từ 1/2020 đến ' + (+PF.den.slice(5, 7)) + '/' + PF.den.slice(0, 4) + ': ' + (q.cagr < 0 ? '−' : '') + v(q.cagr, 1) + '%/năm, sụt −' + v(q.mdd, 1) + '%, thắng ' + v(q.w, 0) + '%, ' + q.n + ' lệnh. ' : '') + (them || 'Dữ liệu thiếu mã đã huỷ niêm yết. ') + 'Tham khảo, không phải khuyến nghị.'; };
 function r3(x) { return Math.round(x * 1000) / 1000; }
 
 const KIND = {
   dragon: { file: 'mo_phong_dragon.json', ten: 'Dragon Code', w: { 'MÚC': 0.03, 'THÊM': 0.02 }, sell: { 'SÚT': 1 }, mua_t: 'MÚC 3% NAV, THÊM 2% NAV', ban_t: 'nhãn SÚT' },
   dgr: { file: path.join('cb', '_mo_phong_dgr.json'), ten: 'Định giá rẻ', w: { 'RẺ': 0.05 }, sell: {}, custom: true, sl: 7, cho: 10, mh: 250, maxx: 1.0, maxb: 0 },
-  met: { file: path.join('cb', '_mo_phong_met.json'), ten: 'Macromoku Effective Trend', w: { 'Macromoku': 0.05, 'Rẻ + Hiệu quả': 0.05 }, sell: {}, custom: true, met: true, mh: 250, maxx: 1.0, maxb: 0, g20: 20 },
+  met: { file: path.join('cb', '_mo_phong_met.json'), ten: 'Macromoku Effective Trend', w: { 'Macromoku': 0.05, 'Rẻ + Hiệu quả': 0.05 }, sell: {}, custom: true, met: true, mh: 250, maxx: 1.0, maxb: 0 },
   rhq: { file: path.join('cb', '_mo_phong_rhq.json'), ten: 'Rẻ + Hiệu quả', w: { 'Rẻ + Hiệu quả': 0.05 }, sell: {}, custom: true, met: true, th: 'rhq', sl: null },
   mcd: { file: path.join('cb', '_mo_phong_mcd.json'), ten: 'Macdra System', w: { 'Macdra System': 0.05 }, sell: {}, custom: true, met: true, th: 'mcd' },
   atr: { file: 'mo_phong_atr.json', ten: 'ATR', w: { 'MUA': 0.05 }, sell: {}, custom: true, met: true, th: 'atr', rs: 80 },
@@ -110,7 +114,7 @@ function main() {
         const K = KIND.met, D = { t: d.t, o: d.o, h: d.h, l: d.l, c: d.c, v: d.v, fa: TH.faSeries(LS[sym], d.t, 0.001) }, g = TH.calc('gs', D), r = TH.calc('rhq', D);
         (MB.met = MB.met || {})[sym] = function (loai, k, e) { return loai === 'Macromoku' ? !!g.sell[k] : !!(r.sellAt && r.sellAt(k, e)); };
         for (let i = 1; i < n; i++) {
-          if (d.t[i] < START || !(g20[i] >= K.g20) || !(g.buy[i] || (r.buy[i] && !g.sell[i]))) continue;
+          if (d.t[i] < START || !(g20[i] >= G20) || !(g.buy[i] || (r.buy[i] && !g.sell[i]))) continue;
           const loai = g.buy[i] ? 'Macromoku' : 'Rẻ + Hiệu quả', e = i + 1, ev = { ma: sym, loai: loai, w: K.w[loai], sig: d.t[i], rs: rsm[d.t[i]] == null ? -1 : rsm[d.t[i]], g20: g20[i], vung: zoneOf(d.t[i]) };
           if (e >= n) { ev.cho = true; EV.met.push(ev); continue; }
           const pe = d.c[e]; let xk = -1;
@@ -229,7 +233,7 @@ function main() {
     const common = [
       'Chạy đúng mã chỉ báo ' + K.ten + ' của tab Đồ thị trên nến ngày đã chốt của từng mã HOSE. Mua từng phần theo nhãn: ' + K.mua_t + '; tổng tối đa 5% NAV mỗi mã, mỗi nhãn chỉ mua một lần cho một vị thế.',
       'Bán hết vị thế khi có ' + K.ban_t + ', hoặc lỗ từ 7% so với giá vốn bình quân, hoặc đã giữ 250 phiên kể từ lần mua đầu.',
-      'Chỉ mã có giá trị giao dịch trung bình 20 phiên từ 20 tỷ đồng tại phiên có tín hiệu.',
+      'Chỉ mã có giá trị giao dịch trung bình 20 phiên từ ' + G20 + ' tỷ đồng tại phiên có tín hiệu.',
       'Mua ở giá đóng cửa phiên sau tín hiệu mua; bán ở giá đóng cửa phiên có tín hiệu bán (như tab Backtest). Tôn trọng T+2: phần mua chưa đủ 2 phiên được bán ngay khi đủ.',
       'Nhiều tín hiệu cùng ngày: ưu tiên mã có sức mạnh giá 60 phiên cao hơn. Cổ phiếu giá cao mà phần mua 1–2% NAV chưa đủ 1 lô thì bỏ qua.',
       'Phí và thuế 0,3% mỗi vòng (0,15% mỗi chiều). Làm tròn lô 100 cổ phiếu. Giá mark-to-market theo giá đóng cửa.',
@@ -238,26 +242,26 @@ function main() {
     const commonD = [
       'Mua 5% NAV khi giá đóng cửa thấp hơn Giá bất tử VÀ thấp hơn Vùng mua (giá hợp lý trừ 20%) của mô hình định giá 3 kịch bản trong tab Hồ sơ mã. Định giá lấy theo báo cáo quý đã công bố tại ngày đó (coi là công bố 1 tháng sau khi hết quý); báo cáo cũ hơn 7 tháng thì không dùng.',
       'Bán 50% khi giá đóng cửa về tới giá hợp lý; phần còn lại bán khi sau đó giá đóng cửa xuống dưới MA50. Chưa về giá hợp lý mà đã giữ 250 phiên thì bán hết. Cắt lỗ khi lỗ từ 7% so với giá mua; sau khi cắt, chờ 10 phiên và giá đóng cửa trên MA5 mới được mua lại mã đó.',
-      'Chỉ mã HOSE có giá trị giao dịch trung bình 20 phiên từ 20 tỷ đồng tại phiên có tín hiệu. Nhiều tín hiệu cùng ngày: ưu tiên mã đang thấp hơn giá hợp lý nhiều nhất.',
+      'Chỉ mã HOSE có giá trị giao dịch trung bình 20 phiên từ ' + G20 + ' tỷ đồng tại phiên có tín hiệu. Nhiều tín hiệu cùng ngày: ưu tiên mã đang thấp hơn giá hợp lý nhiều nhất.',
       'Mua ở giá đóng cửa phiên sau tín hiệu; bán ở giá đóng cửa phiên có tín hiệu bán. Tôn trọng T+2. Phí và thuế 0,3% mỗi vòng. Làm tròn lô 100 cổ phiếu.',
       'Bắt đầu 20/10/2026, cùng ngày với các mô phỏng khác. Tính lại từ đầu mỗi ngày; giá bất tử và giá hợp lý trong quá khứ dùng lãi suất và beta hiện tại nên có thể lệch nhẹ khi các tham số này đổi.',
-      'Kiểm định bản không trần 1/2020–10/2026: 21,4%/năm, Sharpe 1,11, sụt −39%; từ 7/2023: 13,4%/năm, Sharpe 0,86, sụt −17%. Phần lớn lợi thế đến từ đáy 2020; dữ liệu thiếu mã đã huỷ niêm yết. Tham khảo, không phải khuyến nghị.'];
+      KD('dgr', 'Phần lớn lợi thế đến từ đáy 2020; dữ liệu thiếu mã đã huỷ niêm yết. ')];
     const commonM = [
       'Mua 5% NAV mỗi mã khi Macromoku Effective Trend báo MUA, cùng luật với nhóm Trung và dài hạn ở trang Hôm nay mua gì. Khi chỉ báo ở trạng thái Đứng ngoài thì không mua mới.',
       'Bán khi chính chỉ báo báo bán, hoặc lỗ từ 7% so với giá mua, hoặc đã giữ 250 phiên.',
-      'Chỉ mã HOSE có giá trị giao dịch trung bình 20 phiên từ 20 tỷ đồng tại phiên có tín hiệu. Nhiều tín hiệu cùng ngày: ưu tiên mã có sức mạnh giá 60 phiên cao hơn.',
+      'Chỉ mã HOSE có giá trị giao dịch trung bình 20 phiên từ ' + G20 + ' tỷ đồng tại phiên có tín hiệu. Nhiều tín hiệu cùng ngày: ưu tiên mã có sức mạnh giá 60 phiên cao hơn.',
       'Mua ở giá đóng cửa phiên sau tín hiệu; bán ở giá đóng cửa phiên có tín hiệu bán. Tôn trọng T+2. Phí và thuế 0,3% mỗi vòng. Làm tròn lô 100 cổ phiếu.',
       'Bắt đầu 20/10/2026, cùng ngày với các mô phỏng khác. Tính lại từ đầu mỗi ngày.',
-      'Kiểm định bản không trần 1/2020–10/2026: 26,5%/năm, Sharpe 1,38, sụt −17%; từ 7/2023: 14,2%/năm, Sharpe 0,86, sụt −18%. Dữ liệu thiếu mã đã huỷ niêm yết. Tham khảo, không phải khuyến nghị.'];
+      KD('met')];
     const commonT = [
       K.th === 'rhq' ? 'Mua 5% NAV mỗi mã khi giá đóng cửa thấp hơn Giá bất tử VÀ thấp hơn giá hợp lý trừ 20%, ROE 4 quý từ 10%.' : 'Mua 5% NAV mỗi mã khi giá tăng hơn 1 lần ATR(14) so với phiên trước và sức mạnh giá 60 phiên (RS) từ 80.',
       (K.th === 'rhq' ? 'Bán khi giá đã về giá hợp lý rồi đóng cửa dưới MA50' : 'Bán khi giá giảm hơn 1 lần ATR(14) so với phiên trước') + (K.th === 'rhq' ? ', hoặc đã giữ 250 phiên. Không cắt lỗ theo giá: vị thế có thể lỗ sâu khi thị trường giảm.' : ', hoặc lỗ từ 7% so với giá mua, hoặc đã giữ 250 phiên.'),
-      'Chỉ mã HOSE có giá trị giao dịch trung bình 20 phiên từ 20 tỷ đồng tại phiên có tín hiệu. Tín hiệu có trước mua trước; cùng ngày thì ưu tiên mã có sức mạnh giá 60 phiên cao hơn. Hết vốn thì bỏ qua, không bán mã đang giữ để mua mã mới.',
+      'Chỉ mã HOSE có giá trị giao dịch trung bình 20 phiên từ ' + G20 + ' tỷ đồng tại phiên có tín hiệu. Tín hiệu có trước mua trước; cùng ngày thì ưu tiên mã có sức mạnh giá 60 phiên cao hơn. Hết vốn thì bỏ qua, không bán mã đang giữ để mua mã mới.',
       'Mua ở giá đóng cửa phiên sau tín hiệu; bán ở giá đóng cửa phiên có tín hiệu bán. Tôn trọng T+2. Phí và thuế 0,3% mỗi vòng. Làm tròn lô 100 cổ phiếu.',
       'Bắt đầu 20/10/2026, cùng ngày với các mô phỏng khác. Tính lại từ đầu mỗi ngày.',
-      K.th === 'rhq' ? 'Kiểm định bản không trần 1/2020–10/2026: 22,8%/năm, Sharpe 1,35, sụt −34%; từ 7/2023: 17,2%/năm, Sharpe 1,26, sụt −16%. Dữ liệu thiếu mã đã huỷ niêm yết. Tham khảo, không phải khuyến nghị.' : 'Kiểm định bản không trần 1/2020–10/2026: 19,9%/năm, Sharpe 1,14, sụt −37%; từ 7/2023: 8,4%/năm, Sharpe 0,57, sụt −22%. Dữ liệu thiếu mã đã huỷ niêm yết. Tham khảo, không phải khuyến nghị.'];
+      K.th === 'rhq' ? KD('rhq') : KD('atr')];
     if (K.th === 'mcd') { commonT[0] = 'Mua 5% NAV mỗi mã khi Macdra System báo MUA. Khi chỉ báo ở trạng thái Đứng ngoài thì không mua mới.'; commonT[1] = 'Bán khi chính chỉ báo báo bán, hoặc lỗ từ 7% so với giá mua, hoặc đã giữ 250 phiên.';
-      commonT[5] = 'Kiểm định bản không trần 1/2020–10/2026: 30,6%/năm, Sharpe 1,53, sụt −16%; từ 7/2023: 15,2%/năm, Sharpe 0,95, sụt −15%. Dữ liệu thiếu mã đã huỷ niêm yết. Tham khảo, không phải khuyến nghị.'; }
+      commonT[5] = KD('mcd'); }
     if (K.met) commonD.splice(0, commonD.length, ...(K.th ? commonT : commonM));
     const assume = K.custom ? ['Vốn giả định 1 tỷ đồng, không dùng margin. Tổng tỷ trọng cổ phiếu không vượt trần theo vùng nhiệt kế lúc có tín hiệu (vùng 1–2: 30%, vùng 3: 50%, vùng 4–5: 80%, vùng 6: không mua mới).'].concat(commonD) : ['Vốn giả định 1 tỷ đồng, không dùng margin. Tổng tỷ trọng cổ phiếu không vượt trần theo vùng nhiệt kế lúc có tín hiệu (vùng 1–2: 30%, vùng 3: 50%, vùng 4–5: 80%, vùng 6: không mua mới).'].concat(common);
     const assume2 = K.custom ? ['Vốn giả định 1 tỷ đồng, không dùng margin. Bỏ trần theo vùng nhiệt kế: tổng cổ phiếu tối đa 100% NAV (20 mã × 5%).'].concat(commonD) : ['Vốn giả định 1 tỷ đồng, không dùng margin. Bỏ trần theo vùng nhiệt kế: tổng cổ phiếu tối đa 100% NAV.'].concat(common);

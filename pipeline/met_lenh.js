@@ -1,12 +1,12 @@
 /* met_lenh.js — sổ lệnh nhóm "Trung và dài hạn" của trang Hôm nay mua gì (Macromoku Effective Trend) và cho bot Telegram.
-   Luật như tab Backtest: có tín hiệu thì mua ATO phiên sau, cắt lỗ −7% (giá đóng cửa), bán theo chính chỉ báo đã báo mua, giữ tối đa 250 phiên, GTGD TB20 ≥ 20 tỷ (trước 26/12/2026: 10 tỷ), T+2.
+   Luật như tab Backtest: có tín hiệu thì mua ATO phiên sau, cắt lỗ −7% (giá đóng cửa), bán theo chính chỉ báo đã báo mua, giữ tối đa 250 phiên, GTGD TB20 theo luật chung ATLTH.luat (10 tỷ từ 27/12/2026), T+2.
    Sổ chỉ ghi thêm từ ngày bắt đầu chạy (state/met_lenh.json): lệnh đã ghi không bị sửa khi số liệu cũ thay đổi. Phiên chưa đóng cửa thì tính trên phiên trước.
    Đầu vào: site/data/chart/*.json, chart/x/*.json, cb/_dinh_gia_ls.json, bao_tg.json · Đầu ra: site/data/met.json · Chạy: node pipeline/met_lenh.js */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const SITE = process.env.ATL_SITE || path.join(__dirname, '..', 'site'), CH = path.join(SITE, 'data', 'chart');
 const STATE = process.env.ATL_MET_STATE || path.join(__dirname, 'state', 'met_lenh.json');
-const SL = 7, MH = 250, LQ = 20, FEE = 0.3;
+const SL = 7, MH = 250, FEE = 0.3;
 const rd = function (f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } };
 const r2 = function (x) { return x == null || x !== x ? null : Math.round(x * 100) / 100; };
 const noop = function () {}, el = function () { return { style: {}, classList: { add: noop, remove: noop }, appendChild: noop, addEventListener: noop, setAttribute: noop, getContext: function () { return null; } }; };
@@ -15,7 +15,7 @@ const sb = { console: console, setTimeout: setTimeout, clearTimeout: clearTimeou
 sb.window = sb; sb.self = sb; vm.createContext(sb);
 vm.runInContext(fs.readFileSync(path.join(SITE, 'tin-hieu.js'), 'utf8'), sb);
 try { vm.runInContext(fs.readFileSync(path.join(SITE, 'chi-bao.js'), 'utf8'), sb); } catch (e) { }   // Macdra System cần nhãn Dragon Code
-const TH = sb.ATLTH;
+const TH = sb.ATLTH, LQ = TH.luat('met').lq;
 
 function main() {
   const ds = rd(path.join(CH, '_ds.json')), FA = rd(path.join(SITE, 'data', 'cb', '_dinh_gia_ls.json')), vni = rd(path.join(CH, 'VNINDEX.json'));
@@ -88,6 +88,6 @@ function main() {
 }
 try { main(); } catch (e) { console.error('met_lenh lỗi, bỏ qua:', e && e.stack || e); }
 /* danh mục mẫu MET của tab Danh mục (có trần và không trần); lỗi thì bỏ qua */
-if (!process.env.ATL_SITE) try { require('child_process').execFileSync(process.execPath, [path.join(__dirname, 'mo_phong_cb.js'), 'met', 'mcd', 'rhq', 'dgr'], { stdio: 'inherit', timeout: 300000 }); } catch (e) { console.error('mô phỏng MET lỗi, bỏ qua:', e && e.message); }
+if (!process.env.ATL_SITE) try { require('child_process').execFileSync(process.execPath, [path.join(__dirname, 'mo_phong_cb.js'), 'met', 'mcd', 'rhq', 'dgr', 'atr'], { stdio: 'inherit', timeout: 300000 }); } catch (e) { console.error('mô phỏng MET lỗi, bỏ qua:', e && e.message); }
 /* sổ forward-test: ghi Định giá rẻ và MET (hai danh mục nằm trong site/data/cb, lúc run_all.sh chạy thì chưa có); lỗi thì bỏ qua */
 if (!process.env.ATL_SITE) try { require('child_process').execFileSync('python3', [path.join(__dirname, 'so_forward.py')], { stdio: 'inherit', timeout: 60000 }); } catch (e) { console.error('so_forward lỗi, bỏ qua:', e && e.message); }

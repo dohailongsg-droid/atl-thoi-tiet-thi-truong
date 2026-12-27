@@ -78,6 +78,10 @@ jobs:
         continue-on-error: true
         run: node pipeline/ho_so_tin_hieu.js
 
+      - name: Bảng Mùa nào thức nấy và số kiểm định của Bộ lọc, theo luật chung (cần bt_px và site/data/cb; lỗi không làm dừng cả lượt)
+        continue-on-error: true
+        run: node pipeline/mua_pf.js
+
       - name: Sổ lệnh trung và dài hạn cho trang Hôm nay mua gì (cần site/data/cb; lỗi không làm dừng cả lượt)
         continue-on-error: true
         run: node pipeline/met_lenh.js

@@ -98,7 +98,7 @@ cp dash_out/*.json ../site/data/
 python3 bao_cao.py || echo "bao_cao.py lỗi, bỏ qua"
 # bộ lọc chỉ báo cho tab Bộ lọc (chạy đúng mã chỉ báo của trang; lỗi không làm dừng pipeline)
 node bo_loc_ct.js || echo "bo_loc_ct.js lỗi, bỏ qua"
-# danh mục mô phỏng theo Dragon Code và VN Timing (GTGD TB20 ≥ 20 tỷ, 5% NAV/lệnh; lỗi không làm dừng pipeline)
+# danh mục mô phỏng theo Dragon Code và VN Timing (GTGD TB20 theo luật chung, 5% NAV/lệnh; lỗi không làm dừng pipeline)
 node mo_phong_cb.js || echo "mo_phong_cb.js lỗi, bỏ qua"
 # sổ forward-test đóng băng cho các danh mục mô phỏng (chỉ ghi thêm vào state/so_forward.jsonl; lỗi không làm dừng pipeline)
 python3 so_forward.py || echo "so_forward.py lỗi, bỏ qua"

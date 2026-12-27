@@ -256,7 +256,7 @@
   window.addEventListener('load',function(){var n=0,t=setInterval(function(){if(window.atlShow){clearInterval(t);window.atlShow('do-thi');}else if(++n>80)clearInterval(t);},100);});}}catch(e){}})();
 </script>
 <script>
-window.atlLoadTH=function(cb){if(window.ATLTH)return cb();var q=window.__thq||(window.__thq=[]);q.push(cb);if(q.length>1)return;var s=document.createElement('script');s.src='tin-hieu.js?v=197';s.onload=function(){var go=function(){var z=window.__thq;window.__thq=[];z.forEach(function(f){f();});};fetch('data/bao_tg.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(b){if(b&&b.wv&&window.ATLTH&&ATLTH.gsAdd)ATLTH.gsAdd(b.wv);}).catch(function(){}).then(go);};s.onerror=function(){var z=window.__thq;window.__thq=[];z.forEach(function(f){f();});};document.head.appendChild(s);};
+window.atlLoadTH=function(cb){if(window.ATLTH)return cb();var q=window.__thq||(window.__thq=[]);q.push(cb);if(q.length>1)return;var s=document.createElement('script');s.src='tin-hieu.js?v=199';s.onload=function(){var go=function(){var z=window.__thq;window.__thq=[];z.forEach(function(f){f();});};fetch('data/bao_tg.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(b){if(b&&b.wv&&window.ATLTH&&ATLTH.gsAdd)ATLTH.gsAdd(b.wv);}).catch(function(){}).then(go);};s.onerror=function(){var z=window.__thq;window.__thq=[];z.forEach(function(f){f();});};document.head.appendChild(s);};
 </script>
 <div class="atl">
   <header class="atl-head" id="tong-quan">
@@ -2162,7 +2162,7 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
 <div class="atl-card atl-wide" id="card-hs-th" hidden>
   <h2 class="atl-h">Tín hiệu kỹ thuật <small class="atl-note" id="th-sea" style="font-weight:400"></small></h2>
   <div id="th-box"></div>
-  <p class="dg-note" style="margin-top:var(--cds-gap-md)">Mua giá đóng cửa phiên sau tín hiệu, bán theo luật của chỉ báo hoặc cắt lỗ −7%, phí 0,3%, T+2, GTGD ≥ 20 tỷ, giữ tối đa 250 phiên. Bên "Bật trước đó" giá đã chạy một đoạn nên thống kê chỉ để tham khảo. Thứ hạng chỉ báo trong quá khứ không giữ được ở kiểm định walk-forward; tỷ trọng vẫn theo mùa thị trường. <span id="th-late"></span></p>
+  <p class="dg-note" style="margin-top:var(--cds-gap-md)">Mua giá đóng cửa phiên sau tín hiệu, bán theo luật của chỉ báo hoặc cắt lỗ −7%, phí 0,3%, T+2, GTGD ≥ 10 tỷ, giữ tối đa 250 phiên. Bên "Bật trước đó" giá đã chạy một đoạn nên thống kê chỉ để tham khảo. Thứ hạng chỉ báo trong quá khứ không giữ được ở kiểm định walk-forward; tỷ trọng vẫn theo mùa thị trường. <span id="th-late"></span></p>
 </div>
       <div class="atl-card atl-wide" id="card-hs-kt">
         <h2 class="atl-h">Kết luận kỹ thuật: ba góc nhìn đang nói gì</h2>
@@ -3163,7 +3163,7 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
       w.document.write('<p style="font:16px Arial;padding:24px">Đang dựng báo cáo '+ma+'…</p>');
       var x=window.__dgCur&&window.__dgCur.ma===ma?window.__dgCur:null;
       var run=function(){ttLoad(function(){try{window.atlBaoCao(x,w,ma);}catch(e){w.document.body.textContent='Không dựng được báo cáo: '+e.message;}});};
-      var go=function(){if(window.atlBaoCao)run();else{var sc=document.createElement('script');sc.src='bao-cao.js?v=129';sc.onload=run;sc.onerror=function(){w.document.body.textContent='Không tải được bao-cao.js';};document.head.appendChild(sc);}};
+      var go=function(){if(window.atlBaoCao)run();else{var sc=document.createElement('script');sc.src='bao-cao.js?v=130';sc.onload=run;sc.onerror=function(){w.document.body.textContent='Không tải được bao-cao.js';};document.head.appendChild(sc);}};
       if(x||(ma in cache))go();
       else fetch('data/cb/'+encodeURIComponent(ma)+'.json?v='+(new Date().toISOString().slice(0,10)),{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}).then(function(j){x=j&&j.ma===ma?window.__gmoi(j):null;go();});});})();
   function mtDs(dg){var a=[];if(dg.vci)a.push('Vietcap '+n0(dg.vci.gia));(dg.ctck||[]).forEach(function(c){a.push(c.cty+' '+n0(c.gia));});return 'mục tiêu 12 tháng: '+a.join(' · ');}
@@ -5307,8 +5307,8 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
     (function () {
       var $ = function (i) { return document.getElementById(i); }, D = null, ST = { on: {}, p: {}, win: 1, sort: 'nsig', dir: -1 };
       ST.lib = {}; ST.libk = 1;
-      try { var sv = JSON.parse(localStorage.getItem('atl-bl') || 'null'); if (sv) { ST.on = sv.on || {}; ST.p = sv.p || {}; ST.win = sv.win == null ? 1 : sv.win; ST.lib = sv.lib || {}; ST.libk = sv.libk || 1; if (!sv.v2 && ST.p.liq === 10 && !ST.on.bbd) ST.p.liq = 20; } } catch (e) {}
-      function save() { try { localStorage.setItem('atl-bl', JSON.stringify({ v2: 1, on: ST.on, p: ST.p, win: ST.win, lib: ST.lib, libk: ST.libk })); } catch (e) {} }
+      try { var sv = JSON.parse(localStorage.getItem('atl-bl') || 'null'); if (sv) { ST.on = sv.on || {}; ST.p = sv.p || {}; ST.win = sv.win == null ? 1 : sv.win; ST.lib = sv.lib || {}; ST.libk = sv.libk || 1; if (!sv.v3 && ST.p.liq === 20) ST.p.liq = 10; } } catch (e) {}
+      function save() { try { localStorage.setItem('atl-bl', JSON.stringify({ v3: 1, on: ST.on, p: ST.p, win: ST.win, lib: ST.lib, libk: ST.libk })); } catch (e) {} }
       function P(k, d) { var v = ST.p[k]; return v == null ? d : v; }
       var W = function () { return +ST.win; };
       /* 6 tín hiệu cốt lõi để đếm hội tụ */
@@ -5335,7 +5335,7 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
         { k: 'm200', t: 'Giá trên MA200', f: function (r) { return r.m200 != null && r.gia > r.m200; } },
         { k: 'ex', t: 'Dragon Exposure ≥', f: function (r) { return r.drg_ex != null && r.drg_ex >= P('ex', 60); }, ps: [['ex', 60, '', '%', 0, 100]] },
         { k: 'cf', t: 'Hội tụ ít nhất', f: function (r) { return nsig(r) >= P('cf', 3); }, ps: [['cf', 3, '', '/ 6 tín hiệu (VN Timing, Dragon, NN 2 phiên, Stoch, Phân kỳ, RS≥70)', 1, 6]] },
-        { k: 'liq', t: 'GTGD TB20 ≥', f: function (r) { return r.gt20 != null && r.gt20 >= P('liq', 20); }, ps: [['liq', 20, '', 'tỷ', 0, 1000]], h: 'Lọc mã kém thanh khoản (khuyên giữ ≥ 20 tỷ).' },
+        { k: 'liq', t: 'GTGD TB20 ≥', f: function (r) { return r.gt20 != null && r.gt20 >= P('liq', 10); }, ps: [['liq', 10, '', 'tỷ', 0, 1000]], h: 'Lọc mã kém thanh khoản (khuyên giữ ≥ 10 tỷ).' },
         { k: 'cb_ln', t: 'CƠ BẢN · Lợi nhuận quý tăng ≥', f: function (r) { var t = TTc(r); return !!t && t.ln_yoy != null && t.ln_yoy >= P('cb_ln', 20); }, ps: [['cb_ln', 20, '', '% cùng kỳ', -100, 1000]], h: 'Lợi nhuận cổ đông công ty mẹ của quý gần nhất so với cùng quý năm trước (báo cáo quý mới nhất trên Vietcap).' },
         { k: 'cb_dt', t: 'CƠ BẢN · Doanh thu quý tăng ≥', f: function (r) { var t = TTc(r); return !!t && t.dt_yoy != null && t.dt_yoy >= P('cb_dt', 15); }, ps: [['cb_dt', 15, '', '% cùng kỳ', -100, 1000]], h: 'Doanh thu thuần (ngân hàng: tổng thu nhập hoạt động) của quý gần nhất so với cùng kỳ.' },
         { k: 'cb_cfo', t: 'CƠ BẢN · Dòng tiền kinh doanh 4 quý dương', f: function (r) { var t = TTc(r); return !!t && t.cfo === 1; }, h: 'Tổng dòng tiền từ hoạt động kinh doanh 4 quý gần nhất lớn hơn 0. Không áp dụng cho ngân hàng, chứng khoán, bảo hiểm (các mã này sẽ bị loại khi bật).' },
@@ -5348,14 +5348,14 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
       function TTc(r) { var T = window.__TT; return T ? T[r.ma] : null; }
       function nsig(r) { return (f_vnt(r) ? 1 : 0) + (f_drg(r) ? 1 : 0) + (f_nn(r, 2, 0.01) ? 1 : 0) + (f_st(r) ? 1 : 0) + (r.pk && (r.pk[0] === 'RB' || r.pk[0] === 'HB') ? 1 : 0) + (r.rs != null && r.rs >= 70 ? 1 : 0); }
       var PRE = [
-        { t: 1, n: 'Dragon Code: MÚC / THÊM', on: ['drg', 'liq'], note: 'Kiểm định 2020–10/2026 (GTGD từ 20 tỷ, cắt lỗ 7%, giữ tối đa 250 phiên): lãi kép +19,5%/năm, sụt giảm −34,3%, Calmar 0,57. Vẫn phải theo tỷ trọng của mùa thị trường.' },
-        { t: 1, n: 'Keltner: vượt kênh trên', on: ['liq'], lib: ['kc'], note: 'Kiểm định 2020–10/2026 (GTGD từ 20 tỷ, cắt lỗ 7%, giữ tối đa 250 phiên): lãi kép +11,8%/năm, sụt giảm −41,9%, Calmar 0,28. Là tín hiệu phá lên: không dùng khi nhiệt kế ở vùng 65–70.' },
-        { t: 1, n: 'GTGD đột biến', on: ['liq'], lib: ['gtgd'], note: 'Kiểm định 2020–10/2026 (GTGD từ 20 tỷ, cắt lỗ 7%, giữ tối đa 250 phiên): lãi kép +16,3%/năm, sụt giảm −43,5%, Calmar 0,38. Sụt giảm sâu nên cần giới hạn tỷ trọng.' },
-        { t: 1, n: 'Ichimoku: Tenkan cắt lên Kijun trên mây', on: ['liq'], lib: ['ichi'], note: 'Kiểm định 2020–10/2026 (GTGD từ 20 tỷ, cắt lỗ 7%, giữ tối đa 250 phiên): lãi kép +10,0%/năm, sụt giảm −31,7%, Calmar 0,31. Mùa Giáp hạt · Đầu xuân có profit factor 1,77.' },
-        { t: 1, n: 'Supertrend đổi sang xanh', on: ['liq'], lib: ['st'], note: 'Kiểm định 2020–10/2026 (GTGD từ 20 tỷ, cắt lỗ 7%, giữ tối đa 250 phiên): lãi kép +12,8%/năm, sụt giảm −31,4%, Calmar 0,41. Mùa Ra hoa có profit factor 1,83.' },
+        { t: 1, n: 'Dragon Code: MÚC / THÊM', on: ['drg', 'liq'], bt: 'drg', duoi: 'Vẫn phải theo tỷ trọng của mùa thị trường.', note: 'Vẫn phải theo tỷ trọng của mùa thị trường.' },
+        { t: 1, n: 'Keltner: vượt kênh trên', on: ['liq'], lib: ['kc'], bt: 'kc', duoi: 'Là tín hiệu phá lên: không dùng khi nhiệt kế ở vùng 65–70.', note: 'Là tín hiệu phá lên: không dùng khi nhiệt kế ở vùng 65–70.' },
+        { t: 1, n: 'GTGD đột biến', on: ['liq'], lib: ['gtgd'], bt: 'gtgd', duoi: 'Sụt giảm sâu nên cần giới hạn tỷ trọng.', note: 'Sụt giảm sâu nên cần giới hạn tỷ trọng.' },
+        { t: 1, n: 'Ichimoku: Tenkan cắt lên Kijun trên mây', on: ['liq'], lib: ['ichi'], bt: 'ichi', mua: 1, duoi: '', note: '' },
+        { t: 1, n: 'Supertrend đổi sang xanh', on: ['liq'], lib: ['st'], bt: 'st', mua: 2, duoi: '', note: '' },
         { t: 1, n: 'Bắt đáy mã mạnh (bộ lọc ATL)', on: ['bbd', 'liq'], p: { liq: 10 }, note: 'Bộ lọc MUA đã kiểm định của ATL: RS60 > 80 và đóng cửa dưới dải Bollinger. Edge nhỏ, phụ thuộc vùng nhiệt kế.' },
-        { t: 1, n: 'Định giá rẻ (dưới Giá bất tử + Vùng mua)', on: ['cb_dgr', 'liq'], p: { liq: 20 }, note: 'Kiểm định 2020–10/2026 (GTGD từ 20 tỷ, cắt lỗ 7%, giữ tối đa 250 phiên): lãi kép +22,0%/năm, sụt giảm −36,9%, thắng 37%. Phần lớn lợi thế đến từ đáy 2020. Rẻ theo mô hình chưa chắc là rẻ: nên đọc thêm báo cáo của doanh nghiệp.' },
-        { n: 'Rẻ + Hiệu quả (ROE ≥ 10%)', on: ['cb_rhq', 'liq'], p: { liq: 20, rhq: 10 }, note: 'Kiểm định 2020–10/2026 (GTGD từ 20 tỷ, không cắt lỗ, giữ tối đa 250 phiên): lãi kép +22,4%/năm, sụt giảm −34,0%, 117 lệnh. Kết quả nhạy với ngưỡng ROE. Danh sách thường dồn vào ngân hàng: nên giới hạn tỷ trọng một ngành.' },
+        { t: 1, n: 'Định giá rẻ (dưới Giá bất tử + Vùng mua)', on: ['cb_dgr', 'liq'], p: { liq: 10 }, bt: 'dgr', duoi: 'Phần lớn lợi thế đến từ đáy 2020. Rẻ theo mô hình chưa chắc là rẻ: nên đọc thêm báo cáo của doanh nghiệp.', note: 'Phần lớn lợi thế đến từ đáy 2020. Rẻ theo mô hình chưa chắc là rẻ: nên đọc thêm báo cáo của doanh nghiệp.' },
+        { n: 'Rẻ + Hiệu quả (ROE ≥ 10%)', on: ['cb_rhq', 'liq'], p: { liq: 10, rhq: 10 }, bt: 'rhq', duoi: 'Kết quả nhạy với ngưỡng ROE. Danh sách thường dồn vào ngân hàng: nên giới hạn tỷ trọng một ngành.', note: 'Kết quả nhạy với ngưỡng ROE. Danh sách thường dồn vào ngân hàng: nên giới hạn tỷ trọng một ngành.' },
         { n: 'VN Timing + Dragon Code cùng Buy', on: ['vnt', 'drg', 'liq'], note: 'Hai chỉ báo trend cùng báo mua trong 1–2 phiên gần nhất. Chưa kiểm định riêng: dùng như lớp xác nhận, vào theo điểm mua 2–3 Triền Luận và đặt cắt lỗ trước.' },
         { n: 'Dẫn sóng: RS ≥ 70 và đang tăng tốc', on: ['rs', 'rsu', 'm50', 'liq'], p: { rs: 70, rsu: 10 }, note: 'Mã mạnh đang mạnh thêm. Giữa chu kỳ, tập trung điểm mua ở nhịp chỉnh, không đuổi giá vừa phá lên.' },
         { n: 'Bùng nổ thanh khoản', on: ['gv', 'up', 'm50', 'liq'], p: { gv: 2, up: 2 }, note: 'Thanh khoản gấp 2 lần và giá tăng trên MA50. Nếu phiên sau yếu (râu trên dài) là phân phối, đứng ngoài.' },
@@ -5365,6 +5365,13 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
         { n: 'MACD phân kỳ thường dương', on: ['pk', 'liq'], p: { pk_t: 'RB' }, note: 'Đã kiểm định 2020–2026: chỉ có lợi thế khi nhiệt kế ở vùng 1 (băng điểm); ở vùng 2 và 3 bằng nền hoặc lỗ. Số mẫu độc lập ít.' },
         { n: 'Stochastic cắt lên 20', on: ['st', 'liq'], note: 'Tín hiệu hồi kỹ thuật ngắn hạn, dễ nhiễu ở mã yếu. Nên kết hợp RS ≥ 50 hoặc Dragon Exposure ≥ 40%.' }
       ];
+      /* số kiểm định trong ghi chú: pipeline/mua_pf.js tính lại mỗi lượt theo ATLTH.luat */
+      (window.__mpf = window.__mpf || fetch('data/mua_pf.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })).then(function (K) {
+        if (!K || !K.tom) return; var vn = function (x, d) { return Math.abs(x).toLocaleString('vi-VN', { minimumFractionDigits: d, maximumFractionDigits: d }); };
+        PRE.forEach(function (p) { var q = p.bt && K.tom[p.bt]; if (!q) return; var m = p.mua != null && K.all[p.bt] ? K.all[p.bt][p.mua * 2] : null;
+          p.note = 'Kiểm định 2020–' + K.den.slice(5, 7) + '/' + K.den.slice(0, 4) + ' (GTGD từ ' + K.lq + ' tỷ, ' + (p.bt === 'rhq' ? 'không cắt lỗ' : 'cắt lỗ 7%') + ', giữ tối đa 250 phiên): lãi kép ' + (q.cagr < 0 ? '−' : '+') + vn(q.cagr, 1) + '%/năm, sụt giảm −' + vn(q.mdd, 1) + '%, thắng ' + vn(q.w, 0) + '%, ' + q.n.toLocaleString('vi-VN') + ' lệnh. ' +
+            (m != null ? 'Mùa ' + ['Nghỉ đông', 'Giáp hạt · Đầu xuân', 'Ra hoa', 'Đầu hạ'][p.mua] + ' có profit factor ' + vn(m, 2) + '. ' : '') + p.duoi; });
+      });
       var Z = function () { return window.atlZ || {}; };
       function ph() { var n = D && D.nhiet, z = n && Z()[Math.round(n.vung)]; $('bl-ph').textContent = '/ ' + D.so_ma + ' mã HOSE' + (z ? ' · Tỷ trọng ' + z.tt.charAt(0).toLowerCase() + z.tt.slice(1) : ''); }
       function rowsF() {
@@ -5617,8 +5624,8 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
       var $=function(i){return document.getElementById(i);},M=null,SY=null,TH=null,loading=false,CACHE={};
       var ZN={1:'1 · Nghỉ đông (<45)',2:'2 · Hỗn độn (45–55)',3:'3 · Ra hoa (55–65)',4:'4+ · ≥65'};
       var NOH={nn:'chưa có dữ liệu khối ngoại từ 2020',nnk:'chưa có dữ liệu khối ngoại từ 2020',nnl:'chưa có dữ liệu khối ngoại từ 2020'},NNJ=null;
-      var ST={sg:['vnt'],P:{},k:1,w:0,lq:20,rs:0,rsd:0,m200:0,fbt:0,fvm:0,fln:0,fdt:0,fcf:0,xhl:0,sym:'',z:[1,2,3,4],d0:'2020-01-01',d1:'',au:1,xs:[],sl:7,tp:0,tr:0,atr:0,n:0,ma:0,m20:0,bu:0,mh:250,cho:0,fee:0.3,cap:1000,pp:5,lev:100,mr:12,sv:6,cm:'sys'};
-      try{var sv=JSON.parse(localStorage.getItem('atl-bt3')||'null');if(sv){for(var q in sv)ST[q]=sv[q];if(!sv.v4){if(ST.lq===10)ST.lq=20;if(ST.mh===60)ST.mh=250;ST.lu=null;}}ST.v4=1;}catch(e){}
+      var ST={sg:['vnt'],P:{},k:1,w:0,lq:10,rs:0,rsd:0,m200:0,fbt:0,fvm:0,fln:0,fdt:0,fcf:0,xhl:0,sym:'',z:[1,2,3,4],d0:'2020-01-01',d1:'',au:1,xs:[],sl:7,tp:0,tr:0,atr:0,n:0,ma:0,m20:0,bu:0,mh:250,cho:0,fee:0.3,cap:1000,pp:5,lev:100,mr:12,sv:6,cm:'sys'};
+      try{var sv=JSON.parse(localStorage.getItem('atl-bt3')||'null');if(sv){for(var q in sv)ST[q]=sv[q];if(!sv.v5){if(ST.lq===20)ST.lq=10;if(ST.mh===60)ST.mh=250;ST.lu=null;}}ST.v5=1;}catch(e){}
       /* luật chung nằm ở ATLTH.luat (tin-hieu.js). chuan(): đang để đúng luật chung thì mỗi chỉ báo dùng luật riêng của nó, giống Mô phỏng; người dùng tự sửa thì dùng đúng số đã sửa */
       var LK=['lq','mh','sl','rs','cho'];
       function khop(L){return LK.every(function(k){return (ST[k]||0)===L[k];});}
@@ -5678,7 +5685,7 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
       var PK=window.atlPk,rt=0;
       var FD={
         au:{g:'b',n:'Theo tác giả chỉ báo',c:1,h:'Tín hiệu bán của chính chỉ báo mua'},sl:{g:'b',n:'Cắt lỗ',p:'−',s:'%',d:7,mx:50},tp:{g:'b',n:'Chốt lời',p:'+',s:'%',d:20,mx:200},tr:{g:'b',n:'Dừng lỗ di động',p:'−',s:'% từ đỉnh',d:10,mx:50},atr:{g:'b',n:'Dừng theo ATR',p:'',s:' × ATR22 từ đỉnh',d:3,mx:10},n:{g:'b',n:'Bán sau',p:'',s:' phiên',d:20,mx:250},ma:{g:'b',n:'Đóng cửa dưới',p:'MA',s:'',d:20,mx:250},m20:{g:'b',n:'Giá về MA20',c:1},bu:{g:'b',n:'Đóng cửa trên dải Bollinger',c:1},xhl:{g:'b',n:'Giá về Giá hợp lý',c:1},mh:{g:'b',n:'Giữ tối đa',p:'',s:' phiên',d:60,mn:5,mx:500,k:1},
-        lq:{g:'p',n:'GTGD TB20',p:'≥ ',s:' tỷ',d:20,mx:2000},rs:{g:'p',n:'RS60',p:'≥ ',s:'',d:80,mx:99},rsd:{g:'p',n:'Điểm RS',p:'≥ ',s:'',d:70,mx:99},m200:{g:'p',n:'Giá trên MA200',c:1},fbt:{g:'p',n:'Giá dưới Giá bất tử',c:1},fvm:{g:'p',n:'Giá trong Vùng mua',c:1},fln:{g:'p',n:'Lợi nhuận quý tăng',p:'≥ ',s:'%',d:20,mn:-100,mx:1000},fdt:{g:'p',n:'Doanh thu quý tăng',p:'≥ ',s:'%',d:15,mn:-100,mx:1000},fcf:{g:'p',n:'Dòng tiền kinh doanh 4 quý dương',c:1},
+        lq:{g:'p',n:'GTGD TB20',p:'≥ ',s:' tỷ',d:10,mx:2000},rs:{g:'p',n:'RS60',p:'≥ ',s:'',d:80,mx:99},rsd:{g:'p',n:'Điểm RS',p:'≥ ',s:'',d:70,mx:99},m200:{g:'p',n:'Giá trên MA200',c:1},fbt:{g:'p',n:'Giá dưới Giá bất tử',c:1},fvm:{g:'p',n:'Giá trong Vùng mua',c:1},fln:{g:'p',n:'Lợi nhuận quý tăng',p:'≥ ',s:'%',d:20,mn:-100,mx:1000},fdt:{g:'p',n:'Doanh thu quý tăng',p:'≥ ',s:'%',d:15,mn:-100,mx:1000},fcf:{g:'p',n:'Dòng tiền kinh doanh 4 quý dương',c:1},
         cap:{g:'v',n:'Vốn',s:'',d:1000,mn:1,mx:1000000,k:1,u:'triệu',f:function(v){return fmM(v);}},pp:{g:'v',n:'Mỗi lệnh',p:'',s:'% NAV',d:5,mn:0.1,mx:100,k:1},lev:{g:'v',n:'Tỷ trọng tối đa',p:'',s:'%',d:100,mn:10,mx:300,k:1},fee:{g:'v',n:'Phí khứ hồi',p:'',s:'%',d:0.3,mn:0,mx:2,k:1},mr:{g:'v',n:'Lãi vay margin',p:'',s:'%/năm',d:12,mx:30,k:1,an:function(){return ST.lev<=100;}},sv:{g:'v',n:'So với tiết kiệm',p:'',s:'%/năm',d:6,mx:30,k:1}};
       function so(v){return String(v).replace('.',',');}
       function chay(){NOTE='';clearTimeout(rt);rt=setTimeout(function(){if(M)run();},220);}
@@ -5717,7 +5724,7 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
       /* từ Bộ lọc sang: điều kiện nào backtest không có thì nói rõ */
       function TH0L(id){var t=window.ATLTH;return t&&t.luat?t.luat(id):null;}
       window.atlBTtu=function(f){var MAPS={vnt:'vnt',drg:'drg',st:'stoch',bbd:'bb',cb_dgr:'dgr',cb_rhq:'rhq'},sg=f.lib.slice(),bo=[],d={P:{},k:Math.max(1,f.libk||1),w:f.w||0,lq:0,rs:0,rsd:0,m200:0,fbt:0,fvm:0,fln:0,fdt:0,fcf:0,xhl:0,sym:'',z:[1,2,3,4],au:1,xs:[],sl:7,tp:0,tr:0,atr:0,n:0,ma:0,m20:0,bu:0,mh:250,cho:0,lu:null},on=f.on,TN={nn:'Khối ngoại',rsu:'RS tăng',gv:'GTGD hôm nay',up:'Giá tăng',brk:'Vượt đỉnh',m50:'Giá trên MA50',ex:'Dragon Exposure',cf:'Hội tụ',cb_roe:'ROE'},co=0;
-        Object.keys(on).forEach(function(k){if(!on[k])return;if(MAPS[k]){if(sg.indexOf(MAPS[k])<0){sg.push(MAPS[k]);co++;}}else if(k==='pk'){var v=f.P('pk_t','RB'),i2=v==='HB'?'hdiv':'mdiv';if(v==='RS'||v==='HS')bo.push('Phân kỳ âm');else{sg.push(i2);co++;}}else if(k==='liq')d.lq=f.P('liq',20);else if(k==='rs')d.rsd=f.P('rs',70);else if(k==='m200')d.m200=1;else if(k==='cb_bt')d.fbt=1;else if(k==='cb_vm')d.fvm=1;else if(k==='cb_ln')d.fln=f.P('cb_ln',20);else if(k==='cb_dt')d.fdt=f.P('cb_dt',15);else if(k==='cb_cfo')d.fcf=1;else if(TN[k])bo.push(TN[k]);});
+        Object.keys(on).forEach(function(k){if(!on[k])return;if(MAPS[k]){if(sg.indexOf(MAPS[k])<0){sg.push(MAPS[k]);co++;}}else if(k==='pk'){var v=f.P('pk_t','RB'),i2=v==='HB'?'hdiv':'mdiv';if(v==='RS'||v==='HS')bo.push('Phân kỳ âm');else{sg.push(i2);co++;}}else if(k==='liq')d.lq=f.P('liq',10);else if(k==='rs')d.rsd=f.P('rs',70);else if(k==='m200')d.m200=1;else if(k==='cb_bt')d.fbt=1;else if(k==='cb_vm')d.fvm=1;else if(k==='cb_ln')d.fln=f.P('cb_ln',20);else if(k==='cb_dt')d.fdt=f.P('cb_dt',15);else if(k==='cb_cfo')d.fcf=1;else if(TN[k])bo.push(TN[k]);});
         if(co)d.k=co+(f.lib.length?Math.min(f.libk||1,f.lib.length):0);
         if(!sg.length&&d.fbt&&d.fvm){sg=['dgr'];d.fbt=d.fvm=0;}if(sg.length===1&&TH0L(sg[0])){var L1=TH0L(sg[0]);d.sl=L1.sl;d.cho=L1.cho;if(!d.rs)d.rs=L1.rs;d.lu=sg[0];}
         if(window.atlDocked==='bo-loc'&&window.atlDockOpen)window.atlDockOpen('backtest');else if(window.atlShow)window.atlShow('backtest');load();var t=0;(function cho(){if(!(M&&TH)){if(++t<400)setTimeout(cho,200);return;}
@@ -5938,7 +5945,7 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
           if(i>=L.length){ST.k=k0;CMP=res;cmpScore(CMP);drawCmp();
             var cx=[];if(ST.sl)cx.push('cắt lỗ −'+ST.sl+'%');if(ST.tp)cx.push('chốt lời +'+ST.tp+'%');if(ST.tr)cx.push('dừng di động −'+ST.tr+'%');if(ST.atr)cx.push(ST.atr+'×ATR');if(ST.n)cx.push('bán sau '+ST.n+' phiên');if(ST.ma)cx.push('dưới MA'+ST.ma);if(ST.m20)cx.push('về MA20');if(ST.bu)cx.push('trên dải BB');ST.xs.forEach(function(id){cx.push('tín hiệu bán của '+nameOf(id));});cx.push('giữ tối đa '+ST.mh+' phiên');
             $('bt-cmpn').textContent=(ST.cm==='buy'?'Chỉ so điểm mua: mọi chỉ báo dùng chung một cách bán ở mục 2, bỏ tín hiệu bán của tác giả ('+cx.join(', ')+'). Dùng để xem tín hiệu mua nào chọn điểm vào tốt hơn.':'Hệ thống trọn bộ: mỗi chỉ báo mua và bán theo đúng cách của tác giả, kèm các điều kiện bán chung ở mục 2 ('+cx.join(', ')+'). Dùng để chọn chiến lược giao dịch thật.')+
-              (theo?' Đang dùng cùng luật với danh mục Mô phỏng: GTGD từ 20 tỷ, cắt lỗ 7%, giữ tối đa 250 phiên. Riêng Hôm nay mua gì lọc từ 10 tỷ, Rẻ + Hiệu quả không cắt lỗ, ATR chỉ mua RS từ 80, Định giá rẻ cắt lỗ xong chờ 10 phiên và giá trên MA5 mới mua lại. Sửa số ở trên thì mọi chỉ báo dùng số bạn sửa.':'')+' Mỗi dòng chỉ dùng một chỉ báo để mua, cùng bộ lọc và vốn mô phỏng đang chọn. Lãi kép/năm màu đỏ là thua lãi tiết kiệm '+String(ST.sv).replace('.',',')+'%/năm. Bấm tên cột để sắp xếp, rê chuột vào tên cột để xem giải thích. "Điểm" 0–100 là xếp hạng tương đối giữa các chỉ báo, tính trên cả giai đoạn (gồm sóng lớn 2020–2021 và năm giảm 2022): Calmar (lãi kép ÷ sụt giảm) 25%, Expectancy 15%, lãi năm điển hình 15%, lãi kép/năm 10%, R:R 10%, số năm thắng 10%, chuỗi thua ngắn 10%, tỷ lệ thắng 5%. Dưới 300 lệnh trừ 20%; sụt giảm sâu hơn −50% thì điểm tối đa 60; Expectancy âm thì 0 điểm. Tính trong '+Math.round((performance.now()-t0)/1000)+' giây.';
+              (theo?' Đang dùng cùng luật với danh mục Mô phỏng: GTGD từ 10 tỷ, cắt lỗ 7%, giữ tối đa 250 phiên. Riêng Rẻ + Hiệu quả không cắt lỗ, ATR chỉ mua RS từ 80, Định giá rẻ cắt lỗ xong chờ 10 phiên và giá trên MA5 mới mua lại. Sửa số ở trên thì mọi chỉ báo dùng số bạn sửa.':'')+' Mỗi dòng chỉ dùng một chỉ báo để mua, cùng bộ lọc và vốn mô phỏng đang chọn. Lãi kép/năm màu đỏ là thua lãi tiết kiệm '+String(ST.sv).replace('.',',')+'%/năm. Bấm tên cột để sắp xếp, rê chuột vào tên cột để xem giải thích. "Điểm" 0–100 là xếp hạng tương đối giữa các chỉ báo, tính trên cả giai đoạn (gồm sóng lớn 2020–2021 và năm giảm 2022): Calmar (lãi kép ÷ sụt giảm) 25%, Expectancy 15%, lãi năm điển hình 15%, lãi kép/năm 10%, R:R 10%, số năm thắng 10%, chuỗi thua ngắn 10%, tỷ lệ thắng 5%. Dưới 300 lệnh trừ 20%; sụt giảm sâu hơn −50% thì điểm tối đa 60; Expectancy âm thì 0 điểm. Tính trong '+Math.round((performance.now()-t0)/1000)+' giây.';
             if(!quiet)$('bt-t').textContent='Đã so sánh '+L.length+' chỉ báo.';return;}
           var d=L[i++];if(!quiet)$('bt-t').textContent='So sánh '+i+'/'+L.length+': '+d.name+'…';ST.k=1;LK.forEach(function(k){cu[k]=ST[k]||0;});if(theo)datLuat(TH.luat(d.id));var tr;try{tr=simulate([d.id],o2);}finally{datLuat(cu);ST.k=k0;}var by={};tr.forEach(function(x){(by[x.y]=by[x.y]||[]).push(x);});var ly=0,ny=0;Object.keys(by).forEach(function(y){ny++;if(agg(by[y]).a<0)ly++;});
           var o=agg(tr),S=o.n?navSim(tr,false):null,yv=[],yw=0;if(S){Object.keys(S.yr).forEach(function(y){var v=S.yr[y].s;yv.push(v);if(v>0)yw++;});yv.sort(function(p,q){return p-q;});}
@@ -5987,7 +5994,7 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
         function calc(done){
           var last=M.d.length-1,syms=[],KN=(window.__atlKN||[]),knS={};KN.forEach(function(s){knS[s]=1;});
           Object.keys(SY).forEach(function(s){var D=dOf(s);if(!D)return;var n=D.c.length;if(D.a+n-1!==last||n<120)return;syms.push({s:s,D:D});});
-          var top=syms.filter(function(q){return q.D.g20[q.D.c.length-1]>=20;}).map(function(q){var c=q.D.c,li=c.length-1;return {s:q.s,ret:(c[li]/c[li-10]-1)*100};}).sort(function(a,b){return b.ret-a.ret;}).slice(0,20),topS={};top.forEach(function(q){topS[q.s]=1;});
+          var top=syms.filter(function(q){return q.D.g20[q.D.c.length-1]>=TH.luat('').lq;}).map(function(q){var c=q.D.c,li=c.length-1;return {s:q.s,ret:(c[li]/c[li-10]-1)*100};}).sort(function(a,b){return b.ret-a.ret;}).slice(0,20),topS={};top.forEach(function(q){topS[q.s]=1;});
           var L=TH.list.filter(function(d){return !NOH[d.id];}),rows=[],i=0;
           function step(){
             if(i>=L.length){score(rows);var R={rows:rows,top:top,d1:M.d[last],kn:KN.length,ni:L.length,ir:{}};WINS.forEach(function(N){R.ir[N]=(M.x[last]/M.x[last-N]-1)*100;});return done(R);}
@@ -6018,7 +6025,7 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
               p.appendChild(document.createTextNode(' VN-Index: '+WINS.map(function(N){return N+' phiên '+pc(R.ir[N],1);}).join(' · ')+'.'));out.appendChild(p);
               /* v143: Global Sentiment là chỉ báo của cả thị trường (không có tín hiệu theo mã) nên hiện thành một dòng, không xếp hạng */
               fetch('data/bao_tg.json?v='+new Date().toISOString().slice(0,10),{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(g){var x=g&&{tieu_cuc:['Tiêu cực, tuần '+g.so_tuan+', đứng ngoài',bad],bat_loi:['Bất lợi','var(--color-warn)'],trung_tinh:['Trung tính',''],thuan_loi:['Thuận lợi',ok],tich_cuc:['Tích cực',ok]}[g.trang_thai];if(!x)return;p.appendChild(document.createTextNode(' Global Sentiment: '));var b=el('b',null,x[0]);b.style.color=x[1];p.appendChild(b);p.appendChild(document.createTextNode('.'));}).catch(function(){});
-              var p2=el('p','lv-note');p2.style.maxWidth='none';p2.appendChild(document.createTextNode('Tăng mạnh nhất 10 phiên (GTGD ≥ 20 tỷ): '));
+              var p2=el('p','lv-note');p2.style.maxWidth='none';p2.appendChild(document.createTextNode('Tăng mạnh nhất 10 phiên (GTGD ≥ 10 tỷ): '));
               R.top.slice(0,12).forEach(function(q,i){if(i)p2.appendChild(document.createTextNode(' · '));p2.appendChild(symBtn(q.s));p2.appendChild(document.createTextNode(' '+pc(q.ret,1)));});out.appendChild(p2);
               var w=el('div','hot-tb'),t=el('table'),h=el('thead'),hr=el('tr');
               [['Chỉ báo',''],['Kiểu',''],['Thắng VN-Index','num','Số khung (trong 2 khung 10 và 20 phiên) mà lệnh của chỉ báo lãi hơn VN-Index. Bảng xếp theo cột này trước, bằng nhau thì xét Điểm'],['Điểm','num','0–100: thứ hạng trung bình của chỉ báo so với các chỉ báo khác ở 2 khung. Chỉ dùng để phân hạng khi số khung thắng bằng nhau']].concat(WINS.map(function(N){return [N+' phiên','num','Lãi bình quân của các lệnh mở trong '+N+' phiên gần nhất, trừ đi mức tăng của VN-Index cùng quãng. Mua bán theo đúng quy tắc của chỉ báo, cắt lỗ 7%, đã trừ phí; lệnh chưa bán tính theo giá mới nhất'];})).concat([['Lệnh 10 phiên','num','Số lệnh mở trong 10 phiên gần nhất'],['% lệnh đang lãi','num','Trong các lệnh 10 phiên đó, bao nhiêu phần trăm số lệnh đang có lãi (không phải mức lãi)'],['Lãi TB lệnh','num','Lãi bình quân của các lệnh 10 phiên đó, CHƯA trừ mức tăng của VN-Index. Cột "10 phiên" bên trái = cột này trừ mức tăng VN-Index cùng quãng'],['Bắt mã tăng mạnh','num','Trong 20 mã tăng mạnh nhất 10 phiên, chỉ báo đã mua bao nhiêu mã'],['Trùng khối ngoại mua','num','Trong các mã khối ngoại mua ròng nhiều nhất phiên này, chỉ báo đã mua bao nhiêu mã trong 10 phiên'],['','']]).forEach(function(c){var th=el('th',c[1],c[0]);if(c[2])th.title=c[2];hr.appendChild(th);});
@@ -6169,7 +6176,7 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
           t2.appendChild(b2);var w2=el('div','atl-tablebox bt-tb');w2.appendChild(t2);o.appendChild(w2);
         }
         function ready(cb){if(M&&SY&&window.ATLTH){TH=window.ATLTH;return cb();}load();var tries=0;(function w(){if(M&&SY&&window.ATLTH){TH=window.ATLTH;return cb();}if(++tries>200){say('Không tải được dữ liệu.');return;}setTimeout(w,300);})();}
-        function ensureCB(cb){if(window.ATLCB)return cb();var s=document.createElement('script');s.src='chi-bao.js?v=197';s.onload=cb;s.onerror=cb;document.head.appendChild(s);}
+        function ensureCB(cb){if(window.ATLCB)return cb();var s=document.createElement('script');s.src='chi-bao.js?v=199';s.onload=cb;s.onerror=cb;document.head.appendChild(s);}
         function go(sym){
           sym=(sym||'').toUpperCase().trim();if(!/^[A-Z0-9]{2,8}$/.test(sym)){say('Nhập mã cổ phiếu.');return;}
           if(busy)return;busy=true;cur=sym;$('ms-sym').value=sym;say('Đang tính '+sym+'…');
@@ -6371,7 +6378,7 @@ render();if(!sec.hidden)show();
     function cbmsg(t,er){var m=$('cb-msg');m.textContent=t||'';m.className=er?'er':'';}
     function loadCBjs(cb){
       if(window.ATLCB)return cb();cbq.push(cb);if(cbState===1)return;cbState=1;
-      window.atlLoadTH(function(){var s=document.createElement('script');s.src='chi-bao.js?v=197';
+      window.atlLoadTH(function(){var s=document.createElement('script');s.src='chi-bao.js?v=199';
       s.onload=function(){cbState=0;var q=cbq;cbq=[];q.forEach(function(f){f();});};
       s.onerror=function(){cbState=2;cbq=[];cbmsg('Không tải được chi-bao.js. Tải lại trang (Ctrl+F5) rồi thử lại.',1);};
       document.head.appendChild(s);});}
@@ -7240,7 +7247,7 @@ render();if(!sec.hidden)show();
   };
   window.atlNap = (id) => {   /* tải phần mã riêng của từng tab */
     const cha = id === 'so-sanh' ? 'ho-so' : id;
-    if (id === 'insights' && !window.__insLoading) { window.__insLoading = 1; const si = document.createElement('script'); si.src = 'insights.js?v=4'; document.head.appendChild(si); }
+    if (id === 'insights' && !window.__insLoading) { window.__insLoading = 1; const si = document.createElement('script'); si.src = 'insights.js?v=5'; document.head.appendChild(si); }
     if (id === 'quy-mo' && !window.__qmLoading) { window.__qmLoading = 1; const sq = document.createElement('script'); sq.src = 'quy-mo.js?v=6'; document.head.appendChild(sq); }
     if (id === 'ngoai-td' && !window.__ntLoading) { window.__ntLoading = 1; const sn = document.createElement('script'); sn.src = 'ngoai-td.js?v=7'; document.head.appendChild(sn); }
     if (id === 'quy-qt' && !window.__qtLoading) { window.__qtLoading = 1; const sq = document.createElement('script'); sq.src = 'quy-qt.js?v=2'; document.head.appendChild(sq); }
@@ -7371,48 +7378,43 @@ render();if(!sec.hidden)show();
     G.forEach((g) => { const tr = mk('tr', g[0] === last.vung ? 'on' : null), a = mk('td'), d = mk('i', 'zd'); d.style.background = 'var(--z' + g[0] + ')'; a.append(d, mk('b', null, g[1]));
       if (g[0] === last.vung) a.appendChild(mk('span', 'mua-now', last.vung === 7 && last.tb7 < 45 ? 'mùa hiện tại, điểm đã xuống ' + f1(last.tb7).replace('.', ',') : 'đang ở đây')); a.append(mk('br'), mk('small', null, g[2]));
       tr.append(a, mk('td', null, g[3]), mk('td', null, g[4]), mk('td', null, g[5]), mk('td', null, g[6])); tb.appendChild(tr); });
-    /* v186 (26/12/2026): cùng luật với tab Danh mục: GTGD TB20 từ 20 tỷ (ATL 10 tỷ), cắt lỗ 7%, giữ tối đa 250 phiên, ATR chỉ mua RS từ 80, Rẻ + Hiệu quả không cắt lỗ, Định giá rẻ cắt xong chờ 10 phiên và trên MA5. Mỗi ô: profit factor, số lệnh (mùa tính ở phiên có tín hiệu) */
-    const PFD_ALL = [['MET', 4.93, 100, 2.43, 319, 3.36, 305, 0.34, 48],
-      ['Macdra System', 3.87, 317, 1.41, 877, 3.17, 567, 0.91, 86],
-      ['Price Action', 0.50, 86, 1.32, 424, 2.04, 547, 0.78, 89],
-      ['Rẻ + Hiệu quả', 8.97, 27, 12.24, 48, 13.39, 38, 5.14, 4],
-      ['Định giá rẻ', 1.56, 129, 3.85, 153, 4.02, 94, 0.96, 14],
-      ['Dragon Code', 1.49, 547, 1.54, 1182, 2.33, 707, 0.70, 80],
-      ['VN Timing', 1.34, 674, 1.30, 1670, 1.75, 1203, 0.68, 209],
-      ['ATR', 1.12, 229, 1.26, 653, 2.12, 674, 1.20, 136],
-      ['Supertrend', 1.46, 324, 1.64, 745, 1.83, 658, 1.16, 66],
-      ['Ichimoku', 0.88, 133, 1.77, 583, 1.67, 601, 0.44, 64],
-      ['MA 200', 1.23, 273, 1.24, 850, 2.19, 489, 1.19, 106],
-      ['MCDX', 1.12, 187, 0.97, 660, 2.53, 719, 0.91, 129],
-      ['Keltner Channels', 0.71, 157, 1.26, 519, 1.85, 738, 1.44, 87],
-      ['RSI 30/70', 0.98, 520, 1.34, 616, 1.83, 202, 0.49, 45],
+    /* v186 (26/12/2026): cùng luật với tab Danh mục: GTGD TB20 từ 10 tỷ, cắt lỗ 7%, giữ tối đa 250 phiên, ATR chỉ mua RS từ 80, Rẻ + Hiệu quả không cắt lỗ, Định giá rẻ cắt xong chờ 10 phiên và trên MA5. Số thật lấy từ data/mua_pf.json (pipeline/mua_pf.js, tính lại mỗi lượt); bảng dưới chỉ để phòng khi không tải được file. Mỗi ô: profit factor, số lệnh (mùa tính ở phiên có tín hiệu) */
+    const PFD_ALL = [['Price Action', 0.60, 112, 1.26, 530, 2.08, 711, 0.83, 106],
+      ['Dragon Code', 1.46, 736, 1.61, 1529, 2.41, 942, 0.99, 102],
+      ['VN Timing', 1.33, 893, 1.37, 2119, 1.82, 1626, 0.83, 241],
+      ['ATR', 1.20, 284, 1.35, 798, 2.15, 932, 1.05, 159],
+      ['Supertrend', 1.63, 447, 1.71, 962, 2.21, 910, 1.38, 82],
+      ['Ichimoku', 1.23, 177, 1.90, 738, 1.90, 801, 0.46, 80],
+      ['MA 200', 1.22, 338, 1.23, 1073, 2.63, 651, 1.14, 137],
+      ['MCDX', 1.17, 233, 1.02, 811, 2.53, 989, 1.18, 167],
+      ['Keltner Channels', 0.75, 209, 1.35, 647, 2.35, 938, 1.57, 92],
+      ['RSI 30/70', 1.02, 697, 1.32, 824, 1.92, 285, 0.73, 63],
       ['ATL: dưới dải Bollinger + RS trên 80', 1.65, 91, 0.95, 219, 3.06, 200, 1.61, 20],
-      ['GTGD đột biến', 0.99, 225, 1.94, 556, 1.97, 567, 0.48, 72],
-      ['Volume Profile', 0.86, 219, 1.39, 1004, 1.73, 1252, 1.07, 216],
-      ['GMMA', 0.85, 231, 1.40, 770, 1.98, 815, 0.67, 75],
-      ['Chandelier Exit', 1.36, 659, 1.46, 1444, 1.93, 1112, 1.10, 208]];
+      ['GTGD đột biến', 1.32, 299, 2.09, 675, 2.26, 782, 0.53, 69],
+      ['Volume Profile', 0.90, 280, 1.33, 1254, 1.95, 1649, 1.05, 261],
+      ['GMMA', 0.96, 280, 1.33, 980, 2.45, 1054, 1.18, 96],
+      ['Chandelier Exit', 1.38, 866, 1.55, 1868, 2.10, 1504, 1.09, 257]];
     /* chỉ lệnh có tín hiệu từ 01/01/2023; ô dưới 30 lệnh không dùng xếp hạng */
-    const PFD_23 = [['MET', 2.62, 68, 1.77, 283, 1.59, 106, 0.00, 34],
-      ['Macdra System', 2.82, 226, 1.17, 797, 1.73, 193, 0.71, 51],
-      ['Price Action', 1.27, 38, 1.43, 389, 1.75, 221, 0.70, 61],
-      ['Rẻ + Hiệu quả', 13.53, 6, 8.99, 39, 6.57, 16, 4.26, 3],
-      ['Định giá rẻ', 2.72, 28, 3.18, 117, 3.24, 20, 0.00, 8],
-      ['Dragon Code', 2.33, 252, 1.50, 1098, 1.86, 218, 0.78, 45],
-      ['VN Timing', 1.81, 299, 1.14, 1545, 1.21, 379, 0.52, 140],
-      ['ATR', 2.66, 104, 1.23, 596, 1.22, 238, 1.23, 94],
-      ['Supertrend', 2.53, 144, 1.57, 689, 1.09, 230, 1.88, 37],
-      ['Ichimoku', 0.93, 88, 1.58, 543, 0.83, 215, 0.44, 49],
-      ['MA 200', 2.54, 138, 1.15, 816, 1.54, 255, 1.70, 76],
-      ['MCDX', 2.00, 97, 1.01, 625, 1.96, 263, 1.04, 80],
-      ['Keltner Channels', 2.29, 57, 1.24, 484, 1.45, 251, 0.89, 49],
-      ['RSI 30/70', 2.64, 124, 1.40, 540, 1.72, 62, 1.03, 11],
+    const PFD_23 = [['Price Action', 1.70, 49, 1.35, 482, 1.54, 279, 0.75, 71],
+      ['Dragon Code', 2.26, 331, 1.51, 1380, 1.50, 285, 1.30, 57],
+      ['VN Timing', 1.82, 392, 1.13, 1923, 1.03, 493, 0.66, 155],
+      ['ATR', 2.61, 126, 1.25, 722, 1.48, 307, 0.98, 110],
+      ['Supertrend', 2.90, 194, 1.57, 864, 1.05, 300, 2.44, 45],
+      ['Ichimoku', 1.45, 120, 1.52, 677, 0.84, 266, 0.53, 61],
+      ['MA 200', 2.62, 163, 1.14, 1032, 1.35, 327, 1.47, 100],
+      ['MCDX', 2.22, 118, 0.99, 753, 1.70, 346, 1.24, 106],
+      ['Keltner Channels', 1.47, 84, 1.28, 594, 1.46, 306, 1.45, 53],
+      ['RSI 30/70', 2.83, 156, 1.35, 699, 1.62, 84, 1.51, 12],
       ['ATL: dưới dải Bollinger + RS trên 80', 1.89, 20, 1.40, 178, 3.10, 70, 5.53, 4],
-      ['GTGD đột biến', 1.23, 80, 1.77, 497, 0.78, 206, 0.43, 40],
-      ['Volume Profile', 1.72, 90, 1.23, 937, 1.26, 477, 1.10, 155],
-      ['GMMA', 2.22, 123, 1.28, 723, 1.85, 298, 0.70, 44],
-      ['Chandelier Exit', 2.20, 279, 1.35, 1343, 0.99, 383, 1.01, 136]];
+      ['GTGD đột biến', 1.45, 112, 1.70, 593, 0.95, 269, 0.64, 39],
+      ['Volume Profile', 1.47, 122, 1.22, 1145, 1.31, 590, 1.12, 190],
+      ['GMMA', 2.21, 148, 1.32, 907, 1.57, 368, 1.27, 53],
+      ['Chandelier Exit', 2.31, 358, 1.32, 1693, 0.92, 486, 1.01, 161]];
     let per = 'all'; try { per = localStorage.getItem('atl-mua-per') === '23' ? '23' : 'all'; } catch (err) {}
-    const PFD = per === '23' ? PFD_23 : PFD_ALL;
+    const MID = { 'MET': 'met', 'Macdra System': 'mcd', 'Price Action': 'pa', 'Rẻ + Hiệu quả': 'rhq', 'Định giá rẻ': 'dgr', 'Dragon Code': 'drg', 'VN Timing': 'vnt', 'ATR': 'atr', 'Supertrend': 'st', 'Ichimoku': 'ichi', 'MA 200': 'ma200', 'MCDX': 'mcdx', 'Keltner Channels': 'kc', 'RSI 30/70': 'rsi', 'ATL: dưới dải Bollinger + RS trên 80': 'bb', 'GTGD đột biến': 'gtgd', 'Volume Profile': 'vp', 'GMMA': 'gmma', 'Chandelier Exit': 'chand' };
+    const MK = drawGuide.k && (per === '23' ? drawGuide.k.y23 : drawGuide.k.all);
+    const PFD = MK ? Object.keys(MID).filter((t) => MK[MID[t]]).map((t) => [t].concat(MK[MID[t]])) : per === '23' ? PFD_23 : PFD_ALL;
+    if (!drawGuide.w) { drawGuide.w = 1; (window.__mpf = window.__mpf || fetch('data/mua_pf.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null)).then((K) => { if (K && K.all && K.y23) { drawGuide.k = K; drawGuide(drawGuide.last); } }); }
     drawGuide.last = last;
     const pb = document.getElementById('mua-per');
     if (pb) { pb.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.p === per)));
