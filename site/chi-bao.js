@@ -877,21 +877,6 @@
     if (SHOWF) ve(R.fvg.slice(-3), 'rgba(245,166,35,0.22)');
     if (SHOWS) R.ev.forEach(function (x) { var up = x[1] > 0, m = up ? '#4aa3ff' : '#e74c3c', bos = x[2] === 'BOS'; c.mark(x[0], { pos: up ? 'above' : 'below', text: x[2], box: true, plain: bos, bg: m, fg: bos ? m : '#fff' }); });
     if (SHOWQ) R.sweep.forEach(function (x) { c.mark(x, { pos: 'below', text: 'QUÉT', box: true, plain: true, bg: '#f5a623', fg: '#f5a623' }); });
-    var e = n - 1, h60 = -Infinity, l60 = Infinity; for (i = Math.max(0, n - 60); i < n; i++) { h60 = Math.max(h60, H[i]); l60 = Math.min(l60, L[i]); }
-    var pos = h60 > l60 ? (C[e] - l60) / (h60 - l60) : 0.5, BL = 'rgba(74,163,255,.8)', RE = 'rgba(231,76,60,.8)', GR = 'rgba(138,148,166,.6)';
-    var kc = R.sup.filter(function (z) { return z.hi >= C[e]; }).sort(function (u, v) { return u.lo - v.lo; })[0], ho = R.dem.filter(function (z) { return z.hi <= C[e] * 1.02; }).sort(function (u, v) { return v.hi - u.hi; })[0];
-    var ket = !!(kc && H[e] >= kc.lo), so = function (v) { return v.toFixed(2).replace('.', ','); }, f = function (z) { return z ? so(z.lo) + '–' + so(z.hi) : 'Không có'; };
-    /* R:R nếu mua ở mép trên vùng mua: chốt ở mép dưới kháng cự gần nhất, cắt lỗ khi vùng mua bị thủng (dưới đáy vùng 3%) */
-    var rr = ['—', GR]; if (ho && kc) { var loi = kc.lo / ho.hi - 1, lo = 1 - ho.lo * 0.97 / ho.hi, q = loi / lo, pc = function (v) { return (v * 100).toFixed(1).replace('.', ',') + '%'; };
-      rr = loi <= 0 ? ['Vướng kháng cự ngay', RE] : [q.toFixed(1).replace('.', ',') + ' (+' + pc(loi) + ' / −' + pc(lo) + ')', q >= 2 ? BL : q >= 1 ? 'rgba(245,166,35,.8)' : RE]; }
-    c.table('PRICE ACTION', [
-      ['Cấu trúc', [R.trend === 1 ? 'Tăng' : R.trend === -1 ? 'Giảm' : 'Chưa rõ', R.trend === 1 ? BL : R.trend === -1 ? RE : GR]],
-      ['Vùng mua gần nhất', [f(ho), ho ? BL : GR]],
-      ['Kháng cự gần nhất', [f(kc), kc ? RE : GR]],
-      ['R:R từ vùng mua', rr],
-      ['Vị trí giá trong 60 nến', [Math.round(pos * 100) + '% · ' + (pos >= 0.7 ? 'gần đỉnh' : pos <= 0.3 ? 'gần đáy' : 'ở giữa'), pos < 0.5 ? BL : 'rgba(245,166,35,.8)']],
-      ['Đang vướng kháng cự', [ket ? 'Có' : 'Không', ket ? RE : BL]]
-    ]);
   }
 
   /* ================= chỉ báo mẫu: Keltner Channel ================= */
