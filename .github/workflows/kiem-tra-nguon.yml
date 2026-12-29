@@ -3,17 +3,7 @@ on: workflow_dispatch
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/cache/restore@v4
-        with:
-          path: site/data/cb
-          key: cb-probe-${{ github.run_id }}
-          restore-keys: |
-            cb-
-      - name: Thử
-        run: |
-          ls site/data/cb | wc -l
-          test -f site/data/cb/_dinh_gia_ls.json || (pip install -q pandas numpy requests && cd pipeline && timeout 45m python3 co_ban_v2.py --all >/dev/null)
-          node pipeline/_val_test.js
+      - run: python3 pipeline/_probe_hist.py
