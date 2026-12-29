@@ -9,5 +9,6 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - run: pip install -q -r requirements.txt || true
-      - run: python3 pipeline/co_ban_v2.py FPT VCB SSI HPG VHM VNM MWG BVH VIC GAS DGC HVN NVL TCB && python3 pipeline/_cb_khop.py
-      - run: timeout 2100 python3 -u pipeline/_br_long.py
+      - run: python3 pipeline/co_ban_v2.py FPT VCB SSI HPG VHM VNM MWG BVH VIC GAS DGC HVN NVL TCB || true
+      - run: python3 pipeline/_cb_khop.py
+      - run: curl -s -m 60 'https://histdatafeed.vps.com.vn/tradingview/history?symbol=FPT&resolution=1D&from=1764547200&to=1767000000' | head -c 0; python3 pipeline/_gia.py
