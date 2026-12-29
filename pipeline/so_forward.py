@@ -1,4 +1,4 @@
-"""so_forward.py — SỔ FORWARD-TEST ĐÓNG BĂNG cho các danh mục mô phỏng (ATL, Long đầu, Dragon Code, VN Timing, Định giá rẻ, MET, GMMA, Ichimoku, Keltner).
+"""so_forward.py — SỔ FORWARD-TEST ĐÓNG BĂNG cho các danh mục mô phỏng (ATL, Long đầu, Dragon Code, VN Timing, MET, GMMA, Ichimoku, Keltner).
 
 Vì sao cần: các file mo_phong*.json được tính lại từ đầu mỗi ngày bằng quy tắc và dữ liệu hiện tại, nên nếu sửa quy tắc hoặc dữ liệu giá
 được điều chỉnh thì cả lịch sử lệnh đổi theo. Sổ này chỉ GHI THÊM (state/so_forward.jsonl), không bao giờ sửa dòng cũ:
@@ -8,7 +8,7 @@ Lần chạy đầu ghi bổ sung các lệnh đã có từ 20/10/2026 (đánh d
 Chỉ ghi khi phiên đã đóng cửa (sau 15:10 giờ VN hoặc cuối tuần) để không đóng băng số liệu dở dang.
 Sổ ghi bản không trần (cách xem mặc định của tab Danh mục).
 Đầu ra: site/data/forward_mo_phong.json (tóm tắt theo danh mục).
-Lỗi không làm dừng pipeline. Chạy hai lần mỗi lượt: trong run_all.sh, và ở cuối met_lenh.js khi đã có site/data/cb (Định giá rẻ, MET); không ghi trùng."""
+Lỗi không làm dừng pipeline. Chạy hai lần mỗi lượt: trong run_all.sh, và ở cuối met_lenh.js khi đã có site/data/cb (Rẻ + Hiệu quả, MET); không ghi trùng."""
 import json, os, datetime, statistics as st
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -21,7 +21,6 @@ DANH_MUC = [("atl", "ATL (Bollinger + RS, Vé số, Trứng rồng)", "mo_phong.
             ("long_dau", "Long đầu", "mo_phong_long_dau.json"),
             ("dragon", "Dragon Code", "mo_phong_dragon.json"),
             ("vnt", "VN Timing", "mo_phong_vnt.json"),
-            ("dgr", "Định giá rẻ", "cb/_mo_phong_dgr.json"),
             ("met", "Macromoku Effective Trend", "cb/_mo_phong_met.json"),
             ("mcd", "Macdra System", "cb/_mo_phong_mcd.json"),
             ("gmma", "GMMA", "mo_phong_gmma.json"),
@@ -34,7 +33,6 @@ DANH_MUC = [("atl", "ATL (Bollinger + RS, Vé số, Trứng rồng)", "mo_phong.
 BT_KY_VONG = {"atl": None, "long_dau": None,
               "dragon": {"lai_tb": 2.8, "thang": 34, "ghi_chu": "từ 7/2023: +1,5%"},
               "vnt": {"lai_tb": 1.4, "thang": 36, "ghi_chu": "từ 7/2023: +0,2%"},
-              "dgr": {"lai_tb": 9.5, "thang": 32, "ghi_chu": "từ 7/2023: +5,7%"},
               "met": {"lai_tb": 10.6, "thang": 35, "ghi_chu": "từ 7/2023: +0,7%"},
               "mcd": {"lai_tb": 4.5, "thang": 37, "ghi_chu": "từ 7/2023: +0,8%"},
               "gmma": {"lai_tb": 2.4, "thang": 28, "ghi_chu": "từ 7/2023: +1,0%"},
@@ -45,7 +43,7 @@ BT_KY_VONG = {"atl": None, "long_dau": None,
 try:   # các bộ mô phỏng cùng luật với Backtest: lấy số mua_pf.js vừa tính theo luật chung (10 tỷ, cắt lỗ 8%), không có file thì giữ số trên
     with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site", "data", "mua_pf.json"), encoding="utf8") as _f:
         _t = json.load(_f)["tom"]
-    for _k in ("met", "mcd", "dgr", "rhq", "atr"):
+    for _k in ("met", "mcd", "rhq", "atr"):
         _q = _t.get(_k)
         if _q and _q.get("a23") is not None:
             BT_KY_VONG[_k] = {"lai_tb": round(_q["a"], 1), "thang": round(_q["w"]), "ghi_chu": ("từ 7/2023: %+.1f%%" % _q["a23"]).replace(".", ",").replace("-", "−")}
@@ -158,6 +156,7 @@ def moc_review():
         cu = {}
     out = {"cap_nhat": (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=7)).date().isoformat(), "moc": 100, "phien_ban": PHIEN_BAN, "danh_muc": {}}
     cu_dm = cu.get("danh_muc") or {}
+    out["danh_muc"].update(cu_dm)      # danh mục đã ngừng ghi vẫn giữ số cũ
     for key, ten, fn in DANH_MUC:
         x = dict(cu_dm.get(key) or {}, ten=ten)
         try:

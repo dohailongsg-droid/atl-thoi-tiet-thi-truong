@@ -583,7 +583,8 @@
       if (s) { if (sub) c.mark(i, { loc: 'top', kind: 'triDown', color: '#ff5252', text: 'BÁN' }); else c.mark(i, { pos: 'above', shape: 'arrowDown', color: '#ff5252', text: 'BÁN' }); inPos = false; }
     }
   }
-  var api = { ta: ta, list: DEF, get: function (id) { return BY[id]; }, params: params, calc: calc, ctxD: ctxD, preset: preset, faSeries: faSeries, lenh: lenh, paCore: paCore, luat: luat, goc: goc, keyOf: keyOf, isna: isna, gsAdd: gsAdd, gsInfo: function () { var k = GS_W.length - 1; return { w: GS_W[k], v: GS_V[k], m: (GS_W[k] + GS_V[k]) / 2, tuan: new Date(GS_D0 + k * WK).toISOString().slice(0, 10) }; }, gsNow: function () { var g = gsState('Tiêu cực thì nghỉ', 60, 40); return g[g.length - 1]; } };
+  /* dgr (định giá theo lợi nhuận) đã gộp vào rhq: ẩn khỏi mọi danh sách chọn, chỉ còn gọi được theo id cho pipeline */
+  var api = { ta: ta, list: DEF.filter(function (d) { return d.id !== 'dgr'; }), get: function (id) { return BY[id]; }, params: params, calc: calc, ctxD: ctxD, preset: preset, faSeries: faSeries, lenh: lenh, paCore: paCore, luat: luat, goc: goc, keyOf: keyOf, isna: isna, gsAdd: gsAdd, gsInfo: function () { var k = GS_W.length - 1; return { w: GS_W[k], v: GS_V[k], m: (GS_W[k] + GS_V[k]) / 2, tuan: new Date(GS_D0 + k * WK).toISOString().slice(0, 10) }; }, gsNow: function () { var g = gsState('Tiêu cực thì nghỉ', 60, 40); return g[g.length - 1]; } };
   root.ATLTH = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : this);

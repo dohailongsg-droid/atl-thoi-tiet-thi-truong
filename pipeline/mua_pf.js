@@ -5,7 +5,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const SITE = process.env.ATL_SITE || path.join(__dirname, '..', 'site');
-const IDS = ['met', 'mcd', 'pa', 'rhq', 'dgr', 'drg', 'vnt', 'atr', 'st', 'ichi', 'ma200', 'mcdx', 'kc', 'rsi', 'bb', 'gtgd', 'vp', 'gmma', 'chand'], CAN_FA = { met: 1, mcd: 1, rhq: 1, dgr: 1 };
+const IDS = ['met', 'mcd', 'pa', 'rhq', 'drg', 'vnt', 'atr', 'st', 'ichi', 'ma200', 'mcdx', 'kc', 'rsi', 'bb', 'gtgd', 'vp', 'gmma', 'chand'], CAN_FA = { met: 1, mcd: 1, rhq: 1 };
 const rd = function (f) { try { return JSON.parse(fs.readFileSync(path.join(SITE, f), 'utf8')); } catch (e) { return null; } };
 function main() {
   const src = fs.readFileSync(path.join(__dirname, '..', 'site', 'page_fragment.html'), 'utf8'), goc = src.indexOf("localStorage.getItem('atl-bt3')");

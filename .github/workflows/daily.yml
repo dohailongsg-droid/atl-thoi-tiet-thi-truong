@@ -63,7 +63,7 @@ jobs:
       - name: Dữ liệu cơ bản toàn HOSE (Vietcap IQ, lỗi không làm dừng cả lượt)
         if: github.event_name != 'push' && github.event.schedule != '35 4 * * 1-5' && github.event.schedule != '16 2 * * 1-5' && github.event.schedule != '47 22 * * 5'
         continue-on-error: true
-        timeout-minutes: 15
+        timeout-minutes: 30
         run: python3 pipeline/co_ban_v2.py --all --workers 6
 
       - name: Dòng tiền và tăng trưởng lợi nhuận thị trường (cần site/data/cb nên chạy sau bước trên; lỗi không làm dừng cả lượt)

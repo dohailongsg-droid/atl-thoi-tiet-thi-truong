@@ -11,11 +11,11 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const SITE = process.env.ATL_SITE || path.join(__dirname, '..', 'site');
 const KIEMTRA = process.argv.indexOf('--kiemtra') >= 0;
-const IDS = ['st', 'drg', 'ichi', 'vnt', 'ma200', 'mcdx', 'atr', 'kc', 'rsi', 'bb', 'dgr', 'rhq', 'gtgd', 'vp', 'gmma', 'chand'];
+const IDS = ['st', 'drg', 'ichi', 'vnt', 'ma200', 'mcdx', 'atr', 'kc', 'rsi', 'bb', 'rhq', 'gtgd', 'vp', 'gmma', 'chand'];
 const ST = { fee: 0.3, d0: '2020-01-01' };
 const SPLIT = '2023-07-01', LOOK = 60;
 /* câu "Bán khi" ngắn gọn cho giao diện (mặc định lấy từ TH.list[].sell_t) */
-const BAN = { mcdx: 'Banker đã lên trên 15 rồi rơi dưới 5', dgr: 'Giá về giá hợp lý rồi đóng cửa dưới MA50', rhq: 'Giá về giá hợp lý rồi đóng cửa dưới MA50', chand: 'Giá đóng cửa thủng dải dừng lỗ dưới (Chandelier chuyển BÁN)', vnt: 'Nhãn SELL hoặc TP của VN Timing', drg: 'Nhãn SÚT của Dragon Code',
+const BAN = { mcdx: 'Banker đã lên trên 15 rồi rơi dưới 5', rhq: 'Giá về giá hợp lý rồi đóng cửa dưới MA50', chand: 'Giá đóng cửa thủng dải dừng lỗ dưới (Chandelier chuyển BÁN)', vnt: 'Nhãn SELL hoặc TP của VN Timing', drg: 'Nhãn SÚT của Dragon Code',
   gtgd: 'Không có tín hiệu bán riêng: chỉ còn cắt lỗ' };
 
 function rd(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } }

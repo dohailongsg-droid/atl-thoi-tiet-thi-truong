@@ -105,7 +105,7 @@
     const R = [[0, 'Trend Template 8/8', 'từ 2020 ≈ 0', 'mô tả xu hướng'], [0, 'Pha Wyckoff', 'chênh < 1 điểm giữa các pha', 'đọc cấu trúc'],
       [1, 'Triền Luận Mua 3 sát trung tâm', '+1,67%/lệnh · PF 1,44 (425 lệnh)', 'điểm vào'], [1, 'Lấy lại MA50 rồi test lại', '+1,1%/20 phiên, cả hai giai đoạn', 'kế hoạch theo mùa'],
       [0, 'Điểm sức khoẻ', 'không vượt VN-Index', 'đọc doanh nghiệp'], [0, 'Rẻ so với ngành / chính mã', 'thua thị trường (t −3,2 / −5,8)', '—'],
-      [1, 'Định giá rẻ (dưới Bất tử + Vùng mua)', '+5,0 điểm/lệnh cả kỳ · từ 7/2023 −3,6', 'tín hiệu theo mùa'], [1, 'Bollinger + RS > 80 theo vùng nhiệt kế', 'xem tab Backtest', 'điểm mua chính']];
+      [1, 'Bollinger + RS > 80 theo vùng nhiệt kế', 'xem tab Backtest', 'điểm mua chính']];
     const t = el('table', 'hs2-tb'); const h = t.createTHead().insertRow(); ['Khối', 'Kết quả', 'Dùng để'].forEach((x) => h.appendChild(el('th', null, x)));
     const b = t.createTBody();
     R.forEach(([s, a, k, d]) => { const r = b.insertRow(); const c = r.insertCell(); if (s) c.appendChild(STAR()); c.appendChild(document.createTextNode(a)); const c2 = r.insertCell(); c2.textContent = k; c2.className = s ? 'hs2-up' : 'hs2-mu'; c2.style.textAlign = 'left'; const c3 = r.insertCell(); c3.textContent = d; c3.style.textAlign = 'left'; });
@@ -368,7 +368,7 @@
     const roe = F.roe, kem = roe != null && (roe < 8 || (F.tk && roe < F.tk)), tot = roe >= 15, pv = F.pv, re = pv != null && pv <= 25, dat = pv != null && pv >= 75;
     const tang = F.ln > 0 && (F.gln >= 10 || (F.ln0 != null && F.ln0 <= 0)), giam = F.ln != null && (F.ln < 0 || F.gln <= -10), len = F.H && F.H.act === 'mua', lo4 = F.ln4 != null && F.ln4 < 0;
     const med = F.dg.pb_trung_vi, ck_ = F.dg.v2 && F.dg.v2.loai_ln === 'chu_ky', q = quy(F), Q = q.replace(/^q/, 'Q');
-    const cao = !!(F.dg.v2 && F.dg.v2.gia_tb && F.P > F.dg.v2.gia_tb * 1.1);   /* rẻ so với lịch sử nhưng vẫn trên giá hợp lý */
+    const cao = !!(F.dg.v2 && F.dg.v2.gia_tb && F.P > F.dg.v2.gia_tb);   /* rẻ so với lịch sử nhưng vẫn trên giá hợp lý */
     const tg = (v) => Math.abs(v) < 1 ? 'đi ngang' : (v > 0 ? 'tăng ' : 'giảm ') + n1(Math.abs(v), 0) + '%';
     const lai = F.ln < 0 ? 'lỗ ' + n1(-F.ln, 0) + ' tỷ' : F.gln != null ? 'lãi ' + tg(F.gln) : 'có lãi trở lại';
     const hl_ = F.dg.v2 && F.dg.v2.gia_tb, lech = hl_ > 0 ? F.P / hl_ - 1 : null;   /* lệch xa giá hợp lý thì câu chính phải nói theo giá hợp lý */
@@ -376,6 +376,8 @@
     if (lo4) head = '4 quý gần nhất đang lỗ: ' + (len ? 'giá tăng là đặt cược vào hồi phục.' : 'chưa có lý do để mua.');
     else if (lech != null && lech > 0.3 && !(re && kem) && !giam) head = (tang || tot ? 'Kinh doanh tốt nhưng giá cao hơn nhiều so với giá hợp lý: ' : 'Giá cao hơn nhiều so với giá hợp lý: ') + (len ? 'chỉ giữ theo xu hướng, không mua đuổi.' : F.H && F.H.rec === 'THĂM DÒ' ? 'chỉ nên mua phần nhỏ.' : 'chưa phải lúc mua.');
     else if (lech != null && lech < -0.3 && !re && !kem && !giam) head = (tang || tot ? 'Kinh doanh tốt, giá thấp hơn nhiều so với giá hợp lý: ' : 'Giá thấp hơn nhiều so với giá hợp lý: ') + (len ? 'xu hướng giá đang thuận.' : 'đáng theo dõi, chờ giá xác nhận.');
+    else if (re && lech > 0) head = 'Rẻ hơn thường lệ nhưng vẫn cao hơn giá hợp lý: ' + (len ? 'chỉ giao dịch theo xu hướng.' : 'chưa phải lúc mua.');
+    else if (dat && !kem && !giam && lech != null && lech <= -0.2) head = 'Đắt hơn thường lệ nhưng giá đang trong vùng mua: ' + (len ? 'xu hướng giá đang thuận.' : 'chờ xu hướng giá.');
     else if (re && kem) head = 'Giá rẻ nhưng vốn sinh lời thấp: ' + (len ? 'giá đang đi trước lợi nhuận.' : 'chưa cần mua sớm.');
     else if (re && giam) head = 'Rẻ hơn thường lệ nhưng lãi đang giảm: ' + (len ? 'giá hồi trước, lợi nhuận chưa theo.' : 'chờ lãi quý ngừng giảm.');
     else if (re && (tot || tang)) head = (tang ? 'Lãi tăng mà giá vẫn rẻ' : 'Sinh lời tốt mà giá vẫn rẻ') + (len ? ', xu hướng giá đã xác nhận: đáng ưu tiên.' : ': đáng theo dõi, chờ giá xác nhận.');

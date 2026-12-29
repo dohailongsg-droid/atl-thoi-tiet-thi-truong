@@ -298,7 +298,7 @@ def dinh_gia_v2(ma, cp, st, inc, price, shares, fin, is_bank, roe, bvps, ln4, ep
     if ghi_de in TRONG_SO:
         loai_ln, ly_do = ghi_de, "do bạn đặt tay trong macro.json"
     elif fin:
-        loai_ln, ly_do = "hon_hop", "nhóm tài chính mặc định hỗn hợp"
+        loai_ln, ly_do = "hon_hop", "nhóm tài chính"
     elif nganh in CHU_KY_NGANH or nhom in CHU_KY_NHOM_VN or (cv is not None and cv > 0.45):
         if nganh in CHU_KY_NGANH:
             loai_ln, ly_do = "chu_ky", "ngành " + nganh + " thường theo chu kỳ"
@@ -451,7 +451,7 @@ RN_W = {"tai_chinh": (.25, .5, .25), "on_dinh": (.15, .5, .35), "chu_ky": (.6, .
 RN_HC = {"tai_chinh": 1.0, "on_dinh": 1.0, "chu_ky": .9, "bds": .8}      # chiết khấu sổ sách ở kịch bản thấp nhất
 RN_KEEP = {"tai_chinh": .5, "on_dinh": .6, "chu_ky": 0.0, "bds": 0.0}
 RN_LN = {"tai_chinh": "hon_hop", "on_dinh": "co_cau", "chu_ky": "chu_ky", "bds": "chu_ky"}
-RN_NGUONG, RN_TRU, RN_PHU_LAI = 0.30, 0.70, 1.5
+RN_TRU, RN_PHU_LAI = 0.70, 1.5
 
 
 def _ri(b, ke, r0, rm, keep, g=.04, gb=.05, n=10):
@@ -593,7 +593,7 @@ def bang_quy(inc, fin, rev_f):
 def dinh_gia_ls(ma, st, inc, shares, fin, is_bank, cf=None, n=32, sf_map=None, rn=None):
     """Định giá 3 kịch bản tại TỪNG quý trong quá khứ, chỉ dùng báo cáo đến hết quý đó (không nhìn trước).
     Trả về danh sách dòng [năm, quý, giá bất tử, giá hợp lý (bình quân có trọng số), LN quý so cùng kỳ %, doanh thu quý so cùng kỳ %,
-    dòng tiền kinh doanh 4 quý (1 dương / 0 âm / None không có), giá bất tử và giá hợp lý theo vốn chủ + ROE chu kỳ, ROE 4 quý %]. Dùng cho bộ lọc cơ bản, backtest và mô phỏng "Định giá rẻ".
+    dòng tiền kinh doanh 4 quý (1 dương / 0 âm / None không có), giá bất tử và giá hợp lý theo vốn chủ + ROE chu kỳ, ROE 4 quý %]. Dùng cho bộ lọc cơ bản, backtest và mô phỏng.
     Hạn chế: chi phí vốn (lãi suất, beta) và số cổ phiếu lấy theo hiện tại; số cổ phiếu hiện tại khớp với giá đã điều chỉnh."""
     rev_f = "isb38" if is_bank else "isa3"
     fl = lambda x, k: None if x.get(k) is None else float(x[k])
@@ -867,7 +867,7 @@ def build(ma):
     chuan_hoa = (not fin) and eps_ttm > 0 and eps_8q > 0 and (eps_ttm / eps_8q > 1.5 or eps_ttm / eps_8q < 0.67)
     eps_dung = eps_8q if chuan_hoa else eps_ttm
     if chuan_hoa:
-        cano.append(f"Lợi nhuận 4 quý lệch mạnh so với trung bình 8 quý ({eps_ttm / eps_8q:.1f} lần): mô hình dùng EPS chuẩn hóa 8 quý {round(eps_8q):,} đ thay vì EPS 4 quý {round(eps_ttm):,} đ")
+        cano.append(f"Lợi nhuận 4 quý lệch mạnh so với trung bình 8 quý ({eps_ttm / eps_8q:.1f} lần): dải P/E dùng EPS chuẩn hóa 8 quý {round(eps_8q):,} đ thay vì EPS 4 quý {round(eps_ttm):,} đ")
     s_last = st[-1]
     equity_vnd = (float(s_last["marketCap"]) / float(s_last["pb"])) if s_last.get("pb") else None   # vốn chủ = vốn hoá / P/B
     bvps = equity_vnd / shares if equity_vnd else None
@@ -974,22 +974,29 @@ def build(ma):
         except Exception as e:
             cano.append("Không tải được bảng cân đối / lưu chuyển tiền tệ: " + str(e)[:80])
 
-    # v138: giá hợp lý theo lợi nhuận vô lý (< 30% sổ sách) hoặc không tính được -> hiển thị theo vốn chủ + ROE chu kỳ.
-    # Giá theo lợi nhuận vẫn giữ ở dg["ln"] cho bộ lọc / mô phỏng "Định giá rẻ".
+    # v200 (30/12/2026): một cách định giá duy nhất cho Hồ sơ mã, báo cáo và đồ thị: vốn chủ + ROE chu kỳ.
+    # Mã không đủ điều kiện thì không định giá. Giá theo lợi nhuận chỉ lưu ở dg["ln"] để đối chiếu, không hiển thị.
     rn_ts, v_cu = {}, dg.get("v2")
     dg["ln"] = {"bt": v_cu["kich_ban"][0]["gia"], "hl": v_cu["gia_tb"], "vm": v_cu["vung_an_toan"]} if v_cu else None
     dg["rn"] = None
-    try:
-        rn_ts = rn_tham_so(ma, inc, bs_rows if bs_rows else _fs(ma, "BALANCE_SHEET"), shares, fin, equity_vnd)
+    co_rn = False
+    try:      # lỗi tải hoặc lỗi tính thì bỏ cả mã này để main() giữ file cũ, không ghi đè "không định giá"
+        bs_ = bs_rows or _fs(ma, "BALANCE_SHEET")
+        if not any((x["yearReport"], x["lengthReport"]) == (last["yearReport"], last["lengthReport"]) for x in bs_):
+            raise RuntimeError(f"bảng cân đối rỗng hoặc chưa có {ky}")
+        rn_ts = rn_tham_so(ma, inc, bs_, shares, fin, equity_vnd)
         p_ = rn_ts.get((last["yearReport"], last["lengthReport"]))
         if p_:
             z_ = rn_gia(p_)
             dg["rn"] = {"bt": round(z_[0]), "hl": round(z_[3]), "roe": r1(p_["roe"] * 100, 1)}
-            if not v_cu or v_cu["gia_tb"] < RN_NGUONG * p_["bv"]:
-                dg["v2"] = dinh_gia_rn(ma, p_, v_cu, inc, price, fin, is_bank, eps_ttm)
-                cano[:] = [t for t in cano if not t.startswith(("Mô hình lợi nhuận không áp dụng", "Mô hình P/B × ROE không áp dụng", "Giá trị cơ sở lệch"))]
+            dg["v2"] = dinh_gia_rn(ma, p_, v_cu, inc, price, fin, is_bank, eps_ttm)
+            co_rn = True
     except Exception as e:
-        cano.append("Không tính được định giá theo vốn chủ: " + str(e)[:80])
+        raise RuntimeError("không tải được bảng cân đối để định giá: " + str(e)[:100]) from e
+    if not co_rn:      # không lùi về cách tính theo lợi nhuận: cả web chỉ dùng một cách định giá
+        dg["v2"] = None
+        cano.append("Chưa đủ điều kiện định giá: vốn chủ âm hoặc chưa đủ 8 quý báo cáo")
+    cano[:] = [t for t in cano if not t.startswith(("Mô hình lợi nhuận không áp dụng", "Mô hình P/B × ROE không áp dụng", "Giá trị cơ sở lệch"))]
 
     def trend(n, canol):
         qs = inc[-n:]
@@ -1102,7 +1109,7 @@ def build(ma):
     ser = {x["id"]: x for x in xu_huong}
     ln_s = ser["ln"]["v"]
     if eps_dung <= 0 and not fin:
-        nx.append("Lợi nhuận cổ đông công ty mẹ 4 quý gần nhất âm hoặc bằng 0, nên mô hình định giá theo lợi nhuận không áp dụng được.")
+        nx.append("Lợi nhuận cổ đông công ty mẹ 4 quý gần nhất âm hoặc bằng 0.")
     if ser["ln"]["yoy"] is not None:
         t4 = sum(v for v in ln_s[-4:] if v is not None)
         t4p = sum(v for v in ln_s[-8:-4] if v is not None) if len(ln_s) >= 8 else None
@@ -1132,18 +1139,6 @@ def build(ma):
     if v2_:
         kk = v2_["kich_ban"]
         nx.append(f"Theo mô hình 3 kịch bản (Ke {v2_['ke'] * 100:.1f}%): giá bất tử {kk[0]['gia']:,} đ, giá hợp lý (bình quân có trọng số) {v2_['gia_tb']:,} đ, lạc quan {kk[2]['gia']:,} đ; vùng mua từ {v2_['vung_an_toan']:,} đ trở xuống. Giá hiện tại {price:,.0f} đ, {'thấp' if v2_['mos'] >= 0 else 'cao'} hơn giá hợp lý {abs(v2_['mos']):.1f}%. Kết quả nhạy với giả định (xem bảng nhạy cảm).")
-    elif len(dg["kich_ban"]) == 3:
-        k0, k1, k2 = dg["kich_ban"][0], dg["kich_ban"][1], dg["kich_ban"][2]
-        if price < k0["gia"]:
-            pos = "thấp hơn cả kịch bản thận trọng"
-        elif price < k1["gia"]:
-            pos = "nằm giữa kịch bản thận trọng và cơ sở"
-        elif price <= k2["gia"]:
-            pos = "nằm giữa kịch bản cơ sở và lạc quan"
-        else:
-            pos = "cao hơn cả kịch bản lạc quan"
-        base_ = "BVPS × (ROE − g) / (COE − g)" if fin else ("EPS chuẩn hóa 8 quý × (1 + g) / (COE − g)" if chuan_hoa else "EPS × (1 + g) / (COE − g)")
-        nx.append(f"Theo mô hình {base_}, giá hiện tại {pos}: cơ sở {k1['gia']:,} đ ({k1['vs_gia_pct']:+.1f}%), khoảng {k0['gia']:,}–{k2['gia']:,} đ. Kết quả nhạy với giả định (xem bảng nhạy cảm).")
     if prim[1] is not None and prim[2] is not None and prim[3]:
         if prim[1] < prim[3][0]:
             nx.append(f"{prim[0]} hiện {prim[1]:.1f}× thấp hơn mọi quý trong 5 năm qua (trung vị {pct(prim[3], .5):.1f}×)"
@@ -1194,8 +1189,7 @@ def build(ma):
 def tom_tat():
     """Gộp mọi file cb/<MA>.json thành 2 file nhỏ (đặt trong cb/ để được cache cùng):
     _tom_tat.json     : mỗi mã một dòng {gia, bt, hl, vm, ln_yoy, dt_yoy, cfo, ss:{id: giá trị để so trong ngành}} cho Bộ lọc và ô có sao
-    _dinh_gia_ls.json : lịch sử định giá theo quý (không nhìn trước) cho Backtest và mô phỏng "Định giá rẻ".
-    Sau đó chạy mô phỏng Định giá rẻ (node mo_phong_cb.js dgr), lỗi thì bỏ qua."""
+    _dinh_gia_ls.json : lịch sử định giá theo quý (không nhìn trước) cho Backtest và mô phỏng."""
     tt, ls = {}, {}
     for f in sorted(os.listdir(OUT_DIR)):
         if not f.endswith(".json") or f.startswith("_"):
@@ -1249,7 +1243,7 @@ def tom_tat():
         cf = ser.get("cfo_ln")
         tt[ma] = {"loai": d.get("loai"), "ky": d.get("ky_bao_cao"), "gia": d.get("gia"),
                   "bt": v2["kich_ban"][0]["gia"] if v2.get("kich_ban") else None, "hl": v2.get("gia_tb"), "vm": v2.get("vung_an_toan"),
-                  # rn = 1: số đang hiển thị tính theo vốn chủ, không dùng cho tín hiệu "Định giá rẻ"; b2, h2, r2: đầu vào của "Rẻ + Hiệu quả"
+                  # rn = 1: số đang hiển thị tính theo vốn chủ; b2, h2, r2: đầu vào của "Rẻ + Hiệu quả"
                   "rn": v2.get("rn"), "b2": gr.get("bt"), "h2": gr.get("hl"), "r2": gr.get("roe"), "pv": (d.get("dinh_gia") or {}).get("pb_phan_vi"),
                   "ln_yoy": lr[4] if lr else (ser.get("ln") or {}).get("yoy"), "dt_yoy": lr[5] if lr else (ser.get("dt") or ser.get("toi") or {}).get("yoy"),
                   "cfo": (lr[6] if lr else None) if (lr and lr[6] is not None) else (None if not cf or last(cf["v"]) is None else (1 if last(cf["v"]) > 0 else 0)),
@@ -1259,15 +1253,23 @@ def tom_tat():
     json.dump(tt, open(os.path.join(OUT_DIR, "_tom_tat.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     json.dump(ls, open(os.path.join(OUT_DIR, "_dinh_gia_ls.json"), "w", encoding="utf-8"), separators=(",", ":"))
     print("tom_tat:", len(tt), "mã; lịch sử định giá:", len(ls), "mã")
-    try:
-        import subprocess
-        r = subprocess.run(["node", os.path.join(HERE, "mo_phong_cb.js"), "dgr"], capture_output=True, text=True, timeout=300)
-        print((r.stdout or "").strip()[-300:] or (r.stderr or "").strip()[-300:])
-    except Exception as e:
-        print("mô phỏng Định giá rẻ lỗi:", str(e)[:120], file=sys.stderr)
 
 
 HOAN, HAN_GIAY = set(), 11 * 60      # mã được phép để sang lượt sau khi gần hết giờ
+
+
+def ma_cach_cu():
+    """Mã mà file đang lưu còn định giá theo cách cũ (có v2 nhưng không phải rn): phải tính lại trước."""
+    out = set()
+    for f in os.listdir(OUT_DIR) if os.path.isdir(OUT_DIR) else []:
+        if f.endswith(".json") and not f.startswith("_"):
+            try:
+                v2 = (json.load(open(os.path.join(OUT_DIR, f), encoding="utf-8")).get("dinh_gia") or {}).get("v2")
+                if v2 and not v2.get("rn"):
+                    out.add(f[:-5])
+            except Exception:
+                pass
+    return out
 
 
 def hose_list():
@@ -1285,8 +1287,10 @@ def hose_list():
     lon = set(gn.cs_thanh_khoan(1.0)); nho = sorted(gn.CS - lon)
     co = {f[:-5] for f in os.listdir(OUT_DIR)} if os.path.isdir(OUT_DIR) else set()
     k = dt.date.today().toordinal() % 4
-    HOAN.clear(); HOAN.update(nho)
-    return sorted(ds - set(nho)) + [s for s in nho if s not in co] + [s for i, s in enumerate(nho) if s in co and i % 4 == k]
+    cu = ma_cach_cu()      # không bao giờ để lượt sau, chạy đầu tiên
+    HOAN.clear(); HOAN.update(set(nho) - cu)
+    sau = sorted(ds - set(nho)) + [s for s in nho if s not in co] + [s for i, s in enumerate(nho) if s in co and i % 4 == k]
+    return sorted(cu) + [s for s in sau if s not in cu]
 
 
 OUT_BCTC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site", "data", "cb", "bctc")
@@ -1384,7 +1388,10 @@ def main():
                               open(os.path.join(OUT_DAI, ma + ".json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
             except Exception as e:
                 print("co_ban_dai", ma, "lỗi:", str(e)[:100], file=sys.stderr)
-            json.dump(d, open(os.path.join(OUT_DIR, ma + ".json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+            f_ = os.path.join(OUT_DIR, ma + ".json")      # ghi qua file tạm: bước bị dừng giữa chừng không để lại file dở
+            with open(f_ + ".tmp", "w", encoding="utf-8") as fh:
+                json.dump(d, fh, ensure_ascii=False, separators=(",", ":"))
+            os.replace(f_ + ".tmp", f_)
             try:      # v123: lỗi bảng BCTC chỉ bỏ qua, không ảnh hưởng file chính
                 bctc(ma, d["loai"], d["ky_bao_cao"])
             except Exception as e:
@@ -1399,11 +1406,18 @@ def main():
             return ma, None, str(e)[:160]
 
     ok, bad, sk = [], [], {}
+    moc = HAN_GIAY      # quá mốc này thì gộp _tom_tat mỗi phút, lỡ bước bị dừng vẫn có số mới
     with ThreadPoolExecutor(max_workers=workers) as ex:
         for i, (ma, ky, err) in enumerate(ex.map(one, ds), 1):
             (bad if err else ok).append((ma, ky, err))
             if i % 25 == 0 or i == len(ds):
                 print(f"[{i}/{len(ds)}] {time.time() - t0:.0f}s, lỗi {len(bad)}", flush=True)
+            if time.time() - t0 > moc and i < len(ds):
+                try:
+                    tom_tat()
+                except Exception as e:
+                    print("tom_tat lỗi:", str(e)[:160], file=sys.stderr)
+                moc = time.time() - t0 + 60
     # danh mục = mọi file có trong thư mục (gồm cả file cũ được khôi phục từ cache)
     idx = {}
     for f in os.listdir(OUT_DIR):
