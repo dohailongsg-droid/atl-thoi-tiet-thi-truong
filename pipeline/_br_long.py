@@ -116,3 +116,18 @@ while i < n:
     i += 1
 if inn: emit(pk, tr)
 print("\nHien tai", D[-1], "MA20 %.0f MA50 %.0f MA200 %.0f | RSI<30 %.1f <25 %.1f <20 %.1f" % (M[20][-1], M[50][-1], M[200][-1], Q[30][-1], Q[25][-1], Q[20][-1]))
+
+print("\n=== QUA BAN TOAN SAN ===")
+for r in (30,):
+    for v in (60, 70, 80, 90):
+        days = [i for i in range(start, n) if Q[r][i] is not None and Q[r][i] >= v]
+        eps = []
+        for i in days:
+            if eps and i - eps[-1][-1] <= 10: eps[-1].append(i)
+            else: eps.append([i])
+        print("RSI<%d >= %d%%: %d phien, %d dot" % (r, v, len(days), len(eps)))
+        for e in eps:
+            a = e[0]; pk_ = max(e, key=lambda i: Q[r][i])
+            def fwd(i, h): return "%+.1f%%" % (100 * (X[i + h] / X[i] - 1)) if i + h < n else "-"
+            low = min(X[a:min(a + 61, n)])
+            print("   %s..%s dinh %.0f%% | tu phien dau: VNI10 %s VNI20 %s VNI60 %s | con giam them %.0f%%" % (D[a], D[e[-1]], Q[r][pk_], fwd(a, 10), fwd(a, 20), fwd(a, 60), 100 * (low / X[a] - 1)))
