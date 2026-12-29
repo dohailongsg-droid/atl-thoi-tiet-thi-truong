@@ -1,8 +1,9 @@
 """td_lich_su.py — lịch sử tự doanh CTCK (HOSE) theo mã, mua / bán / ròng, đơn vị tỷ đồng -> pipeline/td_lich_su.csv.gz
 
-Nguồn: API lịch sử giao dịch tự doanh (GET JSON, không cần đăng nhập), tổng các CTCK gộp lại, theo mã.
-Lần đầu (file chưa có): lấy tối đa 400 phiên mỗi mã (nguồn chỉ giữ ~1 năm). Các lần sau: chỉ lấy 15 phiên gần nhất rồi ghi đè/nối thêm
-(ghi đè để lấy số đã điều chỉnh). Nguồn trễ vài phiên so với giá. Danh sách mã lấy từ site/bt_px_*.json (hoặc biến ATL_SYMS).
+Nguồn: Vietcap IQ company/{mã}/proprietary-history (GET JSON, không cần đăng nhập), tổng khớp lệnh + thỏa thuận, theo mã.
+Đổi từ 29/12/2026: nguồn cũ (cafef) ngừng ở 11/12 mà không báo lỗi; hai nguồn đã đối chiếu khớp nhau ở các phiên chung.
+Lần đầu (file chưa có): lấy tối đa 400 phiên mỗi mã. Các lần sau: chỉ lấy 50 phiên gần nhất rồi ghi đè/nối thêm
+(ghi đè để lấy số đã điều chỉnh). Nguồn có thể trễ một phiên so với giá. Danh sách mã lấy từ site/bt_px_*.json (hoặc biến ATL_SYMS).
 File này cộng dồn mỗi ngày để kiểm định lại tự doanh khi đủ 2 năm (12/2027): KHÔNG xoá, không cắt ngắn.
 Lỗi nguồn: bỏ qua mã lỗi, giữ dữ liệu cũ, không làm dừng pipeline (thoát mã 0 trừ khi cả file không ghi được)."""
 import csv, gzip, json, os, sys, time, glob, urllib.request
@@ -11,41 +12,44 @@ from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = os.environ.get("ATL_SITE", os.path.join(HERE, "..", "site"))
 FILE = os.environ.get("ATL_TD_FILE", os.path.join(HERE, "td_lich_su.csv.gz"))
-URL = ("https://cafef.vn/du-lieu/Ajax/PageNew/DataHistory/GDTuDoanh.ashx"
-       "?Symbol=%s&StartDate=&EndDate=&PageIndex=1&PageSize=%d")
-HDR = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36",
-       "Referer": "https://cafef.vn/du-lieu/lich-su-giao-dich-fpt-1.chn", "Accept": "application/json, text/plain, */*"}
+URL = "https://iq.vietcap.com.vn/api/iq-insight-service/v1/company/%s/proprietary-history?size=50&page=%d"
+HDR = {"User-Agent": "Mozilla/5.0", "Referer": "https://trading.vietcap.com.vn/",
+       "Origin": "https://trading.vietcap.com.vn", "Accept-Encoding": "identity"}
 WORKERS = 6
 MAX_SEC = 8 * 60
 
 
 def get(sym, size, tries=3):
-    """Trả về list dòng {Date, GtMua, GtBan, ...}; [] nếu mã không có dữ liệu tự doanh; None nếu lỗi nguồn."""
-    for k in range(tries):
-        try:
-            with urllib.request.urlopen(urllib.request.Request(URL % (sym, size), headers=HDR), timeout=40) as r:
-                j = json.loads(r.read().decode("utf-8"))
-            d = (j.get("Data") or {}).get("Data") or {}
-            return d.get("ListDataTudoanh") or []
-        except Exception:
-            time.sleep(1.5 * (k + 1))
-    return None
-
-
-def dmy(s):
-    d, m, y = s.strip()[:10].split("/")
-    return "%s-%s-%s" % (y, m.zfill(2), d.zfill(2))
+    """Trả về list dòng của nguồn (mới nhất trước); [] nếu mã không có dữ liệu tự doanh; None nếu lỗi nguồn."""
+    rows = []
+    for page in range(max(1, -(-size // 50))):
+        c = None
+        for k in range(tries):
+            try:
+                with urllib.request.urlopen(urllib.request.Request(URL % (sym, page), headers=HDR), timeout=40) as r:
+                    j = json.loads(r.read().decode("utf-8"))
+                c = (j.get("data") or {}).get("content") or []
+                break
+            except Exception:
+                time.sleep(1.5 * (k + 1))
+        if c is None:
+            return rows or None
+        rows += c
+        if len(c) < 50:
+            break
+    return rows
 
 
 def parse(rows):
     out = {}
     for x in rows:
         try:
-            t = dmy(x["Date"])
-            b, s = float(x.get("GtMua") or 0) / 1e9, float(x.get("GtBan") or 0) / 1e9
+            t = x["tradingDate"][:10]
+            b = float(x.get("totalBuyTradeValue") or 0) / 1e9
+            se = float(x.get("totalSellTradeValue") or 0) / 1e9
         except Exception:
             continue
-        out[t] = (b, s, b - s)
+        out[t] = (b, se, b - se)
     return out
 
 
@@ -90,7 +94,7 @@ def main():
     CH = 25
 
     def one(s):
-        r = get(s, 15 if s in d else 400)   # mã chưa có lịch sử thì lấy đủ ~1 năm (chạy dở lần đầu vẫn bù được ở lần sau)
+        r = get(s, 50 if s in d else 400)   # mã chưa có lịch sử thì lấy đủ ~1 năm (chạy dở lần đầu vẫn bù được ở lần sau)
         return s, (None if r is None else parse(r))
 
     for i in range(0, len(syms), CH):
