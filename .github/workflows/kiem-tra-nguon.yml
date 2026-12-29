@@ -3,10 +3,11 @@ on: workflow_dispatch
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - run: pip install -q -r requirements.txt || true
-      - run: python3 pipeline/co_ban_v2.py FPT VCB SSI HPG VHM VNM MWG BVH && python3 pipeline/_cb_xem.py
+      - run: python3 pipeline/co_ban_v2.py FPT VCB SSI HPG VHM VNM MWG BVH VIC GAS DGC HVN NVL TCB && python3 pipeline/_cb_khop.py
+      - run: timeout 2100 python3 -u pipeline/_br_long.py
