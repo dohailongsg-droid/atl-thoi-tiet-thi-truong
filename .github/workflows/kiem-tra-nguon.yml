@@ -3,7 +3,7 @@ on: workflow_dispatch
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - run: python3 pipeline/_br_long.py
+      - run: node pipeline/_vni_test.js
