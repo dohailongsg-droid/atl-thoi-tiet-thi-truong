@@ -100,8 +100,14 @@ def tai_von_hoa(ma):
     return o or None
 
 
+HET_GIO = 8 * 60          # giây: quá mức này thì dùng bản lưu cũ, không để nguồn chậm làm cả lượt cập nhật bị huỷ
+T0 = time.time()
+
+
 def tai_mot(ma, la_nh, force):
     cu = doc_cache(ma)
+    if cu and not force and time.time() - T0 > HET_GIO:
+        return ma, cu, "luu"
     han = 2 if mua_bctc() else 7
     if cu and not force and cu.get("ngay"):
         try:

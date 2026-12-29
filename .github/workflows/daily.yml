@@ -22,7 +22,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 150   # 29/12: nguồn chậm làm 4 lượt bị huỷ ở mốc 90
     steps:
       - uses: actions/checkout@v4
         with:
