@@ -5,8 +5,7 @@ def get(url, to=30):
     return json.loads(urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=to).read())
 F, N = 1136073600, int(time.time())  # tu 2006
 def one(s):
-    for src in ("https://dchart-api.vndirect.com.vn/dchart/history?resolution=D&symbol=%s&from=%d&to=%d",
-                "https://histdatafeed.vps.com.vn/tradingview/history?symbol=%s&resolution=1D&from=%d&to=%d"):
+    for src in ("https://histdatafeed.vps.com.vn/tradingview/history?symbol=%s&resolution=1D&from=%d&to=%d",):
         for k in range(3):
             try:
                 j = get(src % (s, F, N))
@@ -87,9 +86,9 @@ for name, c in tests:
     for tag, ex in (("vao vung", False), ("ra khoi vung", True)):
         I = events(c, ex)
         if len(I) < 4: continue
-        old = [i for i in I if D[i] < "2023-07-01"]; new = [i for i in I if D[i] >= "2023-07-01"]
+        xa = [i for i in I if D[i] < "2017-01-01"]; old = [i for i in I if "2017-01-01" <= D[i] < "2023-07-01"]; new = [i for i in I if D[i] >= "2023-07-01"]
         ok = lambda J: "%d/%d" % (sum(f10[i] > 0 for i in J), len(J))
-        print("%-34s %-12s %s | VNI lai truoc7/23 %s, tu7/23 %s" % (name, tag, summ(I), ok(old), ok(new)))
+        print("%-34s %-12s %s | VNI lai 2007-16 %s, 2017-6/23 %s, tu7/23 %s" % (name, tag, summ(I), ok(xa), ok(old), ok(new)))
 print("\n=== CAC DOT GIAM >=15% (dinh -> day) ===")
 def stat(a, b):
     out = []
