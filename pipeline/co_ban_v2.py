@@ -974,8 +974,8 @@ def build(ma):
         except Exception as e:
             cano.append("Không tải được bảng cân đối / lưu chuyển tiền tệ: " + str(e)[:80])
 
-    # v138: giá hợp lý theo lợi nhuận vô lý (< 30% sổ sách) hoặc không tính được -> hiển thị theo vốn chủ + ROE chu kỳ.
-    # Giá theo lợi nhuận vẫn giữ ở dg["ln"] cho bộ lọc / mô phỏng "Định giá rẻ".
+    # v200 (30/12/2026): một cách định giá duy nhất cho Hồ sơ mã, báo cáo và đồ thị: vốn chủ + ROE chu kỳ.
+    # Chỉ mã chưa đủ báo cáo cho cách này mới giữ giá theo lợi nhuận. Giá theo lợi nhuận lưu ở dg["ln"] để đối chiếu.
     rn_ts, v_cu = {}, dg.get("v2")
     dg["ln"] = {"bt": v_cu["kich_ban"][0]["gia"], "hl": v_cu["gia_tb"], "vm": v_cu["vung_an_toan"]} if v_cu else None
     dg["rn"] = None
@@ -985,9 +985,8 @@ def build(ma):
         if p_:
             z_ = rn_gia(p_)
             dg["rn"] = {"bt": round(z_[0]), "hl": round(z_[3]), "roe": r1(p_["roe"] * 100, 1)}
-            if not v_cu or v_cu["gia_tb"] < RN_NGUONG * p_["bv"]:
-                dg["v2"] = dinh_gia_rn(ma, p_, v_cu, inc, price, fin, is_bank, eps_ttm)
-                cano[:] = [t for t in cano if not t.startswith(("Mô hình lợi nhuận không áp dụng", "Mô hình P/B × ROE không áp dụng", "Giá trị cơ sở lệch"))]
+            dg["v2"] = dinh_gia_rn(ma, p_, v_cu, inc, price, fin, is_bank, eps_ttm)
+            cano[:] = [t for t in cano if not t.startswith(("Mô hình lợi nhuận không áp dụng", "Mô hình P/B × ROE không áp dụng", "Giá trị cơ sở lệch"))]
     except Exception as e:
         cano.append("Không tính được định giá theo vốn chủ: " + str(e)[:80])
 
@@ -1249,7 +1248,7 @@ def tom_tat():
         cf = ser.get("cfo_ln")
         tt[ma] = {"loai": d.get("loai"), "ky": d.get("ky_bao_cao"), "gia": d.get("gia"),
                   "bt": v2["kich_ban"][0]["gia"] if v2.get("kich_ban") else None, "hl": v2.get("gia_tb"), "vm": v2.get("vung_an_toan"),
-                  # rn = 1: số đang hiển thị tính theo vốn chủ, không dùng cho tín hiệu "Định giá rẻ"; b2, h2, r2: đầu vào của "Rẻ + Hiệu quả"
+                  # rn = 1: số đang hiển thị tính theo vốn chủ; b2, h2, r2: đầu vào của "Rẻ + Hiệu quả"
                   "rn": v2.get("rn"), "b2": gr.get("bt"), "h2": gr.get("hl"), "r2": gr.get("roe"), "pv": (d.get("dinh_gia") or {}).get("pb_phan_vi"),
                   "ln_yoy": lr[4] if lr else (ser.get("ln") or {}).get("yoy"), "dt_yoy": lr[5] if lr else (ser.get("dt") or ser.get("toi") or {}).get("yoy"),
                   "cfo": (lr[6] if lr else None) if (lr and lr[6] is not None) else (None if not cf or last(cf["v"]) is None else (1 if last(cf["v"]) > 0 else 0)),

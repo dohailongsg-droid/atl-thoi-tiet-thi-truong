@@ -3,7 +3,12 @@ on: workflow_dispatch
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - run: node pipeline/_vni_test.js
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -q -r requirements.txt || true
+      - run: python3 pipeline/co_ban_v2.py FPT VCB SSI HPG VHM VNM MWG BVH
+      - uses: actions/upload-artifact@v4
+        with: {name: cb, path: site/data/cb}
