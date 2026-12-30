@@ -1,8 +1,8 @@
-"""Bài chữ TikTok: đọc tab TikTok_text (Sheet công khai), dựng 1 ảnh, hẹn đăng qua Buffer. Mỗi khung giờ một bài.
+"""Bài chữ TikTok: đọc tab TikTok_text (Sheet công khai), dựng 1 ảnh rồi ghép nhạc nền thành video 12 giây, hẹn đăng qua Buffer. Mỗi khung giờ một bài.
 Cột: Ngày viết | Loại | Câu trên ảnh | Caption | Duyệt | Bình luận đầu tiên. Loại "ca_nhan" tự đăng; "doanh_nghiep" tự đăng khi dòng Nguồn có báo chính thống (BAO); "cho_duyet" hoặc doanh_nghiep thiếu nguồn thì chờ Duyệt = ok; Duyệt = bỏ thì không đăng.
 Khung giờ: 20:00 mỗi ngày; thứ 3 và thứ 5 thêm 12:00 (các trưa khác đã có video).
 Chạy: chu.py chon (chọn bài, dựng ảnh, ghi sổ "đang gửi") rồi đẩy nhánh "chu", sau đó chu.py dang (gọi Buffer). Ghi sổ trước khi gọi nên lỗi giữa chừng không đăng trùng.
-Môi trường: KHO_CHU, BUFFER_API_KEY, GH_RAW, EP_GIO=1 (chạy tay: lấy khung giờ kế tiếp), CHU_CSV (thử), NOW_VN (thử), DRY=1."""
+Môi trường: KHO_CHU, BUFFER_API_KEY, GH_RAW, CHU_URL, EP_GIO=1 (chạy tay: lấy khung giờ kế tiếp), CHU_CSV (thử), NOW_VN (thử), DRY=1."""
 import csv, datetime as dt, hashlib, html, io, json, os, re, sys, time, urllib.request, urllib.error
 H = os.path.dirname(os.path.abspath(__file__)); KHO = os.path.abspath(os.environ.get("KHO_CHU", "kho_chu")); SO = KHO + "/so.json"; os.makedirs(KHO, exist_ok=True)
 VN = dt.datetime.fromisoformat(os.environ["NOW_VN"]) if os.environ.get("NOW_VN") else dt.datetime.now(dt.timezone.utc).replace(tzinfo=None) + dt.timedelta(hours=7)
@@ -44,6 +44,21 @@ def anh(b, ra):
         g.evaluate("()=>{const k=document.getElementById('k'),c=document.getElementById('c');let s=96;while(s>48&&(c.scrollHeight>k.clientHeight||c.scrollWidth>k.clientWidth+1))document.body.style.fontSize=(s-=3)+'px'}"); g.wait_for_timeout(200)
         g.screenshot(path=ra, type="jpeg", quality=92); w.close()
     os.remove(f)
+DAI_GIAY = 12
+def ghep(jpg, mp4, hat):
+    """Ảnh đứng yên + nhạc 'ra trận' -> video. Lỗi thì trả False, bài vẫn đăng dạng ảnh."""
+    import subprocess
+    wav = KHO + "/_n.wav"
+    try:
+        from nhac import tao
+        tao(DAI_GIAY, wav, int(hat, 16) % 10**6)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-framerate", "30", "-i", jpg, "-i", wav, "-t", str(DAI_GIAY), "-vf", "format=yuv420p",
+                        "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-af", "loudnorm=I=-14:TP=-1.5", "-ar", "44100", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", mp4], check=True, timeout=300)
+        return True
+    except Exception as x:
+        print("Không ghép được nhạc, đăng ảnh:", type(x).__name__, str(x)[:200]); return False
+    finally:
+        if os.path.exists(wav): os.remove(wav)
 def chon():
     k = khung()
     if not k: print("Chưa tới khung giờ."); return
@@ -51,10 +66,13 @@ def chon():
     if any(z["gio"] == ks for z in S): print("Khung", ks, "đã có bài."); return
     B = bai()
     if not B: print("Không có bài nào đủ điều kiện cho", ks); return
-    b = B[0]; b.update(gio=ks, file=k.strftime("%Y%m%d-%H%M") + "-" + b["khoa"] + ".jpg", tt="dang_gui"); anh(b, KHO + "/" + b["file"]); S.append(b); cat()
-    giu = {z["file"] for z in S[-20:]}
+    b = B[0]; b.update(gio=ks, file=k.strftime("%Y%m%d-%H%M") + "-" + b["khoa"] + ".jpg", tt="dang_gui"); anh(b, KHO + "/" + b["file"])
+    v = b["file"][:-4] + ".mp4"
+    if ghep(KHO + "/" + b["file"], KHO + "/" + v, b["khoa"]): b["video"] = v
+    S.append(b); cat()
+    giu = {z.get(t) for z in S[-20:] for t in ("file", "video")}
     for f in os.listdir(KHO):
-        if f.endswith(".jpg") and f not in giu: os.remove(KHO + "/" + f)
+        if f.endswith((".jpg", ".mp4")) and f not in giu: os.remove(KHO + "/" + f)
     print("Chọn cho", ks, "|", b["nen"], "|", b["cau"])
 def goi(q, **v):
     K = re.sub(r"\s", "", os.environ.get("BUFFER_API_KEY", ""))
@@ -65,22 +83,36 @@ def goi(q, **v):
 def dang():
     b = S[-1] if S else None
     if not b or b["tt"] != "dang_gui" or b.get("lan"): print("Không có bài chờ gửi."); return 0
-    u = os.environ.get("GH_RAW", "https://raw.githubusercontent.com/dohailongsg-droid/atl-thoi-tiet-thi-truong/chu").rstrip("/") + "/" + b["file"]
+    anh_u = os.environ.get("GH_RAW", "https://raw.githubusercontent.com/dohailongsg-droid/atl-thoi-tiet-thi-truong/chu").rstrip("/") + "/" + b["file"]
     gio = max(dt.datetime.fromisoformat(b["gio"]), VN + dt.timedelta(minutes=10)); due = (gio - dt.timedelta(hours=7)).strftime("%Y-%m-%dT%H:%M:%S.000Z")
-    I = dict(text=b["caption"], channelId="thu", schedulingType="automatic", mode="customScheduled", dueAt=due, assets=[{"image": {"url": u}}], metadata={"tiktok": {"title": b["cau"] if len(b["cau"]) <= 90 else b["cau"][:87].rsplit(" ", 1)[0] + "…"}})
-    if DRY: print(json.dumps(I, ensure_ascii=False, indent=1)); return 0
-    for _ in range(18):
-        try:
-            if "image" in urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"}), timeout=30).headers.get("Content-Type", ""): break
-        except Exception: pass
-        time.sleep(10)
-    else: b["tt"] = "loi: ảnh chưa lên"; cat(); return 1
+    I = dict(text=b["caption"], channelId="thu", schedulingType="automatic", mode="customScheduled", dueAt=due, assets=[{"image": {"url": anh_u}}], metadata={"tiktok": {"title": b["cau"] if len(b["cau"]) <= 90 else b["cau"][:87].rsplit(" ", 1)[0] + "…"}})
+    video_u = os.environ.get("CHU_URL", "https://chu.atl-video-k7q2x.pages.dev").rstrip("/") + "/" + b["video"] if b.get("video") else ""
+    if DRY:
+        if video_u: I["assets"] = [{"video": {"url": video_u}}]
+        print(json.dumps(I, ensure_ascii=False, indent=1)); return 0
+    def co_file(u, loai, lan):
+        for _ in range(lan):
+            try:
+                if loai in urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"}), timeout=30).headers.get("Content-Type", ""): return True
+            except Exception: pass
+            time.sleep(10)
+        return False
+    if video_u and co_file(video_u, "video", 18): I["assets"] = [{"video": {"url": video_u}}]
+    elif not co_file(anh_u, "image", 18): b["tt"] = "loi: ảnh chưa lên"; cat(); return 1
+    elif video_u: print("Video chưa lên trang, đăng dạng ảnh.")
     M = "mutation Dang($input: CreatePostInput!) { createPost(input: $input) { ... on PostActionSuccess { post { id dueAt } } ... on MutationError { message } } }"
     try:
         co = [c for o in goi("query { account { organizations { id } } }")["account"]["organizations"] for c in goi("query Kenh($o: OrganizationId!) { channels(input: { organizationId: $o }) { id service } }", o=o["id"])["channels"] if c["service"].lower() == "tiktok"]
         if not co: raise RuntimeError("Buffer chưa nối TikTok")
-        I["channelId"] = co[0]["id"]; r = goi(M, input=I)["createPost"]
+        I["channelId"] = co[0]["id"]
+        try: r = goi(M, input=I)["createPost"]
+        except RuntimeError as x:
+            if "video" not in I["assets"][0]: raise
+            r = dict(message=str(x))
+        if not r.get("post") and "video" in I["assets"][0]:      # Buffer không nhận video: vẫn đăng bài bằng ảnh
+            print("Buffer không nhận video (" + str(r.get("message"))[:200] + "), đăng dạng ảnh.")
+            I["assets"] = [{"image": {"url": anh_u}}]; r = goi(M, input=I)["createPost"]
         if not r.get("post"): raise RuntimeError(str(r.get("message")))
-        b["tt"], b["id"] = "da_hen", r["post"]["id"]; print(f"Đã hẹn TikTok lúc {gio:%H:%M %d/%m}:", b["cau"]); cat(); return 0
+        b["tt"], b["id"] = "da_hen", r["post"]["id"]; b["kieu"] = "video" if "video" in I["assets"][0] else "anh"; print(f"Đã hẹn TikTok ({'video có nhạc' if b['kieu'] == 'video' else 'ảnh'}) lúc {gio:%H:%M %d/%m}:", b["cau"]); cat(); return 0
     except Exception as x: b["tt"] = "loi: " + str(x)[:200]; print("Lỗi:", x); cat(); return 1
 if __name__ == "__main__": sys.exit(dang() if sys.argv[1:] == ["dang"] else chon())

@@ -44,8 +44,20 @@ jobs:
           git fetch -q --depth=1 origin chu && git archive FETCH_HEAD | tar -x -C "$KHO_CHU"
       - name: Chọn bài và dựng ảnh
         run: |
-          pip install -q playwright && playwright install --with-deps chromium > /dev/null
+          pip install -q playwright numpy && playwright install --with-deps chromium > /dev/null
+          command -v ffmpeg > /dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null) || echo "Thiếu ffmpeg, bài sẽ đăng dạng ảnh"
           python3 pipeline/video/chu.py chon
+      - name: Đưa video có nhạc lên trang (bản phụ "chu" của trang kho video, không đụng trang chính)
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          ls "$KHO_CHU"/*.mp4 > /dev/null 2>&1 || exit 0
+          mkdir -p trang && cp "$KHO_CHU"/*.mp4 trang/ && printf '/*\n  X-Robots-Tag: noindex\n' > trang/_headers
+          npx --yes wrangler@3 pages deploy trang --project-name=atl-video-k7q2x --branch=chu --commit-dirty=true
+          f=$(cd trang && ls -t *.mp4 | head -1); for i in 1 2 3 4 5 6; do t=$(curl -sI "https://chu.atl-video-k7q2x.pages.dev/$f" | grep -i '^content-type' || true); case "$t" in *video*) break;; esac; sleep 10; done; echo "$f -> $t"
+
       - name: Đưa ảnh lên và ghi sổ trước khi hẹn
         if: env.DANG == 'true'
         run: |
