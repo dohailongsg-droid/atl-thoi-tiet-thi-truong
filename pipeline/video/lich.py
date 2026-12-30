@@ -21,7 +21,7 @@ def cu(loai,ngay): return {x["khoa"] for x in S if x["loai"]==loai and (NOW.date
 MUA=dict(tet={1,2},thang_gieng={12,1},thang5={4,5},co_hon={8,9})  # câu theo mùa chỉ đăng đúng tháng
 def ds_kc():
     A=["ve_bo","rsi","lo_song","cat_lo","dca","thu_hai"]; q=cu("kiem_chung",56)|({"thang_gieng"} if NOW.month==12 and NOW.day<20 or NOW.month==1 and NOW.day>12 else set()); return [k for k in [m for m,t in MUA.items() if NOW.month in t]+A if k not in q]
-HOC="thue_mua vo_chong du_phong tang_giam the_tin_dung lai_kep ca_phe lua_dao mua_xe lam_phat da_dang luong_tang tha_noi quy_72 phi_quy".split()
+HOC="dong_roi_nghi nam_muoi dong_them cho_con lai_suat thue_mua vo_chong du_phong tang_giam the_tin_dung lai_kep ca_phe lua_dao mua_xe lam_phat da_dang luong_tang tha_noi quy_72 phi_quy".split()
 def ds_hoc(): q=cu("hoc",49); return [k for k in (["thuong_tet"] if DANG.month in(1,2) else [])+HOC if k not in q]
 def viec():
     if LOAI!="tu_dong":
@@ -32,7 +32,11 @@ def viec():
     return {1:kc+hoc+dn,3:tt+dn+hoc,5:dn+tt+hoc}.get(DANG.isoweekday(),hoc+kc)
 # thử nghiệm từ 30/12/2026: cứ 2 video thì 1 bản dài 45-60 giây (đề tài có kịch bản dài trong dai.py)
 from dai import DAI
-V=viec(); DAI_K=[("hoc",k) for k in DAI if k in ds_hoc()]
+V=viec()
+# chủ web thích kiểu bài "2 triệu một tháng" (30/12/2026): 5 bài mới chen vào trước mọi đề tài khác tới khi đăng hết, vẫn giữ xen kẽ bản dài
+UT=[("hoc",k) for k in "dong_roi_nghi nam_muoi dong_them cho_con lai_suat".split() if k in ds_hoc()]
+if LOAI=="tu_dong": V=UT+[x for x in V if x not in UT]
+DAI_K=[("hoc",k) for k in DAI if k in ds_hoc()]
 if LOAI=="tu_dong" and DAI_K and not (S and S[-1].get("dai")): V=[(l,k,1) for l,k in DAI_K]+V
 elif LOAI=="hoc" and os.environ.get("DAI"): V=[("hoc",k,1) for l,k in V if k in DAI]
 the=tempfile.mktemp(suffix=".json"); xong=None
