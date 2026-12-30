@@ -4,7 +4,7 @@
   const stage = document.getElementById('dthi-stage'), btn = document.getElementById('dthi-tt-btn');
   if (!stage || !btn) return;   /* chạy cả ở các tab đồ thị mở thêm */
   const box = document.createElement('aside'); box.id = 'dthi-tt'; box.hidden = true; box.setAttribute('aria-label', 'Thông tin mã'); stage.appendChild(box);
-  const day = new Date().toISOString().slice(0, 13), CBC = {}, XC = {};
+  const day = new Date().toISOString().slice(0, 13), CBC = {}, XC = {}, TD = {};
   const getJ = (C, u, k) => C[k] || (C[k] = fetch(u + '?v=' + day).then((r) => r.ok ? r.json() : null).catch(() => null).then((j) => { if (!j) delete C[k]; return j; }));
   /* mặc định bật trên máy tính; khoá mới để ai từng tắt bản cũ cũng thấy lại một lần */
   let on = null; try { on = localStorage.getItem('atl-tt2'); } catch (e) {}
@@ -67,6 +67,13 @@
     g.append(sv('line', { x1: 0, x2: W, y1: H / 2, y2: H / 2, stroke: 'var(--color-border-line)' }));
     s.append(g); return s;
   }
+  function tuDoanh(T, ma) {
+    const r = T && (T.ma || []).find((q) => q.ma === ma); if (!r || !(ok(r.td3) && ok(r.td20))) return null;
+    if (!r.td3 && !r.td20) return null;
+    const s = sec('TỰ DOANH', 'tỷ đồng' + (T.ngay_td ? ' · đến ' + dm(T.ngay_td) : ''));
+    row(s, 'Ròng ' + (T.cua_so || 3) + ' phiên', sg(r.td3, 1), cl(r.td3)); row(s, 'Ròng 20 phiên', sg(r.td20, 1), cl(r.td20));
+    return s;
+  }
   function bienDong(D, x) {
     const d = D.d, n = d.c.length, c = d.c[n - 1], s = sec('BIẾN ĐỘNG'), g = el('div', 'tt-bd');
     [['1 tuần', 5], ['1 th', 21], ['3 th', 63], ['6 th', 126], ['1 năm', 250]].forEach(([k, b]) => {
@@ -112,6 +119,7 @@
     if (ok(g.eps_ttm)) row(s2, 'EPS 4 quý', nf(g.eps_ttm) + ' đ', '', '');
     if (ok(g.bvps)) row(s2, 'Giá sổ sách', nf(g.bvps) + ' đ', '', '');
     if (M.ROE) row(s2, 'ROE', dvs(M.ROE.gt, '%'), mau(M.ROE), dvs(M.ROE.tb5, ''));
+    if (!M.ROE && g.rn && ok(g.rn.roe)) row(s2, 'ROE', nf(g.rn.roe, 1) + '%', '', '');
     if (ok(sk.cp_trieu)) row(s2, 'Vốn hóa', nf(Math.round(sk.cp_trieu * P / 1e5) * 100) + ' tỷ', '', '');
     out.push(s2);
     const TEN = { 'Biên lợi nhuận gộp': 'Biên gộp', 'Biên lợi nhuận ròng': 'Biên ròng', 'Nợ xấu NPL': 'Nợ xấu', 'CIR': 'Chi phí / thu nhập', 'LDR': 'Cho vay / huy động', 'Tăng trưởng tín dụng': 'Tăng tín dụng (quý)',
@@ -136,11 +144,11 @@
   function draw() {
     const D = window.__ttData; if (!on || !D || !D.d || !D.d.c || !D.d.c.length) return;
     const my = ++seq, ma = D.ma;
-    Promise.all([getJ(CBC, 'data/cb/' + encodeURIComponent(ma) + '.json', ma), getJ(XC, 'data/chart/x/' + encodeURIComponent(ma) + '.json', ma)]).then(([cb, x]) => {
+    Promise.all([getJ(CBC, 'data/cb/' + encodeURIComponent(ma) + '.json', ma), getJ(XC, 'data/chart/x/' + encodeURIComponent(ma) + '.json', ma), getJ(TD, 'data/ngoai_td.json', 'td')]).then(([cb, x, td]) => {
       if (my !== seq) return;
       const keep = box.dataset.ma === ma ? box.scrollTop : 0;
       const top = el('div', 'tt-hd'), close = el('button', null, '✕'); close.type = 'button'; close.setAttribute('aria-label', 'Đóng bảng thông tin'); close.onclick = () => set(false); top.append(el('b', null, 'Thông tin · ' + ma), close);
-      box.replaceChildren(top, ...[head(D, cb), spark(D.d), giaoDich(D, cb), ngoai(x), bienDong(D, x), ...dinhGia(D, cb)].filter(Boolean));
+      box.replaceChildren(top, ...[head(D, cb), spark(D.d), giaoDich(D, cb), ngoai(x), tuDoanh(td, ma), bienDong(D, x), ...dinhGia(D, cb)].filter(Boolean));
       box.dataset.ma = ma; box.scrollTop = keep;
     });
   }
