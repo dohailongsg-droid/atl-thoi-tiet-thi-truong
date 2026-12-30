@@ -6,8 +6,10 @@
   const box = document.createElement('aside'); box.id = 'dthi-tt'; box.hidden = true; box.setAttribute('aria-label', 'Thông tin mã'); stage.appendChild(box);
   const day = new Date().toISOString().slice(0, 13), CBC = {}, XC = {};
   const getJ = (C, u, k) => C[k] || (C[k] = fetch(u + '?v=' + day).then((r) => r.ok ? r.json() : null).catch(() => null).then((j) => { if (!j) delete C[k]; return j; }));
-  let on = null; try { on = localStorage.getItem('atl-tt'); } catch (e) {}
+  /* mặc định bật trên máy tính; khoá mới để ai từng tắt bản cũ cũng thấy lại một lần */
+  let on = null; try { on = localStorage.getItem('atl-tt2'); } catch (e) {}
   on = on == null ? window.innerWidth >= 1100 : on === '1';
+  const dk = document.getElementById('dk-tt');
 
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const ok = (v) => v != null && v !== '' && isFinite(v);
@@ -142,13 +144,18 @@
       box.dataset.ma = ma; box.scrollTop = keep;
     });
   }
-  function set(v) {
-    on = v; try { localStorage.setItem('atl-tt', v ? '1' : '0'); } catch (e) {}
-    box.hidden = !v; stage.classList.toggle('tt-on', v); btn.setAttribute('aria-pressed', String(v));
+  /* đang mở bảng phụ (Thị trường, Bộ lọc…) thì tạm ẩn, đóng bảng phụ là hiện lại */
+  function apply() {
+    const v = on && !window.atlDocked;
+    box.hidden = !v; stage.classList.toggle('tt-on', v); btn.setAttribute('aria-pressed', String(v)); if (dk) dk.setAttribute('aria-pressed', String(v));
     if (v) draw();
     setTimeout(() => window.dispatchEvent(new Event('resize')), 60);
   }
+  function set(v) { on = v; try { localStorage.setItem('atl-tt2', v ? '1' : '0'); } catch (e) {} apply(); }
+  window.atlTT = (v) => set(v === undefined ? !on : v);
   btn.addEventListener('click', () => set(!on));
   window.addEventListener('atl-tt', draw);
-  set(on);
+  window.addEventListener('atl-dock', apply);
+  window.addEventListener('storage', (e) => { if (e.key === 'atl-tt2') { on = e.newValue === '1'; apply(); } });   /* các tab đồ thị mở thêm bật/tắt cùng nhau */
+  apply();
 })();

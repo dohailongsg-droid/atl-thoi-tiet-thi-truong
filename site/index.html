@@ -717,6 +717,10 @@ html.dthi-nav .atl-head{display:none!important}html.dthi-nav #dash-root{max-widt
 /* bảng Thông tin cạnh đồ thị (tt-panel.js) */
 #dthi-stage.tt-on:not(.dthi-ex),#dthi-stage.dthi-exn.tt-on{position:relative}
 #dthi-stage.tt-on{padding-right:332px!important}
+/* nút bật bảng nằm ở thanh thẻ bên phải; riêng toàn màn hình (không có thanh thẻ) thì hiện mép phải đồ thị */
+#dthi-tt-btn{display:none}
+#dthi-stage:fullscreen:not(.tt-on) #dthi-tt-btn{display:block;position:absolute;right:0;top:120px;writing-mode:vertical-rl;z-index:30;padding:10px 6px;border-radius:8px 0 0 8px;background:var(--color-bg);font-weight:600}
+@media(min-width:901px) and (max-width:1300px){#dthi-stage.tt-on{padding-right:290px!important}#dthi-tt{width:280px!important}}
 #dthi-stage.dthi-ex.tt-on #dthi-tbl{right:410px}
 #dthi-tt{position:absolute;top:0;right:0;bottom:0;width:322px;box-sizing:border-box;overflow-y:auto;padding:0 12px 14px;border-left:1px solid var(--color-border-line);background:var(--color-panel);font-size:13px;line-height:1.5;font-variant-numeric:tabular-nums;scrollbar-width:thin}
 #dthi-tt[hidden]{display:none}
@@ -6388,7 +6392,7 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
     if(!cur)return;var s=document.getElementById(cur);
     if(s&&home){s.classList.remove('atl-docked');s.classList.add('atl-sec');home.p.insertBefore(s,home.n);s.hidden=(window.atlTab!==cur);}
     window.atlDocked=null;home=null;var k=cur;cur=null;dock.classList.remove('open');if(pg)pg.style.marginRight='';
-    Array.prototype.forEach.call(strip.children,function(b){b.setAttribute('aria-pressed','false');});redraw();try{localStorage.setItem('atl-dock','');}catch(e){}
+    Array.prototype.forEach.call(strip.children,function(b){b.setAttribute('aria-pressed','false');});redraw();try{localStorage.setItem('atl-dock','');}catch(e){}window.dispatchEvent(new Event('atl-dock'));
   }
   function open(k){
     if(cur===k){undock();return;}
@@ -6400,9 +6404,11 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
     if(k==='bo-loc'&&window.atlBLload)window.atlBLload();
     if(k==='backtest'&&window.atlBTload)window.atlBTload();
     if(k==='market-sense'&&window.atlMSload)window.atlMSload();
-    body.scrollTop=0;redraw();setTimeout(redraw,250);try{localStorage.setItem('atl-dock',k);}catch(e){}
+    body.scrollTop=0;redraw();setTimeout(redraw,250);try{localStorage.setItem('atl-dock',k);}catch(e){}window.dispatchEvent(new Event('atl-dock'));
   }
   TABS.forEach(function(t){var b=document.createElement('button');b.type='button';b.className='dk-tab';b.dataset.s=t[0];b.setAttribute('aria-pressed','false');b.textContent=t[1];b.addEventListener('click',function(){open(t[0]);});strip.appendChild(b);});
+  var ib=document.createElement('button');ib.type='button';ib.className='dk-tab';ib.id='dk-tt';ib.setAttribute('aria-pressed','false');ib.textContent='ⓘ Thông tin';
+  ib.addEventListener('click',function(){var was=!!cur;if(was)undock();if(window.atlTT)window.atlTT(was?true:undefined);});strip.insertBefore(ib,strip.firstChild);
   document.getElementById('dk-x').addEventListener('click',undock);
   window.atlDockOpen=function(k){if(cur!==k)open(k);};
   window.addEventListener('resize',function(){if(cur)fit();});
@@ -6412,7 +6418,6 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
   function vis(){var on=!!pg&&!pg.hidden&&window.atlTab!=='workspace';dock.classList.toggle('on',on);if(!on)undock();}
   if(pg)new MutationObserver(vis).observe(pg,{attributes:true,attributeFilter:['hidden']});vis();
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&cur&&!document.fullscreenElement)undock();});
-  try{var sv=localStorage.getItem('atl-dock');if(sv&&pg&&!pg.hidden)open(sv);}catch(e){}
 })();
 </script>
 <script>
@@ -9894,7 +9899,7 @@ paint();})();</script>
   if (document.body) mo(); else document.addEventListener('DOMContentLoaded', mo);
 })();
 </script>
-<script src="tt-panel.js?v=2" defer></script>
+<script src="tt-panel.js?v=3" defer></script>
 
 </div>
 </body>
