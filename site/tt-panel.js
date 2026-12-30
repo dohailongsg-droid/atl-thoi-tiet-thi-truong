@@ -4,6 +4,22 @@
   const stage = document.getElementById('dthi-stage'), btn = document.getElementById('dthi-tt-btn');
   if (!stage || !btn) return;   /* chạy cả ở các tab đồ thị mở thêm */
   const box = document.createElement('aside'); box.id = 'dthi-tt'; box.hidden = true; box.setAttribute('aria-label', 'Thông tin mã'); stage.appendChild(box);
+  /* kéo mép trái để chỉnh bề ngang; bấm đúp về mặc định */
+  const rz = el0('div'); rz.id = 'dthi-ttrz'; rz.hidden = true; rz.title = 'Kéo để chỉnh độ rộng (bấm đúp để về mặc định)'; stage.appendChild(rz);
+  function el0(t) { return document.createElement(t); }
+  const veLai = () => window.dispatchEvent(new Event('resize'));
+  function datRong(w) { const root = document.documentElement; if (w >= 280) root.style.setProperty('--ttw', Math.min(560, Math.round(w)) + 'px'); else root.style.removeProperty('--ttw'); }
+  try { datRong(+localStorage.getItem('atl-ttw')); } catch (e) {}
+  const nhoRong = () => { try { localStorage.setItem('atl-ttw', String(parseInt(document.documentElement.style.getPropertyValue('--ttw'), 10) || '')); } catch (e) {} };
+  rz.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); rz.setPointerCapture(e.pointerId); let ban = 0;
+    const phai = box.getBoundingClientRect().right;
+    const keo = (ev) => { datRong(Math.max(280, Math.min(phai - ev.clientX, stage.clientWidth - 360))); if (!ban) { ban = 1; requestAnimationFrame(() => { ban = 0; veLai(); }); } };
+    const tha = () => { rz.removeEventListener('pointermove', keo); rz.removeEventListener('pointerup', tha); rz.removeEventListener('pointercancel', tha); nhoRong(); veLai(); };
+    rz.addEventListener('pointermove', keo); rz.addEventListener('pointerup', tha); rz.addEventListener('pointercancel', tha);
+  });
+  rz.addEventListener('dblclick', () => { datRong(0); nhoRong(); veLai(); });
+  window.addEventListener('storage', (e) => { if (e.key === 'atl-ttw') { datRong(+e.newValue); veLai(); } });
   const day = new Date().toISOString().slice(0, 13), CBC = {}, XC = {}, TD = {};
   const getJ = (C, u, k) => C[k] || (C[k] = fetch(u + '?v=' + day).then((r) => r.ok ? r.json() : null).catch(() => null).then((j) => { if (!j) delete C[k]; return j; }));
   /* mặc định bật trên máy tính; khoá mới để ai từng tắt bản cũ cũng thấy lại một lần */
@@ -155,7 +171,7 @@
   /* đang mở bảng phụ (Thị trường, Bộ lọc…) thì tạm ẩn, đóng bảng phụ là hiện lại */
   function apply() {
     const v = on && !window.atlDocked;
-    box.hidden = !v; stage.classList.toggle('tt-on', v); btn.setAttribute('aria-pressed', String(v)); if (dk) dk.setAttribute('aria-pressed', String(v));
+    box.hidden = !v; rz.hidden = !v || window.innerWidth <= 900; stage.classList.toggle('tt-on', v); btn.setAttribute('aria-pressed', String(v)); if (dk) dk.setAttribute('aria-pressed', String(v));
     if (v) draw();
     setTimeout(() => window.dispatchEvent(new Event('resize')), 60);
   }
