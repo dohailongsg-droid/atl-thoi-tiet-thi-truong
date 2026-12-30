@@ -10,6 +10,8 @@ def nhanh(a,sr):
     r=subprocess.run(["ffmpeg","-loglevel","error","-f","f32le","-ar",str(sr),"-ac","1","-i","-","-af",f"atempo={NHANH}","-f","f32le","-"],input=a.astype(np.float32).tobytes(),stdout=subprocess.PIPE,check=True)
     return np.frombuffer(r.stdout,dtype=np.float32).copy()
 def dung(R, ra, thu=False, ai=6):
+    d0=R["canh"][0]   # ảnh bìa nền đậm, đổi xen kẽ xanh đen và đỏ để lướt kênh không giống nhau
+    if d0["k"] in ("bia","cau","so","phan"): d0.setdefault("toi",1+sum(map(ord,str(d0.get("td",""))))%2)
     T=H+"/tam"; shutil.rmtree(T,ignore_errors=True); os.makedirs(T); SR=44100; A=[]; z=0.
     for c in R["canh"]:
         t=.35 if c is not R["canh"][0] else .15

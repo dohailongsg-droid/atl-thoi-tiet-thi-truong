@@ -30,11 +30,16 @@ def viec():
     kc=[("kiem_chung",k) for k in ds_kc()]; dn=[("doanh_nghiep","")] if moi() else []; q=cu("thi_truong",28); tt=[("thi_truong",k) for k in "vin cau_truc re tien_dat no_vay".split() if k not in q] if moi() else []
     hoc=[("hoc",k) for k in ds_hoc()]   # thứ 2 kiểm chứng, thứ 4 thị trường, thứ 6 doanh nghiệp, cuối tuần học tài chính
     return {1:kc+hoc+dn,3:tt+dn+hoc,5:dn+tt+hoc}.get(DANG.isoweekday(),hoc+kc)
+# thử nghiệm từ 30/12/2026: cứ 2 video thì 1 bản dài 45-60 giây (đề tài có kịch bản dài trong dai.py)
+from dai import DAI
+V=viec(); DAI_K=[("hoc",k) for k in DAI if k in ds_hoc()]
+if LOAI=="tu_dong" and DAI_K and not (S and S[-1].get("dai")): V=[(l,k,1) for l,k in DAI_K]+V
+elif LOAI=="hoc" and os.environ.get("DAI"): V=[("hoc",k,1) for l,k in V if k in DAI]
 the=tempfile.mktemp(suffix=".json"); xong=None
-for loai,k in viec():
-    ra=tempfile.mktemp(suffix=".mp4"); env=dict(os.environ,THE=the,BO=",".join(cu("doanh_nghiep",60)))
+for loai,k,*d in V:
+    ra=tempfile.mktemp(suffix=".mp4"); env=dict(os.environ,THE=the,DAI="1" if d else "",BO=",".join(cu("doanh_nghiep",60)))
     lenh={"doanh_nghiep":["doanh_nghiep.py",D,os.path.join(H,"..","state"),ra]+([k] if k else []),"kiem_chung":["kiem_chung.py",H+"/kq.json",ra,k],"thi_truong":["thi_truong.py",D,ra,k],"hoc":["hoc.py",ra,k]}[loai]
-    print("::group::Thử",loai,k,flush=True); r=subprocess.run([sys.executable,"-W","ignore",H+"/"+lenh[0]]+lenh[1:]+([ "--loi"] if os.environ.get("CHI_LOI") else []),env=env,stderr=subprocess.PIPE,text=True); print("\n".join(l for l in r.stderr.splitlines() if "csrc" not in l and "sample_rate" not in l and l.strip())[-1500:]); print("::endgroup::",flush=True)
+    print("::group::Thử",loai,k,"(dài)" if d else "",flush=True); r=subprocess.run([sys.executable,"-W","ignore",H+"/"+lenh[0]]+lenh[1:]+([ "--loi"] if os.environ.get("CHI_LOI") else []),env=env,stderr=subprocess.PIPE,text=True); print("\n".join(l for l in r.stderr.splitlines() if "csrc" not in l and "sample_rate" not in l and l.strip())[-1500:]); print("::endgroup::",flush=True)
     if r.returncode==0 and (os.path.exists(ra) and os.path.getsize(ra)>200000 or os.environ.get("CHI_LOI")): xong=(loai,ra); break
     print("Không làm được, chuyển đề tài khác.",flush=True)
 if not xong: sys.exit("Hôm nay không đề tài nào đủ số liệu.")
@@ -42,7 +47,7 @@ T=json.load(open(the,encoding="utf-8")); loai,ra=xong; ten=f"{NGAY.replace('-','
 if os.environ.get("CHI_LOI"): print("Chọn:",loai,T["khoa"]); sys.exit(0)
 import shutil; shutil.copy(ra,f"{KHO}/{ten}")
 mt=f"{T['tua']}\n{T['hoi']}\n\n{T.get('nguon') or 'Thông tin tham khảo, không phải khuyến nghị đầu tư.'}\n{T['the']}"
-S.append(dict(ngay=NGAY,tu_dong=LOAI=="tu_dong",loai=loai,khoa=T["khoa"],tua=T["tua"],mo_ta=mt,file=ten,url=f"{VID}/{ten}",dang={}))
+S.append(dict(ngay=NGAY,tu_dong=LOAI=="tu_dong",loai=loai,khoa=T["khoa"],tua=T["tua"],mo_ta=mt,file=ten,url=f"{VID}/{ten}",dang={},dai=bool(d)))
 giu=[x["file"] for x in S if x.get("file")][-20:]
 for x in os.listdir(KHO):
     if x.endswith(".mp4") and x not in giu: os.remove(f"{KHO}/{x}")

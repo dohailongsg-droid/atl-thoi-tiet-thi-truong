@@ -12,7 +12,7 @@ gop=lambda no,lai,nam:no*(lai/12)/(1-(1+lai/12)**(-nam*12))            # tiền 
 dan=lambda th,lai,nam:th*(((1+lai/12)**(nam*12)-1)/(lai/12))             # để dành đều mỗi tháng
 def doi(td,phu,a,b,cau,**k): return dict(k="doi",td=td,phu=phu,cot=[a,b],cau=cau,**{"dv":"","le":0,**k})
 def cot(td,phu,A,cau,**k): return dict(k="cot",td=td,phu=phu,cot=A,cau=cau,**k)
-def bai(td,mo,canh,nho,a,b,hoi,nhom,luu="",phu="Học tài chính"):
+def bai(td,mo,canh,nho,a,b,hoi,nhom,luu="",phu=""):
     return dict(td=td,canh=[dict(k="cau",tran=1,phu=phu,td=td,cau=[None])]+canh+[dict(k="nho",td="Nhớ 1 điều",chu=nho[0],cau=[c(nho[0],nho[1])]),dict(k="chon",td="A hay B?",a=a,b=b,cau=[])],mo=mo,nhom=nhom,luu=luu)
 def thue_mua():
     g=4000; v=g*.7; t=gop(v,.09,20); th=12
@@ -122,7 +122,11 @@ if __name__=="__main__":
                 for q in a["cau"]: print("     ",q["vi"])
             print("      A:",b["canh"][-1]["a"],"| B:",b["canh"][-1]["b"])
         sys.exit()
-    b=lay(sys.argv[2]); x=b["canh"][-1]
+    if os.environ.get("DAI"):
+        from dai import lay_dai
+        b=lay_dai(sys.argv[2])
+    else: b=lay(sys.argv[2])
+    x=b["canh"][-1]
     if os.environ.get("THE"): json.dump(dict(khoa=sys.argv[2],tua=b["canh"][0]["cau"][0]["vi"],hoi=f"A: {x['a']}\nB: {x['b']}\n{x['cau'][-1]['vi']} Bình luận A hoặc B.",the="#taichinhcanhan #hoctaichinh #quanlytien #tietkiem #dautu",nguon="Ví dụ minh họa, số tính theo giả định ghi trong video."),open(os.environ["THE"],"w"),ensure_ascii=False)
     if "--loi" in sys.argv: sys.exit()
     from dung import dung
