@@ -1,0 +1,668 @@
+{
+ "chup_luc": "2026-12-30 18:57 giờ VN",
+ "ban_code": "8ff6af5",
+ "so_lieu": {
+  "file": {
+   "ap_luc_tien_te.json": {
+    "kb": 1.6,
+    "ngay_moi_nhat": "2026-12-30",
+    "o_trong": 0,
+    "hong": false
+   },
+   "ban_do_nhiet.json": {
+    "kb": 47.1,
+    "ngay_moi_nhat": null,
+    "o_trong": 0,
+    "hong": false
+   },
+   "bao_cao.json": {
+    "kb": 15.4,
+    "ngay_moi_nhat": "2026-12-27",
+    "o_trong": 0,
+    "hong": false
+   },
+   "bao_cao_nganh.json": {
+    "kb": 39.6,
+    "ngay_moi_nhat": "2026-12-30",
+    "o_trong": 0,
+    "hong": false
+   },
+   "bao_tg.json": {
+    "kb": 4.6,
+    "ngay_moi_nhat": "2026-12-21",
+    "o_trong": 0,
+    "hong": false
+   },
+   "bt_nn.json": {
+    "kb": 1676.7,
+    "ngay_moi_nhat": "2019-10-23",
+    "o_trong": 0,
+    "hong": false
+   },
+   "cau_truc_thi_truong.json": {
+    "kb": 73.1,
+    "ngay_moi_nhat": "2026-12-30",
+    "o_trong": 0,
+    "hong": false
+   },
+   "che_do_bao.json": {
+    "kb": 0.1,
+    "ngay_moi_nhat": "2026-12-30",
+    "o_trong": 0,
+    "hong": false
+   },
+   "co_ban.json": {
+    "kb": 350.2,
+    "ngay_moi_nhat": null,
+    "o_trong": 2473,
+    "hong": false
+   },
+   "den_lai_suat.json": {
+    "kb": 1.7,
+    "ngay_moi_nhat": "2026-12-30",
+    "o_trong": 0,
+    "hong": false
+   },
+   "dinh_gia_thi_truong.json": {
+    "kb": 42.0,
+    "ngay_moi_nhat": "2026-12-30",
+    "o_trong": 4,
+    "hong": false
+   },
+   "dong_chu_dao.json": {
+    "kb": 4.3,
+    "ngay_moi_nhat": null,
+    "o_trong": 9,
+    "hong": false
+   },
+   "dong_tien_ma.json": {
+    "kb": 24.3,
+    "ngay_moi_nhat": null,
+    "o_trong": 0,
+    "hong": false
+   },
+   "dong_tien_nganh.json": {
+    "kb": 6.5,
+    "ngay_moi_nhat": null,
+    "o_trong": 6,
+    "hong": false
+   },
+   "dong_von_ngoai.json": {
+    "kb": 2.9,
+    "ngay_moi_nhat": "2026-12-30",
+    "o_trong": 7,
+    "hong": false
+   },
+   "ep_thi_truong.json": {
+    "kb": 57.0,
+    "ngay_moi_nhat": "2026-12-30",
+    "o_trong": 13,
+    "hong": false
+   },
+   "fed_du_bao.json": {
+    "kb": 6.8,
+    "ngay_moi_nhat": "2026-12-30",
+    "o_trong": 12,
+    "hong": false
+   },
+   "forward_mo_phong.json": {
+    "kb": 3.6,
+    "ngay_moi_nhat": "2026-12-30",
+    "o_trong": 8,
+    "hong": false
+   },
+   "forward_test.json": {
+    "kb": 1.3,
+    "ngay_moi_nhat": "2026-12-30",
+    "o_trong": 14,
+    "hong": false
+   },
+   "gia_hose.json": {
+    "kb": 20.0,
+    "ngay_moi_nhat": "2026-12-30",
+    "o_trong": 0,
+    "hong": false
+   },
+   "gia_ngay.json": {
+    "kb": 8137.4,
+    "ngay_moi_nhat": "2026-12-30",
+    "o_trong": 23001,
+    "hong": false
+   },
+   "hieu_suat_thang.json": {
+    "kb": 4.8,
+    "ngay_moi_nhat": "2026-12-30",
+    "o_trong": 0,
+    "hong": false
+   },
+   "ho_so.json": {
+    "kb": 1109.4,
+    "ngay_moi_nhat": "2026-12-30",
+    "o_trong": 2069,
+    "hong": false
+   },
+   "ho_so_chi_so.json": {
+    "kb": 104.7,
+    "ngay_moi_nhat": "2026-12-29",
+    "o_trong": 236,
+    "hong": false
+   },
+   "ho_so_nganh.json": {
+    "kb": 237.5,
+    "ngay_moi_nhat": "2026-12-30",
+    "o_trong": 40,
+    "hong": false
+   },
+   "ho_so_tin_hieu.json": {
+    "kb": 192.3,
+    "ngay_moi_nhat": "2026-10-27",
+    "o_trong": 0,
+    "hong": false
+   },
+   "hom_nay.json": {
+    "kb": 5.6,
+    "ngay_moi_nhat": "2026-12-30",
+    "o_trong": 73,
+    "hong": false
+   },
+   "khoi_ngoai_map.json": {
+    "kb": 38.5,
+    "ngay_moi_nhat": "2026-12-30",
+    "o_trong": 0,
+    "hong": false
+   },
+   "khoi_ngoai_phien.json": {
+    "kb": 1.6,
+    "ngay_moi_nhat": "2026-12-29",
+    "o_trong": 0,
+    "hong": false
+   },
+   "khoi_ngoai_top.json": {
+    "kb": 6.3,
+    "ngay_moi_nhat": "2026-12-30",
+    "o_trong": 0,
+    "hong": false
+   },
+   "kiem_dinh.json": {
+    "kb": 2.0,
+    "ngay_moi_nhat": null,
+    "o_trong": 9,
+    "hong": false
+   },
+   "la_chan.json": {
+    "kb": 2.3,
+    "ngay_moi_nhat": "2026-12-30",
+    "o_trong": 0,
+    "hong": false
+   },
+   "lai_suat.json": {
+    "kb": 39.7,
+    "ngay_moi_nhat": "2026-12-30",
+    "o_trong": 3,
+    "hong": false
+   },
+   "lenh_dai.json": {
+    "kb": 2.3,
+    "ngay_moi_nhat": "2026-12-30",
+    "o_trong": 3,
+    "hong": false
+   },
+   "lich_su_loc.json": {
+    "kb": 31.9,
+    "ngay_moi_nhat": "2026-12-30",
+    "o_trong": 388,
+    "hong": false
+   },
+   "ln_toan_tt.json": {
+    "kb": 1.9,
+    "ngay_moi_nhat": "2026-12-30",
+    "o_trong": 0,
+    "hong": false
+   },
+   "met.json": {
+    "kb": 0.1,
+    "ngay_moi_nhat": "2026-12-30",
+    "o_trong": 0,
+    "hong": false
+   },
+   "mo_phong.json": {
+    "kb": 30.6,
+    "ngay_moi_nhat": "2026-12-30",
+    "o_trong": 24,
+    "hong": false
+   },
+   "mo_phong_long_dau.json": {
+    "kb": 52.7,
+    "ngay_moi_nhat": "2026-12-30",
+    "o_trong": 76,
+    "hong": false
+   },
+   "nganh_chuyen_pha.json": {
+    "kb": 5.9,
+    "ngay_moi_nhat": "2026-12-30",
+    "o_trong": 0,
+    "hong": false
+   },
+   "nganh_hieu_suat.json": {
+    "kb": 36.4,
+    "ngay_moi_nhat": "2026-12-30",
+    "o_trong": 0,
+    "hong": false
+   },
+   "ngoai_td.json": {
+    "kb": 18.4,
+    "ngay_moi_nhat": "2026-12-30",
+    "o_trong": 0,
+    "hong": false
+   },
+   "nhiet_ke.json": {
+    "kb": 77.4,
+    "ngay_moi_nhat": "2026-12-30",
+    "o_trong": 0,
+    "hong": false
+   },
+   "nhiet_ke_2020.json": {
+    "kb": 93.0,
+    "ngay_moi_nhat": "2025-08-20",
+    "o_trong": 0,
+    "hong": false
+   },
+   "phan_bo_loi_lo.json": {
+    "kb": 61.9,
+    "ngay_moi_nhat": "2026-12-30",
+    "o_trong": 0,
+    "hong": false
+   },
+   "quy_mo.json": {
+    "kb": 89.2,
+    "ngay_moi_nhat": "2026-12-30",
+    "o_trong": 387,
+    "hong": false
+   },
+   "quy_qt.json": {
+    "kb": 9.2,
+    "ngay_moi_nhat": "2026-12-25",
+    "o_trong": 0,
+    "hong": false
+   },
+   "rrg_ma.json": {
+    "kb": 613.0,
+    "ngay_moi_nhat": "2026-12-30",
+    "o_trong": 0,
+    "hong": false
+   },
+   "rrg_nganh.json": {
+    "kb": 37.1,
+    "ngay_moi_nhat": "2026-12-30",
+    "o_trong": 0,
+    "hong": false
+   },
+   "rs_nganh.json": {
+    "kb": 33.6,
+    "ngay_moi_nhat": "2026-12-30",
+    "o_trong": 257,
+    "hong": false
+   },
+   "su_kien.json": {
+    "kb": 9.2,
+    "ngay_moi_nhat": "2026-12-30",
+    "o_trong": 0,
+    "hong": false
+   },
+   "tai_san_nhe.json": {
+    "kb": 7.0,
+    "ngay_moi_nhat": "2026-12-30",
+    "o_trong": 0,
+    "hong": false
+   },
+   "td_ctck.json": {
+    "kb": 5.9,
+    "ngay_moi_nhat": null,
+    "o_trong": 0,
+    "hong": false
+   },
+   "the_gioi.json": {
+    "kb": 3.7,
+    "ngay_moi_nhat": "2026-12-30",
+    "o_trong": 0,
+    "hong": false
+   },
+   "tien_cho.json": {
+    "kb": 1.3,
+    "ngay_moi_nhat": "2026-12-30",
+    "o_trong": 0,
+    "hong": false
+   },
+   "tin.json": {
+    "kb": 4.2,
+    "ngay_moi_nhat": "2026-12-30",
+    "o_trong": 0,
+    "hong": false
+   },
+   "vi_mo_du_bao.json": {
+    "kb": 28.1,
+    "ngay_moi_nhat": "2026-12-30",
+    "o_trong": 7,
+    "hong": false
+   },
+   "vin_loai_tru.json": {
+    "kb": 60.2,
+    "ngay_moi_nhat": "2026-12-30",
+    "o_trong": 0,
+    "hong": false
+   },
+   "xep_hang.json": {
+    "kb": 97.1,
+    "ngay_moi_nhat": null,
+    "o_trong": 221,
+    "hong": false
+   }
+  },
+  "thu_muc": {
+   "gia": {
+    "so_file": 539,
+    "theo_ngay_moi_nhat": {
+     "2026-12-30": 539
+    },
+    "hong": []
+   },
+   "cb": {
+    "so_file": 733,
+    "theo_ngay_moi_nhat": {
+     "2026-12-30": 531,
+     "2026-12-29": 167,
+     "2026-12-25": 17,
+     "2026-12-24": 9,
+     "2026-12-27": 5,
+     "không có ngày": 2,
+     "2026-12-26": 2
+    },
+    "hong": []
+   },
+   "cb/bctc": {
+    "so_file": 726,
+    "theo_ngay_moi_nhat": {
+     "không có ngày": 726
+    },
+    "hong": []
+   },
+   "cb/dai": {
+    "so_file": 717,
+    "theo_ngay_moi_nhat": {
+     "2026-12-30": 518,
+     "2026-12-29": 166,
+     "2026-12-25": 17,
+     "2026-12-24": 9,
+     "2026-12-27": 5,
+     "2026-12-26": 2
+    },
+    "hong": []
+   },
+   "chart": {
+    "so_file": 801,
+    "theo_ngay_moi_nhat": {
+     "2026-12-30": 689,
+     "2026-12-29": 39,
+     "2026-12-28": 17,
+     "2026-12-23": 11,
+     "2026-12-16": 8,
+     "2026-12-17": 4,
+     "2026-12-21": 3,
+     "2026-12-22": 2
+    },
+    "hong": []
+   },
+   "chart/h": {
+    "so_file": 757,
+    "theo_ngay_moi_nhat": {
+     "không có ngày": 757
+    },
+    "hong": []
+   },
+   "chart/x": {
+    "so_file": 711,
+    "theo_ngay_moi_nhat": {
+     "2026-12-30": 605,
+     "2026-12-29": 35,
+     "2026-12-28": 16,
+     "2026-12-23": 11,
+     "2026-12-16": 8,
+     "2026-12-17": 4,
+     "2026-12-21": 3,
+     "2026-12-22": 2
+    },
+    "hong": []
+   }
+  }
+ },
+ "trang": {
+  "may_tinh": {
+   "mo_trang": {
+    "loi": [],
+    "hong": [
+     "404 data/mua_pf.json",
+     "404 data/bo_loc_ct.json",
+     "404 data/chart/x/VNINDEX.json"
+    ]
+   },
+   "do-thi": {
+    "ten": "Đồ thị",
+    "so_chu": 1575,
+    "tran_ngang_px": 0,
+    "loi": [],
+    "tai_hong": [
+     "404 data/chart/x/VNINDEX.json"
+    ],
+    "chu_loi": []
+   },
+   "workspace": {
+    "ten": "Workspace",
+    "so_chu": 28375,
+    "tran_ngang_px": 0,
+    "loi": [],
+    "tai_hong": [
+     "404 data/chart/x/VNINDEX.json"
+    ],
+    "chu_loi": []
+   },
+   "trong-phien": {
+    "ten": "Bảng giá",
+    "so_chu": 13846,
+    "tran_ngang_px": 0,
+    "loi": [],
+    "tai_hong": [],
+    "chu_loi": []
+   },
+   "dong-tien": {
+    "ten": "Thị trường",
+    "so_chu": 17316,
+    "tran_ngang_px": 0,
+    "loi": [],
+    "tai_hong": [],
+    "chu_loi": []
+   },
+   "nganh": {
+    "ten": "Ngành & dòng tiền",
+    "so_chu": 14882,
+    "tran_ngang_px": 0,
+    "loi": [],
+    "tai_hong": [],
+    "chu_loi": [
+     "á giảm Phân bón & Hóa chất\t1.4%\t+0.0\t0.85×\t+0.0%\t null Vật liệu xây dựng\t0.3%\t+0.0\t0"
+    ]
+   },
+   "hom-nay": {
+    "ten": "Hôm nay mua gì",
+    "so_chu": 7241,
+    "tran_ngang_px": 0,
+    "loi": [],
+    "tai_hong": [],
+    "chu_loi": []
+   },
+   "ho-so": {
+    "ten": "Hồ sơ mã",
+    "so_chu": 2876,
+    "tran_ngang_px": 0,
+    "loi": [],
+    "tai_hong": [],
+    "chu_loi": []
+   },
+   "quy-mo": {
+    "ten": "Quỹ & Tổ chức",
+    "so_chu": 7687,
+    "tran_ngang_px": 0,
+    "loi": [],
+    "tai_hong": [],
+    "chu_loi": []
+   },
+   "bo-loc": {
+    "ten": "Bộ lọc",
+    "so_chu": 577,
+    "tran_ngang_px": 0,
+    "loi": [],
+    "tai_hong": [],
+    "chu_loi": []
+   },
+   "backtest": {
+    "ten": "Backtest",
+    "so_chu": 197,
+    "tran_ngang_px": 0,
+    "loi": [],
+    "tai_hong": [],
+    "chu_loi": []
+   },
+   "danh-muc": {
+    "ten": "Danh mục",
+    "so_chu": 331,
+    "tran_ngang_px": 0,
+    "loi": [],
+    "tai_hong": [],
+    "chu_loi": []
+   },
+   "insights": {
+    "ten": "ATL Insights",
+    "so_chu": 927,
+    "tran_ngang_px": 0,
+    "loi": [],
+    "tai_hong": [
+     "404 data/bo_loc_ct.json"
+    ],
+    "chu_loi": []
+   }
+  },
+  "dien_thoai": {
+   "mo_trang": {
+    "loi": [],
+    "hong": [
+     "404 data/mua_pf.json",
+     "404 data/bo_loc_ct.json",
+     "404 data/chart/x/VNINDEX.json"
+    ]
+   },
+   "do-thi": {
+    "ten": "Đồ thị",
+    "so_chu": 536,
+    "tran_ngang_px": 0,
+    "loi": [],
+    "tai_hong": [
+     "404 data/chart/x/VNINDEX.json"
+    ],
+    "chu_loi": []
+   },
+   "workspace": {
+    "ten": "Workspace",
+    "so_chu": 26592,
+    "tran_ngang_px": 0,
+    "loi": [],
+    "tai_hong": [
+     "404 data/chart/x/VNINDEX.json"
+    ],
+    "chu_loi": []
+   },
+   "trong-phien": {
+    "ten": "Bảng giá",
+    "so_chu": 12322,
+    "tran_ngang_px": 0,
+    "loi": [],
+    "tai_hong": [],
+    "chu_loi": []
+   },
+   "dong-tien": {
+    "ten": "Thị trường",
+    "so_chu": 16702,
+    "tran_ngang_px": 0,
+    "loi": [],
+    "tai_hong": [],
+    "chu_loi": []
+   },
+   "nganh": {
+    "ten": "Ngành & dòng tiền",
+    "so_chu": 14709,
+    "tran_ngang_px": 0,
+    "loi": [],
+    "tai_hong": [],
+    "chu_loi": [
+     "á giảm Phân bón & Hóa chất\t1.4%\t+0.0\t0.85×\t+0.0%\t null Vật liệu xây dựng\t0.3%\t+0.0\t0"
+    ]
+   },
+   "hom-nay": {
+    "ten": "Hôm nay mua gì",
+    "so_chu": 7241,
+    "tran_ngang_px": 0,
+    "loi": [],
+    "tai_hong": [],
+    "chu_loi": []
+   },
+   "ho-so": {
+    "ten": "Hồ sơ mã",
+    "so_chu": 2858,
+    "tran_ngang_px": 0,
+    "loi": [],
+    "tai_hong": [],
+    "chu_loi": []
+   },
+   "quy-mo": {
+    "ten": "Quỹ & Tổ chức",
+    "so_chu": 7691,
+    "tran_ngang_px": 0,
+    "loi": [],
+    "tai_hong": [],
+    "chu_loi": []
+   },
+   "bo-loc": {
+    "ten": "Bộ lọc",
+    "so_chu": 577,
+    "tran_ngang_px": 0,
+    "loi": [],
+    "tai_hong": [],
+    "chu_loi": []
+   },
+   "backtest": {
+    "ten": "Backtest",
+    "so_chu": 197,
+    "tran_ngang_px": 0,
+    "loi": [],
+    "tai_hong": [],
+    "chu_loi": []
+   },
+   "danh-muc": {
+    "ten": "Danh mục",
+    "so_chu": 331,
+    "tran_ngang_px": 0,
+    "loi": [],
+    "tai_hong": [],
+    "chu_loi": []
+   },
+   "insights": {
+    "ten": "ATL Insights",
+    "so_chu": 927,
+    "tran_ngang_px": 0,
+    "loi": [],
+    "tai_hong": [
+     "404 data/bo_loc_ct.json"
+    ],
+    "chu_loi": []
+   }
+  }
+ }
+}
