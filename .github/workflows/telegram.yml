@@ -54,6 +54,8 @@ jobs:
           VIEC: ${{ github.event.inputs.viec }}
           CF: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
+          case "$VIEC" in cho:*)      # chờ đến đúng giờ VN rồi mới gửi (tối đa 13 phút)
+            S=$(( $(TZ=Asia/Ho_Chi_Minh date -d "${VIEC#cho:}" +%s) - $(date +%s) )); if [ "$S" -gt 0 ] && [ "$S" -le 780 ]; then sleep "$S"; fi; VIEC="";; esac
           ATL_MAY=$(printf 'atl-may:%s' "$CF" | sha256sum | cut -d' ' -f1); echo "::add-mask::$ATL_MAY"; export ATL_MAY; unset CF      # khoá để đọc số trên bản có mật khẩu
           git fetch -q --depth=1 origin live && git show FETCH_HEAD:trong_phien.json > /tmp/live.json && export BOT_LIVE=/tmp/live.json || echo "Đọc số trong phiên qua đường dẫn công khai"
           python3 pipeline/bot.py "$VIEC"

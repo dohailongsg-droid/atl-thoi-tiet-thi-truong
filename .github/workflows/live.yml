@@ -57,4 +57,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ -f live_out/trong_phien.json ]; then bash pipeline/goi_viec.sh; fi
+          bash pipeline/goi_viec.sh

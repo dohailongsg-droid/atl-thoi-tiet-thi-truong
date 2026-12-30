@@ -1,5 +1,5 @@
 """Bot nhóm Telegram ATL. Mỗi lần chạy: đọc số liệu của trang, so với sổ đã gửi, chỉ gửi phần chưa gửi (chạy lại bao nhiêu lần cũng không trùng).
-  python3 pipeline/bot.py          gửi những gì đến hạn: sáng, điểm bán cuối phiên, tổng kết phiên, mua/bán từng mã, đổi tỷ trọng, vĩ mô, tuần
+  python3 pipeline/bot.py          gửi những gì đến hạn: 8:45, 11:35, 14:20 (khi có mã chạm điểm bán), 15:00, tuần
   python3 pipeline/bot.py nhom     nhắn mã số các nhóm vừa thêm bot (24 giờ gần nhất) vào khung chat đang dùng
   python3 pipeline/bot.py loi      báo lượt cập nhật số liệu bị hỏng (mỗi ngày tối đa 1 tin)
 Sổ đã gửi: $BOT_STATE (mặc định bot_state/tele.json, workflow lưu ở nhánh "bot"), ghi ngay sau từng tin.
@@ -96,7 +96,7 @@ if len(sys.argv) > 1 and sys.argv[1] == "nhom":
 
 # ---------- lượt hỏng ----------
 if len(sys.argv) > 1 and sys.argv[1] == "loi":
-    if f"phien|{NAY}" not in S["gui"]: gui(f"loi|{NAY}", "⚠️ Số liệu hôm nay chưa cập nhật được. Bot sẽ thử lại ở lượt sau.")
+    if S["moc"].get("cho_ngay") != NAY: gui(f"loi|{NAY}", "⚠️ Số liệu hôm nay chưa cập nhật được. Bot sẽ thử lại ở lượt sau.")
     sys.exit(0)
 
 # ---------- số liệu ----------
@@ -171,49 +171,26 @@ def quan_diem(p, dr, tk):
 def sau_phien():
     tuoi = (NOW.date() - dt.date.fromisoformat(NG)).days
     if giua or not (tuoi == 0 or (tuoi == 1 and HM < 730)): return
+    # Không nhắn gì lúc này (31/12/2026): thay đổi và mã đã bán gom vào tin sáng, tổng kết gửi lúc 15:00.
+    TD = dict(S["moc"].get("thay_doi") or {})
     # a) đổi tỷ trọng
     cv = S["moc"].get("vung")
     if cv is not None and cv != vung:
-        a, b = MUA.get(cv, MUA[2]), tt; dau = "🔻 <b>HẠ TỶ TRỌNG" if b[2] < a[2] else "🔺 <b>NÂNG TỶ TRỌNG" if b[2] > a[2] else "🌡 <b>ĐỔI MÙA"
-        lam = "Bán bớt mã yếu trước để về đúng mức, giữ tiền mặt. Mua mới chỉ nên mua phần nhỏ." if b[2] < a[2] else "Tăng dần theo tín hiệu mua, không mua đuổi." if b[2] > a[2] else "Tỷ trọng chưa đổi."
-        if gui(f"vung|{NG}", f"{dau}: " + (f"{e(a[1])} → {e(b[1])}" if a[1] != b[1] else f"{a[0]} → {b[0]}. Tỷ trọng vẫn {e(b[1])}") + f"</b>\n\nVì sao: nhiệt kế thị trường chuyển từ {a[0]} sang {b[0]} (điểm bình quân 7 phiên {so(cu['tb7'])}/100). {Y_MUA[vung]}\nNên làm: {lam}"): S["moc"]["vung"] = vung; luu()
-    elif cv is None: S["moc"]["vung"] = vung
+        a, b = MUA.get(cv, MUA[2]), tt; dau = "Hạ tỷ trọng" if b[2] < a[2] else "Nâng tỷ trọng" if b[2] > a[2] else "Đổi mùa"
+        TD["vung"] = f"<b>{dau}:</b> " + (f"{e(a[1])} → {e(b[1])}" if a[1] != b[1] else f"{a[0]} → {b[0]}, tỷ trọng vẫn {e(b[1])}") + f". Nhiệt kế chuyển từ {a[0]} sang {b[0]}."
+    S["moc"]["vung"] = vung
     if met.get("nghi") is not None:
-        if S["moc"].get("nghi") not in (None, met["nghi"]): gui(f"met|{NG}", "⏸ <b>Nhóm trung và dài hạn: ĐỨNG NGOÀI</b>\nBối cảnh thế giới chuyển xấu. Lệnh đang giữ bán theo điểm bán của từng mã." if met["nghi"] else "▶️ <b>Nhóm trung và dài hạn: SẴN SÀNG MUA</b>\nBối cảnh thế giới đã bớt xấu. Mã mới sẽ báo riêng.")
+        if S["moc"].get("nghi") not in (None, met["nghi"]): TD["met"] = "<b>Trung và dài hạn: đứng ngoài.</b> Bối cảnh thế giới chuyển xấu." if met["nghi"] else "<b>Trung và dài hạn: sẵn sàng mua.</b> Bối cảnh thế giới đã bớt xấu."
         S["moc"]["nghi"] = met["nghi"]
-    # b) bán: trả lời đúng tin mua, hoặc sửa tin cảnh báo cuối phiên
-    for k, (lai, lydo, nb, gb) in X.items():
-        if k not in S["lenh"] or "xong|" + k in S["gui"]: continue
-        ma = ten_lenh(k); cat = lydo.startswith("Cắt lỗ")
-        vs = "Giá thủng mức cắt lỗ, bán theo kỷ luật, không mua bình quân giá xuống." if cat else "Giữ đủ thời gian mà giá chưa tới mục tiêu." if lydo.startswith("Hết") else "Xu hướng không còn thuận lợi." if lydo.startswith(("Macromoku", "Thủng", "Đóng cửa dưới")) else "Giá đã về mục tiêu."
-        t = (f"🔴 <b>CẮT LỖ {ma} · {pt(lai)}</b>" if cat else f"{'✅' if lai > 0 else '🔴'} <b>BÁN {ma} · {'lãi' if lai > 0 else 'lỗ'} {pt(lai)}</b>") + (f"\nBán {gia(gb)} ngày {dm(nb)}. " if gb and nb else "\n") + vs
-        q = S["lenh"][k]; tam = q.get("tam")
-        if tam and tam["ngay"] == nb and sua(tam["id"], t): danh_dau("xong|" + k); luu(); ok = True
-        else: ok = gui("xong|" + k, t, q.get("id"))
-        if ok: S["lenh"].pop(k, None); luu()
-    for k, q in S["lenh"].items():                             # cảnh báo cuối phiên nhưng đóng cửa không chạm: sửa lại tin
-        if q.get("tam") and not q["tam"].get("xong") and q["tam"]["ngay"] <= NG:
-            sua(q["tam"]["id"], f"↩️ <b>{ten_lenh(k)}: vẫn giữ</b>\n" + (f"Trong phiên {dm(q['tam']['ngay'])} giá chạm điểm bán nhưng đóng cửa không chạm." if q["tam"].get("g") else "Cảnh báo trước đó sai do lỗi số liệu giá.")); q["tam"]["xong"] = 1; luu()
-    # c) mua mới
-    for nh in ("n", "d", "l"):
-        m = [(k, v) for k, v in cho.items() if v["nhom"] == nh and "mua|" + k not in S["gui"] and v["th"] == NG]
-        luc = "cuối phiên tới (14:30–14:45)" if nh == "l" else "giá mở cửa phiên tới"
-        def dong(v): return f"Mua {luc}, quanh {gia(v['vao'])}" + (f" · bán khi về {gia(v['mt'])}" if v.get("mt") else f" · giá hợp lý {gia(v['hl'])}" if v.get("hl") else "") + f" · cắt lỗ {gia(v['cl'])}"
-        if len(m) > 4:
-            i = gui(f"muanhom|{nh}|{NG}", f"🟢 <b>MUA {len(m)} MÃ · {TEN[nh]}</b>\n" + "\n".join(f"<b>{v['ma']}</b> {gia(v['vao'])}" + (f" → {gia(v['mt'] or v.get('hl'))}" if v.get("mt") or v.get("hl") else "") + f", cắt lỗ {gia(v['cl'])}" for _, v in m[:25]) + f"\n\nMua {luc}, mỗi mã tối đa 5% tài khoản, không dồn vào một ngành. Tổng cổ phiếu vẫn theo mức " + tt[1] + ".")
-            if i:
-                for k, _ in m: danh_dau("mua|" + k); S["lenh"][k] = {"id": i}
-                luu()
-        else:
-            for k, v in m:
-                ly = (f"Khoẻ hơn {v['rs']}% cổ phiếu trên sàn, vừa chỉnh về vùng giá thấp." if nh == "n" and v.get("rs") else "Giá rẻ so với hiệu quả kinh doanh." if v.get("kieu") == "Rẻ + Hiệu quả" else "Thị trường vừa giảm sâu, cổ phiếu này hồi mạnh hơn số đông." if nh == "l" else "Xu hướng tăng mới hình thành.")
-                i = gui("mua|" + k, f"🟢 <b>MUA {v['ma']} · {TEN[nh]}</b>" + (f" ({e(v['nganh'])})" if v.get("nganh") else "") + f"\n{ly}\n{dong(v)}\nTối đa 5% tài khoản.")
-                if i: S["lenh"][k] = {"id": i}; luu()
+    # b) cảnh báo 14:20 nhưng đóng cửa không chạm: sửa lại tin đó (sửa tin không báo chuông)
+    for k, q in S["lenh"].items():
+        if k not in X and q.get("tam") and not q["tam"].get("xong") and q["tam"]["ngay"] <= NG:
+            sua(q["tam"]["id"], f"↩️ <b>{ten_lenh(k)}: vẫn giữ</b>\n" + (f"Trong phiên {dm(q['tam']['ngay'])} giá chạm điểm bán nhưng đóng cửa không chạm." if q["tam"].get("g") else "Cảnh báo trước đó sai do lỗi số liệu giá.")); q["tam"]["xong"] = 1
     for k in giu: S["lenh"].setdefault(k, {})
     S["moc"]["cho"] = [[v["ma"], v["vao"], v["cl"], v["nhom"]] for v in cho.values()]; S["moc"]["cho_ngay"] = NG
-    # d) vĩ mô
+    # c) vĩ mô
     v, c = vi_mo_nay(), S["moc"].get("vm")
-    if c is None: S["moc"]["vm"] = v; luu()
+    if c is None: S["moc"]["vm"] = v
     else:
         D = []
         if v["m3"] and c.get("m3") and abs(v["m3"] - c["m3"]) >= .5: D.append(f"• Lãi suất liên ngân hàng 3 tháng: {so(c['m3'], 2)}% → {so(v['m3'], 2)}%. " + ("Tiền đắt hơn, bất lợi cho chứng khoán và bất động sản." if v["m3"] > c["m3"] else "Tiền rẻ hơn, có lợi cho chứng khoán."))
@@ -221,59 +198,54 @@ def sau_phien():
         if v["n"] is not None and c.get("n") is not None and v["n"] != c["n"]: D.append(f"• Yếu tố thế giới đang xấu: {c['n']}/3 → {v['n']}/3" + (f" ({', '.join(v['xau'])})." if v["xau"] else "."))
         if v["ap"] and c.get("ap") and v["ap"] != c["ap"]: D.append(f"• Áp lực tiền tệ trong nước: {e(c['ap']).lower()} → {e(v['ap']).lower()}.")
         if v["tg"] is not None and c.get("tg") is not None and v["tg"] != c["tg"]: D.append(f"• Tỷ giá USD/VND: tăng nhanh ({pt(v['tg_up'], 2)} trong 13 tuần), khối ngoại dễ bán ròng." if v["tg"] and v.get("tg_up") else "• Tỷ giá USD/VND đã bớt căng.")
-        if D and gui(f"vimo|{NG}", "🌐 <b>VĨ MÔ CÓ THAY ĐỔI</b>\n\n" + "\n".join(D) + f"\n\nTỷ trọng cổ phiếu: {tt[1]}."):
-            S["moc"]["vm"] = {**v, "m3": v["m3"] if any("liên ngân hàng" in d for d in D) else c.get("m3")}; luu()
-    # e) tổng kết phiên (một tin, có đủ mua bán trong ngày)
-    p = (cu["vni"] / tr["vni"] - 1) * 100; g20 = [r["gtgd"] for r in nk[-21:-1] if r.get("gtgd")]; tk = cu["gtgd"] / (sum(g20) / len(g20)) if cu.get("gtgd") and g20 else 1; dr = cu["do_rong"]
-    ds_ = LV.get("do_rong") if LV.get("ngay") == NG and NG >= "2026-12-28" else None; D_ = {x: (ds_ or cu).get(x) or 0 for x in ("tang", "giam", "tran", "san")}      # 28/12: 299 mã HNX sang HOSE, đếm toàn sàn cho khớp trang
-    gt_ = (LV.get("thanh_khoan") or {}).get("gtgd_ty") if ds_ else None
-    T = [f"🌙 <b>TỔNG KẾT PHIÊN · {dm(NG)}</b>", "", f"<b>VN-Index {so(cu['vni'])} ({pt(p, 2)})</b>", f"• {int(D_['tang'])} mã tăng, {int(D_['giam'])} mã giảm" + (f", {int(D_['tran'])} trần" if D_["tran"] else "") + (f", {int(D_['san'])} sàn" if D_["san"] else ""), f"• Thanh khoản {so(gt_ or cu['gtgd'], 0)} tỷ" + (f", bằng {so(tk * 100, 0)}% bình quân 20 phiên" if not ds_ else "")]
-    if LV.get("ngay") == NG:
-        k = LV.get("khoi_ngoai") or {}
-        if k.get("rong_ty") is not None:
-            b = k["rong_ty"] < 0; top = (k.get("top_ban") if b else k.get("top_mua")) or []
-            T.append(f"• Khối ngoại {'bán' if b else 'mua'} ròng {so(abs(k['rong_ty']), 0)} tỷ" + (f", nhiều nhất {', '.join(x['ma'] for x in top[:3])}" if top else ""))
-        ds = (LV.get("tac_dong") or {}).get("ds") or []; ke = sorted([x for x in ds if (x[1] < 0) == (p < 0)], key=lambda x: -abs(x[1]))[:3]
-        if ke: T.append(f"• {'Kéo giảm' if p < 0 else 'Kéo tăng'}: " + ", ".join(f"{x[0]} {('+' if x[1] > 0 else '') + so(x[1])} điểm" for x in ke))
-    if giu:
-        T += ["", "<b>Đang giữ</b>"] + [dong_giu(v) for v in sorted(giu.values(), key=lambda v: -(v["lai"] or 0))[:12]] + ([f"và {len(giu) - 12} mã khác"] if len(giu) > 12 else [])
-        gan = [f"{v['ten']} còn {so((v['gia'] / v['cl'] - 1) * 100)}%" for v in giu.values() if v["cl"] and v["gia"] and 0 < v["gia"] / v["cl"] - 1 < .035]
-        if gan: T.append("Sát điểm bán: " + ", ".join(gan) + ".")
-    if cho: T += ["", "<b>Mua phiên tới:</b> " + ", ".join(v["ma"] for v in list(cho.values())[:15]) + ("…" if len(cho) > 15 else "")]
-    T += ["", f"<b>Quan điểm:</b> {quan_diem(p, dr, tk)}", "", KC]; gui(f"phien|{NG}", "\n".join(T))
+        if D:
+            TD["vimo"] = "<b>Vĩ mô:</b>\n" + "\n".join(D)
+            S["moc"]["vm"] = {**v, "m3": v["m3"] if any("liên ngân hàng" in d for d in D) else c.get("m3")}
+    S["moc"]["thay_doi"] = TD; luu()
 
 # ---------- 2. sáng ----------
 def sang():
-    if THU > 5 or not (730 <= HM < 1030) or NAY[5:] in NGHI_LE or NAY in NGHI_NGAY or f"sang|{NAY}" in S["gui"]: return
+    if THU > 5 or not (845 <= HM < 1030) or NAY[5:] in NGHI_LE or NAY in NGHI_NGAY or f"sang|{NAY}" in S["gui"]: return
     if LV.get("ngay") != NAY and (HM >= 915 or any(a <= NAY <= b for a, b in TET)): return
     tin = du("tin")
     if (not tin or tin.get("ngay") != NAY or tin.get("trang_thai") != "ok") and not DRY:
         try: subprocess.run([sys.executable, os.path.join(HERE, "tin.py")], timeout=240); tin = json.load(open(os.path.join(HERE, "..", "site", "data", "tin.json"), encoding="utf-8"))
         except Exception as x: print("tin.py:", type(x).__name__)
     if tin and (tin.get("ngay") != NAY or tin.get("trang_thai") != "ok"): tin = None
-    if not tin and HM < 900: print("Chưa có tin sáng, chờ lượt sau."); return
+    if not tin and HM < 855: print("Chưa có tin sáng, chờ lượt sau."); return
     T = [f"☀️ <b>TRƯỚC GIỜ GIAO DỊCH · {dm(NAY)}</b>", "", f"<b>Tỷ trọng cổ phiếu: {tt[1]}.</b> {Y_MUA[vung]}"]
     if not giua and NG == PHIEN_TRUOC: C = [[v["ma"], v["vao"], v["cl"], v["nhom"]] for v in cho.values()]
     elif S["moc"].get("cho_ngay") == PHIEN_TRUOC: C = S["moc"].get("cho") or []      # số liệu đã sang phiên mới thì lấy danh sách chốt chiều hôm trước
     else: C = None                                                             # lượt chốt phiên trước bị hỏng: không nhắc lại danh sách cũ
     Cs, Cc = [x for x in C or [] if x[3] != "l"], [x for x in C or [] if x[3] == "l"]
     T += ((["", "<b>Mua ở giá mở cửa</b>"] + [f"{m} quanh {gia(a)}, cắt lỗ {gia(b)} ({TEN[n]})" for m, a, b, n in Cs[:12]] if Cs else []) + (["", "<b>Mua cuối phiên (14:30–14:45)</b>"] + [f"{m} quanh {gia(a)}, cắt lỗ {gia(b)} ({TEN[n]})" for m, a, b, n in Cc[:12]] if Cc else [])) if C else ["Hôm nay không có mã mới, không mua đuổi."] if C is not None else ["Số chốt phiên trước chưa đủ nên chưa có danh sách mua mới. Không mua theo danh sách cũ."]
+    if C: T.append("Mỗi mã tối đa 5% tài khoản, không mua đuổi.")
+    ban = [(k, X[k]) for k in S["lenh"] if k in X and "xong|" + k not in S["gui"]]
+    if ban: T += ["", "<b>Đã chạm điểm bán (còn giữ thì bán)</b>"] + [f"{ten_lenh(k)}: {'lãi' if x[0] > 0 else 'lỗ'} {pt(x[0])}" + (f", giá {gia(x[3])} ngày {dm(x[2])}" if x[3] and x[2] else "") for k, x in ban]
+    TD = S["moc"].get("thay_doi") or {}
+    if TD: T += [""] + [TD[k] for k in ("vung", "met", "vimo") if k in TD]
     gan = [f"{v['ten']} ({'điểm bán' if v['nhom'] == 'l' else 'cắt lỗ'} {gia(v['cl'])})" for v in giu.values() if v["cl"] and v["gia"] and v["gia"] / v["cl"] - 1 < .035]
     if gan: T += ["", "<b>Để ý:</b> " + ", ".join(gan)]
     if tin:
         T += ["", "<b>Tin đáng chú ý</b>"] + [f"{i}. <b>{e(t.get('tieu_de', '').strip())}</b>" + (f"\n{e(t['cau'].strip())}" if t.get("cau") else "") for i, t in enumerate(tin["tieu_diem"][:5], 1)]
         if tin.get("gocnhin"): T += ["", f"<b>Góc nhìn:</b> {e(tin['gocnhin'].strip())}"]
-    gui(f"sang|{NAY}", "\n".join(T + ["", KC]))
+    if gui(f"sang|{NAY}", "\n".join(T + ["", KC])):
+        for k, _ in ban: danh_dau("xong|" + k); S["lenh"].pop(k, None)
+        S["moc"]["thay_doi"] = {}; luu()
 
-# ---------- 3. cuối phiên: mã chạm điểm bán (một lần, sau 14:10) ----------
+def gia_live():
+    G = {x[0]: x[3] for n in LV.get("bang_dien") or [] for x in n.get("ma") or [] if len(x) > 3 and x[3]}      # giá đã là nghìn đồng, không chia thêm
+    G.update({m: x[2] for m, x in (LV.get("pct_ma") or {}).items() if len(x) > 2 and x[2]})                    # đủ mọi mã có khớp lệnh, kể cả mã ít giao dịch
+    return G
+
+# ---------- 3. cuối phiên: mã chạm điểm bán (một lần, từ 14:20) ----------
 def cuoi_phien():
-    if THU > 5 or not (1410 <= HM < 1444) or LV.get("ngay") != NAY: return
+    if THU > 5 or not (1420 <= HM < 1444) or LV.get("ngay") != NAY: return
     g_ = int(LV["gio"][:2]) * 60 + int(LV["gio"][3:5]); tre = NOW.hour * 60 + NOW.minute - g_
     if tre > 25: print("Số trong phiên cũ", tre, "phút, không báo điểm bán."); return
     try: gd = json.load(open(os.path.join(HERE, "state", "gia_dong.json"), encoding="utf-8")); i0 = gd["d"].index(PHIEN_TRUOC)
     except Exception: gd, i0 = None, None
-    G = {x[0]: x[3] for n in LV.get("bang_dien") or [] for x in n.get("ma") or [] if len(x) > 3 and x[3]}      # giá đã là nghìn đồng, không chia thêm
-    G.update({m: x[2] for m, x in (LV.get("pct_ma") or {}).items() if len(x) > 2 and x[2]})                    # đủ mọi mã có khớp lệnh, kể cả mã ít giao dịch
+    G = gia_live()
     for k, v in giu.items():
         g = G.get(v["ma"]); q = S["lenh"].setdefault(k, {}); n = sum(1 for r in nk if r["ngay"] > v["th"]) + (NAY > NG)      # số phiên thật, đã trừ ngày nghỉ lễ
         if not g or n < 3 or not v["cl"] or "xong|" + k in S["gui"]: continue
@@ -283,7 +255,7 @@ def cuoi_phien():
         if dc and tc and abs(tc / dc - 1) > .02: print("Ngày chia quyền, giá tham chiếu đã điều chỉnh, không báo điểm bán:", v["ma"]); continue
         cat, dat = g <= v["cl"], bool(v["mt"]) and g >= v["mt"]
         if not (cat or dat): continue
-        i = gui(f"tam|{k}|{NAY}", f"⚠️ <b>{v['ten']} chạm {('điểm bán ' if v['nhom'] == 'l' else 'mức cắt lỗ ') + gia(v['cl']) if cat else 'mục tiêu ' + gia(v['mt'])}</b>\nĐang {gia(g)}, {'lãi' if g >= v['vao'] else 'lỗ'} {pt((g / v['vao'] - 1) * 100)}. Nếu cuối phiên vẫn vậy thì bán trong phiên đóng cửa (14:30–14:45).", q.get("id"))
+        i = gui(f"tam|{k}|{NAY}", f"⚠️ <b>{v['ten']} chạm {('điểm bán ' if v['nhom'] == 'l' else 'mức cắt lỗ ') + gia(v['cl']) if cat else 'mục tiêu ' + gia(v['mt'])}</b>\nĐang {gia(g)}, {'lãi' if g >= v['vao'] else 'lỗ'} {pt((g / v['vao'] - 1) * 100)}. Chờ phiên đóng cửa (14:30–14:45) rồi bán" + (", đừng bán vội lúc đang bị đạp." if cat else "."), q.get("id"))
         if i: q["tam"] = {"id": i, "ngay": NAY, "g": g}; luu()      # có "g" = cảnh báo đúng giá; tin trước 26/12/2026 không có "g" là tin sai giá
 
 # ---------- 4. tuần ----------
@@ -341,15 +313,37 @@ def tuan():
     if giu: T.append("• Đang giữ: " + ", ".join(f"{v['ten']} {pt(v['lai'] or 0)}" for v in giu.values()))
     gui(f"tuan|{cn}", "\n".join(T + ["", KC]))
 
-# ---------- bản tin nhanh trong phiên: 9:15, 10:15, 11:30, 14:15, 14:45 ----------
-def tin_nhanh():
+# ---------- 11:35 hết phiên sáng ----------
+def tin_trua():
     import nhanh
-    if THU > 5 or LV.get("ngay") != NAY: return
-    for moc, het in ((915, 1010), (1015, 1110), (1130, 1300), (1415, 1440), (1445, 1530)):
-        if not (moc <= HM < het) or f"nhanh|{NAY}|{moc}" in S["gui"]: continue
-        if int(LV["gio"].replace(":", "")) < moc: print("Số trong phiên chưa tới mốc", moc); return
-        r = nhanh.viet(LV, moc, S["moc"].get("tin_nhanh") or [])
-        if r and gui(f"nhanh|{NAY}|{moc}", r[0] + "\n\n" + KC): S["moc"]["tin_nhanh"] = ((S["moc"].get("tin_nhanh") or []) + r[1])[-40:]; luu()
+    if THU > 5 or LV.get("ngay") != NAY or not (1135 <= HM < 1300) or f"nhanh|{NAY}|1130" in S["gui"]: return
+    if int(LV["gio"].replace(":", "")) < 1130: print("Số trong phiên chưa tới 11:30"); return
+    r = nhanh.viet(LV, 1130, S["moc"].get("tin_nhanh") or [])
+    if r and gui(f"nhanh|{NAY}|1130", r[0] + "\n\n" + KC): S["moc"]["tin_nhanh"] = ((S["moc"].get("tin_nhanh") or []) + r[1])[-40:]; luu()
+
+# ---------- 15:00 hết phiên ----------
+def tin_chieu():
+    import nhanh
+    if THU > 5 or LV.get("ngay") != NAY or not (1500 <= HM < 1800) or f"phien|{NAY}" in S["gui"]: return
+    if int(LV["gio"].replace(":", "")) < 1445: print("Chưa có giá đóng cửa"); return
+    r = nhanh.viet(LV, 1445, S["moc"].get("tin_nhanh") or [])
+    if not r: return
+    G = gia_live(); T = [r[0]]
+    def lai(v):
+        g = G.get(v["ma"]) or v["gia"]
+        return (g / v["vao"] - 1) * 100 if g and v["vao"] else v["lai"] or 0, g
+    cu_ = [v for k, v in giu.items() if k not in X]                      # đang giữ từ trước
+    moi = [v for v in cho.values() if v["th"] < NAY]                    # tín hiệu hôm trước, mua trong hôm nay
+    if cu_:
+        D = sorted(((lai(v), v) for v in cu_), key=lambda z: -z[0][0])
+        T += ["", "<b>Đang giữ</b>"] + [f"{v['ten']} mua {gia(v['vao'])} → {gia(g)} <b>{pt(l)}</b>" for (l, g), v in D[:12] if g] + ([f"và {len(D) - 12} mã khác"] if len(D) > 12 else [])
+        gan = [f"{v['ten']} còn {so((g / v['cl'] - 1) * 100)}%" for (l, g), v in D if v["cl"] and g and 0 < g / v["cl"] - 1 < .035]
+        if gan: T.append("Sát điểm bán: " + ", ".join(gan) + ".")
+        thung = [v["ten"] for (l, g), v in D if v["cl"] and g and g <= v["cl"]]
+        if thung: T.append("Đóng cửa chạm điểm bán: " + ", ".join(thung) + ".")
+    if moi: T += ["", "<b>Trong danh sách mua hôm nay:</b> " + ", ".join(v["ma"] for v in moi[:15])]
+    T += ["", f"<b>Tỷ trọng cổ phiếu: {tt[1]}.</b> Mã mua mới sẽ có lúc 8:45 sáng phiên tới.", "", KC]
+    if gui(f"phien|{NAY}", "\n".join(T)): S["moc"]["tin_nhanh"] = ((S["moc"].get("tin_nhanh") or []) + r[1])[-40:]; luu()
 
 # ---------- 5. tin ghim ----------
 def ghim():
@@ -362,14 +356,14 @@ def ghim():
     for nh in ("n", "d", "l"):
         r = [(x[0], k.split("|")[2]) for k, x in X.items() if k[0] == nh]
         if r: w = sum(1 for a in r if a[0] > 0); T += ["" if nh == "n" else None, f"<b>Kết quả {TEN[nh]}</b> từ {dm(min(a[1] for a in r))}: {len(r)} lệnh đã đóng, {w} lãi, {len(r) - w} lỗ, bình quân {pt(sum(a[0] for a in r) / len(r))}/lệnh"]
-    T += ["", "<b>Nhóm này gửi gì?</b>", "• Sáng: tin chính và việc cần làm", "• Trong phiên: 9:15, 10:15, 11:30, 14:15, 14:45", "• Chiều: tổng kết phiên, mã mua, mã bán", "• Cuối phiên: chỉ khi có mã chạm điểm bán", "• Tối Chủ nhật: nhận định tuần", "", KC]
+    T += ["", "<b>Nhóm này gửi gì?</b>", "• 8:45: tin chính, mã mua, mã bán, việc cần làm", "• 11:35: hết phiên sáng", "• 15:00: hết phiên, mã đang giữ", "• 14:20: chỉ khi có mã chạm điểm bán", "• Tối Chủ nhật: nhận định tuần", "", KC]
     t = "\n".join(x for x in T if x is not None)[:4090]; g = S.get("ghim")
     if g and g.get("txt") == t: return
     if g and sua(g["id"], t): g["txt"] = t; luu(); return
     r = api("sendMessage", text=t, parse_mode="HTML", disable_web_page_preview="true", disable_notification="true")
     if r: S["ghim"] = {"id": r["message_id"], "txt": t}; luu(); api("pinChatMessage", message_id=r["message_id"], disable_notification="true")
 
-for f in (sang, tin_nhanh, cuoi_phien, sau_phien, tuan, ghim):
+for f in (sau_phien, sang, tin_trua, cuoi_phien, tin_chieu, tuan, ghim):
     try: f()
     except Exception as x:
         import traceback; print("Lỗi ở", f.__name__, "·", type(x).__name__); traceback.print_exc()

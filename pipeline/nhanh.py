@@ -3,7 +3,7 @@
 import html, re
 
 NGAY_DOI_SAN = "2026-12-28"          # 299 mã HNX sang HOSE: hôm đó không so thanh khoản với phiên trước (khác phạm vi)
-TRUOC = {1015: "09:20", 1130: "10:15", 1415: "11:30", 1445: "14:15"}
+TRUOC = {1015: "09:20", 1130: "09:20", 1415: "11:30", 1445: "11:30"}
 e = lambda s: html.escape(str(s), quote=False)
 def so(x, k=1):
     s = f"{abs(x):,.{k}f}".replace(",", "_").replace(".", ",").replace("_", "."); return ("−" if x < 0 and float(f"{abs(x):.{k}f}") else "") + s
@@ -46,7 +46,7 @@ def y_tien(tk, dr, dx, pct):          # tk: thanh khoản so phiên trước cù
 
 def y_ngoai(rong, gt, dn, dv):        # dn, dv: thay đổi khối ngoại ròng và điểm số từ bản trước
     if abs(rong) < .01 * gt and abs(dn) < .01 * gt: return "Quá nhỏ, chưa ảnh hưởng thị trường."
-    if abs(dn) < .004 * gt or abs(dv) < 1: return "Từ bản tin trước gần như không đổi." if abs(dn) < .004 * gt else ("Mua" if dn > 0 else "Bán") + " trong lúc chỉ số đi ngang."
+    if abs(dn) < .004 * gt or abs(dv) < 1: return "Gần như không đổi so với trước đó." if abs(dn) < .004 * gt else ("Mua" if dn > 0 else "Bán") + " trong lúc chỉ số đi ngang."
     lon = abs(dn) >= .03 * gt
     if dn < 0: return ("Bán đúng lúc chỉ số đi xuống, " + ("làm đà giảm nặng thêm." if lon else "nhưng lượng nhỏ.")) if dv < 0 else "Bán ra lúc chỉ số đi lên, " + ("trong nước đang mua đỡ." if lon else "lượng nhỏ.")
     return ("Mua vào lúc chỉ số đi xuống, " + ("đang đỡ giá." if lon else "nhưng lượng nhỏ.")) if dv < 0 else "Mua theo lúc chỉ số đi lên, " + ("góp sức kéo tăng." if lon else "lượng nhỏ.")
