@@ -20,6 +20,11 @@ def pct(mask):
 s20, s50, s200 = (pct(C > ma[n]) for n in (20, 50, 200))
 up = pct((ma[20] > ma[50]) & (ma[50] > ma[200]))
 dn = pct((ma[20] < ma[50]) & (ma[50] < ma[200]))
+# % mã quá bán: RSI 14 phiên (cách làm trơn Wilder) dưới 30, cùng tập mã với ba dòng MA
+chg = C.diff()
+wd = lambda x: x.ewm(alpha=1 / 14, adjust=False, min_periods=14).mean()
+rsi = 100 * wd(chg.clip(lower=0)) / (wd(chg.clip(lower=0)) + wd((-chg).clip(lower=0))).replace(0, np.nan)
+r30 = pct(rsi < 30)
 N = 60
 idx = C.index[-N:]
 VNI = P["VNI"].reindex(C.index)
@@ -33,6 +38,7 @@ ct = {
     "ngay": str(last.date()), "so_ma": int(n_ma.iloc[-1]),
     "tren_ma20": at(s20), "tren_ma50": at(s50), "tren_ma200": at(s200), "tang_deu": at(up), "giam_deu": at(dn),
     "truoc5": {"tren_ma20": at(s20, 5), "tren_ma50": at(s50, 5), "tren_ma200": at(s200, 5), "tang_deu": at(up, 5), "giam_deu": at(dn, 5)},
+    "rsi30": at(r30),
     "chuoi": chuoi,
 }
 json.dump(ct, open("dash_out/cau_truc_thi_truong.json", "w"), ensure_ascii=False, allow_nan=False)

@@ -1311,7 +1311,10 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
       var r=el('div','lv-m'),b=el('div','lv-mb'),i=document.createElement('i'),c=x[1]>=60?'var(--sem-up)':x[1]<40?'var(--sem-down)':'var(--color-fg-muted)';
       i.style.width=Math.max(0,Math.min(100,x[1]))+'%';i.style.setProperty('--c',c);b.appendChild(i);
       r.appendChild(el('span',null,x[0]));r.appendChild(b);var v=el('span',null,Math.round(x[1])+'%');v.style.color=c;r.appendChild(v);d.appendChild(r);});
-    d.title='Tỷ lệ mã HOSE (GTGD TB20 ≥ 3 tỷ) có giá đóng cửa trên đường trung bình. Dữ liệu cuối phiên '+ct.ngay.slice(8)+'/'+ct.ngay.slice(5,7)+' (không đổi trong phiên).';
+    if(ct.rsi30!=null){var r=el('div','lv-m'),b=el('div','lv-mb'),i=document.createElement('i'),v=el('span',null,Math.round(ct.rsi30)+'%');
+      i.style.width=Math.max(0,Math.min(100,ct.rsi30))+'%';i.style.setProperty('--c','var(--color-warn)');v.style.color='var(--color-warn)';b.appendChild(i);
+      r.style.cssText='border-top:1px dashed var(--color-border-line);padding-top:5px';r.appendChild(el('span',null,'RSI<30'));r.appendChild(b);r.appendChild(v);d.appendChild(r);}
+    d.title='Tỷ lệ mã HOSE (GTGD TB20 ≥ 3 tỷ) có giá đóng cửa trên đường trung bình. RSI<30: tỷ lệ mã đang quá bán, càng cao càng nhiều mã bị bán quá đà. Dữ liệu cuối phiên '+ct.ngay.slice(8)+'/'+ct.ngay.slice(5,7)+' (không đổi trong phiên).';
     return d;
   }
   function trongGio(){var n=new Date(),v=new Date(n.getTime()+(n.getTimezoneOffset()+420)*60000),m=v.getHours()*60+v.getMinutes(),w=v.getDay();return w>=1&&w<=5&&m>=540&&m<=905;}
