@@ -356,7 +356,7 @@ def ghim():
     for nh in ("n", "d", "l"):
         r = [(x[0], k.split("|")[2]) for k, x in X.items() if k[0] == nh]
         if r: w = sum(1 for a in r if a[0] > 0); T += ["" if nh == "n" else None, f"<b>Kết quả {TEN[nh]}</b> từ {dm(min(a[1] for a in r))}: {len(r)} lệnh đã đóng, {w} lãi, {len(r) - w} lỗ, bình quân {pt(sum(a[0] for a in r) / len(r))}/lệnh"]
-    T += ["", "<b>Nhóm này gửi gì?</b>", "• 8:45: tin chính, mã mua, mã bán, việc cần làm", "• 11:35: hết phiên sáng", "• 15:00: hết phiên, mã đang giữ", "• 14:20: chỉ khi có mã chạm điểm bán", "• Tối Chủ nhật: nhận định tuần", "", KC]
+    T += ["", "<b>Nhóm này gửi gì?</b>", "• 9:00: tin chính, mã mua, mã bán, việc cần làm", "• 11:35: hết phiên sáng", "• 15:00: hết phiên, mã đang giữ", "• 14:20: chỉ khi có mã chạm điểm bán", "• Tối Chủ nhật: nhận định tuần", "", KC]
     t = "\n".join(x for x in T if x is not None)[:4090]; g = S.get("ghim")
     if g and g.get("txt") == t: return
     if g and sua(g["id"], t): g["txt"] = t; luu(); return
