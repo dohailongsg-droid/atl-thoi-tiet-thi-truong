@@ -7,6 +7,10 @@ on:
     - cron: "47 22 * * 5"     # 05:47 sáng thứ Bảy giờ Việt Nam: lấy giá chốt tuần của Mỹ, châu Âu (lượt nhẹ)
     - cron: "25 8 * * *"      # 15:25 giờ Việt Nam (UTC+7), sau phiên
   workflow_dispatch:          # cho phép bấm chạy tay trong tab Actions
+    inputs:
+      kham:
+        description: "Gom hồ sơ khám web (1 = có; thứ Ba tự gom)"
+        default: ""
   push:                       # upload file giao diện vào site/ thì tự đăng lại trang (bỏ qua các bước nặng và bước ghi trạng thái)
     branches: [main]
     paths: ["site/**"]
@@ -140,6 +144,22 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: sleep 20; gh workflow run telegram.yml --ref main
+
+      - name: Gom hồ sơ khám web cho lượt soát tối thứ Ba (chạy sau khi đã đăng trang; ghi nhánh kham, mỗi lần thay hẳn bản cũ; lỗi không làm đỏ cả lượt)
+        if: github.event_name != 'push'
+        continue-on-error: true
+        timeout-minutes: 15
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KHAM: ${{ inputs.kham }}
+        run: |
+          HM=$(TZ=Asia/Ho_Chi_Minh date +%H%M); DOW=$(TZ=Asia/Ho_Chi_Minh date +%u)
+          if [ "$KHAM" != "1" ] && { [ "$DOW" -ne 2 ] || [ "$HM" -lt 1510 ]; }; then echo "Không phải tối thứ Ba, bỏ qua."; exit 0; fi
+          python3 pipeline/kham_web.py
+          [ -s kham_out/suc_khoe.json ] || { echo "Không có hồ sơ, giữ bản cũ."; exit 0; }
+          cd kham_out && git init -q -b kham && git config user.name "atl-bot" && git config user.email "atl-bot@users.noreply.github.com"
+          git add -A && git commit -qm "Hồ sơ khám web $(TZ=Asia/Ho_Chi_Minh date '+%F %H:%M')"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" kham
 
   bao_loi:
     needs: build
