@@ -8621,6 +8621,13 @@ render();if(!sec.hidden)show();
       o.append(b, ' hạng ' + r.hang + '/' + r.so_ma_nhom + ' nhóm ' + r.nhom); const tr = document.querySelector('#tb-xh tr.tim-on'); if (window.atlCuon && tr) window.atlCuon(tr.closest('.atl-tablebox'), tr);
     };
     i.addEventListener('change', go); i.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } }); i.addEventListener('input', () => { if (!i.value) go(); });
+    /* bảng cạnh đồ thị đi theo mã đang xem; người dùng tự chọn ngành thì giữ tới khi đổi mã */
+    let theo = null;
+    setInterval(() => {
+      if (window.atlDocked !== 'nganh' || !window.atlCurSym) { theo = null; return; }
+      const m = window.atlCurSym(), D = dash.data('xep_hang'); if (m === theo || D.status !== 'ok') return; theo = m;
+      if (D.data.some((q) => q.ma === m)) { i.value = m; go(); } else { i.value = ''; o.textContent = ''; st.tim = ''; draw(); }
+    }, 700);
   })();
 
   function detail(r, all) {
@@ -9754,6 +9761,16 @@ render();if(!sec.hidden)show();
       else if (x) o.append(b, ' chưa xếp hạng: GTGD dưới 10 tỷ/phiên'); else o.textContent = 'Không có mã ' + v;
       const id = kieu === 'xh' ? ['rx-box', '#tb-rx'] : ['rs-box', '#tb-rs']; cuon($(id[0]), document.querySelector(id[1] + ' tr[data-ma="' + v + '"]'));
     }
+    let theo = null;
+    setInterval(() => {
+      if (window.atlDocked !== 'nganh' || !window.atlCurSym) { theo = null; return; }
+      const m = window.atlCurSym(); if (m === theo || !D || !ds('xep_hang').length) return;
+      const g = Object.keys(D.cp).find((k) => D.cp[k].some((r) => r.ma === m)), sel = $('rs-nhom');
+      if (g && ![...sel.options].some((op) => op.value === g)) return;
+      theo = m; const inp = $('rs-tim').querySelector('input'); $('rs-tim').querySelector('.r').textContent = ''; inp.value = g ? m : ''; timMa = g ? m : '';
+      if (g) { nhom = g; sel.value = g; loc = 'all'; }
+      draw(); if (g) { const id = kieu === 'xh' ? ['rx-box', '#tb-rx'] : ['rs-box', '#tb-rs']; cuon($(id[0]), document.querySelector(id[1] + ' tr[data-ma="' + m + '"]')); }
+    }, 700);
     (function () { const i = $('rs-tim').querySelector('input'), go = () => tim(i.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '')); i.addEventListener('change', go); i.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } }); i.addEventListener('input', () => { if (!i.value) tim(''); }); })();
     function drawLs() {
       const R = rows(), thd = document.querySelector('#tb-rs thead'), tb = document.querySelector('#tb-rs tbody'), nw = mode === 'nganh' ? 5 : 3;
