@@ -2,7 +2,7 @@
    Nhận dữ liệu nến từ trang đồ thị qua window.__ttData + sự kiện 'atl-tt'. Thiếu số nào thì ẩn dòng/khối đó. */
 (function () {
   const stage = document.getElementById('dthi-stage'), btn = document.getElementById('dthi-tt-btn');
-  if (!stage || !btn || window.__atlWS) { if (btn) btn.hidden = true; return; }
+  if (!stage || !btn) return;   /* chạy cả ở các tab đồ thị mở thêm */
   const box = document.createElement('aside'); box.id = 'dthi-tt'; box.hidden = true; box.setAttribute('aria-label', 'Thông tin mã'); stage.appendChild(box);
   const day = new Date().toISOString().slice(0, 13), CBC = {}, XC = {};
   const getJ = (C, u, k) => C[k] || (C[k] = fetch(u + '?v=' + day).then((r) => r.ok ? r.json() : null).catch(() => null).then((j) => { if (!j) delete C[k]; return j; }));
