@@ -1,5 +1,5 @@
 {
- "cap_nhat": "2026-12-29",
+ "cap_nhat": "2026-12-30",
  "moc": 100,
  "phien_ban": "2026-12-v181",
  "danh_muc": {
@@ -7,29 +7,29 @@
    "ten": "ATL (Bollinger + RS, Vé số, Trứng rồng)",
    "khong_tran": {
     "tu": "2026-10-20",
-    "den": "2026-12-29",
-    "so_phien": 50,
-    "da_mo": 29,
+    "den": "2026-12-30",
+    "so_phien": 51,
+    "da_mo": 30,
     "da_dong": 24,
-    "dang_giu": 5,
+    "dang_giu": 6,
     "thang": 7,
     "lai_tb_lenh": -4.05,
-    "lai_pct": -3.758,
-    "vni_pct": -7.111,
+    "lai_pct": -3.592,
+    "vni_pct": -6.945,
     "sut_max": -4.469,
-    "co_phieu_tb": 26.5
+    "co_phieu_tb": 26.4
    },
    "co_tran": {
     "tu": "2026-10-20",
-    "den": "2026-12-29",
-    "so_phien": 50,
-    "da_mo": 22,
+    "den": "2026-12-30",
+    "so_phien": 51,
+    "da_mo": 23,
     "da_dong": 17,
-    "dang_giu": 5,
+    "dang_giu": 6,
     "thang": 3,
     "lai_tb_lenh": -6.22,
-    "lai_pct": -4.139,
-    "vni_pct": -7.111,
+    "lai_pct": -3.973,
+    "vni_pct": -6.945,
     "sut_max": -4.881,
     "co_phieu_tb": 20.2
    },
@@ -39,30 +39,30 @@
    "ten": "Long đầu",
    "khong_tran": {
     "tu": "2026-10-20",
-    "den": "2026-12-29",
-    "so_phien": 50,
-    "da_mo": 62,
-    "da_dong": 47,
+    "den": "2026-12-30",
+    "so_phien": 51,
+    "da_mo": 61,
+    "da_dong": 46,
     "dang_giu": 15,
     "thang": 5,
-    "lai_tb_lenh": -6.15,
-    "lai_pct": -5.364,
-    "vni_pct": -7.111,
-    "sut_max": -5.838,
-    "co_phieu_tb": 29.8
+    "lai_tb_lenh": -5.75,
+    "lai_pct": -5.01,
+    "vni_pct": -6.945,
+    "sut_max": -5.518,
+    "co_phieu_tb": 29.5
    },
    "co_tran": {
     "tu": "2026-10-20",
-    "den": "2026-12-29",
-    "so_phien": 50,
+    "den": "2026-12-30",
+    "so_phien": 51,
     "da_mo": 57,
     "da_dong": 43,
     "dang_giu": 14,
     "thang": 5,
-    "lai_tb_lenh": -6.5,
-    "lai_pct": -4.941,
-    "vni_pct": -7.111,
-    "sut_max": -5.175,
+    "lai_tb_lenh": -6.1,
+    "lai_pct": -4.66,
+    "vni_pct": -6.945,
+    "sut_max": -5.051,
     "co_phieu_tb": 26.5
    },
    "bt_ky_vong": null
@@ -179,9 +179,9 @@
   "met": {
    "ten": "Macromoku Effective Trend",
    "bt_ky_vong": {
-    "lai_tb": 16.8,
-    "thang": 37,
-    "ghi_chu": "từ 7/2023: +0,4%"
+    "lai_tb": 10.6,
+    "thang": 35,
+    "ghi_chu": "từ 7/2023: +0,7%"
    },
    "khong_tran": {
     "tu": "2026-10-20",
@@ -215,9 +215,9 @@
   "mcd": {
    "ten": "Macdra System",
    "bt_ky_vong": {
-    "lai_tb": 5.8,
+    "lai_tb": 4.5,
     "thang": 37,
-    "ghi_chu": "từ 7/2023: +0,5%"
+    "ghi_chu": "từ 7/2023: +0,8%"
    },
    "khong_tran": {
     "tu": "2026-10-20",
@@ -359,9 +359,9 @@
   "rhq": {
    "ten": "Rẻ + Hiệu quả",
    "bt_ky_vong": {
-    "lai_tb": 25.2,
-    "thang": 43,
-    "ghi_chu": "từ 7/2023: +7,7%"
+    "lai_tb": 28.2,
+    "thang": 78,
+    "ghi_chu": "từ 7/2023: +17,9%"
    },
    "khong_tran": {
     "tu": "2026-10-20",
@@ -423,9 +423,9 @@
     "co_phieu_tb": 26.7
    },
    "bt_ky_vong": {
-    "lai_tb": 1.2,
+    "lai_tb": 2.3,
     "thang": 41,
-    "ghi_chu": "từ 7/2023: +0,1%"
+    "ghi_chu": "từ 7/2023: +1,1%"
    }
   }
  }

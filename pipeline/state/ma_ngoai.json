@@ -1,26 +1,26 @@
 {
-"ngay": "2026-12-29",
+"ngay": "2026-12-30",
 "nguong": 5.0,
 "ma": {
 "AAS": {
 "san": "UPCOM",
-"tb20": 26.4
+"tb20": 25.3
 },
 "ABB": {
 "san": "UPCOM",
-"tb20": 47.5
+"tb20": 49.1
 },
 "ACV": {
 "san": "UPCOM",
-"tb20": 11.0
+"tb20": 11.3
 },
 "DDV": {
 "san": "UPCOM",
-"tb20": 5.7
+"tb20": 5.6
 },
 "DRI": {
 "san": "UPCOM",
-"tb20": 5.7
+"tb20": 5.8
 },
 "F88": {
 "san": "UPCOM",
@@ -28,47 +28,47 @@
 },
 "HNG": {
 "san": "UPCOM",
-"tb20": 6.3
+"tb20": 6.7
 },
 "KAI": {
 "san": "UPCOM",
-"tb20": 7.2
+"tb20": 8.4
 },
 "MSR": {
 "san": "UPCOM",
-"tb20": 43.4
+"tb20": 39.7
 },
 "OIL": {
 "san": "UPCOM",
-"tb20": 8.2
+"tb20": 8.1
 },
 "PCB": {
 "san": "UPCOM",
-"tb20": 11.9
+"tb20": 11.4
 },
 "PHP": {
 "san": "UPCOM",
-"tb20": 6.0
+"tb20": 5.9
 },
 "QNS": {
 "san": "UPCOM",
-"tb20": 5.5
+"tb20": 5.3
 },
 "VCP": {
 "san": "UPCOM",
-"tb20": 7.4
+"tb20": 7.8
 },
 "VEA": {
 "san": "UPCOM",
-"tb20": 6.5
+"tb20": 6.2
 },
 "VGI": {
 "san": "UPCOM",
-"tb20": 15.3
+"tb20": 15.6
 },
 "VGR": {
 "san": "UPCOM",
-"tb20": 6.7
+"tb20": 6.8
 }
 }
 }

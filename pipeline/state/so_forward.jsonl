@@ -1499,3 +1499,7 @@
 {"ngay_ghi":"2026-12-29","ev":"mo","dm":"rhq","ma":"TNG","loai":"Rẻ + Hiệu quả","ngay_tin_hieu":"2026-11-16","ngay_mua":"2026-11-17","gia_mua":16.6,"ty_nav":4.96,"cat_lo":15.27,"phien_ban":"2026-12-v181","bo_sung":true}
 {"ngay_ghi":"2026-12-29","ev":"dong","dm":"rhq","ma":"TNG","ngay_mua":"2026-11-17","ngay_thoat":"2026-12-28","ly_do":"Cắt lỗ −8%","lai_pct":-10.51,"phien_ban":"2026-12-v181","bo_sung":false}
 {"ngay_ghi":"2026-12-29","ev":"dong","dm":"rhq","ma":"MBB","ngay_mua":"2026-11-25","ngay_thoat":"2026-12-28","ly_do":"Cắt lỗ −8%","lai_pct":-8.56,"phien_ban":"2026-12-v181","bo_sung":false}
+{"ngay_ghi":"2026-12-30","ev":"mo","dm":"atl","ma":"VBB","loai":"Trứng rồng","ngay_tin_hieu":"2026-12-29","ngay_mua":"2026-12-30","gia_mua":12.6,"ty_nav":2.89,"cat_lo":11.34,"phien_ban":"2026-12-v181","bo_sung":false}
+{"ngay_ghi":"2026-12-30","ev":"mo","dm":"long_dau","ma":"SBT","loai":"Thực phẩm & Đồ uống","ngay_tin_hieu":"2026-12-17","ngay_mua":"2026-12-17","gia_mua":21.4,"ty_nav":1.99,"cat_lo":19.26,"phien_ban":"2026-12-v181","bo_sung":true}
+{"ngay_ghi":"2026-12-30","ev":"mo","dm":"long_dau","ma":"VNM","loai":"Thực phẩm & Đồ uống","ngay_tin_hieu":"2026-12-10","ngay_mua":"2026-12-10","gia_mua":52.98,"ty_nav":1.64,"cat_lo":47.68,"phien_ban":"2026-12-v181","bo_sung":true}
+{"ngay_ghi":"2026-12-30","ev":"dong","dm":"long_dau","ma":"VNM","ngay_mua":"2026-12-10","ngay_thoat":"2026-12-17","ly_do":"Thủng MA50","lai_pct":-2.52,"phien_ban":"2026-12-v181","bo_sung":true}
