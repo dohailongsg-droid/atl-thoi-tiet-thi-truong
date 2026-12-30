@@ -2,15 +2,15 @@
   "ngay": "2026-12-30",
   "nhiet_ke": {
     "ngay": "2026-12-30",
-    "diem": 55.0,
-    "tb7": 43.1,
+    "diem": 54.0,
+    "tb7": 42.6,
     "vung": 7.0,
-    "do_rong": 50.2,
-    "tran_san": 67.5,
+    "do_rong": 49.7,
+    "tran_san": 62.5,
     "thanh_khoan": 38.3,
     "hukt": 61.3
   },
-  "gtgd_tb20": 8649.0,
+  "gtgd_tb20": 8648.6,
   "top10_hom_qua": [
     "VBB",
     "LPS",
