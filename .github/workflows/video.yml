@@ -17,6 +17,10 @@ on:
         description: "Hẹn đăng luôn qua Buffer"
         type: boolean
         default: false
+      chi_dang:
+        description: "Chỉ hẹn đăng lại video mới nhất (không dựng video mới)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write                    # chỉ ghi vào nhánh "video"
@@ -57,7 +61,7 @@ jobs:
           path: giong
           key: giong-supertonic3-zipformer-1
       - name: Tải giọng đọc
-        if: steps.giong.outputs.cache-hit != 'true'
+        if: steps.giong.outputs.cache-hit != 'true' && github.event.inputs.chi_dang != 'true'
         run: |
           mkdir -p giong && cd giong; B=https://github.com/k2-fsa/sherpa-onnx/releases/download
           curl -fsSL --retry 4 -o a.tar.bz2 $B/tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2
@@ -66,12 +70,14 @@ jobs:
           tar xjf a.tar.bz2; tar xjf b.tar.bz2; rm -f *.bz2 c.txt
 
       - name: Công cụ
+        if: github.event.inputs.chi_dang != 'true'
         run: |
           pip install -q -r pipeline/video/can.txt
           playwright install --with-deps chromium > /dev/null
           command -v ffmpeg > /dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null)
 
       - name: Dựng video
+        if: github.event.inputs.chi_dang != 'true'
         env:
           LOAI: ${{ github.event.inputs.loai }}
           MA: ${{ github.event.inputs.ma }}
@@ -81,6 +87,7 @@ jobs:
           unset CF; python3 pipeline/video/lich.py
 
       - name: Đưa lên trang kho
+        if: github.event.inputs.chi_dang != 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -90,7 +97,7 @@ jobs:
           npx --yes wrangler@3 pages deploy trang --project-name=atl-video-k7q2x --branch=main --commit-dirty=true
 
       - name: Hẹn giờ đăng (TikTok, YouTube)
-        if: github.event_name == 'schedule' || github.event.inputs.dang == 'true'
+        if: github.event_name == 'schedule' || github.event.inputs.dang == 'true' || github.event.inputs.chi_dang == 'true'
         env:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
         run: python3 pipeline/video/dang.py

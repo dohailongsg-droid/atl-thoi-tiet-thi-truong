@@ -32,7 +32,7 @@ if not co: sys.exit("Buffer chưa nối kênh nào trong: "+", ".join(kenh))
 for c in co:
     s=c["service"].lower()
     if X["dang"].get(s): print(s,"đã hẹn rồi, bỏ qua."); continue
-    I=dict(text=X["mo_ta"],channelId=c["id"],schedulingType="automatic",mode="customScheduled",dueAt=due,assets=[{"video":{"url":X["url"]}}])
+    I=dict(text=X["mo_ta"],channelId=c["id"],schedulingType="notification" if s=="youtube" else "automatic",mode="customScheduled",dueAt=due,assets=[{"video":{"url":X["url"]}}])
     if s=="youtube": I["metadata"]={"youtube":{"title":re.sub(r"[<>]","",X["tua"])[:100],"categoryId":"27","madeForKids":False}}
     if s=="instagram": I["metadata"]={"instagram":{"type":"reel","shouldShareToFeed":True}}
     if s=="tiktok": I["assets"]=[{"video":{"url":X["url"],"metadata":{"thumbnailOffset":2200}}}]   # khung bìa: giây thứ 2, chữ đã hiện đủ
@@ -42,7 +42,7 @@ for c in co:
         except RuntimeError:
             if s!="tiktok": raise
             I["assets"]=[{"video":{"url":X["url"]}}]; r=goi(M,input=I)["createPost"]
-        if r.get("post"): X["dang"][s]=r["post"]["id"]; print(f"Đã hẹn {s} lúc {gio:%H:%M %d/%m}")
+        if r.get("post"): X["dang"][s]=r["post"]["id"]; print(f"Đã hẹn {s} lúc {gio:%H:%M %d/%m}"+(" (điện thoại sẽ nhắc, bạn bấm đăng)" if s=="youtube" else ""))
         else: hong=1; print("Lỗi",s,":",r.get("message"))
     except RuntimeError as x: hong=1; print("Lỗi",s,":",x)
 if not DRY: json.dump(S,open(SO,"w",encoding="utf-8"),ensure_ascii=False,indent=1)
