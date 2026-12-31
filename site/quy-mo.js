@@ -95,6 +95,7 @@
     '.qm-dl{position:absolute;top:146px;transform:translateX(-50%);font-size:11px;font-weight:600;white-space:nowrap}' +
     '.qm-tip{position:absolute;z-index:8;pointer-events:none;transform:translate(-50%,-100%);background:var(--cds-surface-popover);border:1px solid var(--cds-border);border-radius:var(--cds-radius);box-shadow:var(--cds-shadow-popover);padding:6px 10px;font-size:12px;line-height:1.5;white-space:nowrap}' +
     '.qm-lg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--color-fg-muted);margin-top:10px}.qm-lg i{display:inline-block;width:.65rem;height:.65rem;border-radius:50%;margin-right:5px;vertical-align:-1px}' +
+    '.qm-cd3{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:var(--cds-gap-sm);margin:.7rem 0 .9rem}.qm-cd2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:.6rem 1.8rem}.qm-cdr{display:grid;grid-template-columns:5.2rem 1fr auto 2.8rem;gap:.6rem;align-items:center;padding:.38rem 0;border-top:1px solid var(--color-border-line);font-size:.92em}.qm-cdr .t i{display:block;height:7px;border-radius:4px}.qm-cdr b:last-child{text-align:right}' +
     '.qm-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,22rem),1fr));gap:var(--cds-gap-md)}' +
     '.qm-fc{cursor:pointer;gap:10px}.qm-fc:hover{border-color:var(--color-fg-muted)}.qm-fc:focus-visible{outline:2px solid var(--color-fg);outline-offset:2px}' +
     '.qm-fc .code{font-size:1.2rem;font-weight:700}.qm-chip{display:inline-block;font-size:11px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid var(--color-border-line);color:var(--color-fg-muted);white-space:nowrap}' +
@@ -225,6 +226,22 @@
     return h('div', 'qm-row', [hero, tiles.length ? h('div', 'qm-tiles', tiles) : null]);
   }
   function tile(t, v, s) { return h('div', 'qm-tile', [h('div', 'atl-note', t), v, h('div', 'atl-note', s)]); }
+
+  /* ---------- 2b. quỹ tăng/giảm tiền mặt ---------- */
+  function secCash() {
+    var C = J.tien_doi; if (!C || !(C.n >= 10)) return null;
+    var mx = Math.max.apply(null, C.top_giam.concat(C.top_tang).map(function (x) { return Math.abs(x.d); }).concat([0.1]));
+    function list(t, a, cls, col) {
+      return a.length ? h('div', null, [h('b', null, t), h('div', null, a.map(function (x) {
+        return h('div', 'qm-cdr', [h('b', null, x.q), h('div', 't', h('i', null, null, { style: 'width:' + Math.abs(x.d) / mx * 100 + '%;background:var(' + col + ')' })), h('span', 'qm-mu', f1(x.a) + ' → ' + f1(x.b) + '%'), h('b', cls, sg(x.d))]);
+      }))]) : null;
+    }
+    return card('', [h('h3', 'qm-h', 'Quỹ tăng/giảm tiền mặt'), h('div', 'atl-note', lab2(C.ky) + ' so với ' + lab2(C.ky0) + ' · % tiền trên tài sản của quỹ'),
+      h('div', 'qm-cd3', [tile('Quỹ giảm tiền', h('span', 'v qm-up', C.giam + '/' + C.n), 'do mua thêm hoặc bị rút vốn'),
+        tile('Tài sản nhóm giảm tiền', h('span', 'v', n0(C.nav_giam) + ' tỷ'), Math.round(pct(C.nav_giam, C.nav)) + '% tổng tài sản'),
+        tile('Quỹ tăng tiền', h('span', 'v qm-wn', C.tang + '/' + C.n), (C.n - C.giam - C.tang) + ' quỹ gần như giữ nguyên')]),
+      h('div', 'qm-cd2', [list('Giảm tiền nhiều nhất', C.top_giam, 'qm-up', '--color-ok'), list('Tăng tiền nhiều nhất', C.top_tang, 'qm-wn', '--color-warn')])]);
+  }
 
   /* ---------- 3. nhận xét ---------- */
   function secNotes() {
@@ -564,7 +581,7 @@
   /* ---------- ghép trang ---------- */
   function renderMain() {
     PARTS = {};
-    var out = [secHead(), secMoney(), secNotes(), secChartSector(), secDots(), secThree(), secFunds(), secLong(),
+    var out = [secHead(), secMoney(), secCash(), secNotes(), secChartSector(), secDots(), secThree(), secFunds(), secLong(),
       h('div', 'qm-foot', 'Danh mục tổng hợp từ báo cáo tháng công khai của các quỹ, chỉ có top 10 cổ phiếu của mỗi quỹ. Mua bán được suy ra từ số cổ phiếu giữa hai kỳ; mã rời top 10 chưa chắc đã bán hết. Thông tin tham khảo, không phải khuyến nghị đầu tư chính thức.')];
     return out;
   }

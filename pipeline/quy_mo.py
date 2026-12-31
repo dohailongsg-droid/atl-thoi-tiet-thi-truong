@@ -427,13 +427,22 @@ def build(D):
     tong_out["ct"] = D["tong_ct"]
     tong_out["so_ky_hop_le"] = len([p for p in valid if p <= ky])
 
+    # --- quỹ tăng/giảm tiền mặt so với tháng trước (trang chỉ hiện khi so được từ min_quy quỹ)
+    tien_doi, k0 = None, prev(ky)
+    cap = [(q, P[ky][q]["nav"], P[k0][q]["tien"], P[ky][q]["tien"]) for q in P.get(ky, {}) if q in P.get(k0, {}) and P[ky][q]["tien"] is not None and P[k0][q]["tien"] is not None]
+    if len(cap) >= minq:
+        ds_ = sorted([{"q": q, "nav": n, "a": rnd(a_, 1), "b": rnd(b_, 1), "d": rnd(b_ - a_, 1)} for q, n, a_, b_ in cap], key=lambda x: x["d"])
+        gi, ta = [x for x in ds_ if x["d"] <= -0.5], [x for x in ds_ if x["d"] >= 0.5]
+        tien_doi = {"ky": ky, "ky0": k0, "n": len(cap), "giam": len(gi), "tang": len(ta), "nav": rnd(sum(x["nav"] for x in ds_), 0), "nav_giam": rnd(sum(x["nav"] for x in gi), 0),
+                    "top_giam": gi[:5], "top_tang": ta[::-1][:5]}
+
     return {
         "cap_nhat": (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=7)).strftime("%Y-%m-%d"),
         "ky": ky, "nhan_ky": tong.get("nhan_ky") or nhan(ky),
         "cau_hinh": {"nguong_cp": ngp, "min_quy": minq, "nav_lon": D["cfg"]["nav_lon"], "nav_vua": D["cfg"]["nav_vua"]},
         "tong": tong_out, "quy": qrows, "ma": mrows,
         "co_mua_ban": co_mua_ban, "mua_manh": mua, "ban_manh": ban,
-        "nganh_hien_tai": nh, "lich_su": lich_su, "dai_han": dai,
+        "nganh_hien_tai": nh, "lich_su": lich_su, "dai_han": dai, "tien_doi": tien_doi,
     }
 
 

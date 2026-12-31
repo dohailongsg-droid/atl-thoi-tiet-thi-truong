@@ -345,7 +345,7 @@
   function getJ(u) { return fetch(u, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null); }
   function ready(cb) {
     if (document.getElementById('qm-css')) return cb();
-    if (!window.__qmLoading) { window.__qmLoading = 1; const sc = document.createElement('script'); sc.src = 'quy-mo.js?v=7'; document.head.appendChild(sc); }
+    if (!window.__qmLoading) { window.__qmLoading = 1; const sc = document.createElement('script'); sc.src = 'quy-mo.js?v=8'; document.head.appendChild(sc); }
     let t = 0; const iv = setInterval(() => { if (document.getElementById('qm-css') || ++t > 100) { clearInterval(iv); cb(); } }, 100);
   }
   Promise.all([getJ('data/ngoai_td.json'), getJ('data/td_ctck.json')]).then((a) => {
