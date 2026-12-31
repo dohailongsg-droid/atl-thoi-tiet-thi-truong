@@ -342,7 +342,7 @@ def tin_chieu():
         thung = [v["ten"] for (l, g), v in D if v["cl"] and g and g <= v["cl"]]
         if thung: T.append("Đóng cửa chạm điểm bán: " + ", ".join(thung) + ".")
     if moi: T += ["", "<b>Trong danh sách mua hôm nay:</b> " + ", ".join(v["ma"] for v in moi[:15])]
-    T += ["", f"<b>Tỷ trọng cổ phiếu: {tt[1]}.</b> Mã mua mới sẽ có lúc 8:45 sáng phiên tới.", "", KC]
+    T += ["", f"<b>Tỷ trọng cổ phiếu: {tt[1]}.</b> Mã mua mới sẽ có lúc 9:00 sáng phiên tới.", "", KC]
     if gui(f"phien|{NAY}", "\n".join(T)): S["moc"]["tin_nhanh"] = ((S["moc"].get("tin_nhanh") or []) + r[1])[-40:]; luu()
 
 # ---------- 5. tin ghim ----------

@@ -7042,7 +7042,9 @@ render();if(!sec.hidden)show();
     /* ---- mở rộng khung / toàn màn hình / thanh công cụ vẽ ---- */
     function boxH(){var t=exH();return S.lay===2?Math.max(180,Math.min(t-222,Math.floor(t*(S.r2||0.58)))):t;}
     function miniH(){var t=exH();return Math.max(160,t-boxH()-58);}
-    function exH(){if(S.exn){var q=$('dthi-box').getBoundingClientRect().top+window.scrollY;return Math.max(320,window.innerHeight-q-14);}var st=$('dthi-stage'),b=$('dthi-box'),top=b.getBoundingClientRect().top-st.getBoundingClientRect().top;return Math.max(320,window.innerHeight-top-24);}
+    /* đo từ đỉnh cả cụm đồ thị: khi đổi chỗ 2 khung, khung chính nằm DƯỚI nên không được lấy đỉnh của nó (bấm gì cũng bị chia lại sai) */
+    function exTop(){var b=$('dthi-box'),m=$('dthi-main'),w=$('dthi-wrap');return w&&m?w.getBoundingClientRect().top+(b.getBoundingClientRect().top-m.getBoundingClientRect().top):b.getBoundingClientRect().top;}
+    function exH(){if(S.exn){var q=exTop()+window.scrollY;return Math.max(320,window.innerHeight-q-14);}var st=$('dthi-stage'),top=exTop()-st.getBoundingClientRect().top;return Math.max(320,window.innerHeight-top-24);}
     function syncTools(t){[].forEach.call($('dthi-tool').children,function(b){var k=b.dataset.t;if(k==='magnet')b.setAttribute('aria-pressed',String(!!(window.ATLCB&&ATLCB.draw.state.magnet)));else if(k==='vpvr')b.setAttribute('aria-pressed',String(!!(window.ATLCB&&ATLCB.draw.vpOn())));else if(k==='eye'){b.setAttribute('aria-pressed',String(!!S.eye));b.title=S.eye?'Đang ẩn chỉ báo: bấm để hiện lại':'Ẩn/hiện nhanh tất cả chỉ báo (chỉ xem nến, không xoá nét vẽ)';}else if(k==='lock'||k==='hide')b.setAttribute('aria-pressed',String(!!(window.ATLCB&&ATLCB.draw.state[k])));else if(k!=='clear'&&k!=='undo')b.setAttribute('aria-pressed',String(k===t));});favSync();}
     /* thanh công cụ yêu thích: bản sao các nút của cột công cụ vẽ, lưu theo máy */
     var FAV=null;function favGet(){if(FAV)return FAV;try{FAV=JSON.parse(localStorage.getItem('atl-dthi-fav')||'null');}catch(e){}if(!Array.isArray(FAV))FAV=['cursor','trend','hline','fib','rect','text','ruler','undo'];return FAV;}
