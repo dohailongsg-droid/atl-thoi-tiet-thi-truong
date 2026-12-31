@@ -1,6 +1,6 @@
 """dinh_gia_thi_truong.py — dữ liệu cho thẻ "Định giá & đòn bẩy thị trường" (tab Thị trường) -> dash_out/dinh_gia_thi_truong.json
 
-1. P/E, P/B của VN-Index theo ngày, từ 01/2021 (Vietcap IQ market-watch/index-valuation).
+1. P/E, P/B của VN-Index theo ngày, từ 01/2018, kèm bản loại nhóm Vin (pe_loai_vin.py) (Vietcap IQ market-watch/index-valuation).
    Cách tính của Vietcap khác FireAnt/TradingView nên số có thể lệch vài phần trăm; thẻ ghi rõ nguồn.
 2. "Cho vay của công ty chứng khoán" theo quý: cộng khoản "Các khoản cho vay" (mục BSS215, gồm margin và ứng trước tiền bán)
    trong BCTC của nhóm công ty chứng khoán niêm yết dưới đây. KHÔNG phải số tổng margin toàn thị trường (không có nguồn miễn phí),
@@ -22,6 +22,7 @@ HDR = {"User-Agent": "Mozilla/5.0", "Referer": "https://trading.vietcap.com.vn/"
 # công ty chứng khoán niêm yết (HOSE/HNX/UPCoM); thiếu mã nào thì số chỉ là của nhóm còn lại, đã ghi số công ty (n)
 CTCK = ["SSI", "VND", "VCI", "HCM", "SHS", "MBS", "FTS", "BSI", "CTS", "AGR", "VIX", "ORS", "TVS", "BVS", "VDS", "SBS",
         "APS", "TCI", "DSC", "VFS", "BMS", "APG", "ART", "PSI", "HAC", "EVS", "IVS", "VUA", "TCX", "VPX", "VCK", "PHS"]
+TU = "2018-01-01"
 STATE_VH = os.path.join(HERE, "state", "von_hoa_quy.json")
 
 
@@ -45,21 +46,31 @@ def _tho(kind, d0, d1, ma="VNINDEX"):
     return [(x["date"], float(x["value"])) for x in v if x.get("value") is not None]
 
 
-def loc_nhay(X, R, nguong=0.04, ve=0.025):
+def loc_nhay(X, R, R2=None, nguong=0.04, ve=0.025):
     """Chặn lỗi nguồn: P/E và P/B của VN-Index CÙNG nhảy từ 4% so với VN100 trong 1 phiên thì không phải do giá hay lợi nhuận
     (kiểm 6/2020–12/2026, 1.638 phiên: chỉ báo 18/3/2022 và 24/12/2026, đều là số hỏng). Từ phiên đó lấy số cũ nhân theo thay đổi của VN100
     cho tới khi số nguồn về lại sát mức cũ (lệch dưới 2,5%). 24/12/2026: nguồn cộng lợi nhuận và vốn chủ của các công ty HNX sắp sang HOSE
     vào mẫu số nhưng chưa cộng vốn hoá (suy từ P/E ra 5,5%, từ P/B ra 5,7% vốn hoá, khớp nhau).
+    R2 (VN30) làm trọng tài: nếu VN100 lệch hẳn so với VN30 còn VN-Index thì không, tức số của VN100 hỏng (18/3/2022), bỏ qua phiên đó.
     X, R: {"PE": [(ngày, số)], "PB": [...]} của VN-Index và VN100. Trả về (X đã sửa, danh sách ngày bị sửa)."""
     K = ("PE", "PB")
     x = {k: {d[:10]: v for d, v in X[k]} for k in K}
     r = {k: {d[:10]: v for d, v in R[k]} for k in K}
     ng = sorted(d for d in set(x["PE"]) & set(x["PB"]) & set(r["PE"]) & set(r["PB"]) if d >= "2020-06-01")   # trước đó hai chuỗi tính khác cách, không so được
     ty = lambda k, d: x[k][d] / r[k][d]
+    r2 = {k: {d[:10]: v for d, v in R2[k]} for k in K} if R2 and all(R2.values()) else None
+
+    def vn100_hong(d, m):
+        if not r2 or any(z not in r2[k] for k in K for z in (d, m)):
+            return False
+        g = lambda a, k: abs((a[k][d] / r2[k][d]) / (a[k][m] / r2[k][m]) - 1)
+        return any(g(r, k) >= nguong and g(x, k) < nguong for k in K)
     sua, moc, tr = {}, None, None
     for d in ng:
         if tr:
             m = moc or tr
+            if moc is None and vn100_hong(d, m):
+                continue
             l = [ty(k, d) / ty(k, m) - 1 for k in K]
             if moc is None:
                 if min(map(abs, l)) >= nguong and l[0] * l[1] > 0:
@@ -81,7 +92,8 @@ def series(kind, d0, d1):
     X = {k: _tho(k, d0, d1) for k in ("PE", "PB")}
     R = {k: _tho(k, d0, d1, "VN100") or _tho(k, d0, d1, "VN30") for k in ("PE", "PB")}
     if all(X.values()) and all(R.values()):
-        X, sua, dang = loc_nhay(X, R)
+        R2 = {k: _tho(k, d0, d1, "VN30") for k in ("PE", "PB")}
+        X, sua, dang = loc_nhay(X, R, R2)
         if sua:
             print("dinh_gia_thi_truong: P/E, P/B nguồn hỏng, đã thay %d phiên (%s)%s" % (len(sua), ", ".join(sua[-5:]), "; CÒN HỎNG từ sau " + dang if dang else ""))
     else:
@@ -102,12 +114,25 @@ def stat(s):
             "tu_ngay": s[0][0]}
 
 
-def thin(s, step=2):
+def thin(s, step=2, giu=()):
     """giảm số điểm để file gọn: giữ mỗi `step` phiên và luôn giữ điểm cuối"""
-    o = s[::step]
-    if o[-1] != s[-1]:
-        o.append(s[-1])
+    o = [x for i, x in enumerate(s) if i % step == 0 or i == len(s) - 1 or x[0][:10] in giu]
     return [[a, round(b, 2)] for a, b in o]
+
+
+def day_cu(s, moc=11.0, cach=180):
+    """các đáy P/E cũ: mỗi đợt P/E xuống dưới `moc` (các đợt cách nhau trên `cach` ngày) lấy phiên thấp nhất; bỏ đợt đang diễn ra"""
+    dot = []
+    for d, v in s:
+        if v >= moc:
+            continue
+        t = datetime.date.fromisoformat(d[:10])
+        if dot and (t - dot[-1][0]).days <= cach:
+            dot[-1][0] = t; dot[-1][1].append((v, d[:10]))
+        else:
+            dot.append([t, [(v, d[:10])]])
+    cuoi = datetime.date.fromisoformat(s[-1][0][:10])
+    return [min(x[1])[1] for x in dot if (cuoi - x[0]).days > cach]
 
 
 def ctck_quarters():
@@ -345,10 +370,21 @@ def main():
     today = datetime.date.today()
     d1 = today.isoformat()
     out = {"cap_nhat": d1}
-    pe, pb = series("PE", "2021-01-01", d1), series("PB", "2021-01-01", d1)
+    pe, pb = series("PE", TU, d1), series("PB", TU, d1)
     sp, sb = stat(pe) if pe else None, stat(pb) if pb else None
     if sp and sb:
-        out["pe"] = dict(sp, chuoi=thin(pe)); out["pb"] = dict(sb, chuoi=thin(pb))
+        dc = day_cu(pe)
+        out["pe"] = dict(sp, chuoi=thin(pe, giu=dc), day=dc, moc=11); out["pb"] = dict(sb, chuoi=thin(pb, giu=dc), day=dc)
+        try:      # thêm đường loại nhóm Vin, cùng ngày với chuoi
+            import pe_loai_vin
+            xv = pe_loai_vin.tinh(pe, pb, lambda m: get(IQ + "company/%s/statistics-financial" % m))
+            for i, k in enumerate(("pe", "pb")):
+                v = [round(xv[a[0][:10]][i], 2) if a[0][:10] in xv else None for a in out[k]["chuoi"]]
+                if sum(z is not None for z in v) > 200 and v[-1] is not None:
+                    out[k]["xvin"] = v
+            print("dinh_gia_thi_truong: loại Vin PE %s PB %s (%d phiên), đáy cũ %s" % (out["pe"].get("xvin", [None])[-1], out["pb"].get("xvin", [None])[-1], len(xv), dc))
+        except Exception as e:
+            print("dinh_gia_thi_truong: loại Vin lỗi, chỉ giữ đường VN-Index:", type(e).__name__, str(e)[:100])
     cv = ctck_quarters()
     if cv:
         out["cho_vay"] = cv

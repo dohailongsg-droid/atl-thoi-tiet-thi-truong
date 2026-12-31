@@ -4202,6 +4202,14 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
 .dgdb-ax{font-size:10px;fill:var(--color-fg-muted)}
 .dgdb-zr{stroke:var(--cds-chart-grid);stroke-width:1}
 .dgdb-cur{stroke:var(--color-fg-muted);stroke-width:1;stroke-dasharray:2 2}
+.peb{--pa:#143d2f;--px:#2f6fb5;--pm:#c99a3b;--pt:#8a6414;--pr:#c0392b}
+:root[data-theme="dark"] .peb{--pa:#7fd3ac;--px:#7fb2ea;--pm:#d8b05a;--pt:#e0bd70;--pr:#f0776a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .peb{--pa:#7fd3ac;--px:#7fb2ea;--pm:#d8b05a;--pt:#e0bd70;--pr:#f0776a}}
+.peb-h{position:relative;width:100%;touch-action:pan-y}.peb-h svg{display:block;width:100%}
+.peb-lg{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--color-fg-muted);margin:2px 0 6px}.peb-lg i{display:inline-block;width:18px;border-top:3px solid var(--pa);vertical-align:middle;margin-right:6px}.peb-lg i.x{border-color:var(--px)}
+.peb-ax{fill:var(--color-fg-muted)}.peb-tr{stroke:var(--color-border-line);stroke-width:1.5}.peb-moc{stroke:var(--pm);stroke-width:1.8;stroke-dasharray:8 5}.peb-mt{fill:var(--pt)}.peb-mt,.peb-t{paint-order:stroke;stroke:var(--color-panel);stroke-width:4px;stroke-linejoin:round}
+.peb-l{fill:none;stroke-linejoin:round;stroke-linecap:round}.peb-l.a{stroke:var(--pa);stroke-width:2.2}.peb-l.x{stroke:var(--px);stroke-width:1.7}
+.peb-d.a{fill:var(--pa)}.peb-d.x{fill:var(--px)}.peb-d.r{fill:var(--pr)}.peb-t{font-weight:700;font-variant-numeric:tabular-nums}.peb-t.a{fill:var(--pa)}.peb-t.x{fill:var(--px)}.peb-t.r{fill:var(--pr)}
 .dgdb-tip{position:absolute;top:0;z-index:2;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);border-radius:6px;box-shadow:var(--cds-shadow-popover);padding:6px 8px;font-size:12px;line-height:1.45;white-space:nowrap}
 .dgdb-tip .t{color:var(--color-fg-muted);margin-bottom:2px}
 .dgdb-tip b{font-weight:700;font-variant-numeric:tabular-nums}
@@ -4320,19 +4328,59 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
       if (was === key) return;
       var cfg = null; try { cfg = cfgf(); } catch (er) { cfg = null; }
       if (!cfg) return;
-      cfg.onClose = go; host.appendChild(window.atlBig(cfg)); OPEN = key; c.classList.add('on'); c.setAttribute('aria-expanded', 'true');
+      cfg.onClose = go; host.appendChild(cfg.ve ? cfg.ve(go) : window.atlBig(cfg)); OPEN = key; c.classList.add('on'); c.setAttribute('aria-expanded', 'true');
     }
     c.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.dgdb-i')) return; go(); });
     c.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target === c) { e.preventDefault(); go(); } });
   }
-  function dayCfg(x, ten) {   /* chuỗi ngày [[ngày, giá trị]] */
-    var ch = x.chuoi;
-    return { title: ten + ' VN-Index · từ ' + String(ch[0][0]).slice(0, 4), n: ch.length, xlab: function (i) { return dmy(ch[i][0]); },
-      ticks: (function () { var t = [], py = ''; ch.forEach(function (a, i) { var y = String(a[0]).slice(0, 4); if (y !== py && i > 0) t.push({ i: i, t: y }); py = y; }); return t; })(),
-      series: [{ v: ch.map(function (a) { return a[1]; }), name: ten, color: 'var(--color-fg)', fmt: function (v) { return vn(v, 2); } }], refs: [{ v: x.trung_vi }] };
+  /* 31/12/2026: P/E, P/B dài hạn: VN-Index và bản loại nhóm Vin, mốc nét đứt, chấm các đáy cũ, chấm đỏ là phiên gần nhất */
+  function pebBig(x, ten, onClose) {
+    var ch = x.chuoi, xv = x.xvin || null, n = ch.length, dec = ten === 'P/E' ? 1 : 2, moc = x.moc || x.trung_vi;
+    var box = mk('div', 'ng-big peb'), hd = mk('div', 'ng-big-h'); hd.appendChild(mk('b', null, ten + ' VN-Index · từ ' + String(ch[0][0]).slice(0, 4)));
+    var cx = mk('button', 'ng-x', 'Đóng'); cx.type = 'button'; cx.addEventListener('click', function (e) { e.stopPropagation(); onClose(); }); hd.appendChild(cx); box.appendChild(hd);
+    if (xv) { var lg = mk('div', 'peb-lg'); [['a', 'VN-Index'], ['x', 'Loại nhóm Vin']].forEach(function (z) { var s = mk('span'); s.appendChild(mk('i', z[0])); s.appendChild(document.createTextNode(z[1])); lg.appendChild(s); }); box.appendChild(lg); }
+    var hold = mk('div', 'peb-h'), tip = mk('div', 'dgdb-tip'); tip.hidden = true; box.appendChild(hold);
+    var NS = 'http://www.w3.org/2000/svg', T = ch.map(function (a) { return Date.parse(String(a[0]).slice(0, 10)); });
+    function E(p, t, a, tx) { var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); if (tx != null) e.textContent = tx; p.appendChild(e); return e; }
+    function draw() {
+      var W = Math.round(hold.clientWidth); if (W < 200) return; hold.textContent = ''; hold.appendChild(tip); tip.hidden = true;
+      var S = W < 600, H = S ? 280 : 360, x0 = S ? 26 : 40, x1 = W - (S ? 62 : 96), y0 = 12, y1 = H - 28, fs = S ? 11 : 13;
+      var all = ch.map(function (a) { return a[1]; }).concat((xv || []).filter(function (v) { return v != null; })), mn = Math.min.apply(null, all), mx = Math.max.apply(null, all);
+      var hi = mx + (mx - mn) * .03, lo = mn - (hi - mn) * (S ? .3 : .24);
+      var X = function (t) { return x0 + (t - T[0]) / (T[n - 1] - T[0]) * (x1 - x0); }, Y = function (v) { return y0 + (hi - v) / (hi - lo) * (y1 - y0); };
+      var g = E(hold, 'svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, role: 'img', 'aria-label': ten + ' VN-Index hiện tại ' + vn(ch[n - 1][1], 2) + (xv ? ', loại nhóm Vin ' + vn(xv[n - 1], 2) : '') });
+      var st = ten === 'P/E' ? 5 : .5; for (var v = Math.ceil(mn * .97 / st) * st; v <= hi; v += st) E(g, 'text', { x: x0 - 8, y: Y(v) + 4, 'text-anchor': 'end', 'font-size': fs, 'class': 'peb-ax' }, vn(v, ten === 'P/E' ? 0 : 1));
+      E(g, 'line', { x1: x0, x2: x1, y1: y1, y2: y1, 'class': 'peb-tr' });
+      var a0 = +String(ch[0][0]).slice(0, 4), a1 = +String(ch[n - 1][0]).slice(0, 4) + 1, buoc = S ? 2 : 1;
+      for (var y = a0; y <= a1; y += buoc) { var ty = Date.UTC(y, 0, 1), px = Math.max(x0, X(ty)); if (px <= x1 + 14) E(g, 'text', { x: px, y: H - 8, 'text-anchor': 'middle', 'font-size': fs, 'class': 'peb-ax' }, y); }
+      E(g, 'line', { x1: x0, x2: x1, y1: Y(moc), y2: Y(moc), 'class': 'peb-moc' });
+      E(g, 'text', { x: x0 + 4, y: Y(moc) - 7, 'font-size': fs, 'class': 'peb-mt' }, x.moc ? 'Mốc ' + vn(moc, 0) + ' lần' : 'Mức giữa ' + vn(moc, 2));
+      function dg(f, c) { var p = '', on = false; for (var i = 0; i < n; i++) { var q = f(i); if (q == null) { on = false; continue; } p += (on ? 'L' : 'M') + X(T[i]).toFixed(1) + ' ' + Y(q).toFixed(1); on = true; } E(g, 'path', { d: p, 'class': 'peb-l ' + c }); }
+      if (xv) dg(function (i) { return xv[i]; }, 'x'); dg(function (i) { return ch[i][1]; }, 'a');
+      (x.day || []).forEach(function (d) {
+        var k = -1; ch.forEach(function (a, i) { if (String(a[0]).slice(0, 10) === d) k = i; }); if (k < 0) return;
+        var q = ch[k][1], px = X(T[k]), day = 0; E(g, 'circle', { cx: px, cy: Y(q), r: S ? 4 : 5.5, 'class': 'peb-d a' });
+        for (var i = 0; i < n; i++) if (Math.abs(X(T[i]) - px) < 26) day = Math.max(day, Y(ch[i][1]), xv && xv[i] != null ? Y(xv[i]) : 0);   /* chữ nằm dưới cả hai đường */
+        [(+d.slice(5, 7)) + '/' + d.slice(0, 4), vn(q, dec)].forEach(function (t, j) { E(g, 'text', { x: px, y: Math.min(day + 18 + j * (fs + 3), y1 - 6 - (1 - j) * (fs + 3)), 'text-anchor': 'middle', 'font-size': fs, 'class': 'peb-t a' }, t); });
+      });
+      var ya = Y(ch[n - 1][1]), yx = xv ? Y(xv[n - 1]) : null, d2 = 2 * fs + 14, ta = ya, tx = yx; if (xv && Math.abs(ya - yx) < d2) { var m = (ya + yx) / 2, s = ya <= yx ? -1 : 1; ta = m + s * d2 / 2; tx = m - s * d2 / 2; }
+      function cuoi(yy, t, c, l1, l2) { E(g, 'circle', { cx: x1, cy: yy, r: S ? 4 : 5.5, 'class': 'peb-d ' + c }); E(g, 'text', { x: x1 + 10, y: t - 4, 'font-size': S ? 10 : 12, 'class': 'peb-t ' + c }, l1); E(g, 'text', { x: x1 + 10, y: t + fs + 1, 'font-size': S ? 13 : 16, 'class': 'peb-t ' + c }, l2); }
+      if (xv) cuoi(yx, tx, 'x', 'Loại Vin', vn(xv[n - 1], 2)); cuoi(ya, ta, 'r', S ? dm(ch[n - 1][0]) : dmy(ch[n - 1][0]), vn(ch[n - 1][1], 2));
+      var cur = E(g, 'line', { y1: y0, y2: y1, 'class': 'dgdb-cur' }); cur.style.display = 'none';
+      function tro(e) {
+        var r = g.getBoundingClientRect(), px = (e.clientX - r.left) * W / r.width, k = 0, bd = 1e9; for (var i = 0; i < n; i++) { var q = Math.abs(X(T[i]) - px); if (q < bd) { bd = q; k = i; } }
+        px = X(T[k]); cur.setAttribute('x1', px); cur.setAttribute('x2', px); cur.style.display = ''; tip.textContent = ''; tip.appendChild(mk('div', 't', dmy(ch[k][0])));
+        [['VN-Index', ch[k][1]], ['Loại nhóm Vin', xv ? xv[k] : null]].forEach(function (z) { if (z[1] == null) return; var o = mk('div', null, z[0] + ' '); o.appendChild(mk('b', null, vn(z[1], 2))); tip.appendChild(o); });
+        tip.hidden = false; var tw = tip.offsetWidth; tip.style.left = Math.max(0, px + 12 + tw > W ? px - tw - 12 : px + 12) + 'px';
+      }
+      function an() { tip.hidden = true; cur.style.display = 'none'; }
+      g.addEventListener('pointermove', tro); g.addEventListener('pointerdown', tro); g.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') an(); });
+    }
+    if (window.ResizeObserver) { var cu = 0; new ResizeObserver(function () { var w = hold.clientWidth; if (w !== cu) { cu = w; draw(); } }).observe(hold); } else setTimeout(draw, 0);
+    return box;
   }
   function lvl(pctBelow) { return pctBelow <= 25 ? 'rẻ' : pctBelow >= 75 ? 'đắt' : 'trung bình'; }
-  function vi(pctBelow) { return pctBelow < 50 ? 'Rẻ hơn ' + (100 - pctBelow) + '% số phiên từ 2021' : 'Đắt hơn ' + pctBelow + '% số phiên từ 2021'; }
+  function vi(pctBelow, tu) { tu = ' số phiên từ ' + String(tu || '2021').slice(0, 4); return pctBelow < 50 ? 'Rẻ hơn ' + (100 - pctBelow) + '%' + tu : 'Đắt hơn ' + pctBelow + '%' + tu; }
   fetch('data/dinh_gia_thi_truong.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
     if (d) window.atlDgTT = d;
     var card = document.getElementById('card-dgdb'); if (!card || !d || (!d.pe && !d.cho_vay)) return;
@@ -4341,10 +4389,11 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
       var x = d[k]; if (!x) return;
       var c = mk('div', 'dgdb-c'); c.appendChild(mk('div', 'dgdb-t', k === 'pe' ? 'P/E VN-Index' : 'P/B VN-Index'));
       var n = mk('div', 'dgdb-n', vn(x.hien_tai, 2)); n.appendChild(mk('small', null, 'lần · ' + dm(x.ngay))); c.appendChild(n);
+      if (x.xvin) { var nx = mk('div', 'dgdb-p', 'Loại nhóm Vin: '); nx.appendChild(mk('b', null, vn(x.xvin[x.xvin.length - 1], 2) + ' lần')); c.appendChild(nx); }
       c.appendChild(spark(x.chuoi.map(function (a) { return a[1]; })));
-      c.appendChild(mk('div', 'dgdb-p', (lvl(x.pct_thap_hon) === 'trung bình' ? 'Mức trung bình' : vi(x.pct_thap_hon)) + ' (trung vị ' + vn(x.trung_vi, 2) + ').'));
-      info(c, (k === 'pe' ? 'P/E' : 'P/B') + ' theo Vietcap, chuỗi từ 01/2021 đến ' + dmy(x.ngay) + '. Thấp nhất ' + vn(x.min, 2) + ', cao nhất ' + vn(x.max, 2) + '. Cách tính khác FireAnt/TradingView nên số có thể lệch vài phần trăm.');
-      if (x.chuoi && x.chuoi.length > 20) clk(c, k, function () { return dayCfg(x, k === 'pe' ? 'P/E' : 'P/B'); });
+      c.appendChild(mk('div', 'dgdb-p', (lvl(x.pct_thap_hon) === 'trung bình' ? 'Mức trung bình' : vi(x.pct_thap_hon, x.tu_ngay)) + ' (trung vị ' + vn(x.trung_vi, 2) + ').'));
+      info(c, (k === 'pe' ? 'P/E' : 'P/B') + ' theo phiên, từ ' + dmy(x.tu_ngay) + ' đến ' + dmy(x.ngay) + '. Thấp nhất ' + vn(x.min, 2) + ', cao nhất ' + vn(x.max, 2) + '. Cách tính khác FireAnt/TradingView nên số có thể lệch vài phần trăm.');
+      if (x.chuoi && x.chuoi.length > 20) clk(c, k, function () { return { ve: function (dong) { return pebBig(x, k === 'pe' ? 'P/E' : 'P/B', dong); } }; });
       g.appendChild(c); parts.push((k === 'pe' ? 'P/E ' : 'P/B ') + lvl(x.pct_thap_hon)); gist.push((k === 'pe' ? 'P/E ' : 'P/B ') + vn(x.hien_tai, 2));
     });
     var cv = d.cho_vay && d.cho_vay.quy && d.cho_vay.quy.length ? d.cho_vay : null, lv = '';
@@ -4461,7 +4510,7 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
     var kl = 'Hiện tại: ' + parts.join('; ') + '. Định giá rẻ chưa có nghĩa là đáy: mùa của nhiệt kế vẫn quyết định tỷ trọng.';
     document.getElementById('dgdb-kl').textContent = kl;
     document.getElementById('dgdb-gist').textContent = gist.join(' · ');
-    var nt = 'P/E, P/B theo Vietcap (chuỗi từ 01/2021 đến ' + dmy(d.pe ? d.pe.ngay : d.cap_nhat) + '); cách tính khác FireAnt/TradingView nên số có thể lệch vài phần trăm. ';
+    var nt = 'P/E, P/B theo Vietcap (chuỗi từ ' + (d.pe && d.pe.tu_ngay ? d.pe.tu_ngay.slice(0, 4) : '2021') + ' đến ' + dmy(d.pe ? d.pe.ngay : d.cap_nhat) + '); cách tính khác FireAnt/TradingView nên số có thể lệch vài phần trăm. ';
     if (cv) nt += 'Cho vay của công ty chứng khoán là khoản "Các khoản cho vay" (gồm margin và ứng trước tiền bán) cộng từ BCTC ' + cv.quy[cv.quy.length - 1].n + ' công ty chứng khoán niêm yết, theo quý, công bố trễ khoảng 4 tuần; đây KHÔNG phải tổng margin toàn thị trường (số tổng chính thức không có nguồn miễn phí). Dữ liệu cập nhật ' + dmy(d.cap_nhat) + '.';
     nt += dtNote;
     var ntE = document.getElementById('dgdb-nt'); ntE.textContent = ''; ntE.hidden = true; ntE.style.display = 'none';
