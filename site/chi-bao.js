@@ -1151,7 +1151,7 @@
         if (I.meta.pane === 'main') main = main.concat(I.mk);
         else {
           var tgt = (I.fast || I.first); if (!tgt) return;
-          if (!I.mh) I.mh = L.createSeriesMarkers(tgt, []);
+          if (!I.mh) I.mh = L.createSeriesMarkers(tgt, [], { autoScale: false });   /* không để mũi tên làm ô bị thu nhỏ */
           var jm = JSON.stringify(sortMk(I.mk)); if (I.mhj !== jm) { I.mhj = jm; I.mh.setMarkers(sortMk(I.mk)); }
         }
       });
