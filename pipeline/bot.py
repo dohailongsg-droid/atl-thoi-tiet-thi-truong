@@ -70,16 +70,28 @@ def api(ham, **kw):
             if "not modified" in t: return {"message_id": kw.get("message_id")}
             print("Telegram", ham, x.code, (re.search(r'"description":"([^"]+)"', t) or [0, ""])[1]); return None
         except Exception as x: print("Telegram", ham, type(x).__name__); return None      # hết giờ chờ: không gửi lại ngay để tránh trùng
+def hom_nay():
+    """tin đã gửi trong hôm nay; qua ngày mới thì bỏ tin cũ"""
+    if (S.get("hom_nay") or {}).get("ngay") != NAY: S["hom_nay"] = {"ngay": NAY, "tin": []}
+    return S["hom_nay"]["tin"]
 def gui(khoa, txt, tra_loi=None):
     if khoa in S["gui"]: return S["gui"][khoa].get("id")
     if not DRY and not (TOK and CID): print("Chưa cấu hình Telegram"); return None
     r = api("sendMessage", text=txt[:4090], parse_mode="HTML", disable_web_page_preview="true", reply_to_message_id=tra_loi, allow_sending_without_reply="true" if tra_loi else None, disable_notification="true" if (HM >= 2200 or HM < 700) else None)
     if not r: return None
-    S["gui"][khoa] = {"id": r["message_id"], "luc": NOW.isoformat()[:16]}; luu(); print("Đã gửi:", khoa)
+    S["gui"][khoa] = {"id": r["message_id"], "luc": NOW.isoformat()[:16]}
+    if not khoa.startswith("loi|"): hom_nay().append({"id": r["message_id"], "gio": NOW.strftime("%H:%M"), "txt": txt[:4090]})      # trang web hiện lại ở nút "Tư vấn trong ngày"
+    luu(); print("Đã gửi:", khoa)
     if not DRY: time.sleep(1.2)
     return r["message_id"]
 def danh_dau(khoa): S["gui"].setdefault(khoa, {"luc": NOW.isoformat()[:16]})
-def sua(mid, txt): return api("editMessageText", message_id=mid, text=txt[:4090], parse_mode="HTML", disable_web_page_preview="true")
+def sua(mid, txt):
+    r = api("editMessageText", message_id=mid, text=txt[:4090], parse_mode="HTML", disable_web_page_preview="true")
+    if r:
+        T = hom_nay(); cu_ = [t for t in T if t["id"] == mid]
+        if cu_: cu_[0]["txt"] = txt[:4090]
+        elif txt.startswith("↩️"): T.append({"id": mid, "gio": NOW.strftime("%H:%M"), "txt": txt[:4090]})      # đính chính cảnh báo hôm trước
+    return r
 
 # ---------- tìm mã nhóm ----------
 if len(sys.argv) > 1 and sys.argv[1] == "nhom":

@@ -9948,3 +9948,62 @@ paint();window.addEventListener('storage',function(e){if(e.key==='atl-theme'&&(e
 })();
 </script>
 <script src="tt-panel.js?v=5" defer></script>
+<style>
+.tv-fab{position:fixed;bottom:16px;z-index:9999;padding:12px 18px;border-radius:999px;border:1px solid var(--color-fg);background:var(--color-bg);color:var(--color-fg);font:inherit;font-weight:700;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.3);white-space:nowrap}
+.tv-fab i{position:absolute;top:-2px;right:2px;width:11px;height:11px;border-radius:50%;background:#d64535;border:2px solid var(--color-bg)}
+.tv-dock{position:fixed;right:16px;bottom:72px;width:min(460px,calc(100vw - 32px));max-height:min(78vh,760px);display:flex;flex-direction:column;z-index:9998;background:var(--color-bg);color:var(--color-fg);border:1px solid var(--color-border-line);border-radius:14px;box-shadow:0 10px 36px rgba(0,0,0,.5);font-family:var(--font-anthropic-sans)}
+.tv-dock[hidden],.tv-fab[hidden]{display:none}
+.tv-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--color-border-line)}
+.tv-head button{font:inherit;border:1px solid var(--color-border-line);background:none;color:inherit;border-radius:8px;padding:4px 10px;cursor:pointer}
+.tv-body{overflow:auto;padding:10px 14px;display:grid;gap:10px;grid-auto-rows:max-content}
+.tv-tin{border:1px solid var(--color-border-line);border-radius:10px;padding:9px 11px;font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.tv-tin time{display:block;font-size:11px;opacity:.6;margin-bottom:3px}
+.tv-tin a{color:inherit}
+.ws-only .tv-fab,.ws-only .tv-dock{display:none!important}
+</style>
+<script>
+/* Tư vấn trong ngày: đúng các tin bot đã gửi nhóm Telegram hôm nay (nhánh "bot", tele.json > hom_nay); qua ngày mới thì trống */
+(function(){
+  var REPO='dohailongsg-droid/atl-thoi-tiet-thi-truong',KHOA='atl-tv-xem';
+  function nay(){return new Date(Date.now()+252e5).toISOString().slice(0,10);}
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+  function tai(){
+    function j(u,h){return fetch(u,{cache:'no-store',headers:h||{}}).then(function(r){if(!r.ok)throw r.status;return r.json();});}
+    return j('https://raw.githubusercontent.com/'+REPO+'/bot/tele.json?t='+Math.floor(Date.now()/60000))
+      .catch(function(){return j('https://api.github.com/repos/'+REPO+'/contents/tele.json?ref=bot',{Accept:'application/vnd.github.raw+json'});});}
+  function boot(){
+    var ai=document.querySelector('.ai-fab');
+    var fab=el('button','tv-fab','Tư vấn trong ngày');fab.type='button';var cham=el('i');cham.hidden=true;fab.appendChild(cham);
+    var box=el('div','tv-dock');box.hidden=true;box.setAttribute('role','dialog');box.setAttribute('aria-label','Tư vấn trong ngày');
+    var hd=el('div','tv-head'),tt=el('b',null,'Tư vấn trong ngày'),x=el('button',null,'Đóng');x.type='button';hd.appendChild(tt);hd.appendChild(x);
+    var bd=el('div','tv-body');box.appendChild(hd);box.appendChild(bd);document.body.appendChild(box);document.body.appendChild(fab);
+    var DS=[],loi=false,dang='';
+    cham.style.display='none';
+    function dat(){fab.style.right=(16+(ai?ai.offsetWidth+8:0))+'px';}
+    dat();window.addEventListener('resize',dat);if(ai&&window.MutationObserver)new MutationObserver(dat).observe(ai,{childList:true,characterData:true,subtree:true});
+    function chu(cha,s){/* chỉ nhận chữ đậm, nghiêng và link https; còn lại hiện thành chữ thường */
+      var go=function(t){var a=document.createElement('textarea');a.innerHTML=t;return a.value;},st=[cha];
+      s.split(/(<\/?[bi]>|<a href="[^"]*">|<\/a>)/).forEach(function(p){
+        var m;if(!p)return;var top=st[st.length-1];
+        if(p==='<b>'||p==='<i>'){var e=el(p.charAt(1));top.appendChild(e);st.push(e);}
+        else if((m=p.match(/^<a href="([^"]*)">$/))){var a=el('a'),u=go(m[1]);if(/^https:\/\//i.test(u)){a.href=u;a.target='_blank';a.rel='noopener noreferrer';}top.appendChild(a);st.push(a);}
+        else if(/^<\//.test(p)){if(st.length>1)st.pop();}
+        else top.appendChild(document.createTextNode(go(p)));});}
+    function ve(){
+      var d=nay(),k=d+'|'+DS.map(function(t){return t.id+':'+t.txt.length;}).join(',');
+      tt.textContent='Tư vấn trong ngày · '+d.slice(8,10)+'/'+d.slice(5,7);
+      var xem=null;try{xem=localStorage.getItem(KHOA);}catch(e){}
+      if(!box.hidden){try{localStorage.setItem(KHOA,k);}catch(e){}}
+      cham.style.display=(box.hidden&&DS.length&&xem!==k)?'':'none';cham.hidden=cham.style.display==='none';
+      var kv=k+(loi?'!':'');if(kv===dang)return;dang=kv;bd.textContent='';
+      if(!DS.length){bd.appendChild(el('div','tv-tin',loi?'Chưa tải được tin, thử lại sau.':'Hôm nay chưa có tin.'));return;}
+      DS.slice().reverse().forEach(function(t){var c=el('div','tv-tin');c.appendChild(el('time',null,t.gio));chu(c,t.txt);bd.appendChild(c);});}
+    function nap(){return tai().then(function(j){var h=j&&j.hom_nay;loi=false;DS=h&&h.ngay===nay()&&h.tin||[];ve();},function(){loi=true;DS=DS.filter(function(){return dang.indexOf(nay())===0;});ve();});}
+    function mo(o){box.hidden=!o;if(o){var c=document.getElementById('card-hs-ai'),n=document.getElementById('ai-close');if(c&&!c.hidden&&n)n.click();bd.scrollTop=0;ve();nap();}}
+    fab.addEventListener('click',function(){mo(box.hidden);});x.addEventListener('click',function(){mo(false);});
+    if(ai)ai.addEventListener('click',function(){box.hidden=true;});
+    nap();setInterval(function(){if(!document.hidden)nap();},180000);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)nap();});}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else setTimeout(boot,0);
+})();
+</script>
