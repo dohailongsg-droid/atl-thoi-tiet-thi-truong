@@ -165,7 +165,7 @@
     var c = {
       n: n, time: d.t, open: d.o, high: d.h, low: d.l, close: d.c, volume: d.v,
       o: d.o, h: d.h, l: d.l, c: d.c, v: d.v, ta: ta, NA: NA, isna: isna, rgba: rgba,
-      weekly: WK.w, index: idx ? { close: idx.c } : null, indexW: null, _out: out, tf: d.tf || 'D', hr: d.hr || null, x: d.x || null, sym: d.sym || '', daily: DK ? DK.w : null, indexDaily: null, wmap: WK.map, wlast: WK.last, tk: d.k || d.t
+      weekly: WK.w, index: idx ? { close: idx.c } : null, indexW: null, _out: out, tf: d.tf || 'D', hr: d.hr || null, dn: d.dn || null, dnW: d.dn ? toWeekly(d.dn) : null, kh: d.kh || '', x: d.x || null, sym: d.sym || '', daily: DK ? DK.w : null, indexDaily: null, wmap: WK.map, wlast: WK.last, tk: d.k || d.t
     };
     if (idx) {
       var ic = [], seen = -1;
@@ -421,20 +421,30 @@
     var Dd = c.tf === 'H' && c.daily ? fcalc(c.daily, c.indexDaily ? c.indexDaily.close : c.daily.close, PD) : null;
     var Hh = c.hr && c.tf !== 'H' && c.hr.c && c.hr.c.length > 40 ? fcalc({ open: c.hr.o, high: c.hr.h, low: c.hr.l, close: c.hr.c, volume: c.hr.v }, c.hr.idx || c.hr.c, PD) : null, hk = Hh ? c.hr.c.length - 1 : 0;
     var dR = Dd ? c.fromDaily(Dd.regime) : null, dS = Dd ? c.fromDaily(Dd.sent) : null, dA = Dd ? c.fromDaily(Dd.action) : null;
-    var Wk = fcalc(c.weekly, idxW, {
+    var PW = {
       adx: c.input('Tuần · chu kỳ ADX', 14, { min: 2, max: 60, step: 1, group: G2 }), stAtr: c.input('Tuần · Supertrend ATR', 10, { min: 1, max: 60, step: 1, group: G2 }),
-      stMult: c.input('Tuần · Supertrend hệ số', 3, { min: 0.5, max: 10, step: 0.1, group: G2 }), vw: c.input('Tuần · VWMA', 20, { min: 2, max: 100, step: 1, group: G2 }), base: c.input('Tuần · chu kỳ nền', 20, { min: 6, max: 100, step: 1, group: G2 }) });
+      stMult: c.input('Tuần · Supertrend hệ số', 3, { min: 0.5, max: 10, step: 0.1, group: G2 }), vw: c.input('Tuần · VWMA', 20, { min: 2, max: 100, step: 1, group: G2 }), base: c.input('Tuần · chu kỳ nền', 20, { min: 6, max: 100, step: 1, group: G2 }) };
+    var Wk = fcalc(c.weekly, idxW, PW);
     var wR = c.fromWeekly(Wk.regime), wA = c.fromWeekly(Wk.action), wS = c.fromWeekly(Wk.sent);
     /* điểm động theo regime tuần */
-    var dyn = [], fin = [];
-    for (var i = 0; i < n; i++) {
+    function diem(D, i, w) {
       var wt = 1, wm = 1, wr = 1;
-      if (wR[i] >= 1) wt = 1.5; else if (wR[i] <= -1) wm = 1.5; else wr = 1.5;
+      if (w >= 1) wt = 1.5; else if (w <= -1) wm = 1.5; else wr = 1.5;
       var sT = D.trend[i] === 1 ? 1 : D.trend[i] === -1 ? -1 : 0, sM = D.mom[i] === 1 ? 1 : D.mom[i] === -1 ? -1 : 0, sS = D.sent[i] === 1 ? 1 : D.sent[i] === -1 ? -1 : 0;
       var r = D.regime[i], sR = r === 2 ? 1 : r === 1 ? 0.5 : r === -1 ? -0.5 : r === -2 ? -1 : 0;
       var ds = sT * wt + sM * wm + sS * 1 + sR * wr, a = D.action[i];
       if (a !== 6 && a !== 3) { if (a === 5 && r === 0) a = 4; else if (ds >= 3) a = 5; else if (ds >= 1) a = 1; else if (ds <= -2.5) a = -1; else a = 0; }
-      dyn.push(ds); fin.push(a);
+      return [ds, a];
+    }
+    var dyn = [], fin = [], i;
+    for (i = 0; i < n; i++) { var dz = diem(D, i, wR[i]); dyn.push(dz[0]); fin.push(dz[1]); }
+    /* đồ thị Tuần, Tháng, Quý, Năm: thêm dòng 1D (và 1W) tính từ nến ngày, đúng số của đồ thị Ngày */
+    var dongN = null, dongT = null;
+    if (c.dn && c.tf !== 'D' && c.dn.c.length > 60) {
+      var G = c.dnW, qn = c.dn.c.length - 1, iw = null;
+      if (c.dn.idx) { iw = []; G.map.forEach(function (m, q) { if (G.last[q]) iw[m] = c.dn.idx[q]; }); }
+      var Dn = fcalc({ open: c.dn.o, high: c.dn.h, low: c.dn.l, close: c.dn.c, volume: c.dn.v }, c.dn.idx || c.dn.c, PD), Wn = fcalc(G.w, iw || G.w.close, PW), qw = G.w.n - 1;
+      dongN = [Dn.regime[qn], Dn.sent[qn], diem(Dn, qn, Wn.regime[qw])[1]]; dongT = [Wn.regime[qw], Wn.sent[qw], Wn.action[qw]];
     }
     var fast = ta.ema(dyn, c.input('Đường nhanh (EMA điểm động)', 8, { min: 2, max: 50, step: 1, group: 'Đường tín hiệu' })), slow = ta.ema(dyn, c.input('Đường chậm (EMA điểm động)', 13, { min: 3, max: 100, step: 1, group: 'Đường tín hiệu' })), hist = ta.sub(fast, slow);
     var xUp = ta.crossover(fast, slow), xDn = ta.crossunder(fast, slow);
@@ -477,11 +487,12 @@
     function ac(v) { return v === 6 ? 'SPRING BUY' : v === 5 ? 'STRONG BUY' : v === 4 ? 'BREAKOUT' : v === 1 ? 'BUY' : v === -1 ? 'SELL' : v === 3 ? 'Take Profit' : 'WAIT'; }
     function acc2(v) { return v === 6 ? '#9c27b0' : v === 5 ? '#00c853' : v === 4 ? '#2196f3' : v === 1 ? '#4caf50' : v === -1 ? '#f44336' : v === 3 ? '#ff9800' : '#9e9e9e'; }
     var k = n - 1;
+    function dong(ten, z) { return z ? [[ten, [rg(z[0]), rgc(z[0])], [sn(z[1]), snc(z[1])], [ac(z[2]), acc2(z[2])]]] : []; }
     c.table('VN TIMING', [
       ['TF', ['Regime', null], ['Sentiment', null], ['ACTION', null]]
-    ].concat(Hh ? [['1H', [rg(Hh.regime[hk]), rgc(Hh.regime[hk])], [sn(Hh.sent[hk]), snc(Hh.sent[hk])], [ac(Hh.action[hk]), acc2(Hh.action[hk])]]] : [], [
-      [{ H: '1H', W: '1W', M: '1M', Q: '3M', Y: '12M' }[c.tf] || '1D', [rg(D.regime[k]), rgc(D.regime[k])], [sn(D.sent[k]), snc(D.sent[k])], [ac(fin[k]), acc2(fin[k])]]
-    ], Dd ? [['1D', [rg(dR[k]), rgc(dR[k])], [sn(dS[k]), snc(dS[k])], [ac(dA[k]), acc2(dA[k])]]] : [], /^[WMQY]$/.test(c.tf) ? [] : [['1W', [rg(wR[k]), rgc(wR[k])], [sn(wS[k]), snc(wS[k])], [ac(wA[k]), acc2(wA[k])]]], []));
+    ].concat(Hh ? [['1H', [rg(Hh.regime[hk]), rgc(Hh.regime[hk])], [sn(Hh.sent[hk]), snc(Hh.sent[hk])], [ac(Hh.action[hk]), acc2(Hh.action[hk])]]] : [], /^[MQYW]$/.test(c.tf) ? dong('1D', dongN) : [], /^[MQY]$/.test(c.tf) ? dong('1W', dongT) : [], [
+      [{ H: c.kh || '1H', W: '1W', M: '1M', Q: '3M', Y: '12M' }[c.tf] || '1D', [rg(D.regime[k]), rgc(D.regime[k])], [sn(D.sent[k]), snc(D.sent[k])], [ac(fin[k]), acc2(fin[k])]]
+    ], c.tf === 'H' && dongN ? dong('1D', dongN).concat(dong('1W', dongT)) : [], Dd && !dongN ? [['1D', [rg(dR[k]), rgc(dR[k])], [sn(dS[k]), snc(dS[k])], [ac(dA[k]), acc2(dA[k])]]] : [], /^[WMQY]$/.test(c.tf) || dongN ? [] : [['1W', [rg(wR[k]), rgc(wR[k])], [sn(wS[k]), snc(wS[k])], [ac(wA[k]), acc2(wA[k])]]], []));
   }
 
 
@@ -1048,13 +1059,26 @@
     list.forEach(function (e) { e.label = e.dyn ? 'Số đếm' : (e.text || ((KIND_VI[e.kind] || 'Dấu') + (e.type === 'shape' ? (e.pos === 'top' ? ' ở đỉnh khung' : ' ở đáy khung') : (e.pos === 'above' ? ' trên nến' : ' dưới nến')))); });
     return { marks: list, fills: out.fills.map(function (f) { return { up: f.o.up, down: f.o.down }; }), bgCols: uniq(out.bg.map(function (b) { return b[1]; }), 8), barCols: uniq(out.bar.map(function (b) { return b[1]; }), 8) };
   }
+  /* nền sáng: màu quá nhạt so với nền trắng thì làm đậm lên, giữ nguyên tông màu. Nền tối và màu người dùng tự chọn: không đụng tới */
+  function rgbOf(s) { var m = /^#([0-9a-f]{3}|[0-9a-f]{6})([0-9a-f]{2})?$/i.exec(String(s || '').trim()), h; if (m) { h = m[1].length === 3 ? m[1].replace(/./g, '$&$&') : m[1]; return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16), m[2] ? parseInt(m[2], 16) / 255 : 1]; } m = /^rgba?\(([^)]+)\)/i.exec(String(s || '').trim()); if (!m) return null; h = m[1].split(/[\s,\/]+/).map(Number); return [h[0], h[1], h[2], h[3] == null ? 1 : h[3]]; }
+  function lumOf(c) { var f = function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); }
+  function tuongPhan(a, b) { var x = lumOf(a), y = lumOf(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+  function nenSang() { return false;   /* chờ duyệt màu nền sáng */ try { var p = rgbOf(getComputedStyle(document.documentElement).getPropertyValue('--color-panel')); return !!p && lumOf(p) > 0.5; } catch (e) { return false; } }
+  var DAM = {}, SANG = false;
+  function dam(col, chu) {
+    if (!SANG || !col) return col; var key = (chu ? 't' : 'l') + col; if (DAM[key]) return DAM[key];
+    var c = rgbOf(col); if (c && chu) c[3] = 1; var min = chu ? 3 : 1.95, to = chu ? 3.6 : 2.7, W = [255, 255, 255], k = 1, o = col;
+    if (c && chu) o = 'rgb(' + c.slice(0, 3).join(',') + ')';
+    if (c && c[3] >= 0.6 && tuongPhan(c, W) < min) { while (k > 0.2 && tuongPhan([c[0] * k, c[1] * k, c[2] * k], W) < to) k -= 0.02; o = 'rgba(' + Math.round(c[0] * k) + ',' + Math.round(c[1] * k) + ',' + Math.round(c[2] * k) + ',' + c[3] + ')'; }
+    return (DAM[key] = o);
+  }
   /* ================= vẽ lên biểu đồ ================= */
   var OC = {}, OCo = [];   /* bộ nhớ kết quả chỉ báo của các mã vừa xem (tối đa 160 lượt tính) */
   function mount(env) {
-    var L = env.L, chart = env.chart, insts = [], mainMk = null, ovMain = null, mainJ = null;
+    SANG = nenSang(); var L = env.L, chart = env.chart, insts = [], mainMk = null, ovMain = null, mainJ = null;
     function err(en, e) { if (env.onError) env.onError(en, e); }
     function mkSeries(I, p, pane) {
-      var o = p.o, col = o.color || '#ccc', s;
+      var o = p.o, col = o.style === 'hist' || o.style === 'area' ? o.color || '#ccc' : dam(o.color || '#ccc'), s;
       if (o.style === 'area') s = chart.addSeries(L.AreaSeries, { lineColor: col, topColor: rgba(col, .55), bottomColor: rgba(col, .55), lineWidth: o.width || 1, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false, priceFormat: { type: 'price', precision: 2, minMove: 0.01 } }, pane);
       else if (o.style === 'hist') s = chart.addSeries(L.HistogramSeries, { color: col, lastValueVisible: false, priceLineVisible: false, priceFormat: { type: 'price', precision: 2, minMove: 0.01 } }, pane);
       else if (o.style === 'dots') s = chart.addSeries(L.LineSeries, { color: col, lineWidth: 1, lineVisible: false, pointMarkersVisible: true, pointMarkersRadius: 1.6, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false }, pane);
@@ -1085,7 +1109,7 @@
         for (var i = from; i < p.a.length; i++) {
           var v = p.a[i];
           if (isna(v) || v == null) { if (data.length) data.push({ time: d.t[i] }); continue; }
-          var pt = { time: d.t[i], value: v }; if (p.o.colors && p.o.colors[i]) { var pc = p.o.colors[i]; pt.color = cm && cm[pc] ? recol(pc, cm[pc]) : pc; } data.push(pt);
+          var pt = { time: d.t[i], value: v }; if (p.o.colors && p.o.colors[i]) { var pc = p.o.colors[i]; pt.color = cm && cm[pc] ? recol(pc, cm[pc]) : p.o.style === 'hist' || p.o.style === 'area' ? pc : dam(pc); } data.push(pt);
         }
         s.setData(data);
         var ao = { visible: !ov.hidden };
@@ -1106,11 +1130,11 @@
         var txt = (mo.text != null && !kk.dyn) ? mo.text : (o.text || '');
         var above = mo.pos ? mo.pos === 'above' : o.pos === 'above';
         if (o.box) {
-          var bg = mo.color || o.bg || o.color || '#888', fg = o.plain ? (mo.color || o.fg || '#fff') : (mo.fg || o.fg || '#fff');
+          var bg = mo.color || o.bg || o.color || '#888', fg = o.plain ? (mo.color || dam(o.fg || '#fff', 1)) : (mo.fg || o.fg || '#fff');
           boxes.push({ i: m.i, price: above ? d.h[m.i] : d.l[m.i], above: above, text: txt, bg: bg, fg: fg, plain: !!o.plain });
         }
-        else if (o.loc) shapes.push({ i: m.i, loc: mo.pos === 'top' || mo.pos === 'bottom' ? mo.pos : o.loc, kind: mo.shape || o.kind || 'diamond', color: mo.color || o.color || '#ccc', text: txt });
-        else { var sh0 = mo.shape || o.shape, sh = sh0 === 'none' ? 'circle' : (sh0 || 'circle'); mk.push({ time: d.t[m.i], position: above ? 'aboveBar' : 'belowBar', color: mo.color || o.color || '#ccc', shape: sh, text: txt, size: sh0 === 'none' ? 0 : 1 }); }
+        else if (o.loc) shapes.push({ i: m.i, loc: mo.pos === 'top' || mo.pos === 'bottom' ? mo.pos : o.loc, kind: mo.shape || o.kind || 'diamond', color: mo.color || dam(o.color || '#ccc', txt), text: txt });
+        else { var sh0 = mo.shape || o.shape, sh = sh0 === 'none' ? 'circle' : (sh0 || 'circle'); mk.push({ time: d.t[m.i], position: above ? 'aboveBar' : 'belowBar', color: mo.color || dam(o.color || '#ccc', txt), shape: sh, text: txt, size: sh0 === 'none' ? 0 : 1 }); }
       });
       /* mây, nền, màu nến theo tuỳ biến */
       var cmB = (STY.__bg && STY.__bg.cmap) || null, cmR = (STY.__bar && STY.__bar.cmap) || null;
@@ -1744,5 +1768,5 @@
   }
   (function () { if (!document.head) return; /* các bước tính số liệu nạp tệp này ngoài trình duyệt */ var st = document.createElement('style'); st.textContent = '.cb-pal{position:fixed;z-index:2147483200;width:264px;max-height:calc(100vh - 16px);overflow:auto;box-sizing:border-box;padding:12px;background:var(--color-panel,#1e222d);color:var(--color-fg,#ddd);border:1px solid var(--cds-chart-grid,#555);border-radius:10px;box-shadow:0 14px 44px rgba(0,0,0,.55);font:13px system-ui,sans-serif}.cb-pr{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-bottom:4px}.cb-pr.gap{margin-top:8px}.cb-pr button{appearance:none;aspect-ratio:1;padding:0;border:1px solid rgba(128,128,128,.25);border-radius:4px;cursor:pointer}.cb-pr button.on{outline:2px solid #2962ff;outline-offset:1px}.cb-pc{display:inline-block;position:relative;margin-top:6px;cursor:pointer;color:var(--color-fg-muted,#999)}.cb-pc input{position:absolute;opacity:0;left:0;top:0;width:100%;height:100%;cursor:pointer}.cb-ph{font-size:12px;color:var(--color-fg-muted,#999);margin:10px 0 5px}.cb-pa{display:flex;align-items:center;gap:8px}.cb-pa input{flex:1;accent-color:#2962ff}.cb-pa span{min-width:42px;text-align:right}.cb-ps{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}.cb-ps button{appearance:none;background:none;color:inherit;border:1px solid var(--cds-chart-grid,#555);height:34px;cursor:pointer;display:flex;align-items:center;justify-content:center}.cb-ps button i{display:block;width:30px}.cb-ps button[aria-pressed="true"]{background:#2962ff;color:#fff}'; document.head.appendChild(st); })();
 
-  window.ATLCB = { palette: palette, palClose: palClose, setWorld: function (w) { WORLD = w; }, hasWorld: function () { return !!WORLD; }, ta: ta, presets: PRESETS, template: TEMPLATE, meta: meta, compile: compile, exec: exec, mount: mount, makeCtx: makeCtx, draw: { toggleVP: function () { if (CUR) CUR.toggleVP(); }, vpOn: function () { return !!(CUR && CUR.vpOn()); }, hasVP: function () { return !!(CUR && CUR.hasVP()); }, vpItems: function () { return CUR ? CUR.vpItems() : []; }, delVP: function (id) { if (CUR) CUR.delVP(id); }, clearVP: function () { if (CUR) CUR.clearVP(); }, mount: drawMount, state: DS, redraw: function () { regEach(function (c) { c.redraw(); }); }, tool: setTool, unmount: regOff, sym: function () { var c = actC(); return c ? c.sym.split('|')[0] : ''; }, clearAll: function () { var c = actC(); if (c) c.clearAll(); }, count: function () { var c = actC(); return c ? c.count() : 0; }, undo: function () { var c = actC(); return c ? c.undo() : false; }, canUndo: function () { var c = actC(); return !!(c && c.canUndo()); } }, wheelFix: wheelFix };
+  window.ATLCB = { dam: function (col, chu) { SANG = nenSang(); return dam(col, chu); }, palette: palette, palClose: palClose, setWorld: function (w) { WORLD = w; }, hasWorld: function () { return !!WORLD; }, ta: ta, presets: PRESETS, template: TEMPLATE, meta: meta, compile: compile, exec: exec, mount: mount, makeCtx: makeCtx, draw: { toggleVP: function () { if (CUR) CUR.toggleVP(); }, vpOn: function () { return !!(CUR && CUR.vpOn()); }, hasVP: function () { return !!(CUR && CUR.hasVP()); }, vpItems: function () { return CUR ? CUR.vpItems() : []; }, delVP: function (id) { if (CUR) CUR.delVP(id); }, clearVP: function () { if (CUR) CUR.clearVP(); }, mount: drawMount, state: DS, redraw: function () { regEach(function (c) { c.redraw(); }); }, tool: setTool, unmount: regOff, sym: function () { var c = actC(); return c ? c.sym.split('|')[0] : ''; }, clearAll: function () { var c = actC(); if (c) c.clearAll(); }, count: function () { var c = actC(); return c ? c.count() : 0; }, undo: function () { var c = actC(); return c ? c.undo() : false; }, canUndo: function () { var c = actC(); return !!(c && c.canUndo()); } }, wheelFix: wheelFix };
 })();

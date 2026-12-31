@@ -86,7 +86,7 @@
     var p0 = o.plots.filter(function (p) { return fin(p.a[i]); })[0]; if (p0) return [(c >= p0.a[i] ? 'Giá trên ' : 'Giá dưới ') + p0.name, c >= p0.a[i] ? G : R];
     return ['', ''];
   }
-  function mau(p, i) { var c = p.o.colors && p.o.colors[i]; return c || p.o.color || '#8a93a3'; }
+  function mau(p, i) { var c = p.o.colors && p.o.colors[i] || p.o.color || '#8a93a3'; return p.o.style === 'hist' || p.o.style === 'area' ? c : A.dam(c); }
   function giaTri(r, i) {
     var h = HIEN[r.id], P = r.out.plots.filter(function (p) { return p.o.pane !== 'main' && (!h || h.indexOf(p.name) >= 0); }).slice(0, 3);
     return P.map(function (p) { return [so(p.a[i]), p.o.colors && p.o.style !== 'hist' ? mau(p, i) : p.o.style === 'hist' && p.o.colors ? String(mau(p, i)).slice(0, 7) : p.o.color || '#8a93a3', p.name]; });
@@ -132,7 +132,7 @@
   function chu(o) {
     var r = o.r, v = o.val; v.textContent = ''; if (!r || !r.out || r.loi) return; var i = o.k != null ? o.k : r.d.t.length - 1;
     if (laTr(o.s, o.id)) { var t = trangThai(r, i), e = el('span', '', t[0]); e.style.color = t[1]; v.appendChild(e); }
-    else giaTri(r, i).forEach(function (q) { var e = el('span', '', q[0]); e.style.color = q[1]; e.title = q[2]; v.appendChild(e); });
+    else giaTri(r, i).forEach(function (q) { var e = el('span', '', q[0]); e.style.color = A.dam(q[1], 1); e.title = q[2]; v.appendChild(e); });
   }
   var CE = [];   /* các ô đang hiện */
   function reHov(ngay) { hov = ngay; CE.forEach(function (o) { if (!o.r || !o.r.d) return; var k = ngay ? viTri(o.r.d, ngay) : null; if (k != null && k < 0) k = null; if (k === o.k) return; o.k = k; ve(o); chu(o); }); [].forEach.call(host.querySelectorAll('.sys-d'), function (e) { e.textContent = ngay ? ngay.split('-').reverse().join('/') : ''; }); }
