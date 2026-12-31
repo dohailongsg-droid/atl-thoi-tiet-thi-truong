@@ -23,6 +23,7 @@
     'tr-D': { ten: 'TREND SYSTEM (Daily)', loai: 'tr', tf: 'D', max: 6, md: ['gmma', 'ichimoku', 'dragon', 'keltner', 'bbfib', 'th_emax'] },
     'tr-W': { ten: 'TREND SYSTEM (Weekly)', loai: 'tr', tf: 'W', max: 6, md: ['gmma', 'ichimoku', 'dragon', 'keltner', 'bbfib', 'th_emax'] }
   };
+  var DV = { W: 'tuần', M: 'tháng', Q: 'quý', Y: 'năm' };
   var IDS = Object.keys(SYS), NOW = { vnt: 1, bls: 1, wmr: 1, vmr: 1 };   /* không có bản tuần */
   var TENO = { bbfib: 'BB 200 VWMA', nnc: 'Khối ngoại lũy kế', nn: 'Khối ngoại', rsd: 'RS điểm', dragon: 'Dragon Code', met: 'Macromoku Effective Trend', gtgd: 'Giá trị giao dịch', keltner: 'Keltner', gmma: 'GMMA', vnt: 'VN Timing', mcd: 'Macdra System', iglo: 'Macromoku', pact: 'Price Action', rhq: 'Rẻ + Hiệu quả' };
   var NHAN = { pe: 'Định giá', pb: 'Định giá', nnc: 'Dòng tiền', nn: 'Dòng tiền', gtgd: 'Dòng tiền' };
@@ -67,7 +68,7 @@
   /* vị trí của một ngày trên trục của ô. Tuần: ngày thuộc tuần nào thì lấy tuần đó */
   function viTri(d, ngay) {
     var t = d.t, lo = 0, hi = t.length - 1, k = -1;
-    if (d.tf === 'W') { k = t.length; while (lo <= hi) { var m = (lo + hi) >> 1; if (t[m] >= ngay) { k = m; hi = m - 1; } else lo = m + 1; } return k >= t.length ? -1 : k; }
+    if (/^[WMQY]$/.test(d.tf)) { k = t.length; while (lo <= hi) { var m = (lo + hi) >> 1; if (t[m] >= ngay) { k = m; hi = m - 1; } else lo = m + 1; } return k >= t.length ? -1 : k; }
     while (lo <= hi) { var q = (lo + hi) >> 1; if (t[q] <= ngay) { k = q; lo = q + 1; } else hi = q - 1; } return k;
   }
   function so(v) { if (!fin(v)) return '–'; var a = Math.abs(v), f = function (x, n) { return x.toLocaleString('vi-VN', { minimumFractionDigits: n, maximumFractionDigits: n }); }; if (a >= 1e9) return f(v / 1e9, 1) + ' tỷ'; if (a >= 1e6) return f(v / 1e6, 1) + ' tr'; if (a >= 1e4) return f(v / 1e3, 0) + 'k'; return f(v, a >= 100 ? 0 : a >= 10 ? 1 : 2).replace(/^-(0,0+)$/, '$1'); }
@@ -81,7 +82,7 @@
       if (L.length) return [t && u ? 'Giữa ' + g(u) + ' và ' + g(t) : t ? 'Dưới ' + g(t) : 'Trên ' + g(u), md && c >= md[1] ? G : R];
     }
     var m = null; o.marks.forEach(function (q) { var x = String(q.o.text || ''); if (q.i <= i && (MUA.test(x) || BAN.test(x)) && (!m || q.i >= m.i)) m = q; });
-    if (m) { var n = i - m.i, w = d.tf === 'W', x = String(m.o.text); x = (x.match(/^(CẮT LỖ|[^\s\d]+)/) || [x])[0]; return [x + ' · ' + (n === 0 ? (w ? 'tuần này' : 'phiên này') : n === 1 ? (w ? 'tuần trước' : 'phiên trước') : n + (w ? ' tuần trước' : ' phiên trước')), MUA.test(x) ? G : R]; }
+    if (m) { var n = i - m.i, w = DV[d.tf], x = String(m.o.text); x = (x.match(/^(CẮT LỖ|[^\s\d]+)/) || [x])[0]; return [x + ' · ' + (n === 0 ? (w ? w + ' này' : 'phiên này') : n === 1 ? (w ? w + ' trước' : 'phiên trước') : n + (w ? ' ' + w + ' trước' : ' phiên trước')), MUA.test(x) ? G : R]; }
     var p0 = o.plots.filter(function (p) { return fin(p.a[i]); })[0]; if (p0) return [(c >= p0.a[i] ? 'Giá trên ' : 'Giá dưới ') + p0.name, c >= p0.a[i] ? G : R];
     return ['', ''];
   }
@@ -200,7 +201,7 @@
     b.addEventListener('pointerleave', function () { reHov(null); conTro(null); });
     CE.push(o); requestAnimationFrame(function () { ve(o); chu(o); }); return b;
   }
-  function conTro(ng) { if (!chart) return; lock = 1; try { var v = ng && A.view(), i = v ? v.t.indexOf(ng) : -1; if (i < 0 && v && typeof v.t[0] === 'string') { var j = v.tf === 'W' ? viTri(v, ng) : -1; i = j; } if (i >= 0) chart.setCrosshairPosition(v.c[i], v.t[i], A.cd()); else chart.clearCrosshairPosition(); } catch (e) { } lock = 0; }
+  function conTro(ng) { if (!chart) return; lock = 1; try { var v = ng && A.view(), i = v ? v.t.indexOf(ng) : -1; if (i < 0 && v && typeof v.t[0] === 'string') { var j = /^[WMQY]$/.test(v.tf) ? viTri(v, ng) : -1; i = j; } if (i >= 0) chart.setCrosshairPosition(v.c[i], v.t[i], A.cd()); else chart.clearCrosshairPosition(); } catch (e) { } lock = 0; }
 
   /* ---------- hộp bánh răng ---------- */
   function hop(s) {

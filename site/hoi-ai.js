@@ -277,7 +277,7 @@
 
   /* ---------- đồ thị đang mở ---------- */
   function doThi() { try { if (W.atlTab !== 'do-thi') return null; var A = W.atlWsAct && W.atlWsAct(), w = A ? A.w : W; /* tab đồ thị thêm là khung riêng */ return w && w.atlDthiDoc ? w.atlDthiDoc() : null; } catch (e) { return null; } }
-  function khung(D) { return D.tf === 'W' ? 'tuần' : D.tf === 'H' ? 'giờ' : 'ngày'; }
+  function khung(D) { return { W: 'tuần', H: 'giờ', M: 'tháng', Q: 'quý', Y: 'năm' }[D.tf] || 'ngày'; }
   function aDoThi(D) {
     var f = function (x) { return so(x, D.c >= 1000 ? 0 : 2); }, o = [D.ma + ' khung ' + khung(D) + ': ' + so(D.c, 2) + (D.pct != null ? ' (' + dau(D.pct, 2) + '% so với ' + khung(D) + ' trước)' : '') + (D.live ? ', giá trong phiên' : '') + '.'];
     if (!D.ind.length) { o.push('Đồ thị đang không bật chỉ báo nào.'); return o.join('\n'); }
@@ -350,7 +350,7 @@
     if (id === 'ichimoku' || id === 'th_ichi') { a = g('Senkou A'); b = g('Senkou B'); if (co(a) && co(b)) return c > Math.max(a, b) ? [1, 'giá trên mây'] : c < Math.min(a, b) ? [-1, 'giá dưới mây'] : [0, 'giá trong mây']; }
     if (id === 'bbfib') { a = g('Đường giữa'); return co(a) ? [c >= a ? 1 : -1, 'giá ' + (c >= a ? 'trên' : 'dưới') + ' đường giữa ' + ngan(a)] : null; }
     var m = null; if (I.r && I.r.out) I.r.out.marks.forEach(function (q) { var s = String(q.o.text || ''); if ((RMUA.test(s) || RBAN.test(s)) && (!m || q.i >= m.i)) m = q; });
-    if (m) { var s = (String(m.o.text).match(/^(CẮT LỖ|[^\s\d]+)/) || [''])[0], k = I.r.d.t.length - 1 - m.i, w = I.r.d.tf === 'W' ? 'tuần' : I.r.d.tf === 'H' ? 'nến' : 'phiên'; return [RMUA.test(s) ? 1 : -1, 'nhãn gần nhất ' + s + (k ? ', cách ' + k + ' ' + w : ' ở ' + w + ' này')]; }
+    if (m) { var s = (String(m.o.text).match(/^(CẮT LỖ|[^\s\d]+)/) || [''])[0], k = I.r.d.t.length - 1 - m.i, w = { W: 'tuần', H: 'nến', M: 'tháng', Q: 'quý', Y: 'năm' }[I.r.d.tf] || 'phiên'; return [RMUA.test(s) ? 1 : -1, 'nhãn gần nhất ' + s + (k ? ', cách ' + k + ' ' + w : ' ở ' + w + ' này')]; }
     if (I.main) { var p = I.v.filter(function (q) { return q[1] > 0; }), l = p.length === 1 ? p[0] : p.filter(function (q) { return /giua/.test(bo(q[0])); })[0]; if (l) return [c >= l[1] ? 1 : -1, 'giá ' + (c >= l[1] ? 'trên' : 'dưới') + ' ' + l[0] + ' ' + ngan(l[1])]; }
     return null;
   }
@@ -374,7 +374,7 @@
     return r.length ? { n: r.length, w: r.filter(function (x) { return x > 0; }).length, a: r.reduce(function (s, x) { return s + x; }, 0) / r.length } : null;
   }
   function phanUng(I) {
-    if (!I.r || !I.r.out) return null; var d = I.r.d, H = d.tf === 'W' ? 4 : 10, u = d.tf === 'W' ? 'tuần' : d.tf === 'H' ? 'nến giờ' : 'phiên', N = theoNhan(d, I.r.out.marks), o = { H: H, u: u, tu: d.t[0], nhan: N, d: [] };
+    if (!I.r || !I.r.out) return null; var d = I.r.d, H = d.tf === 'W' ? 4 : 10, u = { W: 'tuần', H: 'nến giờ', M: 'tháng', Q: 'quý', Y: 'năm' }[d.tf] || 'phiên', N = theoNhan(d, I.r.out.marks), o = { H: H, u: u, tu: d.t[0], nhan: N, d: [] };
     if (I.main) I.r.out.plots.slice(0, 13).forEach(function (p) { if (p.o.style === 'hist') return; var x = chamDuong(d, p.a, H); if (x.n) { x.ten = p.name; x.gt = p.a[d.c.length - 1]; o.d.push(x); } });
     o.d.sort(function (a, b) { return b.n - a.n; }); return N || o.d.length ? o : null;
   }

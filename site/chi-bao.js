@@ -480,8 +480,8 @@
     c.table('VN TIMING', [
       ['TF', ['Regime', null], ['Sentiment', null], ['ACTION', null]]
     ].concat(Hh ? [['1H', [rg(Hh.regime[hk]), rgc(Hh.regime[hk])], [sn(Hh.sent[hk]), snc(Hh.sent[hk])], [ac(Hh.action[hk]), acc2(Hh.action[hk])]]] : [], [
-      [c.tf === 'H' ? '1H' : c.tf === 'W' ? '1W' : '1D', [rg(D.regime[k]), rgc(D.regime[k])], [sn(D.sent[k]), snc(D.sent[k])], [ac(fin[k]), acc2(fin[k])]]
-    ], Dd ? [['1D', [rg(dR[k]), rgc(dR[k])], [sn(dS[k]), snc(dS[k])], [ac(dA[k]), acc2(dA[k])]]] : [], c.tf === 'W' ? [] : [['1W', [rg(wR[k]), rgc(wR[k])], [sn(wS[k]), snc(wS[k])], [ac(wA[k]), acc2(wA[k])]]], []));
+      [{ H: '1H', W: '1W', M: '1M', Q: '3M', Y: '12M' }[c.tf] || '1D', [rg(D.regime[k]), rgc(D.regime[k])], [sn(D.sent[k]), snc(D.sent[k])], [ac(fin[k]), acc2(fin[k])]]
+    ], Dd ? [['1D', [rg(dR[k]), rgc(dR[k])], [sn(dS[k]), snc(dS[k])], [ac(dA[k]), acc2(dA[k])]]] : [], /^[WMQY]$/.test(c.tf) ? [] : [['1W', [rg(wR[k]), rgc(wR[k])], [sn(wS[k]), snc(wS[k])], [ac(wA[k]), acc2(wA[k])]]], []));
   }
 
 
