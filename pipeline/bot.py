@@ -230,7 +230,7 @@ def sang():
     elif S["moc"].get("cho_ngay") == PHIEN_TRUOC: C = S["moc"].get("cho") or []      # số liệu đã sang phiên mới thì lấy danh sách chốt chiều hôm trước
     else: C = None                                                             # lượt chốt phiên trước bị hỏng: không nhắc lại danh sách cũ
     Cs, Cc = [x for x in C or [] if x[3] != "l"], [x for x in C or [] if x[3] == "l"]
-    T += ((["", "<b>Mua ở giá mở cửa</b>"] + [f"{m} quanh {gia(a)}, cắt lỗ {gia(b)} ({TEN[n]})" for m, a, b, n in Cs[:12]] if Cs else []) + (["", "<b>Mua cuối phiên (14:30–14:45)</b>"] + [f"{m} quanh {gia(a)}, cắt lỗ {gia(b)} ({TEN[n]})" for m, a, b, n in Cc[:12]] if Cc else [])) if C else ["Hôm nay không có mã mới, không mua đuổi."] if C is not None else ["Số chốt phiên trước chưa đủ nên chưa có danh sách mua mới. Không mua theo danh sách cũ."]
+    T += ((["", "<b>Mua ở giá mở cửa</b>"] + [f"{m} quanh {gia(a)}, cắt lỗ {gia(b)} ({TEN[n]})" for m, a, b, n in Cs[:12]] if Cs else []) + (["", "<b>Mua cuối phiên hôm nay (lệnh ATC, 14:30–14:45)</b>"] + [f"{m} quanh {gia(a)}, cắt lỗ {gia(b)} ({TEN[n]})" for m, a, b, n in Cc[:12]] if Cc else [])) if C else ["Hôm nay không có mã mới, không mua đuổi."] if C is not None else ["Số chốt phiên trước chưa đủ nên chưa có danh sách mua mới. Không mua theo danh sách cũ."]
     if C: T.append("Mỗi mã tối đa 5% tài khoản, không mua đuổi.")
     ban = [(k, X[k]) for k in S["lenh"] if k in X and "xong|" + k not in S["gui"]]
     if ban: T += ["", "<b>Đã chạm điểm bán (còn giữ thì bán)</b>"] + [f"{ten_lenh(k)}: {'lãi' if x[0] > 0 else 'lỗ'} {pt(x[0])}" + (f", giá {gia(x[3])} ngày {dm(x[2])}" if x[3] and x[2] else "") for k, x in ban]
@@ -267,7 +267,7 @@ def cuoi_phien():
         if dc and tc and abs(tc / dc - 1) > .02: print("Ngày chia quyền, giá tham chiếu đã điều chỉnh, không báo điểm bán:", v["ma"]); continue
         cat, dat = g <= v["cl"], bool(v["mt"]) and g >= v["mt"]
         if not (cat or dat): continue
-        i = gui(f"tam|{k}|{NAY}", f"⚠️ <b>{v['ten']} chạm {('điểm bán ' if v['nhom'] == 'l' else 'mức cắt lỗ ') + gia(v['cl']) if cat else 'mục tiêu ' + gia(v['mt'])}</b>\nĐang {gia(g)}, {'lãi' if g >= v['vao'] else 'lỗ'} {pt((g / v['vao'] - 1) * 100)}. Chờ phiên đóng cửa (14:30–14:45) rồi bán" + (", đừng bán vội lúc đang bị đạp." if cat else "."), q.get("id"))
+        i = gui(f"tam|{k}|{NAY}", f"⚠️ <b>{v['ten']} chạm {('điểm bán ' if v['nhom'] == 'l' else 'mức cắt lỗ ') + gia(v['cl']) if cat else 'mục tiêu ' + gia(v['mt'])}</b>\nĐang {gia(g)}, {'lãi' if g >= v['vao'] else 'lỗ'} {pt((g / v['vao'] - 1) * 100)}. " + ("Tới 14:30 giá vẫn dưới mức này thì bán <b>ngay hôm nay</b>: đặt lệnh ATC từ 14:30 đến 14:45, khớp ở giá đóng cửa." if cat else "Bán <b>ngay hôm nay</b>: đặt lệnh ATC từ 14:30 đến 14:45, khớp ở giá đóng cửa.") + " Không kịp thì bán đầu phiên sau.", q.get("id"))
         if i: q["tam"] = {"id": i, "ngay": NAY, "g": g}; luu()      # có "g" = cảnh báo đúng giá; tin trước 26/12/2026 không có "g" là tin sai giá
 
 # ---------- 4. tuần ----------
