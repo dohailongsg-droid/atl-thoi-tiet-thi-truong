@@ -214,7 +214,7 @@
         h('div', 'qm-big', [h('span', null, f1(tien) + '%', { style: 'color:var(--qm-cash)' }), h('small', null, 'tiền mặt')])]),
       h('div', 'qm-stack', [h('i', null, null, { style: 'width:' + cp + '%;background:var(--qm-cp)' }), h('i', null, null, { style: 'width:' + oth + '%;background:var(--qm-oth)' }), h('i', null, null, { style: 'width:' + tien + '%;background:var(--qm-cash)' })]),
       h('div', 'atl-note', ['Bình quân giản đơn: ' + f1(tv('pct_cp_bq')) + '% cổ phiếu · ' + f1(tv('pct_tien_bq')) + '% tiền',
-        isNum(tv('d_pct_cp_nav')) && ss >= 5 ? ' · So với ' + lab2(tv('ky_truoc')) + ': cổ phiếu ' + sg(tv('d_pct_cp_nav')) + ' điểm' : ''])]);
+        isNum(tv('d_pct_cp_nav')) && ss >= 10 ? ' · So với ' + lab2(tv('ky_truoc')) + ': cổ phiếu ' + sg(tv('d_pct_cp_nav')) + ' điểm' : ''])]);
     var tiles = [];
     if (ss >= 5) tiles.push(tile('PM nâng / hạ cổ phiếu', h('span', 'v', [h('span', 'qm-up', String(tv('so_quy_nang_cp'))), h('span', 'qm-mu', ' / '), h('span', 'qm-dn', String(tv('so_quy_ha_cp')))]), 'trong ' + ss + ' quỹ so sánh được'));
     var lai = String(tv('so_quy_lai_12t') || '').split('/'), withHs = J.quy.filter(function (q) { return isNum(q.hs['12T']); }), pos = withHs.filter(function (q) { return q.hs['12T'] > 0; });
