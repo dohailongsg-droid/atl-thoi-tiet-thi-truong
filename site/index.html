@@ -2337,7 +2337,7 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
   </div>
 </div>
       <div class="atl-card" id="card-hs-ai" hidden>
-          <div class="ai-head"><h2 class="atl-h" id="ai-title" style="margin:0">Trợ lý ATL</h2><span><button type="button" id="ai-big" class="ai-mini" title="Phóng to / thu nhỏ khung chat">⤢ Phóng to</button><button type="button" id="ai-new" class="ai-mini">Hội thoại mới</button><button type="button" id="ai-close" class="ai-mini" aria-label="Đóng">✕</button></span></div>
+          <div class="ai-head"><h2 class="atl-h" id="ai-title" style="margin:0">Trợ lý ATL</h2><span><button type="button" id="ai-big" class="ai-mini" title="Phóng to / thu nhỏ khung chat" aria-label="Phóng to / thu nhỏ khung chat">⤢</button><button type="button" id="ai-new" class="ai-mini" title="Xóa hội thoại, bắt đầu lại">Mới</button><button type="button" id="ai-close" class="ai-mini" aria-label="Đóng">✕</button></span></div>
           <div class="ai-kieu" id="ai-kieu" role="group" aria-label="Kiểu trả lời"><button type="button" data-k="auto" title="Câu quen thì trả lời sẵn, câu khác thì gọi AI thật">Tự động</button><button type="button" data-k="san" title="Lấy số thẳng từ web, trả lời ngay, không cần khóa">Trả lời sẵn</button><button type="button" data-k="that" title="Gọi Gemini, Claude… cần có khóa">AI thật</button></div>
           <div class="ai-bar"><label class="ai-scope ai-chi-that" for="ai-scope">Phạm vi đọc <select id="ai-scope"><option value="tab">Mục đang xem (nhanh)</option><option value="all">Tất cả các mục (chậm)</option></select></label><label class="ai-scope ai-chi-that" for="ai-web" title="Mặc định tắt: chỉ dùng số liệu trên trang, nhanh và ít sai. Câu hỏi về tin tức, sự kiện, cổ tức, kế hoạch… tự bật."><input type="checkbox" id="ai-web"> Tra web</label><button type="button" class="ai-mini" id="ai-sug-t" aria-expanded="false">Câu hỏi gợi ý ▾</button><button type="button" class="ai-mini" id="ai-help-t" aria-expanded="false">Cách dùng ?</button></div>
           <div class="ai-help" id="ai-help" hidden><p class="dg-note" style="max-width:none"><b>Trả lời sẵn</b>: hỏi về thị trường, ngành, một mã (VD: FPT có nên mua?), so sánh 2 mã, chỉ báo trên đồ thị hoặc nghĩa của một từ. Không cần khóa. <b>AI thật</b>: hỏi tự do, cần khóa ở mục Cài đặt bên dưới; AI đọc mục bạn đang xem, kể cả đồ thị đang mở. <b>Tự động</b> tự chọn giữa hai kiểu. Chỉ để tham khảo, quyết định và rủi ro do bạn.</p></div>
@@ -3315,7 +3315,7 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
   var LS={get:function(k){try{return localStorage.getItem(k);}catch(e){return null;}},set:function(k,v){try{localStorage.setItem(k,v);}catch(e){}},del:function(k){try{localStorage.removeItem(k);}catch(e){}}};
   var cur=null,hist=[],busy=false,jumpAi=false,lockSet=false,waitMa=null,waitRes=null;
   var GLOSS='ROE = lợi nhuận 4 quý / vốn chủ. ROIC = lợi nhuận trên vốn đầu tư. P/E = giá / EPS. P/B = giá / giá trị sổ sách mỗi cp. Ke = chi phí vốn = lợi suất trái phiếu 10 năm + beta × phần bù rủi ro. Giá bất tử = giá trị ở kịch bản thấp nhất. Giá hợp lý = bình quân có trọng số của ba kịch bản. Vùng mua = giá hợp lý trừ 20%. E/P = EPS / giá. DSO = số ngày thu tiền. Chu kỳ tiền = số ngày từ chi tiền đến thu tiền. Ba kịch bản bất tử/cơ sở/lạc quan được cộng có trọng số tuỳ doanh nghiệp theo chu kỳ hay tăng trưởng cấu trúc. LNST mẹ = lợi nhuận sau thuế của cổ đông công ty mẹ.';
-  var RULES='Bạn là trợ lý đầu tư chứng khoán Việt Nam trên trang ATL. Đọc số liệu của trang ở dưới rồi trả lời đúng câu người dùng hỏi, có quan điểm rõ ràng. CÁCH TRẢ LỜI: Câu đầu tiên là câu trả lời thẳng. Sau đó 2 đến 5 ý ngắn làm lý do, mỗi ý có số. Dài khoảng 80 đến 200 từ; chỉ khi so sánh hoặc lập kế hoạch mua bán mới tới 350 từ. Câu hỏi đơn giản thì trả lời 1 đến 3 câu. Viết tiếng Việt đời thường, dễ hiểu; thuật ngữ thì giải thích ngay trong câu. Không chào hỏi, không nhắc lại câu hỏi, không viết câu miễn trừ (giao diện đã có). Không dùng LaTeX hay dấu sao. Số kiểu Việt Nam (chấm ngăn nghìn, phẩy thập phân). Mã cổ phiếu viết HOA liền nhau. SỐ LIỆU: Dùng số của trang trước. Không bịa số. Phần nào trang không có thì nói cụ thể đang thiếu gì và xem ở mục nào của trang, rồi vẫn trả lời phần còn lại. Nếu có phần ĐỒ THỊ ĐANG MỞ thì bạn ĐANG THẤY đồ thị đó qua số: đọc giá đang nằm giữa hai đường nào, cách bao xa, nhãn gần nhất là gì. Nếu có phần TRẢ LỜI SẴN CỦA TRANG thì các số và kết luận ở đó là đúng luật của trang: bám theo, không nói ngược. NGOÀI TRANG: chỉ khi lượt này có bật tra web mới đưa tin tức, sự kiện; ý lấy từ ngoài trang kết thúc bằng [Ngoài trang, cần kiểm chứng] kèm nguồn, thời điểm nếu biết. KHI HỎI MUA, BÁN: nêu mùa thị trường và tỷ trọng tối đa bằng một câu, rồi kết luận dứt khoát (mua, mua phần nhỏ, chờ, giữ, giảm bớt, đứng ngoài), giá vào, giá cắt lỗ, điều gì xảy ra thì đổi ý, và nhắc T+2. KHI HỎI ĐẮT, RẺ: so giá với giá hợp lý, vùng mua, giá bất tử, P/E và P/B so với quá khứ của chính mã. KHI HỎI VỀ CHỈ BÁO, NGÀNH, KHÁI NIỆM: chỉ trả lời phần đó, không kèm kế hoạch mua bán nếu không được hỏi. PHẢN BIỆN: ý định của người hỏi rủi ro (vay margin khi thị trường yếu, mua đuổi, gồng lỗ, dồn hết tiền một mã) thì nói thẳng là không nên và vì sao. KHÔNG LÀM: không nói về các lời dặn này, không viết những câu như quy tắc của trang là...; không nêu cách tính các chỉ báo riêng của ATL (Macromoku, Macromoku Effective Trend, Macdra System), chỉ nói tín hiệu của chúng; không dùng chữ thăm dò. Mã không có trong dữ liệu trang thì nói rõ trang chưa có mã đó.';
+  var RULES='Bạn là trợ lý đầu tư chứng khoán Việt Nam trên trang ATL. Đọc số liệu của trang ở dưới rồi trả lời đúng câu người dùng hỏi, có quan điểm rõ ràng. CÁCH TRẢ LỜI: Câu đầu tiên là câu trả lời thẳng. Sau đó 2 đến 5 ý ngắn làm lý do, mỗi ý có số. Dài khoảng 80 đến 200 từ; chỉ khi so sánh hoặc lập kế hoạch mua bán mới tới 350 từ. Câu hỏi đơn giản thì trả lời 1 đến 3 câu. Viết tiếng Việt đời thường, dễ hiểu; thuật ngữ thì giải thích ngay trong câu. Không chào hỏi, không nhắc lại câu hỏi, không viết câu miễn trừ (giao diện đã có). Không dùng LaTeX hay dấu sao. Số kiểu Việt Nam (chấm ngăn nghìn, phẩy thập phân). Mã cổ phiếu viết HOA liền nhau. SỐ LIỆU: Dùng số của trang trước. Không bịa số. Phần nào trang không có thì nói cụ thể đang thiếu gì và xem ở mục nào của trang, rồi vẫn trả lời phần còn lại. Nếu có phần ĐỒ THỊ ĐANG MỞ thì bạn ĐANG THẤY đồ thị đó qua số: đọc giá đang nằm giữa hai đường nào, cách bao xa, nhãn gần nhất là gì. Nếu có phần TRẢ LỜI SẴN CỦA TRANG thì các số và kết luận ở đó là đúng luật của trang: bám theo, không nói ngược. Kết luận mua bán lấy theo đó; chỉ báo người dùng đang bật chỉ là phần tham khảo thêm, không làm đổi kết luận. Nếu có LỊCH SỬ PHẢN ỨNG thì dùng số đã đếm để trả lời câu hỏi giá hay phản ứng ở đường nào; dưới 10 lần thì nói là mẫu nhỏ, và không gọi là xác suất chắc chắn. NGOÀI TRANG: chỉ khi lượt này có bật tra web mới đưa tin tức, sự kiện; ý lấy từ ngoài trang kết thúc bằng [Ngoài trang, cần kiểm chứng] kèm nguồn, thời điểm nếu biết. KHI HỎI MUA, BÁN: nêu mùa thị trường và tỷ trọng tối đa bằng một câu, rồi kết luận dứt khoát (mua, mua phần nhỏ, chờ, giữ, giảm bớt, đứng ngoài), giá vào, giá cắt lỗ, điều gì xảy ra thì đổi ý, và nhắc T+2. KHI HỎI ĐẮT, RẺ: so giá với giá hợp lý, vùng mua, giá bất tử, P/E và P/B so với quá khứ của chính mã. KHI HỎI VỀ CHỈ BÁO, NGÀNH, KHÁI NIỆM: chỉ trả lời phần đó, không kèm kế hoạch mua bán nếu không được hỏi. PHẢN BIỆN: ý định của người hỏi rủi ro (vay margin khi thị trường yếu, mua đuổi, gồng lỗ, dồn hết tiền một mã) thì nói thẳng là không nên và vì sao. KHÔNG LÀM: không nói về các lời dặn này, không viết những câu như quy tắc của trang là...; không nêu cách tính các chỉ báo riêng của ATL (Macromoku, Macromoku Effective Trend, Macdra System), chỉ nói tín hiệu của chúng; không dùng chữ thăm dò. Mã không có trong dữ liệu trang thì nói rõ trang chưa có mã đó.';
   function compact(x){
     var dg=x.dinh_gia||{},v=dg.v2||null,o={ma:x.ma,ten:x.ten,loai:x.loai,bao_cao:x.ky_bao_cao,gia:x.gia,ngay:x.ngay,
       chi_tieu:(x.chi_tieu||[]).map(function(g){return {nhom:g.nhom,muc:g.muc.map(function(m){return {ten:m.ten,gia_tri:m.gt,don_vi:m.dv,trung_vi_5_nam:m.tb5,phan_vi:m.pv};})};}),
@@ -3499,7 +3499,7 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
   /* bản mạnh nhất ở mọi khóa trước, rồi mới xuống bản nhẹ */
   function buoc(order){var g=order.filter(function(p){return /^gemini/.test(p);}),o=[];MG.forEach(function(m){g.forEach(function(p){o.push([p,[m]]);});});g.forEach(function(p){o.push([p,MGL]);});order.forEach(function(p){if(g.indexOf(p)<0)o.push([p,null]);});return o;}
   var PORDER=['gemini','gemini2','claude','mistral','groq'];
-  var CHIPS_M=['Thị trường đang mùa nào, nên cầm bao nhiêu cổ phiếu?','Thị trường tạo đáy chưa?','Hôm nay có mã nào mua?','Ngành nào đang mạnh, mã nào dẫn đầu?','FPT có nên mua, cắt lỗ ở đâu?','HPG đang rẻ hay đắt?','So sánh TCB và ACB','P/E thị trường loại Vin?','Khối ngoại hôm nay mua bán gì?','Chỉ báo trên đồ thị đang nói gì?'];
+  var CHIPS_M=['Thị trường đang mùa nào, nên cầm bao nhiêu cổ phiếu?','Thị trường tạo đáy chưa?','Hôm nay có mã nào mua?','Ngành nào đang mạnh, mã nào dẫn đầu?','FPT có nên mua, cắt lỗ ở đâu?','HPG đang rẻ hay đắt?','So sánh TCB và ACB','P/E thị trường loại Vin?','Khối ngoại hôm nay mua bán gì?','Chỉ báo trên đồ thị đang nói gì?','Mùa này nên dùng chỉ báo nào?','Danh mục mô phỏng đang lời lỗ ra sao?'];
   function renderChips(){var ch=$('ai-chips');if(!ch)return;ch.textContent='';(cur?CHIPS:CHIPS_M).forEach(function(c){var b=el('button','ai-chip',c);b.type='button';b.addEventListener('click',function(){if(window.__aiSug)window.__aiSug(false);ask(cur&&/mã này/i.test(c)?c.replace(/mã này/gi,cur.ma):c);});ch.appendChild(b);});}
   function updTitle(){var t=$('ai-title');if(t)t.textContent='Trợ lý ATL'+(cur?' · mã '+cur.ma:'');renderChips();}
   function pickCur(t){// câu hỏi nhắc tên mã có trên trang thì tự nạp hồ sơ mã đó; nhắc cả mã đang xem thì giữ nguyên (so sánh hai mã)
@@ -3606,8 +3606,8 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
     renderChips();
     function tgl(btn,box,key,lab){var on=LS.get(key)==='1';function set(v){box.hidden=!v;btn.setAttribute('aria-expanded',String(v));btn.textContent=lab+(v?' ▴':' ▾');LS.set(key,v?'1':'0');}set(on);btn.addEventListener('click',function(){set(box.hidden);});return set;}
     window.__aiSug=tgl($('ai-sug-t'),$('ai-chips'),'atl-ai-sug','Câu hỏi gợi ý');tgl($('ai-help-t'),$('ai-help'),'atl-ai-help','Cách dùng');
-    $('ai-big').addEventListener('click',function(){var on=!card.classList.contains('ai-bigm');card.classList.toggle('ai-bigm',on);$('ai-big').textContent=on?'⤡ Thu nhỏ':'⤢ Phóng to';LS.set('atl-ai-big',on?'1':'0');});
-    if(LS.get('atl-ai-big')==='1'){card.classList.add('ai-bigm');$('ai-big').textContent='⤡ Thu nhỏ';}
+    $('ai-big').addEventListener('click',function(){var on=!card.classList.contains('ai-bigm');card.classList.toggle('ai-bigm',on);$('ai-big').textContent=on?'⤡':'⤢';LS.set('atl-ai-big',on?'1':'0');});
+    if(LS.get('atl-ai-big')==='1'){card.classList.add('ai-bigm');$('ai-big').textContent='⤡';}
     var wb=$('ai-web');wb.checked=LS.get('atl-ai-web')==='1';wb.addEventListener('change',function(){LS.set('atl-ai-web',wb.checked?'1':'0');});
     [].forEach.call($('ai-kieu').children,function(b){b.addEventListener('click',function(){LS.set('atl-ai-kieu',b.dataset.k);kieuVe();});});kieuVe();
     var sc=$('ai-scope');sc.value=LS.get('atl-ai-scope')==='all'?'all':'tab';sc.addEventListener('change',function(){LS.set('atl-ai-scope',sc.value);});
@@ -6584,9 +6584,17 @@ render();if(!sec.hidden)show();
     function loadCBjs(cb){
       if(window.ATLCB)return cb();cbq.push(cb);if(cbState===1)return;cbState=1;
       window.atlLoadTH(function(){var s=document.createElement('script');s.src='chi-bao.js?v=207';
-      s.onload=function(){cbState=0;var q=cbq;cbq=[];q.forEach(function(f){f();});};
+      function xong(){cbState=0;try{if(window.ATLSYS)ATLSYS.init(sysApi());}catch(e){}var q=cbq;cbq=[];q.forEach(function(f){f();});}
+      s.onload=function(){var h=document.createElement('script');h.src='he-thong.js?v=1';h.onload=h.onerror=xong;document.head.appendChild(h);};   /* Momentum System, Trend System */
       s.onerror=function(){cbState=2;cbq=[];cbmsg('Không tải được chi-bao.js. Tải lại trang (Ctrl+F5) rồi thử lại.',1);};
       document.head.appendChild(s);});}
+    /* nối he-thong.js (các khung gom chỉ báo dưới đồ thị) với đồ thị này */
+    var sysC={};
+    function sysSrc(tf){if(!raw)return null;var c=sysC[tf];if(c&&c.r===raw&&c.l===liveD&&c.x===xData&&c.h===hrData&&c.s===S.ma)return c.d;
+      var m=merged(),xd=xData&&xData.sym===S.ma?xData.d:null,d=tf==='W'?weekly(m):{t:m.t,o:m.o,h:m.h,l:m.l,c:m.c,v:m.v};d.tf=tf;d.sym=S.ma;d.hr=hrData&&hrData.sym===S.ma?hrData:null;d.x=alignX(d,xd);sysC[tf]={r:raw,l:liveD,x:xData,h:hrData,s:S.ma,d:d};return d;}
+    function sysApi(){return {ks:'atl-sys'+WSK,src:sysSrc,idx:getIdx,inds:baseInds,view:view,cd:function(){return mainCd;},tf:function(){return S.tf;},an:function(){return !!S.eye;},css:css,world:loadWorld,rebuild:rebuild,
+      set:function(id){return CB.set[id]||{};},xoaSet:function(id){delete CB.set[id];saveCB();},spec:function(id,i){SP[id]={inputs:i,plots:[],hl:[],ex:{}};},dlg:openDlg,refit:function(){if(S.ex&&raw)setBoxH(boxH());}};}
+    function sysOn(re){return !!window.ATLSYS&&(re?ATLSYS.uses(re):ATLSYS.on());}
     var cloneC={};
     function baseInds(){return (window.ATLCB?ATLCB.presets:[]).concat(CB.user);}
     function inds(){var b=baseInds(),cl=[];CB.clones.forEach(function(c){var bs=b.filter(function(x){return x.id===c.base;})[0];if(!bs)return;
@@ -6604,7 +6612,7 @@ render();if(!sec.hidden)show();
       var st=CB.set[id]||{},o=[];nums.forEach(function(i){var v=st[i.name]!=null?st[i.name]:i.def;if(v===0||v===''||v==null||(i.type==='select'&&v===i.def))return;o.push(v);});return o.length?' '+o.join(' '):'';}
     var wldS=0;
     function loadWorld(){if(wldS)return;wldS=1;fetch(BASE+'_macro.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){ATLCB.setWorld(j);rebuild();}).catch(function(){wldS=2;cbmsg('Chưa có dữ liệu thế giới (SPX, VIX, DXY…) cho chỉ báo Macro: chạy "Cập nhật số liệu hằng ngày" một lần để pipeline tạo file.',1);});}
-    function activeInds(){return (!window.ATLCB)?[]:inds().filter(function(x){return CB.on[x.id]&&!CB.hid[x.id];});}
+    function activeInds(){return (!window.ATLCB)?[]:inds().filter(function(x){return CB.on[x.id]&&!CB.hid[x.id];}).concat(window.ATLSYS?ATLSYS.tmp():[]);}
     function anyOn(){return inds().some(function(x){return CB.on[x.id];});}
     var chart=null,raw=null,ds=null,libState=0,ready=false,seq=0,feeds=[],cur=null,liveD=null,hover=false,timer=null,legendFn=null;
     function css(n){return getComputedStyle(document.getElementById('dash-root')||document.body).getPropertyValue(n).trim();}
@@ -6617,7 +6625,7 @@ render();if(!sec.hidden)show();
     var XC={},xData=null,FAL=null;
     function getX0(sym){return XC[sym]?Promise.resolve(XC[sym]):fetch(BASE+'x/'+sym+'.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){XC[sym]=j;return j;});}
     /* v156: chỉ báo cần định giá theo quý (Rẻ + Hiệu quả, Macromoku Effective Trend) thì mới tải file lịch sử định giá, một lần */
-    function canFA(){return !!(CB.on.rhq||CB.on.met||CB.on.mcd);}
+    function canFA(){return !!(CB.on.rhq||CB.on.met||CB.on.mcd||sysOn(/^(rhq|met|mcd)$/));}
     function getX(sym){if(!canFA())return getX0(sym);if(!FAL)FAL=fetch('data/cb/_dinh_gia_ls.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():{};}).catch(function(){FAL=null;return {};});return Promise.all([getX0(sym).catch(function(){return {t:[]};}),FAL]).then(function(z){z[0].fa=z[1][sym]||null;return z[0];});}
     function loadX(cb){var s0=S.ma;if(s0==='VNINDEX'||(xData&&xData.sym===s0&&(!canFA()||xData.d.fa!==undefined)))return cb();getX(s0).then(function(j){xData={sym:s0,d:j};}).catch(function(){xData=null;}).then(function(){cb();});}
     /* đưa dữ liệu theo ngày (RS, khối ngoại, GTGD, P/E, P/B) về trục nến đang xem; khối ngoại và GTGD cộng dồn theo tuần, còn lại lấy giá trị cuối kỳ */
@@ -6633,7 +6641,7 @@ render();if(!sec.hidden)show();
       if(xd.fa&&window.ATLTH&&ATLTH.faSeries)out.fa=ATLTH.faSeries(xd.fa,d.t,0.001);
       return out;}
     function loadHr(cb){loadHr0(function(){loadX(cb);});}
-    function loadHr0(cb){if(S.tf==='H'||!CB.on.vnt||(hrData&&hrData.sym===S.ma))return cb();var s0=S.ma;Promise.all([getH(s0),s0==='VNINDEX'?null:getH('VNINDEX')]).then(function(z){var h=z[0],ix=z[1],io=[];if(ix){var mp={},q,l=NaN;for(q=0;q<ix.t.length;q++)mp[ix.t[q]]=ix.c[q];for(q=0;q<h.t.length;q++){if(mp[h.t[q]]!=null)l=mp[h.t[q]];io.push(l);}}hrData={sym:s0,o:h.o,h:h.h,l:h.l,c:h.c,v:h.v,idx:ix?io:h.c};}).catch(function(){hrData=null;}).then(function(){cb();});}
+    function loadHr0(cb){if(S.tf==='H'||!(CB.on.vnt||sysOn(/^vnt$/))||(hrData&&hrData.sym===S.ma))return cb();var s0=S.ma;Promise.all([getH(s0),s0==='VNINDEX'?null:getH('VNINDEX')]).then(function(z){var h=z[0],ix=z[1],io=[];if(ix){var mp={},q,l=NaN;for(q=0;q<ix.t.length;q++)mp[ix.t[q]]=ix.c[q];for(q=0;q<h.t.length;q++){if(mp[h.t[q]]!=null)l=mp[h.t[q]];io.push(l);}}hrData={sym:s0,o:h.o,h:h.h,l:h.l,c:h.c,v:h.v,idx:ix?io:h.c};}).catch(function(){hrData=null;}).then(function(){cb();});}
     function prepH(o){if(o&&!o.k){o.k=o.t.map(dayOf);}o.tf='H';return o;}
     function getH(sym){return HC[sym]?Promise.resolve(HC[sym]):fetch(BASE+'h/'+sym+'.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){HC[sym]=prepH(j);return HC[sym];});}
     function note(t){$('dthi-head').textContent=t;}
@@ -6682,7 +6690,7 @@ render();if(!sec.hidden)show();
         if(S.tf==='H'&&(!rawH||rawH.sym!==S.ma)){
           getH(S.ma).then(function(j){rawH=j;j.sym=S.ma;return S.ma==='VNINDEX'?null:getH('VNINDEX');}).then(function(ix){idxRawH=ix;cb();}).catch(function(){rawH=null;cbmsg('Chưa có dữ liệu nến giờ của '+S.ma+' (file được tạo ở lần chạy "Cập nhật số liệu hằng ngày"). Đang hiện khung Ngày.',1);S.tf='D';[].forEach.call($('dthi-tf').children,function(x){x.setAttribute('aria-pressed',String(x.dataset.v==='D'));});cb();});
           return;}
-        if(activeInds().length&&S.ma!=='VNINDEX'&&!idxRaw){fetch(BASE+'VNINDEX.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(j){idxRaw=j;cb();}).catch(function(){cb();});}
+        if((activeInds().length||sysOn())&&S.ma!=='VNINDEX'&&!idxRaw){fetch(BASE+'VNINDEX.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(j){idxRaw=j;cb();}).catch(function(){cb();});}
         else cb();});});});}
     function rebuild(){if(raw)prep(build);}
     function fill(){var d=view();if(!d)return;feeds.forEach(function(f){f(d);});if(legendFn&&!hover)legendFn(d,d.t.length-1);}
@@ -6697,6 +6705,8 @@ render();if(!sec.hidden)show();
       function item(name,on,fn){var b=document.createElement('button');b.type='button';b.className='cb-ii';var a=document.createElement('span');a.textContent=name;var c=document.createElement('span');c.className='ck';c.textContent=on?'✓':'';b.appendChild(a);b.appendChild(c);b.addEventListener('click',fn);L.appendChild(b);}
       var any=false;
       var bs=BI.filter(function(z){return !q||z[1].toLowerCase().indexOf(q)>=0||z[0].indexOf(q)>=0;});
+      var ys=window.ATLSYS&&indTarget==='main'?ATLSYS.ds().filter(function(z){return !q||z[1].toLowerCase().indexOf(q)>=0;}):[];
+      if(ys.length){any=true;grp('Gom nhiều chỉ báo vào một khung');ys.forEach(function(z){item(z[1],z[2],function(){ATLSYS.bat(z[0]);indList();});});}
       if(bs.length){any=true;grp('Chỉ báo cơ bản');bs.forEach(function(z){item(z[1],!!st.ind[z[0]],function(){toggleInd(z[0],true);});});}
       var as=window.ATLCB?inds().filter(function(x){var h=cbName(x)+' '+(x.name||'');if(/^BB\b/.test(x.name||''))h+=' bollinger';return !q||h.toLowerCase().indexOf(q)>=0;}):[];
       as=as.filter(function(x){return !x.clone;});
@@ -7096,7 +7106,7 @@ render();if(!sec.hidden)show();
       box.addEventListener('pointerup',box._atlph,true);
       var PC=paneCtl(chart,box,PKo,function(o){S.po=o;save();});
       feeds.forEach(function(f){f(d);});
-      paneOrder(PKo,S.po);
+      paneOrder(PKo,PKo.map(function(o){return o.key;}).filter(function(k){return k.indexOf('y:')===0;}).concat(S.po||[]));   /* ô vừa sổ ra từ khung System: ngay dưới giá */
       var N=(S.vb&&S.vb[S.tf])||(S.rg?(S.tf==='W'?Math.ceil(S.rg/5):(S.tf==='H'?S.rg*5:S.rg)):0);
       if(N&&n>N)chart.timeScale().setVisibleLogicalRange({from:n-N,to:n+4});else chart.timeScale().fitContent();rememberZoom(chart,box,S.tf,4,syncRg);syncRg();
       /* chú giải theo con trỏ */
@@ -7113,22 +7123,24 @@ render();if(!sec.hidden)show();
         h.appendChild(document.createTextNode(' · KL '+fv(d.v[i])));}
       legendFn=legend;legend(d,n-1);renderLeg();legFillM=legBind($('dthi-leg'),chart);
       chart.subscribeCrosshairMove(function(pm){var t=pm&&pm.time,dd=view();if(!dd)return;var ix=-1;if(t)ix=dd.t.indexOf(t);hover=ix>=0;legend(dd,ix>=0?ix:dd.t.length-1);});
-      if(FAST){var rw0=raw,tf0=S.tf;setTimeout(function(){if(raw===rw0&&S.tf===tf0)build();},16);}else setTimeout(function(){buildMinis();syncHook();setTimeout(padRight,900);setTimeout(padRight,2600);},0);
+      if(FAST){var rw0=raw,tf0=S.tf;setTimeout(function(){if(raw===rw0&&S.tf===tf0)build();},16);}else setTimeout(function(){if(window.ATLSYS)ATLSYS.refresh(chart);buildMinis();syncHook();setTimeout(padRight,900);setTimeout(padRight,2600);},0);
     }
     /* đọc đồ thị thành số cho khung Hỏi AI (chỉ báo đang bật, giá trị ở nến cuối) */
     window.atlDthiDoc=function(){
       var d=view();if(!d||!d.t.length)return null;var e=d.t.length-1,m=(ds||[]).filter(function(x){return x[0]===S.ma;})[0]||[S.ma,''],I=S.eye?{}:S.ind,k=Math.max(0,e-51),mg=merged();
       var o={ma:S.ma,ten:m[1]||'',tf:S.tf,ngay:fmtT(d.t[e]),live:S.tf!=='H'&&!!(mg&&mg.live),o:d.o[e],h:d.h[e],l:d.l[e],c:d.c[e],pct:e>0?(d.c[e]/d.c[e-1]-1)*100:null,gan:d.c.slice(-10),dinh:Math.max.apply(null,d.h.slice(k)),day:Math.min.apply(null,d.l.slice(k)),ind:[]};
       var v=function(a){return a[e]!=null&&isFinite(a[e])?a[e]:null;},them=function(t,main,vs){vs=vs.filter(function(p){return p[1]!=null;});if(vs.length)o.ind.push({ten:t,main:main,v:vs});};
-      ['ma20','ma50','ma200'].forEach(function(q){if(I[q]){var n=bc(q,'Chu kỳ',+q.slice(2));them('MA'+n,true,[['MA'+n,v(sma(d.c,n))]]);}});
-      if(I.bb){var B=bb(d.c,bc('bb','Chu kỳ',20),bc('bb','Độ lệch chuẩn',2));them('Bollinger',true,[['Dải trên',v(B.up)],['Đường giữa',v(B.mid)],['Dải dưới',v(B.lo)]]);}
+      var themR=function(t,ps){var z=o.ind[o.ind.length-1];if(z&&z.ten===t)z.r={d:d,out:{plots:ps.map(function(p){return {name:p[0],a:p[1],o:{}};}),marks:[],fills:[]}};};
+      ['ma20','ma50','ma200'].forEach(function(q){if(I[q]){var n=bc(q,'Chu kỳ',+q.slice(2)),ar=sma(d.c,n);them('MA'+n,true,[['MA'+n,v(ar)]]);themR('MA'+n,[['MA'+n,ar]]);}});
+      if(I.bb){var B=bb(d.c,bc('bb','Chu kỳ',20),bc('bb','Độ lệch chuẩn',2));them('Bollinger',true,[['Dải trên',v(B.up)],['Đường giữa',v(B.mid)],['Dải dưới',v(B.lo)]]);themR('Bollinger',[['Dải trên',B.up],['Đường giữa',B.mid],['Dải dưới',B.lo]]);}
       if(I.macd){var M=macd(d.c,bc('macd','Nhanh',12),bc('macd','Chậm',26),bc('macd','Tín hiệu',9));them('MACD',false,[['MACD',v(M.m)],['Signal',v(M.s)],['Cột',v(M.h)]]);}
       if(I.rsi)them('RSI',false,[['RSI',v(rsi(d.c,bc('rsi','Chu kỳ',14)))]]);
-      if(!S.eye)activeInds().forEach(function(x){try{var mt=ATLCB.meta(x.code);if(mt.world&&!ATLCB.hasWorld())return;var r=ATLCB.exec(ATLCB.compile(x.code),d,getIdx(d),CB.set[x.id]||{}),vs=[],mk=null;
+      if(!S.eye)activeInds().filter(function(x){return !x.sys;}).forEach(function(x){try{var mt=ATLCB.meta(x.code);if(mt.world&&!ATLCB.hasWorld())return;var r=ATLCB.exec(ATLCB.compile(x.code),d,getIdx(d),CB.set[x.id]||{}),vs=[],mk=null;
         r.plots.forEach(function(p){var q=v(p.a);if(q!=null&&vs.length<24)vs.push([p.name,q]);});
         r.marks.forEach(function(q){if(q.o.text&&/[A-ZĐÚ]{2}|^B$|PK/.test(q.o.text)&&(!mk||q.i>=mk.i))mk={i:q.i,t:q.o.text};});
         var tt=r.tables.filter(function(z){return z.st;}).map(function(z){return z.st.map(function(w){return w[0];}).join(', ')+(z.rows?'; '+z.rows.map(function(w){return w.map(function(c){return Array.isArray(c)?c[0]:c;}).join(' ');}).join('; '):'');}).join('; ');
-        o.ind.push({ten:mt.name,main:mt.pane==='main',v:vs,nhan:mk?mk.t:null,cach:mk?e-mk.i:null,tt:tt||null});}catch(er){}});
+        o.ind.push({id:x.base||x.id,r:{d:d,out:r},ten:mt.name,main:mt.pane==='main',v:vs,nhan:mk?mk.t:null,cach:mk?e-mk.i:null,tt:tt||null});}catch(er){}});
+      if(!S.eye&&window.ATLSYS)ATLSYS.doc().forEach(function(z){o.ind.push(z);});
       return o;};
     function rawGet(m){if(RC[m])return RC[m];var p=fetch(BASE+m+'.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json();});RC[m]=p;RCo=RCo.filter(function(x){return x!==m;});RCo.push(m);while(RCo.length>12)delete RC[RCo.shift()];p.catch(function(){delete RC[m];});return p;}
     window.__atlPrefetch=function(m){m=String(m||'').toUpperCase().trim();if(/^[A-Z0-9]{2,8}$/.test(m)&&m!==S.ma)rawGet(m).catch(function(){});};
@@ -7143,7 +7155,7 @@ render();if(!sec.hidden)show();
     /* ---- nến trong phiên: tải file live mỗi phút khi tab đang mở ---- */
     function pollLive(){
       window.atlTai('nen_nay.json').then(function(j){
-        if(!j||!j.nen)return;var first=!liveD||liveD.cap_nhat!==j.cap_nhat;liveD=j;if(first&&chart&&raw){window.__atlSm=1;try{fill();}finally{window.__atlSm=0;}liveMinis();ttFire();}
+        if(!j||!j.nen)return;var first=!liveD||liveD.cap_nhat!==j.cap_nhat;liveD=j;if(first&&chart&&raw){window.__atlSm=1;try{fill();}finally{window.__atlSm=0;}if(window.ATLSYS)ATLSYS.live();liveMinis();ttFire();}
       }).catch(function(){});}
     function tick(){if(atlO('do-thi')&&!document.hidden)pollLive();}
     /* ---- mở rộng khung / toàn màn hình / thanh công cụ vẽ ---- */
@@ -7151,7 +7163,8 @@ render();if(!sec.hidden)show();
     function miniH(){var t=exH();return Math.max(160,t-boxH()-58);}
     /* đo từ đỉnh cả cụm đồ thị: khi đổi chỗ 2 khung, khung chính nằm DƯỚI nên không được lấy đỉnh của nó (bấm gì cũng bị chia lại sai) */
     function exTop(){var b=$('dthi-box'),m=$('dthi-main'),w=$('dthi-wrap');return w&&m?w.getBoundingClientRect().top+(b.getBoundingClientRect().top-m.getBoundingClientRect().top):b.getBoundingClientRect().top;}
-    function exH(){if(S.exn){var q=exTop()+window.scrollY;return Math.max(320,window.innerHeight-q-14);}var st=$('dthi-stage'),top=exTop()-st.getBoundingClientRect().top;return Math.max(320,window.innerHeight-top-24);}
+    function sysH(){var e=$('dthi-sys');return e&&!e.hidden?e.offsetHeight:0;}   /* phần dành cho các khung System dưới đồ thị */
+    function exH(){var y=sysH(),mn=y?300:320;if(S.exn){var q=exTop()+window.scrollY;return Math.max(mn,window.innerHeight-q-14-y);}var st=$('dthi-stage'),top=exTop()-st.getBoundingClientRect().top;return Math.max(mn,window.innerHeight-top-24-y);}
     function syncTools(t){[].forEach.call($('dthi-tool').children,function(b){var k=b.dataset.t;if(k==='magnet')b.setAttribute('aria-pressed',String(!!(window.ATLCB&&ATLCB.draw.state.magnet)));else if(k==='vpvr')b.setAttribute('aria-pressed',String(!!(window.ATLCB&&ATLCB.draw.vpOn())));else if(k==='eye'){b.setAttribute('aria-pressed',String(!!S.eye));b.title=S.eye?'Đang ẩn chỉ báo: bấm để hiện lại':'Ẩn/hiện nhanh tất cả chỉ báo (chỉ xem nến, không xoá nét vẽ)';}else if(k==='lock'||k==='hide')b.setAttribute('aria-pressed',String(!!(window.ATLCB&&ATLCB.draw.state[k])));else if(k!=='clear'&&k!=='undo')b.setAttribute('aria-pressed',String(k===t));});favSync();}
     /* thanh công cụ yêu thích: bản sao các nút của cột công cụ vẽ, lưu theo máy */
     var FAV=null;function favGet(){if(FAV)return FAV;try{FAV=JSON.parse(localStorage.getItem('atl-dthi-fav')||'null');}catch(e){}if(!Array.isArray(FAV))FAV=['cursor','trend','hline','fib','rect','text','ruler','undo'];return FAV;}
@@ -7277,6 +7290,7 @@ render();if(!sec.hidden)show();
     function lgBtn(k,t,fn){var b=document.createElement('button');b.type='button';b.title=t;b.setAttribute('aria-label',t);b.innerHTML=IC[k];b.addEventListener('click',function(e){e.stopPropagation();fn();});return b;}
     function renderLeg(){
       var h=$('dthi-leg');if(!h)return;h.textContent='';
+      if(window.ATLSYS&&!S.eye)ATLSYS.tmp().forEach(function(x){var r=document.createElement('span');r.className='cb-lg';var nm=document.createElement('span');nm.textContent=x.ten;r.appendChild(nm);var vv=document.createElement('span');vv.className='cb-lgv';vv.dataset.k=x.id;r.appendChild(vv);r.appendChild(lgBtn('del','Thu lại',function(){ATLSYS.boTmp(x.id);}));h.appendChild(r);});
       var tot=['ma20','ma50','ma200','bb','vol','macd','rsi'].filter(function(k){return S.ind[k];}).length+(window.ATLCB?inds().filter(function(x){return CB.on[x.id];}).length:0)+(window.ATLCB&&ATLCB.draw&&ATLCB.draw.vpItems?ATLCB.draw.vpItems().length:0);
       if(tot>0){var hb=document.createElement('button');hb.type='button';hb.className='cb-lgh';hb.title=S.lgc?'Mở danh sách chỉ báo':'Thu gọn danh sách chỉ báo';hb.textContent=(S.lgc?'⌄ ':'⌃ ')+tot+(S.lgc?' chỉ báo':'');hb.addEventListener('click',function(e){e.stopPropagation();S.lgc=S.lgc?0:1;save();renderLeg();});h.appendChild(hb);}
       if(S.lgc)return;
@@ -7302,7 +7316,7 @@ render();if(!sec.hidden)show();
       if(id.indexOf('vp:')===0&&!SP[id])SP[id]=JSON.parse(JSON.stringify(SP.vp));var sp=SP[id];if(!sp){cbmsg('Chỉ báo chưa chạy xong, thử lại sau giây lát.',1);return;}
       var x=inds().filter(function(y){return y.id===id;})[0],bk=id.indexOf('b:')===0?id.slice(2):null;
       dlgId=id;var lg0=id.indexOf('vp:')===0;dlgSet=JSON.parse(JSON.stringify(CB.set[id]||(lg0&&CB.set.vp)||{}));dlgSty=JSON.parse(JSON.stringify(CB.sty[id]||(lg0&&CB.sty.vp)||{}));dlgTab='in';
-      $('cb-dt').textContent='Cài đặt · '+(bk?bname(bk):(x?cbName(x):(id.indexOf('vp:')===0?(vpTitle||'Volume Profile'):id)));$('cb-dlg').hidden=false;dlgDraw();}
+      $('cb-dt').textContent='Cài đặt · '+(bk?bname(bk):(x?cbName(x):id.indexOf('y:')===0&&window.ATLSYS?ATLSYS.ten(id):(id.indexOf('vp:')===0?(vpTitle||'Volume Profile'):id)));$('cb-dlg').hidden=false;dlgDraw();}
     function dlgDraw(){
       var sp=SP[dlgId],b=$('cb-dbody');b.textContent='';
       [].forEach.call($('cb-dtabs').children,function(t){t.setAttribute('aria-pressed',String(t.dataset.k===dlgTab));});
@@ -10102,7 +10116,8 @@ paint();window.addEventListener('storage',function(e){if(e.key==='atl-theme'&&(e
 })();
 </script>
 <script src="tt-panel.js?v=5" defer></script>
-<script src="hoi-ai.js?v=2" defer></script>
+<script src="hoi-ai.js?v=4" defer></script>
+<script src="khung-ai.js?v=1" defer></script>
 
 </div>
 <style>
@@ -10136,8 +10151,8 @@ paint();window.addEventListener('storage',function(e){if(e.key==='atl-theme'&&(e
     var bd=el('div','tv-body');box.appendChild(hd);box.appendChild(bd);document.body.appendChild(box);document.body.appendChild(fab);
     var DS=[],loi=false,dang='';
     cham.style.display='none';
-    function dat(){fab.style.right=(16+(ai?ai.offsetWidth+8:0))+'px';}
-    dat();window.addEventListener('resize',dat);if(ai&&window.MutationObserver)new MutationObserver(dat).observe(ai,{childList:true,characterData:true,subtree:true});
+    function dat(){var tr=document.documentElement.classList.contains('ai-tren');fab.style.right=((tr?42:16)+(ai?ai.offsetWidth+8:0))+'px';document.documentElement.style.setProperty('--nw',(fab.offsetWidth+(ai?ai.offsetWidth:0)+8)+'px');}
+    dat();window.addEventListener('resize',dat);window.addEventListener('atl-nut',dat);if(ai&&window.MutationObserver)new MutationObserver(dat).observe(ai,{childList:true,characterData:true,subtree:true});
     function chu(cha,s){/* chỉ nhận chữ đậm, nghiêng và link https; còn lại hiện thành chữ thường */
       var go=function(t){var a=document.createElement('textarea');a.innerHTML=t;return a.value;},st=[cha];
       s.split(/(<\/?[bi]>|<a href="[^"]*">|<\/a>)/).forEach(function(p){

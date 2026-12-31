@@ -93,6 +93,7 @@
       if (H && H.steps && H.steps.length) o.push(/^(Đứng ngoài|Chờ)/.test(k) ? 'Chưa mua ngay. Khi nào mới xét mua:' : 'Kế hoạch:');
       if (H && H.steps) H.steps.filter(function (s) { return ['td', 'tang', 'giu', 'thoat'].indexOf(s.k) >= 0; }).slice(0, 3).forEach(function (s) { o.push('- ' + s.n + ': ' + sach(s.c) + (s.x && s.k !== 'thoat' ? '. ' + s.x : '') + '.'); });
       var g = dongGia(F); if (g) o.push(g);
+      o = o.concat(dangBat(m));
       if (M) o.push(dongMua(M));
       o.push('Mua rồi phải chờ T+2 mới bán được, nên không mua đuổi khi giá đang tăng mạnh.');
       return o.join('\n');
@@ -122,14 +123,19 @@
   }
   function tenCB(id) { var L = W.ATLTH && W.ATLTH.list || [], d = L.filter(function (x) { return x.id === id; })[0]; return d ? d.name.replace(/^ATL: /, '') : id; }
   function aKyThuat(m) {
-    return hoSo(m, 1).then(function (F) {
+    return Promise.all([hoSo(m, 1), kd()]).then(function (V) {
+      var F = V[0], K = V[1];
       if (!F.r) return khongCo(m); var r = F.r, c = F.P / 1000, o = [dau1(F)], t = [];
       [['MA20', r.ma20], ['MA50', r.ma50], ['MA200', r.ma200]].forEach(function (q) { if (+q[1]) t.push((c > +q[1] ? 'trên ' : 'dưới ') + q[0] + ' (' + ngan(+q[1]) + ')'); });
       if (t.length) o.push('- Giá đang ' + t.join(', ') + '.');
       if (+r.bb_duoi) o.push('- Dải Bollinger: dưới ' + ngan(+r.bb_duoi) + ', trên ' + ngan(+r.bb_tren) + '.');
       if (F.xr && F.xr.rs60 != null) o.push('- Sức mạnh giá 60 phiên: ' + so(F.xr.rs60, 0) + '/100' + (F.xr.rs60 > 80 ? ' (mạnh)' : F.xr.rs60 < 40 ? ' (yếu)' : '') + '; hạng ' + F.xr.hang + '/' + F.xr.so_ma_nhom + ' trong nhóm ' + F.xr.nhom + '.');
       if (F.H && F.H.K) o.push('- ' + F.H.K.ten + (F.H.K.dong ? ' (' + F.H.K.dong + ')' : '') + '.');
-      if (F.B) { var u = Object.keys(F.B.sg || {}).filter(function (k) { return F.B.sg[k] === 0; }), b = Object.keys(F.B.ss || {}).filter(function (k) { return F.B.ss[k] === 0; }); if (W.ATLTH) { if (u.length) o.push('- Chỉ báo vừa báo MUA phiên ' + ngay(F.B.ngay) + ': ' + u.slice(0, 6).map(tenCB).join(', ') + '.'); if (b.length) o.push('- Chỉ báo vừa báo BÁN phiên ' + ngay(F.B.ngay) + ': ' + b.slice(0, 6).map(tenCB).join(', ') + '.'); } }
+      if (F.B && W.ATLTH) {   /* chỉ báo thử ra tốt hơn đứng trước, kèm kết quả thử */
+        var tk = K && K.tom || {}, xep = function (h) { return Object.keys(h || {}).filter(function (k) { return h[k] === 0; }).sort(function (a, b) { var x = tk[a], y = tk[b]; return (y ? y.a23 != null ? y.a23 : 0 : -99) - (x ? x.a23 != null ? x.a23 : 0 : -99); }); }, ghi = function (k) { var t = tk[k]; return tenCB(k) + (t ? ' (thử toàn sàn: thắng ' + so(t.w, 0) + '%, từ 7/2023 ' + dau(t.a23, 1) + '%/lệnh)' : ''); }, u = xep(F.B.sg), b = xep(F.B.ss);
+        if (u.length) o.push('- Vừa báo MUA phiên ' + ngay(F.B.ngay) + ': ' + u.slice(0, 5).map(ghi).join(', ') + (u.length > 5 ? ' và ' + (u.length - 5) + ' chỉ báo khác' : '') + '.'); if (b.length) o.push('- Vừa báo BÁN phiên ' + ngay(F.B.ngay) + ': ' + b.slice(0, 5).map(ghi).join(', ') + (b.length > 5 ? ' và ' + (b.length - 5) + ' chỉ báo khác' : '') + '.');
+      }
+      o = o.concat(dangBat(m));
       o.push('Kết luận: ' + (kl(F) || 'chưa có') + '.');
       return o.join('\n');
     });
@@ -286,6 +292,105 @@
     });
     return o.join('\n');
   }
+
+  /* ---------- kết quả thử trên dữ liệu cũ (data/mua_pf.json, tính lại mỗi ngày) ---------- */
+  var TENP = { met: 'MET', mcd: 'Macdra System', pa: 'Price Action', rhq: 'Rẻ + Hiệu quả', drg: 'Dragon Code', vnt: 'VN Timing', atr: 'ATR', st: 'Supertrend', ichi: 'Ichimoku', ma200: 'MA 200', mcdx: 'MCDX', kc: 'Keltner', rsi: 'RSI 30/70', bb: 'Bollinger + RS trên 80', gtgd: 'GTGD đột biến', vp: 'Volume Profile', gmma: 'GMMA', chand: 'Chandelier Exit' };
+  var IDP = { dragon: 'drg', vnt: 'vnt', met: 'met', mcd: 'mcd', pact: 'pa', rhq: 'rhq', th_st: 'st', ichimoku: 'ichi', th_ichi: 'ichi', mcdx: 'mcdx', keltner: 'kc', th_kc: 'kc', gmma: 'gmma', th_gmma: 'gmma', th_chand: 'chand', th_atr: 'atr', th_vp: 'vp', gtgd: 'gtgd' };
+  var NM = ['Nghỉ đông', 'Giáp hạt, Đầu xuân', 'Ra hoa', 'Đầu hạ trở lên'];
+  function kd() { return lay('data/mua_pf.json'); }
+  function cotMua() { var m = mua(), z = m && m.z; return z === 1 ? 0 : z === 2 || z === 7 ? 1 : z === 3 ? 2 : z >= 4 ? 3 : null; }
+  function xepMua(K, k) { return Object.keys(K).map(function (id) { return [id, K[id][2 * k], K[id][2 * k + 1]]; }).filter(function (x) { return x[2] >= 30; }).sort(function (a, b) { return b[1] - a[1]; }); }
+  function cauKD(id, K) {
+    var t = K && K.tom && K.tom[id]; if (!t) return '';
+    return TENP[id] + ': thử toàn sàn từ 2020 được ' + so(t.n, 0) + ' lệnh, thắng ' + so(t.w, 0) + '%, bình quân ' + dau(t.a, 1) + '%/lệnh' + (t.a23 != null ? '; từ 7/2023 còn ' + dau(t.a23, 1) + '%/lệnh' : '') + '. Lúc xấu nhất vốn giảm ' + so(Math.abs(t.mdd), 0) + '%.';
+  }
+  function tuKD(q) { var r = null; q = ' ' + q + ' '; [['drg', /dragon/], ['vnt', /vn ?timing/], ['mcd', /macdra/], ['met', /macromoku effective|\bmet\b/], ['pa', /price action/], ['st', /supertrend/], ['ichi', /ichimoku/], ['ma200', /\bma ?200\b/], ['mcdx', /mcdx/], ['kc', /ke(l|ll)tner/], ['rsi', /\brsi\b/], ['bb', /bollinger/], ['gtgd', /gtgd dot bien/], ['vp', /volume profile/], ['gmma', /gmma|guppy/], ['chand', /chandelier/], ['atr', /\batr\b/], ['rhq', /re ?\+? ?hieu qua/]].forEach(function (x) { if (!r && x[1].test(q)) r = x[0]; }); return r; }
+  function aKiemDinh(id) {
+    return kd().then(function (K) {
+      if (!K || !K.tom || !K.tom[id]) return null; var o = [cauKD(id, K)], a = K.all && K.all[id], b = K.y23 && K.y23[id], k = cotMua();
+      if (a) o.push('Theo mùa, tổng lãi gấp mấy lần tổng lỗ (từ 2020 · từ 2023):'), NM.forEach(function (n, i) { if (a[2 * i + 1]) o.push('- ' + n + (i === k ? ' (đang ở đây)' : '') + ': ' + so(a[2 * i], 2) + ' · ' + (b && b[2 * i + 1] >= 30 ? so(b[2 * i], 2) : 'ít lệnh') + '.'); });
+      var t = K.tom[id]; o.push(t.a23 != null && t.a23 < 0.6 ? 'Giai đoạn gần đây gần như hoà, nên không dùng một mình để mua.' : t.w < 45 ? 'Thua nhiều lần hơn thắng, lãi nhờ vài lệnh lớn, nên bắt buộc phải cắt lỗ đều tay.' : 'Vẫn cần cắt lỗ và xem mùa thị trường trước.');
+      o.push('Đây là kết quả quá khứ, thiếu các mã đã hủy niêm yết nên có thể đẹp hơn thật.'); return o.join('\n');
+    });
+  }
+  function aMuaCB() {
+    return kd().then(function (K) {
+      var k = cotMua(), M = mua(); if (!K || !K.all || k == null) return null; var a = xepMua(K.all, k), b = xepMua(K.y23 || {}, k), f = function (x) { return TENP[x[0]] + ' ' + so(x[1], 2) + ' (' + so(x[2], 0) + ' lệnh)'; };
+      var ca = a.slice(0, 5).filter(function (x) { return b.slice(0, 5).some(function (y) { return y[0] === x[0]; }); }), o = ['Thị trường đang ở mùa ' + M.ten + '. ' + (ca.length ? 'Chỉ báo tốt ở cả hai giai đoạn thử: ' + ca.map(function (x) { return TENP[x[0]]; }).join(', ') + '.' : 'Chưa có chỉ báo nào tốt ở cả hai giai đoạn thử.')];
+      o.push('Tổng lãi gấp mấy lần tổng lỗ trong mùa này:', '- Từ 2020: ' + a.slice(0, 3).map(f).join('; ') + '.', '- Từ 2023: ' + b.slice(0, 3).map(f).join('; ') + '.', '- Kém nhất: ' + a.slice(-2).reverse().map(f).join('; ') + '.');
+      if (M.tt) o.push('Chỉ báo tốt vẫn phải theo tỷ trọng của mùa: ' + M.tt + '.'); return o.join('\n');
+    });
+  }
+  var MP = [['met', 'cb/_mo_phong_met'], ['mcd', 'cb/_mo_phong_mcd'], ['drg', 'mo_phong_dragon'], ['vnt', 'mo_phong_vnt'], ['gmma', 'mo_phong_gmma'], ['ichi', 'mo_phong_ichimoku'], ['kc', 'mo_phong_keltner'], ['rhq', 'cb/_mo_phong_rhq'], ['atr', 'mo_phong_atr'], ['atl', 'mo_phong'], ['ld', 'mo_phong_long_dau']];
+  function aMoPhong(id) {
+    var L = MP.filter(function (x) { return !id || x[0] === id; }); if (!L.length) return Promise.resolve(null);
+    return Promise.all(L.map(function (x) { return lay('data/' + x[1] + '.json'); })).then(function (v) {
+      var R = []; v.forEach(function (d, i) { var t = d && d.trang_thai === 'ok' && d.tong; if (t) R.push({ n: L[i][0] === 'atl' ? 'ATL (Hôm nay mua gì)' : L[i][0] === 'ld' ? 'Long đầu' : TENP[L[i][0]], t: t, d0: d.ngay_bat_dau, d1: d.ngay_cuoi }); });
+      if (!R.length) return null; R.sort(function (a, b) { return b.t.lai_pct - a.t.lai_pct; }); var z = R[0], o = ['Danh mục mô phỏng từ ' + ngay(z.d0) + ' đến ' + ngay(z.d1) + ' (tiền giả định, không phải lãi thật). VN-Index cùng thời gian ' + dau(z.t.vni_pct, 1) + '%.'];
+      R.forEach(function (r) { o.push('- ' + r.n + ': ' + dau(r.t.lai_pct, 1) + '%, sụt sâu nhất ' + so(Math.abs(r.t.mdd || 0), 1) + '%, ' + r.t.da_dong + ' lệnh đã bán' + (r.t.da_dong ? ' (thắng ' + r.t.thang + ')' : '') + ', đang giữ ' + r.t.dang_giu + ' mã.'); });
+      if (z.t.so_phien < 120) o.push('Mới ' + z.t.so_phien + ' phiên, chưa đủ để kết luận cách nào hơn.'); return o.join('\n');
+    });
+  }
+
+  /* ---------- chỉ báo đang bật: ủng hộ, trung tính hay ngược ---------- */
+  var RMUA = /^(MUA|MÚC|THÊM|B|SB|BR|SPr)(\s|$)/, RBAN = /^(BÁN|SÚT|SELL|TP|CẮT LỖ)(\s|$)/;
+  function co(v) { return v != null && isFinite(v); }
+  function gtri(I, n) { var p = I.v.filter(function (q) { return q[0] === n; })[0]; return p ? p[1] : NaN; }
+  function thaiDo(I, D) {   /* trả [1 | 0 | -1, lý do] hoặc null khi không nói được */
+    var g = function (n) { return gtri(I, n); }, id = I.id || '', c = I.r ? I.r.d.c[I.r.d.c.length - 1] : D.c, a, b, t = bo(I.ten);
+    if (id === 'macd' || /^macd( |$)/.test(t)) { a = g('MACD'); b = g('Signal'); return a > b ? [a > 0 ? 1 : 0, 'MACD trên Signal' + (a > 0 ? '' : ' nhưng còn dưới 0')] : [-1, 'MACD dưới Signal']; }
+    if (id === 'rsi' || /^rsi( |$)/.test(t)) { a = g('RSI'); if (!co(a)) return null; return [a >= 50 && a <= 70 ? 1 : a < 40 && a >= 30 ? -1 : 0, 'RSI ' + so(a, 0) + (a > 70 ? ', đã tăng nhiều' : a < 30 ? ', đã giảm nhiều' : '')]; }
+    if (id === 'stoch') { a = g('%K'); b = g('%D'); return a > b ? [a < 80 ? 1 : 0, '%K ' + so(a, 0) + ' trên %D' + (a >= 80 ? ', vùng cao' : '')] : [a > 20 ? -1 : 0, '%K ' + so(a, 0) + ' dưới %D' + (a <= 20 ? ', vùng thấp' : '')]; }
+    if (id === 'dmi') { a = g('+DI'); b = g('-DI'); var x = g('ADX'); return x < 20 ? [0, 'ADX ' + so(x, 0) + ', xu hướng chưa rõ'] : a > b ? [1, 'bên mua mạnh hơn, ADX ' + so(x, 0)] : [-1, 'bên bán mạnh hơn, ADX ' + so(x, 0)]; }
+    if (id === 'mcdx') { a = g('Banker'); return [a >= 10 ? 1 : a >= 5 ? 0 : -1, 'cột đỏ ' + so(a, 1) + '/20']; }
+    if (id === 'rsd') { a = g('RS điểm'); return co(a) ? [a >= 70 ? 1 : a < 40 ? -1 : 0, so(a, 0) + ' điểm'] : null; }
+    if (id === 'nnc' || id === 'nn') { a = I.v[0] && I.v[0][1]; return co(a) ? [a > 0 ? 1 : a < 0 ? -1 : 0, (a >= 0 ? 'mua ròng ' : 'bán ròng ') + so(Math.abs(a), 1) + ' tỷ'] : null; }
+    if (id === 'pe' || id === 'pb') { var n = id === 'pe' ? 'P/E' : 'P/B'; a = g(n); b = g(n + ' trung bình'); if (!co(a) || !co(b)) return null; return [a <= b ? 1 : a >= g(n + ' +σ') ? -1 : 0, so(a, 2) + ', bình quân ' + so(b, 2)]; }
+    if (id === 'th_ao') { a = I.v[0] && I.v[0][1]; return [a > 0 ? 1 : -1, a > 0 ? 'trên 0' : 'dưới 0']; }
+    if (id === 'ichimoku' || id === 'th_ichi') { a = g('Senkou A'); b = g('Senkou B'); if (co(a) && co(b)) return c > Math.max(a, b) ? [1, 'giá trên mây'] : c < Math.min(a, b) ? [-1, 'giá dưới mây'] : [0, 'giá trong mây']; }
+    if (id === 'bbfib') { a = g('Đường giữa'); return co(a) ? [c >= a ? 1 : -1, 'giá ' + (c >= a ? 'trên' : 'dưới') + ' đường giữa ' + ngan(a)] : null; }
+    var m = null; if (I.r && I.r.out) I.r.out.marks.forEach(function (q) { var s = String(q.o.text || ''); if ((RMUA.test(s) || RBAN.test(s)) && (!m || q.i >= m.i)) m = q; });
+    if (m) { var s = (String(m.o.text).match(/^(CẮT LỖ|[^\s\d]+)/) || [''])[0], k = I.r.d.t.length - 1 - m.i, w = I.r.d.tf === 'W' ? 'tuần' : I.r.d.tf === 'H' ? 'nến' : 'phiên'; return [RMUA.test(s) ? 1 : -1, 'nhãn gần nhất ' + s + (k ? ', cách ' + k + ' ' + w : ' ở ' + w + ' này')]; }
+    if (I.main) { var p = I.v.filter(function (q) { return q[1] > 0; }), l = p.length === 1 ? p[0] : p.filter(function (q) { return /giua/.test(bo(q[0])); })[0]; if (l) return [c >= l[1] ? 1 : -1, 'giá ' + (c >= l[1] ? 'trên' : 'dưới') + ' ' + l[0] + ' ' + ngan(l[1])]; }
+    return null;
+  }
+  var TD = { '1': 'ủng hộ', '0': 'trung tính', '-1': 'ngược' };
+  function dangBat(m) {   /* đoạn thêm dưới câu trả lời về một mã; không làm đổi kết luận */
+    var D = doThi(); if (!D || D.ma !== m || !D.ind.length) return []; var o = [], n = { '1': 0, '0': 0, '-1': 0 }, da = {};
+    D.ind.forEach(function (I) { if (da[I.ten]) return; var t = null; try { t = thaiDo(I, D); } catch (e) { } if (!t) return; da[I.ten] = 1; n[t[0]]++; o.push([t[0], '- ' + I.ten + ': ' + TD[t[0]] + ' (' + t[1] + ').']); }); if (!o.length) return [];
+    var L = o.map(function (x) { return x[1]; }); if (L.length > 6) L = L.slice(0, 6).concat('- Và ' + (o.length - 6) + ' chỉ báo khác.');
+    return ['Chỉ báo bạn đang bật trên đồ thị:'].concat(L, 'Tóm lại: ' + n['1'] + ' ủng hộ, ' + n['0'] + ' trung tính, ' + n['-1'] + ' ngược. Kết luận ở trên lấy theo luật chung của web, không đổi theo chỉ báo đang bật.');
+  }
+
+  /* ---------- lịch sử giá phản ứng với chỉ báo, đếm trên đúng mã và khung đang mở ---------- */
+  function chamDuong(d, a, H) {   /* mỗi lần chạm mới (3 nến trước không chạm): sau H nến giá còn ở phía cũ là bật lại, sang phía kia là xuyên qua */
+    var n = d.c.length, r = { n: 0, bat: 0, xuyen: 0 }, truoc = -9; for (var i = 1; i < n; i++) {
+      if (!co(a[i]) || !co(a[i - 1])) continue; var ch = d.l[i] <= a[i] && d.h[i] >= a[i] || (d.c[i - 1] - a[i - 1]) * (d.c[i] - a[i]) < 0; if (!ch) continue; var moi = i - truoc > 3; truoc = i; if (!moi || i + H >= n || !co(a[i + H])) continue;
+      var phia = d.c[i - 1] >= a[i - 1]; r.n++; if ((d.c[i + H] >= a[i + H]) === phia) r.bat++; else r.xuyen++;
+    } return r;
+  }
+  function theoNhan(d, mk) {   /* mua giá đóng cửa nến sau nhãn mua, bán giá đóng cửa nến sau nhãn bán kế tiếp */
+    var L = mk.filter(function (m) { var s = String(m.o.text || ''); return RMUA.test(s) || RBAN.test(s); }).sort(function (a, b) { return a.i - b.i; }), v = null, r = []; L.forEach(function (m) { var s = String(m.o.text), e = m.i + 1; if (e >= d.c.length) return; if (RMUA.test(s)) { if (v == null) v = e; } else if (v != null && e > v) { r.push((d.c[e] / d.c[v] - 1) * 100 - 0.3); v = null; } });
+    return r.length ? { n: r.length, w: r.filter(function (x) { return x > 0; }).length, a: r.reduce(function (s, x) { return s + x; }, 0) / r.length } : null;
+  }
+  function phanUng(I) {
+    if (!I.r || !I.r.out) return null; var d = I.r.d, H = d.tf === 'W' ? 4 : 10, u = d.tf === 'W' ? 'tuần' : d.tf === 'H' ? 'nến giờ' : 'phiên', N = theoNhan(d, I.r.out.marks), o = { H: H, u: u, tu: d.t[0], nhan: N, d: [] };
+    if (I.main) I.r.out.plots.slice(0, 13).forEach(function (p) { if (p.o.style === 'hist') return; var x = chamDuong(d, p.a, H); if (x.n) { x.ten = p.name; x.gt = p.a[d.c.length - 1]; o.d.push(x); } });
+    o.d.sort(function (a, b) { return b.n - a.n; }); return N || o.d.length ? o : null;
+  }
+  function cauPU(I, P, max) {
+    var o = [], it = function (n) { return n < 10 ? ' (ít lần, chưa kết luận được)' : ''; }; P.d.slice(0, max).forEach(function (x) { o.push('- ' + x.ten + (co(x.gt) ? ' (hiện ' + ngan(x.gt) + ')' : '') + ': chạm ' + x.n + ' lần, sau ' + P.H + ' ' + P.u + ' có ' + x.bat + ' lần bật lại, ' + x.xuyen + ' lần xuyên qua' + it(x.n) + '.'); });
+    if (P.nhan) o.push('- Mua bán theo nhãn: ' + P.nhan.n + ' lệnh đã xong, thắng ' + P.nhan.w + ', bình quân ' + dau(P.nhan.a, 1) + '%/lệnh' + it(P.nhan.n) + '.'); return o;
+  }
+  function namTu(t) { return typeof t === 'number' ? new Date(t * 1000).getUTCFullYear() : String(t).slice(0, 4); }
+  function aPhanUng(D, q) {
+    var L = D.ind.map(function (I) { return [I, phanUng(I)]; }).filter(function (x) { return x[1]; }), chon = L.filter(function (x) { var t = bo(x[0].ten).split(' ')[0]; return t.length > 1 && (' ' + q + ' ').indexOf(' ' + t + ' ') >= 0 || (/fibo|\bbb\b|bollinger/.test(q) && /bb|bollinger/.test(bo(x[0].ten))); });
+    if (chon.length) L = chon; if (!L.length) return Promise.resolve('Các chỉ báo đang bật không có đường trên giá hay nhãn mua bán để đếm. Bạn bật thêm chỉ báo vẽ trên giá, như Bollinger, Ichimoku, Dragon Code, rồi hỏi lại.');
+    return kd().then(function (K) {
+      var o = [D.ma + ' khung ' + khung(D) + ', đếm trên dữ liệu từ năm ' + namTu(L[0][1].tu) + ':']; L.slice(0, 3).forEach(function (x) { o.push(x[0].ten + ':'); o = o.concat(cauPU(x[0], x[1], L.length === 1 ? 6 : 3)); var id = x[0].r.d.tf === 'D' && IDP[x[0].id]; if (id) { var c = cauKD(id, K); if (c) o.push('- ' + c.replace(/^[^:]+: thử/, 'Thử')); } });
+      o.push('Đây là số lần đã xảy ra, không phải xác suất chắc chắn cho lần này.'); return o.join('\n');
+    });
+  }
   /* bản đưa cho AI thật: đủ mọi đường */
   function chuDoThi() {
     var D = doThi(); if (!D) return '';
@@ -294,6 +399,10 @@
     if (D.dinh) o.push('Cao nhất / thấp nhất 52 nến: ' + so(D.dinh, 2) + ' / ' + so(D.day, 2));
     if (!D.ind.length) o.push('Không bật chỉ báo nào.');
     D.ind.forEach(function (I) { o.push('Chỉ báo ' + I.ten + ' (giá trị ở nến cuối): ' + I.v.map(function (p) { return p[0] + ' = ' + so(p[1], 2) + (I.main && p[1] > 0 ? (D.c >= p[1] ? ' [giá ở trên]' : ' [giá ở dưới]') : ''); }).join('; ') + (I.nhan ? '; nhãn gần nhất ' + I.nhan + ', cách ' + I.cach + ' nến' : '') + (I.tt ? '; ' + I.tt : '')); });
+    try {
+      var T = D.ind.map(function (I) { var t = thaiDo(I, D); return t ? I.ten + ' ' + TD[t[0]] + ' (' + t[1] + ')' : ''; }).filter(Boolean); if (T.length) o.push('Trang đọc từng chỉ báo (ủng hộ = nghiêng về mua, ngược = nghiêng về bán): ' + T.join('; '));
+      var P = 0; D.ind.forEach(function (I) { if (P >= 5) return; var p = phanUng(I); if (!p) return; P++; o.push('LỊCH SỬ PHẢN ỨNG của giá với ' + I.ten + ' trên đúng mã và khung này, từ năm ' + namTu(p.tu) + ' (trang đã đếm, dùng số này, ít lần thì nói là mẫu nhỏ): ' + cauPU(I, p, 8).join(' ')); });
+    } catch (e) { }
     return o.join('\n');
   }
 
@@ -306,8 +415,12 @@
     var la = M.length ? '' : (String(q0).match(/(^|[^A-Za-zÀ-ỹĐđ0-9])([A-Z]{3})(?![A-Za-zÀ-ỹĐđ0-9])/) || [])[2] || ''; if (/^(VNI|ROE|ROA|EPS|GDP|CPI|FED|USD|ETF|IPO|ATL|ATO|ATC|RRG|RSI|HNX|DCA|SMC|TTM|FTD|DXY|KQK|PMI|MUA|BAN)$/.test(la) || !dsMa().n) la = '';
     var laGi = /la gi|nghia la|giai thich|the nao la|y nghia/.test(q), a = M[0];
     var cbQ = /chi bao|do thi|bieu do|\bchart\b|khung (tuan|ngay|gio)|\bbb\b|fibo|bollinger|ichimoku|supertrend|gmma|macdra|macromoku|dragon|timing|\bmacd\b|\brsi\b|duong giua|dai (tren|duoi|do|xanh)/.test(q);
-    if (/macdra|macromoku/.test(q) && /(tinh|cong thuc|cach|hoat dong|nguyen ly|la gi)/.test(q)) { y = 'tu'; p = Promise.resolve(aTu(q)); }
+    if (/macdra|macromoku/.test(q) && /(tinh|cong thuc|cach|hoat dong|nguyen ly|la gi)/.test(q) && !/mo phong|ty le thang|backtest/.test(q)) { y = 'tu'; p = Promise.resolve(aTu(q)); }
     else if (M.length >= 2) { y = 'so'; p = aSo(a, M[1]); }
+    else if (D && D.ind.length && (!a || a === D.ma) && /phan ung|va dap|\bcham\b|bat lai|xuyen qua|lich su (gia|chi bao)|(hay|co) dung (khong|ko|k)\b/.test(q)) { y = 'pu'; p = aPhanUng(D, q); }
+    else if (/mo phong/.test(q)) { y = 'mp'; p = aMoPhong(tuKD(q)); }
+    else if (!a && /(mua|thoi diem|giai doan) (nay|hien tai).*(chi bao|dung gi|xai gi)|chi bao (nao|gi)|thuc nay/.test(q)) { y = 'mcb'; p = aMuaCB(); }
+    else if (!a && tuKD(q) && /tin duoc|dang tin|ty le thang|hieu qua|backtest|kiem dinh|thang bao nhieu|co tot|(hay|co) dung|loi lo|ket qua/.test(q) && !(tuKD(q) === 'rhq' && !/chi bao|ty le|backtest/.test(q))) { y = 'kd'; p = aKiemDinh(tuKD(q)); }
     else if (laGi && !a) { var t = aTu(q); if (t) { y = 'tu'; p = Promise.resolve(t); } }
     else if (D && cbQ && (!a || a === D.ma)) { y = 'dt'; p = Promise.resolve(aDoThi(D)); }
     else if (a) {
@@ -336,7 +449,7 @@
   }
 
   /* câu bấm hỏi tiếp, tuỳ ý câu vừa trả lời */
-  function tiep(r) { var m = r && r.ma; return m ? { mua: [m + ' đang rẻ hay đắt?', m + ' kỹ thuật ra sao?', 'Lợi nhuận ' + m + ' thế nào?'], gia: [m + ' có nên mua?', 'Lợi nhuận ' + m + ' thế nào?'], cb: [m + ' có nên mua?', m + ' đang rẻ hay đắt?'], kt: [m + ' có nên mua?', m + ' đang rẻ hay đắt?'] }[r.y] || [] : { pha: ['Hôm nay có mã nào mua?', 'Ngành nào đang mạnh?', 'Thị trường tạo đáy chưa?'], day: ['Định giá thị trường loại Vin?', 'Nên cầm bao nhiêu cổ phiếu?'], pe: ['Thị trường tạo đáy chưa?', 'Nên cầm bao nhiêu cổ phiếu?'], nganh: ['Hôm nay có mã nào mua?'], phien: ['Khối ngoại hôm nay mua bán gì?', 'Nên cầm bao nhiêu cổ phiếu?'], th: ['Nên cầm bao nhiêu cổ phiếu?', 'Ngành nào đang mạnh?'] }[r && r.y] || []; }
+  function tiep(r) { var m = r && r.ma; return m ? { mua: [m + ' đang rẻ hay đắt?', m + ' kỹ thuật ra sao?', 'Lợi nhuận ' + m + ' thế nào?'], gia: [m + ' có nên mua?', 'Lợi nhuận ' + m + ' thế nào?'], cb: [m + ' có nên mua?', m + ' đang rẻ hay đắt?'], kt: [m + ' có nên mua?', m + ' đang rẻ hay đắt?'] }[r.y] || [] : { pha: ['Hôm nay có mã nào mua?', 'Ngành nào đang mạnh?', 'Thị trường tạo đáy chưa?'], day: ['Định giá thị trường loại Vin?', 'Nên cầm bao nhiêu cổ phiếu?'], pe: ['Thị trường tạo đáy chưa?', 'Nên cầm bao nhiêu cổ phiếu?'], nganh: ['Hôm nay có mã nào mua?'], phien: ['Khối ngoại hôm nay mua bán gì?', 'Nên cầm bao nhiêu cổ phiếu?'], th: ['Nên cầm bao nhiêu cổ phiếu?', 'Ngành nào đang mạnh?'], mcb: ['Danh mục mô phỏng đang lời lỗ ra sao?', 'Nên cầm bao nhiêu cổ phiếu?'], kd: ['Mùa này nên dùng chỉ báo nào?', 'Danh mục mô phỏng đang lời lỗ ra sao?'], mp: ['Mùa này nên dùng chỉ báo nào?'], dt: ['Giá phản ứng với các đường ra sao trong quá khứ?'], pu: ['Chỉ báo trên đồ thị đang nói gì?'] }[r && r.y] || []; }
 
   var api = { tl: tl, ma: ma, doThi: doThi, chuDoThi: chuDoThi, sau: sau, bo: bo, tiep: tiep };
   W.ATLHOI = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
