@@ -270,7 +270,7 @@
   function chiBaoTrong(q) { var L = W.ATLTH && W.ATLTH.list || [], b = null; L.forEach(function (d) { if (RIENG[d.id]) return; var n = bo(d.name.split('(')[0].replace(/^ATL:/, '')).trim(); if (n.length >= 3 && (' ' + q + ' ').indexOf(' ' + n + ' ') >= 0 && (!b || n.length > b[1])) b = [d, n.length]; }); return b && b[0]; }
 
   /* ---------- đồ thị đang mở ---------- */
-  function doThi() { try { return W.atlTab === 'do-thi' && W.atlDthiDoc ? W.atlDthiDoc() : null; } catch (e) { return null; } }
+  function doThi() { try { if (W.atlTab !== 'do-thi') return null; var A = W.atlWsAct && W.atlWsAct(), w = A ? A.w : W; /* tab đồ thị thêm là khung riêng */ return w && w.atlDthiDoc ? w.atlDthiDoc() : null; } catch (e) { return null; } }
   function khung(D) { return D.tf === 'W' ? 'tuần' : D.tf === 'H' ? 'giờ' : 'ngày'; }
   function aDoThi(D) {
     var f = function (x) { return so(x, D.c >= 1000 ? 0 : 2); }, o = [D.ma + ' khung ' + khung(D) + ': ' + so(D.c, 2) + (D.pct != null ? ' (' + dau(D.pct, 2) + '% so với ' + khung(D) + ' trước)' : '') + (D.live ? ', giá trong phiên' : '') + '.'];
@@ -302,7 +302,7 @@
 
   function tl(q0, o) {
     o = o || {}; var q = bo(q0), M = ma(q0), D = doThi(), nay = /ma nay|co phieu nay|\bcp nay\b|ma dang xem/.test(q), p = null, y = '';
-    if (!M.length && nay) { var z = D && /^[A-Z0-9]{3}$/.test(D.ma) ? D.ma : o.cur; if (z && /^[A-Z][A-Z0-9]{2}$/.test(z)) M = [z]; }
+    if (!M.length && nay) { var z = D ? (/^[A-Z0-9]{3}$/.test(D.ma) ? D.ma : '') : o.cur; if (z && /^[A-Z][A-Z0-9]{2}$/.test(z)) M = [z]; }
     var la = M.length ? '' : (String(q0).match(/(^|[^A-Za-zÀ-ỹĐđ0-9])([A-Z]{3})(?![A-Za-zÀ-ỹĐđ0-9])/) || [])[2] || ''; if (/^(VNI|ROE|ROA|EPS|GDP|CPI|FED|USD|ETF|IPO|ATL|ATO|ATC|RRG|RSI|HNX|DCA|SMC|TTM|FTD|DXY|KQK|PMI|MUA|BAN)$/.test(la) || !dsMa().n) la = '';
     var laGi = /la gi|nghia la|giai thich|the nao la|y nghia/.test(q), a = M[0];
     var cbQ = /chi bao|do thi|bieu do|\bchart\b|khung (tuan|ngay|gio)|\bbb\b|fibo|bollinger|ichimoku|supertrend|gmma|macdra|macromoku|dragon|timing|\bmacd\b|\brsi\b|duong giua|dai (tren|duoi|do|xanh)/.test(q);
