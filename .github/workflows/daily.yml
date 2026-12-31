@@ -74,6 +74,21 @@ jobs:
         continue-on-error: true
         run: python3 pipeline/dong_tien_thi_truong.py --ghi
 
+      - name: Nến 5 phút đã lưu (để các lượt trong ngày không phải tải lại)
+        uses: actions/cache@v4
+        with:
+          path: site/data/chart/m5
+          key: m5-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            m5-
+
+      - name: Nến 5 phút cho tab Đồ thị (tải ở lượt sau đóng cửa; lỗi không làm dừng cả lượt)
+        continue-on-error: true
+        timeout-minutes: 15
+        env:
+          PHUT: ${{ (github.event.schedule == '25 8 * * *' || github.event_name == 'workflow_dispatch') && '1' || '0' }}
+        run: python3 pipeline/phut_data.py
+
       - name: Mục nào thiếu số thì dùng lại bản tốt gần nhất, đủ số thì lưu lại
         continue-on-error: true
         run: python3 pipeline/giu_ban_tot.py sau
