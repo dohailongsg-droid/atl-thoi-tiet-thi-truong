@@ -1063,7 +1063,7 @@
   function rgbOf(s) { var m = /^#([0-9a-f]{3}|[0-9a-f]{6})([0-9a-f]{2})?$/i.exec(String(s || '').trim()), h; if (m) { h = m[1].length === 3 ? m[1].replace(/./g, '$&$&') : m[1]; return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16), m[2] ? parseInt(m[2], 16) / 255 : 1]; } m = /^rgba?\(([^)]+)\)/i.exec(String(s || '').trim()); if (!m) return null; h = m[1].split(/[\s,\/]+/).map(Number); return [h[0], h[1], h[2], h[3] == null ? 1 : h[3]]; }
   function lumOf(c) { var f = function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); }
   function tuongPhan(a, b) { var x = lumOf(a), y = lumOf(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
-  function nenSang() { return false;   /* chờ duyệt màu nền sáng */ try { var p = rgbOf(getComputedStyle(document.documentElement).getPropertyValue('--color-panel')); return !!p && lumOf(p) > 0.5; } catch (e) { return false; } }
+  function nenSang() { try { var p = rgbOf(getComputedStyle(document.documentElement).getPropertyValue('--color-panel')); return !!p && lumOf(p) > 0.5; } catch (e) { return false; } }
   var DAM = {}, SANG = false;
   function dam(col, chu) {
     if (!SANG || !col) return col; var key = (chu ? 't' : 'l') + col; if (DAM[key]) return DAM[key];
@@ -1219,7 +1219,7 @@
               var td = document.createElement(ri === 0 && T.rows[0][0] === 'TF' ? 'th' : 'td'), txt, bg = null;
               if (cell && typeof cell === 'object') { txt = cell[0]; bg = cell[1]; } else txt = cell;
               td.textContent = txt == null ? '' : String(txt);
-              if (bg) { td.style.background = bg; td.style.color = '#fff'; }
+              if (bg) { td.style.background = 'linear-gradient(' + bg + ',' + bg + ') #131722'; var bc = rgbOf(bg); td.style.color = bc && tuongPhan([0, 1, 2].map(function (z) { return bc[z] * bc[3] + [19, 23, 34][z] * (1 - bc[3]); }), [255, 255, 255]) < 2.3 ? '#14181f' : '#fff'; }   /* cùng một màu ở nền sáng và nền tối; ô sáng quá thì dùng chữ đen */
               if (ci === 0) td.className = 'cb-k';
               tr.appendChild(td);
             });
