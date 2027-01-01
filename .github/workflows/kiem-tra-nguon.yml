@@ -7,8 +7,9 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with: {path: site/data/cb, key: cb-doc, restore-keys: cb-}
       - run: |
-          mkdir -p site/data/cb
-          for f in cb/_dinh_gia_ls.json bao_tg.json; do curl -sfL -m 90 -A "Mozilla/5.0" "https://atlinvest.link/data/$f" -o "site/data/$f"; ls -la "site/data/$f"; done
+          ls -la site/data/cb/_dinh_gia_ls.json
           node pipeline/_met_khung.js | tee ket_qua_met.txt
           git add ket_qua_met.txt && git -c user.name=ATL -c user.email=claude@users.noreply.github.com commit -qm "ket qua" && git push
