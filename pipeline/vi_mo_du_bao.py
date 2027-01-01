@@ -192,7 +192,7 @@ def ty_gia(cache):
     w = w[w.index >= pd.Timestamp(BAT_DAU + "-01")]
     up = (w / w.rolling(13, min_periods=8).min() - 1) * 100
     day13 = w.rolling(13, min_periods=8).min()
-    chuoi = [[t.strftime("%Y-%m-%d"), int(round(v)), None if pd.isna(u) else round(float(u), 2)] for t, v, u in zip(w.index, w.values, up.values)]
+    chuoi = [[t.strftime("%Y-%m-%d"), int(round(v)), None if pd.isna(u) else round(float(u), 2), int(u >= TG_NGUONG)] for t, v, u in zip(w.index, w.values, up.values)]
     ht = {"tg_ngay": s.dropna().index[-1].strftime("%Y-%m-%d"), "tg_gia": int(round(w.iloc[-1])), "tg_up": round(float(up.iloc[-1]), 2),
           "tg_day13": int(round(day13.iloc[-1])), "tg_moc": int(round(day13.iloc[-1] * (1 + TG_NGUONG / 100))), "tg_bat": bool(up.iloc[-1] >= TG_NGUONG),
           "tg_nguong": TG_NGUONG, "tg_cu": not bool(moi)}
@@ -270,6 +270,7 @@ def main():
     chuoi = []
     for t, w in D.iterrows():
         chuoi.append({"t": str(t), "vni": r(w.vni, 1), "cpi": r(w.cpi_yoy), "cpi6": r(w.cpi6), "dau": r(w.brent_yoy, 1), "pmi": r(w.pmi, 1), "pmi6": r(w.pmi6, 1),
+                      "xd": int(w.brent_yoy > 20), "xp": 0 if pd.isna(w.pmi6) or not w.pmi >= 50 else 1 if w.pmi6 <= 0 else 2,   # màu cột: 1 xấu, 2 tốt
                       "n": None if pd.isna(w.n) else int(w.n), "dd": r(w.dd, 1), "vung": bool(w.vung) if not pd.isna(w.n) else False})
     # ma trận: hàng n 0..3, cột (bình thường, chỉnh >= 10%)
     E = D[D.f12.notna() & D.n.notna()]
@@ -290,7 +291,7 @@ def main():
     ht = {"thang": str(ct), "cpi_yoy": r(L.cpi_yoy), "cpi_6t": r(cpiL.shift(6).loc[ct - (cpi_lui or 0)]), "cpi_tang_toc": r(L.cpi6), "ky_cpi": str(ct - 1 - (cpi_lui or 0)), "cpi_cho": cpi_cho, "pmi_cho": pmi_cho, "dau_cho": dau_cho,
           "brent": r(b.loc[ct - (dau_lui or 0)], 1), "brent_yoy": r(L.brent_yoy, 1), "pmi": r(L.pmi, 1), "pmi_6t": r(pmiL.shift(6).loc[ct - (pmi_lui or 0)], 1), "pmi6": r(L.pmi6, 1), "ky_pmi": str(ct - 1 - (pmi_lui or 0)),
           "x_cpi": bool(x_cpi.loc[ct]), "x_dau": bool(x_dau.loc[ct]), "x_pmi": bool(x_pmi.loc[ct]),
-          "n_xau": None if pd.isna(L.n) else int(L.n), "dd": r(L.dd, 1), "vung_day": bool(L.vung), "vni": r(L.vni, 1)}
+          "n_xau": None if pd.isna(L.n) else int(L.n), "dd": r(L.dd, 1), "vung_day": bool(L.vung), "sau": bool(L.dd <= -10), "vni": r(L.vni, 1)}
     ht["trang_thai"] = None if ht["n_xau"] is None else TEN[ht["n_xau"]]
     # đáy / đỉnh zigzag (giảm >= 15% rồi hồi >= 10%); đáy bị thủng = đáy kế tiếp thấp hơn trong 12 tháng
     B = [x for x in bottoms(vdaily[vdaily.index >= "2015-06-01"]) if x[1] >= pd.Timestamp(BAT_DAU + "-01")]
@@ -307,6 +308,8 @@ def main():
         print("vi_mo_du_bao: tỷ giá %s = %s, %+.2f%% so đáy 13 tuần %s (mốc bật %s)%s" % (tg_ht["tg_ngay"], tg_ht["tg_gia"], tg_ht["tg_up"], tg_ht["tg_day13"], tg_ht["tg_moc"], " · Yahoo lỗi, dùng bản lưu" if tg_ht["tg_cu"] else ""))
     except Exception as e:
         print("vi_mo_du_bao: tỷ giá lỗi (%s), bỏ qua" % str(e)[:100])
+    for k in ("tg_moc", "tg_nguong", "tg_day13"):      # mốc tính nội bộ, không đưa ra file của web
+        ht.pop(k, None)
     out = {"cap_nhat": today.isoformat(), "tre": "CPI, PMI trễ 1 tháng", "hien_tai": ht, "chuoi": chuoi, "ma_tran": mt, "theo_n": theo_n, "day": day, "dinh": dinh,
            "cu": cu, "tg": tg}
     os.makedirs(os.path.dirname(OUT), exist_ok=True)

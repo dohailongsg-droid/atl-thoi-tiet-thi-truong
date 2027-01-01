@@ -906,7 +906,7 @@
     for (i = 0; i < n; i++) {
       if (i < EL + AL) continue;
       if (!holding && xUpB[i]) { c.mark(i, { pos: 'below', text: 'MUA', box: true, bg: '#2e9e4f', fg: '#fff' }); holding = true; }
-      else if (holding && C[i] < mid[i]) { c.mark(i, { pos: 'above', text: 'BÁN', box: true, bg: '#f23645', fg: '#fff' }); holding = false; }
+      else if (holding && C[i] < lo[i]) { c.mark(i, { pos: 'above', text: 'BÁN', box: true, bg: '#f23645', fg: '#fff' }); holding = false; }
     }
   }
 

@@ -1138,7 +1138,7 @@
     var t1 = a.length ? a.join('; ') + '. ' : '';
     if (l) t1 += 'Trong nước: liên ngân hàng 3 tháng ' + n1(l.m3) + '%' + (l.d_m3 ? ' (' + (l.d_m3 > 0 ? '+' : '−') + n2(Math.abs(l.d_m3)) + ' điểm/' + ((l.tuan_doi && l.tuan_doi.m3) || 4) + ' tuần)' : '') + ', TPCP 10 năm ' + n1(l.y10) + '%. ';
     if (T && T.pe) t1 += 'P/E VN-Index ' + n1(T.pe.hien_tai) + ' lần, rẻ hơn ' + n0(100 - T.pe.pct_thap_hon) + '% số phiên từ 2021. ';
-    if (v && v.n_xau != null) t1 += v.n_xau + '/3 tín hiệu vĩ mô ATL theo dõi đang xấu' + (v.vung_day ? ': vùng đáy vĩ mô.' : v.n_xau >= 2 ? ': chưa phải vùng đáy.' : '.');
+    if (v && v.n_xau != null) t1 += 'Trạng thái vĩ mô ATL: ' + (v.vung_day ? 'vùng đáy' : ['ổn định', 'thận trọng', 'rủi ro tăng', 'rủi ro cao'][v.n_xau]) + '.';
     return '<h3>Bối cảnh vĩ mô</h3><p style="font-size:9.2px;line-height:1.4;margin:0">' + t1 + '</p>';
   }                           // data/chart/x/<MÃ>.json (nạp trong atlBaoCao)
   function wq(a, q) { var W = 0, i, acc = 0; for (i = 0; i < a.length; i++) W += a[i][1]; if (!(W > 0)) return null; a = a.slice().sort(function (u, v) { return u[0] - v[0]; }); for (i = 0; i < a.length; i++) { acc += a[i][1]; if (acc >= q * W - 1e-9) return a[i][0]; } return a[a.length - 1][0]; }

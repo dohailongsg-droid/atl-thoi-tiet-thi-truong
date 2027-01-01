@@ -31,7 +31,10 @@
       ['rs', 0, 39, 6, 18], ['do-thi', 6, 39, 6, 36], ['long-dau', 0, 57, 6, 18], ['nganh-vni', 0, 75, 6, 18], ['dinh-gia-ls', 6, 75, 6, 16], ['dinh-gia', 6, 91, 6, 10], ['rrg', 0, 93, 6, 17], ['vi-mo', 6, 101, 6, 20], ['theo-thang', 0, 110, 6, 11]]],
     ['Toàn cảnh', [['chi-so', 0, 0, 12, 4], ['vnindex', 0, 4, 6, 15], ['ban-do', 6, 4, 6, 15], ['tang', 0, 19, 4, 10], ['giam', 4, 19, 4, 10], ['ngoai', 8, 19, 4, 10]]],
     ['Soi mã', [['do-thi', 0, 0, 8, 18], ['tang', 8, 0, 4, 9], ['gtgd', 8, 9, 4, 9], ['ho-so', 0, 18, 12, 18]]],
-    ['Ngành & dòng tiền', [['bang-dien', 0, 0, 12, 13], ['long-dau', 0, 13, 6, 15], ['rrg', 6, 13, 6, 15], ['nganh-phien', 0, 28, 6, 8], ['ngoai', 6, 28, 6, 8]]]
+    ['Ngành & dòng tiền', [['bang-dien', 0, 0, 12, 13], ['long-dau', 0, 13, 6, 15], ['rrg', 6, 13, 6, 15], ['nganh-phien', 0, 28, 6, 8], ['ngoai', 6, 28, 6, 8]]],
+    ['Trong phiên', [['chi-so', 0, 0, 12, 5], ['bang-dien', 0, 5, 6, 18], ['the-gioi', 6, 5, 6, 4], ['ban-do', 6, 9, 6, 22], ['thanh-khoan', 0, 23, 3, 9], ['trong-ngay', 3, 23, 3, 9], ['tang', 0, 32, 3, 6], ['giam', 3, 32, 3, 6], ['tac-dong', 6, 31, 6, 7]]],
+    ['Mã mạnh', [['rs', 0, 0, 4, 22], ['do-thi', 4, 0, 8, 40], ['long-dau', 0, 22, 4, 18]]],
+    ['Ngành & định giá', [['nganh-vni', 0, 0, 6, 20], ['dinh-gia-ls', 6, 0, 6, 16], ['rrg', 6, 16, 6, 17], ['vi-mo', 0, 20, 6, 23], ['dinh-gia', 6, 33, 6, 10]]]
   ];
   var css = document.createElement('style');
   css.textContent = '.wb{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;align-items:start}.wb-r{min-width:0}.wb-menu[hidden]+.wb-r{grid-column:1/-1}.wb-bar{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 0}.wb-bar button,.wb-e button{font:inherit;font-size:13px;border:1px solid var(--color-border-line);background:none;color:var(--color-fg);border-radius:8px;padding:5px 12px;cursor:pointer}.wb-bar button:hover,.wb-e button:hover{background:var(--color-panel)}.wb-bar button[aria-pressed="true"]{background:var(--color-fg);color:var(--color-bg);font-weight:600}.wb-bar .sp{flex:1}.wb button:focus-visible{outline:2px solid var(--color-fg);outline-offset:1px}'

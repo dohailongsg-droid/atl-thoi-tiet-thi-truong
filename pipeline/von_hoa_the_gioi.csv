@@ -1,0 +1,14 @@
+# Vốn hoá cổ phiếu trong nước niêm yết, TRIỆU USD, chép tay mỗi tháng từ World Federation of Exchanges (Focus, mục Market Statistics). Mỗi thị trường dùng dòng có kỳ mới nhất.
+# VN = HOSE; TW = TWSE; IN = NSE; CN = Thượng Hải + Thâm Quyến; USF = NYSE + Nasdaq. Indonesia không có số tháng 10/2026 trong bảng của WFE nên dùng tháng 9.
+ma,ky,trieu_usd
+VN,2026-10,326233
+TW,2026-10,4535520
+JP,2026-10,8544564
+KR,2026-10,3848569
+TH,2026-10,573210
+IN,2026-10,4860306
+ID,2026-09,502791
+MY,2026-10,490777
+PH,2026-10,203885
+CN,2026-10,16013752
+USF,2026-10,75931002

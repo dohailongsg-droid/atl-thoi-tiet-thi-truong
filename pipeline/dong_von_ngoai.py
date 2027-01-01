@@ -16,6 +16,7 @@ NN = os.environ.get("ATL_NN_FILE", os.path.join(HERE, "nn_lich_su.csv.gz"))
 HIST = os.path.join(HERE, "state", "dvn_lich_su.json")
 TAY = os.path.join(HERE, "von_ngoai_tay.csv")
 TAY_URL = os.environ.get("ATL_DVN_SHEET", "https://docs.google.com/spreadsheets/d/1S5oWd3ntaJzK8PpnFhe2uBz8Y2J_x0RdBdfIlymh-XI/gviz/tq?tqx=out:csv&sheet=Von_ngoai")   # Google Sheet "ATL – Vốn ngoại" (Claude ghi hằng tuần)
+VH = os.path.join(HERE, "von_hoa_the_gioi.csv")
 OUT = os.path.join(SITE, "data", "dong_von_ngoai.json")
 BACKFILL = int(os.environ.get("ATL_DVN_BACKFILL", "260"))
 UA = {"User-Agent": "Mozilla/5.0 (compatible; ATL-dashboard)", "Accept-Encoding": "identity"}
@@ -291,6 +292,18 @@ def tay_snap():
     return {ma: _snap([m[d] for d in sorted(m)]) for ma, m in by.items()}
 
 
+def von_hoa(rows):
+    """thêm vh (tỷ USD) và vh_ky (YYYY-MM) cho từng thị trường, lấy kỳ mới nhất trong von_hoa_the_gioi.csv"""
+    m = {}
+    with open(VH, encoding="utf8") as f:
+        for r in csv.DictReader(x for x in f if not x.startswith("#")):
+            if r["ma"] not in m or r["ky"] > m[r["ma"]][0]:
+                m[r["ma"]] = (r["ky"], float(r["trieu_usd"]))
+    for r in rows:
+        if r["ma"] in m:
+            r["vh_ky"], r["vh"] = m[r["ma"]][0], round(m[r["ma"]][1] / 1000)
+
+
 def main():
     os.makedirs(os.path.dirname(HIST), exist_ok=True); os.makedirs(os.path.dirname(OUT), exist_ok=True)
     fx, fxsrc = fx_rates()
@@ -369,6 +382,10 @@ def main():
             status[ma] = (status[ma] + " | " if status.get(ma) else "") + "chép tay đến " + dd   # giữ lỗi nguồn tự động để đọc log
     except Exception as e:
         status["tay"] = "lỗi: " + str(e)[:120]
+    try:
+        von_hoa(rows)
+    except Exception as e:
+        status["vh"] = "lỗi: " + str(e)[:100]
     json.dump(hist, open(HIST, "w", encoding="utf8"), ensure_ascii=False)
     out = {"cap_nhat": datetime.date.today().isoformat(), "don_vi": "triệu USD", "ty_gia": fxsrc, "thi_truong": rows,
            "ghi_chu": "Khối ngoại ròng quy theo tỷ giá hiện tại; 5 phiên = tổng 5 phiên gần nhất. Mỹ = dòng tiền vào quỹ cổ phiếu (ICI)."}
