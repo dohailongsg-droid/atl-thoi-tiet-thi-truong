@@ -2299,7 +2299,7 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
           <div class="ai-log" id="ai-log" aria-live="polite"></div>
           <form class="ai-form" id="ai-form"><textarea id="ai-in" rows="2" placeholder="Hỏi về thị trường, ngành hoặc một mã (VD: DGW có nên mua?)" maxlength="500"></textarea><button type="submit" id="ai-send">Gửi</button></form>
           <details class="ai-set" id="ai-set"><summary>Cài đặt khóa API <span id="ai-stat"></span></summary>
-            <p class="dg-note">Thử bản Gemini mạnh nhất ở cả hai khóa trước; hết lượt hoặc quá 8 giây chưa xong thì gọi thêm bản nhẹ, rồi tới Claude (trả phí), Mistral, Groq. Hai khóa Gemini phải thuộc hai tài khoản Google khác nhau. Khóa chỉ lưu trong trình duyệt này, không gửi đi đâu ngoài chính nhà cung cấp.</p>
+            <p class="dg-note">Cho các bản Gemini mạnh chạy cùng lúc, bản nào trả lời trước thì dùng bản đó 30 phút; chậm hoặc hết lượt thì thêm bản nhẹ, rồi tới Claude (trả phí), Mistral, Groq. Hai khóa Gemini phải thuộc hai tài khoản Google khác nhau. Khóa chỉ lưu trong trình duyệt này, không gửi đi đâu ngoài chính nhà cung cấp.</p>
             <label>Gemini (khóa 1) <input type="password" id="ai-kg" autocomplete="off" placeholder="khóa Gemini"></label>
             <label>Gemini (khóa 2, tài khoản Google khác) <input type="password" id="ai-kg2" autocomplete="off" placeholder="khóa Gemini thứ hai"></label>
             <label>Claude (dự phòng, trả phí) <input type="password" id="ai-kc" autocomplete="off" placeholder="khóa Claude"></label>
@@ -3518,18 +3518,23 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
     var sys='',readNote='',t0=Date.now(),base='Đang đọc…';
     var tick=setInterval(function(){var s=Math.round((Date.now()-t0)/1000);if(s>=6&&wait.firstChild)wait.firstChild.textContent=base+' đã chờ '+s+' giây';},1000);
     var tried=[],B=buoc(coKhoa());
-    /* gọi bản mạnh trước; lỗi thì sang bản kế ngay; quá 8 giây chưa xong thì gọi thêm bản nhẹ chạy song song, ai xong trước thì lấy */
+    /* cho các bản mạnh chạy đua cùng lúc, 6 giây sau thêm bản nhẹ; ai trả lời trước thì giữ bản đó 30 phút. Bản đang giữ lỗi hoặc quá 8 giây thì đua lại */
     function run(){
-      var ma=function(s){return s[1]&&s[1].length===1?(s[0]==='gemini2'?'b:':'a:')+s[1][0]:'';},L=B.filter(function(s){return !dangNghi(ma(s));}),nhe=function(s){return s[1]!==null&&s[1].length>1;};
+      var mot=function(s){return s[1]&&s[1].length===1;},ma=function(s){return mot(s)?(s[0]==='gemini2'?'b:':'a:')+s[1][0]:'';},L=B.filter(function(s){return !dangNghi(ma(s));}),G=null,giu=null;
       if(!L.length)L=B.slice();HUY=[];
+      try{G=JSON.parse(LS.get('atl-ai-giu')||'null');}catch(e){}
+      if(G&&G.den>Date.now()&&PROV[G.p]&&LS.get(PROV[G.p].k)){giu=[G.p,/^gemini/.test(G.p)?[G.m]:null];if(dangNghi(ma(giu)))giu=null;else L=L.filter(function(s){return !(s[0]===giu[0]&&(s[1]===null||ma(s)===ma(giu)));});}
       return new Promise(function(ok,no){
         var chay=[],xg=false,tm=null;
-        function hen(){clearTimeout(tm);tm=setTimeout(function(){if(xg||!L.length)return;var i=L.findIndex(nhe);goi(L.splice(i<0?0:i,1)[0]);},8000);}
-        function goi(s){if(!s){if(!chay.length){xg=true;clearTimeout(tm);HUY=null;no(new Error(tried.join(' | ')));}return;}
-          var p=s[0];chay.push(s);hen();
-          PROV[p].f(LS.get(PROV[p].k),sys,s[1]).then(function(r){if(xg)return;xg=true;clearTimeout(tm);chay.forEach(function(c){if(c!==s&&ma(c)&&c[1][0]!==r.model){nghiLuu('a:'+c[1][0],12e5);nghiLuu('b:'+c[1][0],12e5);}});var h=HUY||[];HUY=null;h.forEach(function(a){try{a.abort();}catch(e){}});r.prov=p;ok(r);},
-            function(e){if(xg)return;chay.splice(chay.indexOf(s),1);tried.push(PROV[p].n+': '+(e.message==='Failed to fetch'?'không kết nối được (mạng hoặc trình duyệt chặn)':e.message));goi(L.shift());});}
-        goi(L.shift());});}
+        function hen(ms,f){clearTimeout(tm);tm=setTimeout(function(){if(!xg)f();},ms);}
+        function nhe(){var i=L.findIndex(function(s){return !mot(s);});if(i>=0)goi(L.splice(i,1)[0]);else if(L.length)goi(L.shift());}
+        function dua(){var co={},M=L.filter(function(s){if(!mot(s)||co[s[1][0]])return false;return co[s[1][0]]=1;});L=L.filter(function(s){return M.indexOf(s)<0;});if(!M.length)return nhe();hen(6000,nhe);M.forEach(goi);}
+        function goi(s){var p=s[0];chay.push(s);
+          PROV[p].f(LS.get(PROV[p].k),sys,s[1]).then(function(r){if(xg)return;xg=true;clearTimeout(tm);if(s!==giu)LS.set('atl-ai-giu',JSON.stringify({p:p,m:r.model,den:Date.now()+18e5}));var h=HUY||[];HUY=null;h.forEach(function(a){try{a.abort();}catch(e){}});r.prov=p;ok(r);},
+            function(e){if(xg)return;chay.splice(chay.indexOf(s),1);tried.push(PROV[p].n+': '+(e.message==='Failed to fetch'?'không kết nối được (mạng hoặc trình duyệt chặn)':e.message));
+              if(s===giu){LS.del('atl-ai-giu');if(!chay.length)return dua();}
+              if(L.length)goi(L.shift());else if(!chay.length){xg=true;clearTimeout(tm);HUY=null;no(new Error(tried.join(' | ')));}});}
+        if(giu){hen(8000,function(){dua();nhe();});goi(giu);}else dua();});}
     cmpCtx=null;
     return pickCur(text).then(function(){
       var keys=scopeFor(text);
@@ -3592,7 +3597,7 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
     $('ai-in').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('ai-form').requestSubmit();}});
     var IDS={gemini:'ai-kg',gemini2:'ai-kg2',claude:'ai-kc',mistral:'ai-km',groq:'ai-kq'};
     function stat(){var on=PORDER.filter(function(p){return LS.get(PROV[p].k);}).map(function(p){return PROV[p].n;});$('ai-stat').textContent=on.length?'Đã lưu: '+on.join(', '):'chưa có khóa';}
-    $('ai-save').addEventListener('click',function(){PORDER.forEach(function(p){var e=$(IDS[p]),v=e.value.trim();if(v)LS.set(PROV[p].k,v);e.value='';});NGHI={};LS.del('atl-ai-nghi');stat();});
+    $('ai-save').addEventListener('click',function(){PORDER.forEach(function(p){var e=$(IDS[p]),v=e.value.trim();if(v)LS.set(PROV[p].k,v);e.value='';});NGHI={};LS.del('atl-ai-nghi');LS.del('atl-ai-giu');stat();});
     $('ai-clear').addEventListener('click',function(){PORDER.forEach(function(p){LS.del(PROV[p].k);});stat();});
     stat();}
   window.__aiSet=function(x){if(lockSet)return;if(x&&!atlO('ho-so'))return;if(x){cur=x;curAuto=false;if(waitMa&&x.ma===waitMa){waitMa=null;curAuto=true;var r=waitRes;waitRes=null;if(r)setTimeout(r,60);}}else if(!curAuto){cur=null;}updTitle();};
@@ -7563,7 +7568,7 @@ render();if(!sec.hidden)show();
   };
   window.atlNap = (id) => {   /* tải phần mã riêng của từng tab */
     const cha = id === 'so-sanh' ? 'ho-so' : id;
-    if (id === 'insights' && !window.__insLoading) { window.__insLoading = 1; const si = document.createElement('script'); si.src = 'insights.js?v=6'; document.head.appendChild(si); }
+    if (id === 'insights' && !window.__insLoading) { window.__insLoading = 1; const si = document.createElement('script'); si.src = 'insights.js?v=7'; document.head.appendChild(si); }
     if (id === 'quy-mo' && !window.__qmLoading) { window.__qmLoading = 1; const sq = document.createElement('script'); sq.src = 'quy-mo.js?v=8'; document.head.appendChild(sq); }
     if (id === 'ngoai-td' && !window.__ntLoading) { window.__ntLoading = 1; const sn = document.createElement('script'); sn.src = 'ngoai-td.js?v=9'; document.head.appendChild(sn); }
     if (id === 'quy-qt' && !window.__qtLoading) { window.__qtLoading = 1; const sq = document.createElement('script'); sq.src = 'quy-qt.js?v=2'; document.head.appendChild(sq); }
