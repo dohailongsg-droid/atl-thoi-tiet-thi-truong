@@ -1,5 +1,5 @@
 """Hiệu suất ngành so với VN-Index (tab Dòng tiền): chuỗi chỉ số ngành 252 phiên gần nhất để trang tự tính % theo mọi khung thời gian.
-Chỉ số ngành = bình quân đều lợi suất ngày của các mã có GTGD TB20 ≥ 3 tỷ (cùng cách tính với RRG ngành), nhóm có từ 3 mã trở lên, bỏ nhóm "Khác".
+Chỉ số ngành = bình quân đều lợi suất ngày của các mã có GTGD TB20 ≥ 3 tỷ (cùng cách tính với RRG ngành), nhóm có từ 2 mã trở lên (Hàng không thường chỉ còn VJC, HVN đủ thanh khoản), bỏ nhóm "Khác".
 Đầu ra: dash_out/nganh_hieu_suat.json. Chỉ mô tả số đã tính, không kèm khuyến nghị."""
 import warnings, json; warnings.filterwarnings("ignore")
 import numpy as np, pandas as pd, vn_prices as vp, groups
@@ -11,10 +11,11 @@ mem = VAL.rolling(20).mean() >= 3
 r = C.pct_change().replace([np.inf, -np.inf], np.nan)
 r = r.where(r.abs() <= 0.16)
 sec = groups.get_groups(C.columns)
+VN = set(pd.read_csv('nhom_vn.csv').nhom.str.strip())   # nhóm 2 mã chỉ nhận ngành đã xếp tay, tránh tên ngành gốc trùng nghĩa (Bất động sản với BĐS)
 out = []
 for s in sorted(x for x in sec.dropna().unique() if x != "Khác"):
     cols = list(sec[sec == s].index)
-    if int(mem[cols].iloc[-1].sum()) < 3:
+    if int(mem[cols].iloc[-1].sum()) < (2 if s in VN else 3):
         continue
     ret = r[cols].where(mem[cols].shift(1)).mean(axis=1).fillna(0)
     lv = (1 + ret).cumprod() * 100

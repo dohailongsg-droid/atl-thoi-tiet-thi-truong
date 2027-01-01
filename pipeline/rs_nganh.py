@@ -20,7 +20,8 @@ r20 = C / C.shift(20) - 1
 rs = r20.where(mem).rank(axis=1, pct=True) * 100
 r1 = C.pct_change().where(lambda x: x.abs() <= 0.16)
 G = {g: [c for c in C.columns if sec.get(c) == g] for g in sec.dropna().unique() if g != "Khác"}
-G = {g: m for g, m in G.items() if sum(bool(mem[x].iloc[-1]) for x in m) >= 3}
+VN = set(pd.read_csv(os.path.join(HERE, "nhom_vn.csv")).nhom.str.strip())   # như nganh_hieu_suat.py: ngành đã xếp tay cần 2 mã, còn lại 3
+G = {g: m for g, m in G.items() if sum(bool(mem[x].iloc[-1]) for x in m) >= (2 if g in VN else 3)}
 SR = pd.DataFrame({g: r1[m].where(mem[m].shift(1)).mean(axis=1) for g, m in G.items()}).fillna(0)
 SI = (1 + SR).cumprod()
 srs = (SI / SI.shift(20) - 1).rank(axis=1, pct=True) * 100
