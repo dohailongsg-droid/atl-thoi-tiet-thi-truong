@@ -627,6 +627,7 @@
     c.plot('%K', k, { color: '#2962ff', width: 1 });
     c.plot('%D', d, { color: '#ff6d00', width: 1 });
     c.hline(OB, { color: '#a0a6b4', dash: true }); c.hline(50, { color: 'rgba(120,123,134,.5)', dash: true }); c.hline(OS, { color: '#787b86', dash: true });
+    ATLTH.veDau(c, 'stoch', { kl: KL, ks: KS, dl: DL, os: OS, ob: OB });
   }
 
   /* ================= chỉ báo mẫu: DMI (dạng vùng) ================= */
@@ -638,6 +639,7 @@
     c.plot('+DI', dm.plus, { color: '#2e7d32', width: 1, style: 'area' });
     c.plot('-DI', dm.minus, { color: '#b71c1c', width: 1, style: 'area' });
     c.plot('ADX', dm.adx, { color: '#ff9800', width: 1 });
+    ATLTH.veDau(c, 'dmi', { l1: L1, l2: L2 });
   }
 
   /* ================= chỉ báo mẫu: MCDX (Mango2Juice) ================= */

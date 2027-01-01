@@ -277,7 +277,7 @@
       return { buy: mk(c.length, function (i) { return l[i] <= ll[i - 1] && r[i] > P.rs; }), sell: mk(c.length, function (i) { return c[i] >= m[i]; }), plots: [] }; } });
   def({ id: 'stoch', name: 'Stochastic 20-5-3', grp: 'ATL', chart: false, p: [{ k: 'os', n: 'Quá bán', d: 20 }, { k: 'ob', n: 'Quá mua', d: 80 }],
     buy_t: 'Phân kỳ dương: giá tạo đáy thấp hơn nhưng %D tạo đáy cao hơn, đáy trước dưới 20; mua khi %K cắt lên %D', sell_t: 'Phân kỳ âm ở vùng trên 80, rồi %K cắt xuống %D', src: 'George Lane: phân kỳ của %D là tín hiệu duy nhất để vào lệnh',
-    calc: function (D, P) { var k = ta.sma(ta.stoch(D.c, D.h, D.l, 20), 5), d = ta.sma(k, 3), n = k.length, buy = U(n), sell = U(n), L = null, H = null, mn = Infinity, pl = Infinity, mx = -Infinity, ph = -Infinity;
+    calc: function (D, P) { var k = ta.sma(ta.stoch(D.c, D.h, D.l, P.kl || 20), P.ks || 5), d = ta.sma(k, P.dl || 3), n = k.length, buy = U(n), sell = U(n), L = null, H = null, mn = Infinity, pl = Infinity, mx = -Infinity, ph = -Infinity;
       for (var i = 1; i < n; i++) { if (isna(d[i]) || isna(d[i - 1]) || isna(k[i - 1])) continue;
         mn = Math.min(mn, d[i]); pl = Math.min(pl, D.l[i]); mx = Math.max(mx, d[i]); ph = Math.max(ph, D.h[i]);
         if (k[i] > d[i] && k[i - 1] <= d[i - 1]) { if (L && i - L.i <= 60 && L.m < P.os && mn > L.m && pl < L.p) buy[i] = 1; L = { m: mn, p: pl, i: i }; mx = d[i]; ph = D.h[i]; }
@@ -285,7 +285,7 @@
       return { buy: buy, sell: sell, plots: [] }; } });
   def({ id: 'dmi', name: 'DMI', grp: 'ATL', chart: false, p: [{ k: 'adx', n: 'ADX tối thiểu (0 = không lọc)', d: 0, min: 0, max: 60 }],
     buy_t: '+DI cắt lên −DI, rồi giá đóng cửa vượt giá cao nhất của ngày cắt (khi +DI còn trên −DI)', sell_t: '−DI cắt lên +DI, rồi giá đóng cửa thủng giá thấp nhất của ngày cắt', src: 'J. Welles Wilder (1978), kèm luật điểm cực trị',
-    calc: function (D, P) { var d = ta.dmi(D.h, D.l, D.c, 14, 14), u = d.plus, w = d.minus, n = D.c.length, buy = U(n), sell = U(n), E = null, X = null;
+    calc: function (D, P) { var d = ta.dmi(D.h, D.l, D.c, P.l1 || 14, P.l2 || 14), u = d.plus, w = d.minus, n = D.c.length, buy = U(n), sell = U(n), E = null, X = null;
       for (var i = 1; i < n; i++) { if (isna(u[i]) || isna(u[i - 1])) continue;
         if (E != null) { if (u[i] < w[i]) E = null; else if (D.c[i] > E) { if (!P.adx || d.adx[i] >= P.adx) buy[i] = 1; E = null; } }
         if (X != null) { if (w[i] < u[i]) X = null; else if (D.c[i] < X) { sell[i] = 1; X = null; } }
@@ -605,6 +605,11 @@
     }
     c.status([[ten, nghi ? 'rgba(229,83,75,.95)' : ten === 'SẴN SÀNG MUA' ? 'rgba(120,123,134,.9)' : 'rgba(46,139,87,.95)']].concat(giu && SL ? [['Cắt lỗ ' + (p * (1 - SL / 100)).toFixed(2).replace('.', ','), null]] : []), bang);
   }
+  /* dấu MUA/BÁN cho RSI, Stochastic, DMI, Bollinger: mỗi lượt một MUA rồi một BÁN, cùng luật với Backtest. P: thông số đang đặt trên đồ thị. Trả về [[nến, 1 mua | -1 bán]] */
+  function dau(D, id, P) { var q = params(id), o = [], g = false, k; for (k in P) q[k] = P[k]; var r = BY[id].calc(D, q);
+    for (k = 0; k < D.c.length; k++) { if (!g && r.buy[k]) { o.push([k, 1]); g = true; } else if (g && r.sell[k]) { o.push([k, -1]); g = false; } } return o; }
+  function veDau(c, id, P) { if (!c.input('Hiện dấu MUA/BÁN', true, { group: 'Hiển thị' })) return; var nen = id === 'bbr';
+    dau(ctxD(c), id, P).forEach(function (m) { var x = m[1] > 0; c.mark(m[0], nen ? { pos: x ? 'below' : 'above', text: x ? 'MUA' : 'BÁN', box: true, bg: x ? '#2e9e4f' : '#f23645', fg: '#fff' } : x ? { loc: 'bottom', kind: 'triUp', color: '#00e676', text: 'MUA' } : { loc: 'top', kind: 'triDown', color: '#ff5252', text: 'BÁN' }); }); }
   /* vẽ một chỉ báo bằng ngữ cảnh c: đọc tham số qua c.input, vẽ đường, mây, mức ngang và dấu MUA/BÁN */
   function preset(c, id) {
     var d = BY[id], over = {};
@@ -625,7 +630,7 @@
     }
   }
   /* dgr (định giá theo lợi nhuận) đã gộp vào rhq: ẩn khỏi mọi danh sách chọn, chỉ còn gọi được theo id cho pipeline */
-  var api = { ta: ta, list: DEF.filter(function (d) { return d.id !== 'dgr'; }), get: function (id) { return BY[id]; }, params: params, calc: calc, ctxD: ctxD, preset: preset, faSeries: faSeries, lenh: lenh, paCore: paCore, vaoCu: vaoCu, luat: luat, goc: goc, keyOf: keyOf, isna: isna, gsAdd: gsAdd, gsInfo: function () { var k = GS_W.length - 1; return { w: GS_W[k], v: GS_V[k], m: (GS_W[k] + GS_V[k]) / 2, tuan: new Date(GS_D0 + k * WK).toISOString().slice(0, 10) }; }, gsNow: function () { var g = gsState('Tiêu cực thì nghỉ', 60, 40); return g[g.length - 1]; } };
+  var api = { ta: ta, list: DEF.filter(function (d) { return d.id !== 'dgr'; }), get: function (id) { return BY[id]; }, params: params, calc: calc, ctxD: ctxD, dau: dau, veDau: veDau, preset: preset, faSeries: faSeries, lenh: lenh, paCore: paCore, vaoCu: vaoCu, luat: luat, goc: goc, keyOf: keyOf, isna: isna, gsAdd: gsAdd, gsInfo: function () { var k = GS_W.length - 1; return { w: GS_W[k], v: GS_V[k], m: (GS_W[k] + GS_V[k]) / 2, tuan: new Date(GS_D0 + k * WK).toISOString().slice(0, 10) }; }, gsNow: function () { var g = gsState('Tiêu cực thì nghỉ', 60, 40); return g[g.length - 1]; } };
   root.ATLTH = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : this);
