@@ -117,11 +117,11 @@
   function layoutNew() {
     const g = (id) => $(id);
     const dau = g('card-hs-dau'), chartBox = g('ch-hs'), lg = g('hs-lg'), more = dau && dau.querySelector('details.atl-more');
-    [dau, chartBox, lg, more, g('card-hs-kt'), g('card-hs-ai'), g('dg-sec'), g('card-hs-xh'), g('card-hs-nx'), g('card-hs-cl'), g('card-hs-cb'),
+    [dau, chartBox, lg, more, g('card-hs-kt'), g('dg-sec'), g('card-hs-xh'), g('card-hs-nx'), g('card-hs-cl'), g('card-hs-cb'),
       g('card-hs-dg'), g('card-hs-tt') && g('card-hs-tt').parentNode, g('card-hs-th'), g('card-hs-non'), g('card-hs-nganh'), g('card-hs-ind')].forEach(mark);
     ['hs-do-thi', 'dg-pdf', 'hs-sk', 'hs-val'].forEach((id) => mark(g(id)));
     hdB.append(g('hs-do-thi'), g('dg-pdf')); hdSk.append(g('hs-sk')); rowTQ.append(nRadar, nDG);
-    P.tq.append(nHead, dau, nStrip, nChart, row3, rowTQ, nND, g('card-hs-ai'));   /* v2.1: biểu đồ giá nằm ngay dưới thanh tóm tắt ở Tổng quan */
+    P.tq.append(nHead, dau, nStrip, nChart, row3, rowTQ, nND);   /* v2.1: biểu đồ giá nằm ngay dưới thanh tóm tắt ở Tổng quan */
     P.tc.append(g('dg-sec'), nBC, g('card-hs-xh'), g('card-hs-cl'), g('card-hs-cb'), g('card-hs-nx'));
     P.dg.append(nUp, g('card-hs-dg'));
     nChart.append(g('hs-val'), chartBox, lg);   /* Giá bất tử · Giá hợp lý · Vùng mua: góc phải biểu đồ như Bản cũ */

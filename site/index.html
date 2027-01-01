@@ -2346,7 +2346,7 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
           <div class="ai-log" id="ai-log" aria-live="polite"></div>
           <form class="ai-form" id="ai-form"><textarea id="ai-in" rows="2" placeholder="Hỏi về thị trường, ngành hoặc một mã (VD: DGW có nên mua?)" maxlength="500"></textarea><button type="submit" id="ai-send">Gửi</button></form>
           <details class="ai-set" id="ai-set"><summary>Cài đặt khóa API <span id="ai-stat"></span></summary>
-            <p class="dg-note">Luôn thử bản Gemini mạnh nhất ở cả hai khóa trước, hết lượt mới xuống bản nhẹ, rồi tới Claude (trả phí), Mistral, Groq. Hai khóa Gemini phải thuộc hai tài khoản Google khác nhau. Khóa chỉ lưu trong trình duyệt này, không gửi đi đâu ngoài chính nhà cung cấp.</p>
+            <p class="dg-note">Thử bản Gemini mạnh nhất ở cả hai khóa trước; hết lượt hoặc quá 8 giây chưa xong thì gọi thêm bản nhẹ, rồi tới Claude (trả phí), Mistral, Groq. Hai khóa Gemini phải thuộc hai tài khoản Google khác nhau. Khóa chỉ lưu trong trình duyệt này, không gửi đi đâu ngoài chính nhà cung cấp.</p>
             <label>Gemini (khóa 1) <input type="password" id="ai-kg" autocomplete="off" placeholder="khóa Gemini"></label>
             <label>Gemini (khóa 2, tài khoản Google khác) <input type="password" id="ai-kg2" autocomplete="off" placeholder="khóa Gemini thứ hai"></label>
             <label>Claude (dự phòng, trả phí) <input type="password" id="ai-kc" autocomplete="off" placeholder="khóa Claude"></label>
@@ -3407,29 +3407,35 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
     else log.scrollTop=log.scrollHeight;
     return m;}
   function post(url,headers,body,ms){// có giới hạn thời gian: quá hạn thì coi như lỗi (status 0) để chuyển sang cách gọi/model kế tiếp thay vì chờ mãi
-    ms=ms||40000;var ac=new AbortController(),tm=setTimeout(function(){ac.abort();},ms),to=function(){return {ok:false,status:0,j:{error:{message:'quá '+Math.round(ms/1000)+' giây không phản hồi'}}};};
+    ms=ms||40000;var ac=new AbortController();if(HUY)HUY.push(ac);var tm=setTimeout(function(){ac.abort();},ms),to=function(){return {ok:false,status:0,j:{error:{message:'quá '+Math.round(ms/1000)+' giây không phản hồi'}}};};
     return fetch(url,{method:'POST',headers:headers,body:JSON.stringify(body),signal:ac.signal}).then(function(r){return r.json().then(function(j){clearTimeout(tm);return {ok:r.ok,status:r.status,j:j};},function(){clearTimeout(tm);return {ok:r.ok,status:r.status,j:null};});},function(e){clearTimeout(tm);if(ac.signal.aborted)return to();throw e;});}
   function msgs(){return hist.slice(-8);}
   var toolOffUntil=0,webTurn=false;
   var WEBRE=/tin tức|sự kiện|mới nhất|gần đây|(vì|tại) sao.*(tăng|giảm|rớt|sập|trần|sàn)|kế hoạch|cổ tức|đhcđ|đại hội|chính sách|vĩ mô|tra web|trên mạng|báo chí|công bố|thông tin mới|dự án/i;
-  var HET={};// khóa + model đang hết lượt: bỏ qua cho nhanh, tới giờ thì thử lại
+  /* model hết lượt, lỗi hoặc quá chậm thì nghỉ một lúc (nhớ cả khi tải lại trang) để câu sau không phải thử lại từ đầu */
+  var NGHI={},HUY=null;try{NGHI=JSON.parse(LS.get('atl-ai-nghi')||'{}')||{};}catch(e){}
+  function nghiLuu(k,ms){NGHI[k]=Date.now()+ms;Object.keys(NGHI).forEach(function(q){if(!(NGHI[q]>Date.now()))delete NGHI[q];});LS.set('atl-ai-nghi',JSON.stringify(NGHI));}
+  function dangNghi(k){return NGHI[k]>Date.now();}
+  function toiReset(){var d=new Date(),r=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),8,5);if(r<=+d)r+=864e5;return r-d;}// hạn mức ngày của Google làm mới lúc nửa đêm giờ Thái Bình Dương
+  function maKhoa(key){return key===LS.get('atl_key_gemini2')?'b:':'a:';}
   function askGemini(key,sys,MD){
     var contents=msgs().map(function(m){return {role:m.role==='user'?'user':'model',parts:[{text:m.text}]};});while(contents.length&&contents[0].role!=='user')contents.shift();
     var i=0,errs=[],noTool=!webTurn||Date.now()<toolOffUntil;
     function next(){if(i>=MD.length)return Promise.reject(new Error(errs.join(' | ')||'Gemini không phản hồi'));
-      var mod=MD[i++],hk=key.slice(-6)+mod,nghi=!/lite/.test(mod);
-      if(HET[hk]>Date.now()){errs.push('hết lượt '+mod);return next();}
+      var mod=MD[i++],hk=maKhoa(key)+mod,nghi=!/lite/.test(mod),dw=false;
+      if(dangNghi(hk)&&MD.length>1&&i<MD.length){errs.push(mod+' đang nghỉ');return next();}
       function call(useTool,noThink){var g={maxOutputTokens:nghi?8000:2500};if(nghi&&!noThink)g.thinkingConfig={thinkingLevel:'low'};if(!nghi)g.temperature=0.3;
-        var b={systemInstruction:{parts:[{text:sys}]},contents:contents,generationConfig:g};if(useTool)b.tools=[{google_search:{}}];
-        return post('https://generativelanguage.googleapis.com/v1beta/models/'+mod+':generateContent',{'Content-Type':'application/json','x-goog-api-key':key},b,nghi?55000:30000).then(function(r){return !noThink&&g.thinkingConfig&&r.status===400&&/think/i.test(JSON.stringify(r.j||''))?call(useTool,true):r;});}
-      return (noTool?call(false):call(true).then(function(r0){if(r0.status===0){noTool=true;toolOffUntil=Date.now()+300000;}// tra web bị treo: các lượt sau bỏ qua tra web cho nhanh
+        var b={systemInstruction:{parts:[{text:sys+(webTurn&&!useTool?'\nLƯU Ý: lượt này KHÔNG tra web được. Không nêu tin tức, sự kiện từ trí nhớ; nói rõ là chưa tra được tin mới.':'')}]},contents:contents,generationConfig:g};if(useTool)b.tools=[{google_search:{}}];
+        return post('https://generativelanguage.googleapis.com/v1beta/models/'+mod+':generateContent',{'Content-Type':'application/json','x-goog-api-key':key},b,nghi?30000:20000).then(function(r){return !noThink&&g.thinkingConfig&&r.status===400&&/think/i.test(JSON.stringify(r.j||''))?call(useTool,true):r;});}
+      return (noTool||dangNghi('web:'+hk)?call(false):call(true).then(function(r0){if(r0.ok)dw=true;else if(r0.status>=400&&r0.status<500)nghiLuu('web:'+hk,r0.status===429?36e5:864e5);if(r0.status===0){noTool=true;toolOffUntil=Date.now()+300000;}// tra web bị treo: các lượt sau bỏ qua tra web cho nhanh
         return (!r0.ok&&r0.status!==401&&r0.status!==403)?call(false):r0;})).then(function(r){
         var c=r.ok&&r.j&&r.j.candidates&&r.j.candidates[0],tx=c&&c.content&&(c.content.parts||[]).filter(function(p){return !p.thought;}).map(function(p){return p.text||'';}).join('');
-        if(tx&&tx.trim()){var web=[],gm=c.groundingMetadata;((gm&&gm.groundingChunks)||[]).forEach(function(g){var t=g.web&&(g.web.title||g.web.uri);if(t&&web.indexOf(t)<0&&web.length<5)web.push(t);});return {text:tx,model:mod,web:web};}
+        if(tx&&tx.trim()){var web=[],gm=c.groundingMetadata;((gm&&gm.groundingChunks)||[]).forEach(function(g){var t=g.web&&(g.web.title||g.web.uri);if(t&&web.indexOf(t)<0&&web.length<5)web.push(t);});return {text:tx,model:mod,web:web,dw:dw};}
         var em=r.j&&r.j.error&&r.j.error.message||(r.ok?'không có nội dung trả lời':'HTTP '+r.status);
         if(r.status===401||r.status===403||(r.status===400&&/API key/i.test(em)))return Promise.reject(new Error('Khóa Gemini không hợp lệ hoặc chưa được cấp quyền: '+em));
-        if(r.status===429){HET[hk]=Date.now()+(/per ?day|daily/i.test(JSON.stringify(r.j||''))?3600000:60000);errs.push('hết lượt '+mod);return next();}// hạn mức tính riêng từng model
-        errs.push(mod+': '+(r.status===0?'chậm quá 55 giây':em.slice(0,120)));
+        if(r.status===429){nghiLuu(hk,/per ?day|daily|limit: 0\b/i.test(JSON.stringify(r.j||''))?toiReset():60000);errs.push('hết lượt '+mod);return next();}// hạn mức tính riêng từng model
+        if(r.status===0&&/quá \d+ giây/.test(em))nghiLuu(hk,12e5);else if(r.status===404)nghiLuu(hk,864e5);else if(r.status>=500)nghiLuu(hk,3e5);
+        errs.push(mod+': '+em.slice(0,120));
         return next();});}
     return next();}
   var MC=['claude-haiku-5-5','claude-sonnet-5-5'];
@@ -3559,11 +3565,18 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
     var sys='',readNote='',t0=Date.now(),base='Đang đọc…';
     var tick=setInterval(function(){var s=Math.round((Date.now()-t0)/1000);if(s>=6&&wait.firstChild)wait.firstChild.textContent=base+' đã chờ '+s+' giây';},1000);
     var tried=[],B=buoc(coKhoa());
-    function run(i){
-      if(i>=B.length)return Promise.reject(new Error(tried.join(' | ')));
-      var p=B[i][0],key=LS.get(PROV[p].k);
-      if(!key)return run(i+1);
-      return PROV[p].f(key,sys,B[i][1]).then(function(r){r.prov=p;return r;},function(e){tried.push(PROV[p].n+': '+(e.message==='Failed to fetch'?'không kết nối được (mạng hoặc trình duyệt chặn)':e.message));return run(i+1);});}
+    /* gọi bản mạnh trước; lỗi thì sang bản kế ngay; quá 8 giây chưa xong thì gọi thêm bản nhẹ chạy song song, ai xong trước thì lấy */
+    function run(){
+      var ma=function(s){return s[1]&&s[1].length===1?(s[0]==='gemini2'?'b:':'a:')+s[1][0]:'';},L=B.filter(function(s){return !dangNghi(ma(s));}),nhe=function(s){return s[1]!==null&&s[1].length>1;};
+      if(!L.length)L=B.slice();HUY=[];
+      return new Promise(function(ok,no){
+        var chay=[],xg=false,tm=null;
+        function hen(){clearTimeout(tm);tm=setTimeout(function(){if(xg||!L.length)return;var i=L.findIndex(nhe);goi(L.splice(i<0?0:i,1)[0]);},8000);}
+        function goi(s){if(!s){if(!chay.length){xg=true;clearTimeout(tm);HUY=null;no(new Error(tried.join(' | ')));}return;}
+          var p=s[0];chay.push(s);hen();
+          PROV[p].f(LS.get(PROV[p].k),sys,s[1]).then(function(r){if(xg)return;xg=true;clearTimeout(tm);chay.forEach(function(c){if(c!==s&&ma(c)&&c[1][0]!==r.model){nghiLuu('a:'+c[1][0],12e5);nghiLuu('b:'+c[1][0],12e5);}});var h=HUY||[];HUY=null;h.forEach(function(a){try{a.abort();}catch(e){}});r.prov=p;ok(r);},
+            function(e){if(xg)return;chay.splice(chay.indexOf(s),1);tried.push(PROV[p].n+': '+(e.message==='Failed to fetch'?'không kết nối được (mạng hoặc trình duyệt chặn)':e.message));goi(L.shift());});}
+        goi(L.shift());});}
     cmpCtx=null;
     return pickCur(text).then(function(){
       var keys=scopeFor(text);
@@ -3578,16 +3591,16 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
       ctxT=collect(keys);
       var rong=(keys||[]).some(function(k){return k!=='dth'&&(ctxT[k]||'').length<200;});// mục chưa từng mở: vừa nạp xong thì đọc lại
       return rong?new Promise(function(r){setTimeout(r,1600);}).then(function(){var c2=collect(keys);Object.keys(c2).forEach(function(k){if((c2[k]||'').length>(ctxT[k]||'').length)ctxT[k]=c2[k];});}):null;
-    }).then(function(){return compareCtx(text);}).then(function(x){cmpCtx=x||null;sys=sysText(LIM_G,ctxT);return run(0);}).then(function(r){
+    }).then(function(){return compareCtx(text);}).then(function(x){cmpCtx=x||null;sys=sysText(LIM_G,ctxT);return run();}).then(function(r){
       clearInterval(tick);wait.remove();
       var bad=checkNums(r.text,sys),notes=[];
       if(bad.length)notes.push('Số chưa thấy trên trang: '+bad.slice(0,6).join(', ')+' (có thể từ web ngoài hoặc AI tự tính), hãy kiểm tra lại.');
       if(/\[Ngoài trang/i.test(r.text)||(r.web&&r.web.length))notes.push('Có thông tin ngoài trang, cần kiểm chứng thêm.');
       if(r.web&&r.web.length)notes.push('Nguồn web: '+r.web.join(', ')+'.');
       if(webTurn&&/^gemini/.test(r.prov)&&Date.now()<toolOffUntil)notes.push('Tra web tạm tắt ít phút vì lần trước quá chậm.');
-      if(r.prov==='claude')notes.push('Đang dùng Claude dự phòng: không tra web.');
       if(MGL.indexOf(r.model)>=0&&tried.length)notes.push('Đang dùng bản nhẹ vì bản mạnh không trả lời: '+tried.slice(0,4).join('; ').slice(0,260)+'.');
       else if(r.model!==MG[0]&&tried.length)notes.push('Bản mạnh nhất chưa trả lời được: '+tried[0].slice(0,160)+'.');
+      if(webTurn&&!r.dw)readNote=readNote.replace(' Có tra web.',' Lượt này không tra web được.');
       notes.push(readNote+' Trả lời bởi '+PROV[r.prov].n+' ('+r.model+'). Chỉ để tham khảo.');
       addMsg('bot',r.text.trim()||'(AI không trả lời)',notes.join(' '));
       hist.push({role:'model',text:r.text});
@@ -3626,7 +3639,7 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
     $('ai-in').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('ai-form').requestSubmit();}});
     var IDS={gemini:'ai-kg',gemini2:'ai-kg2',claude:'ai-kc',mistral:'ai-km',groq:'ai-kq'};
     function stat(){var on=PORDER.filter(function(p){return LS.get(PROV[p].k);}).map(function(p){return PROV[p].n;});$('ai-stat').textContent=on.length?'Đã lưu: '+on.join(', '):'chưa có khóa';}
-    $('ai-save').addEventListener('click',function(){PORDER.forEach(function(p){var e=$(IDS[p]),v=e.value.trim();if(v)LS.set(PROV[p].k,v);e.value='';});stat();});
+    $('ai-save').addEventListener('click',function(){PORDER.forEach(function(p){var e=$(IDS[p]),v=e.value.trim();if(v)LS.set(PROV[p].k,v);e.value='';});NGHI={};LS.del('atl-ai-nghi');stat();});
     $('ai-clear').addEventListener('click',function(){PORDER.forEach(function(p){LS.del(PROV[p].k);});stat();});
     stat();}
   window.__aiSet=function(x){if(lockSet)return;if(x&&!atlO('ho-so'))return;if(x){cur=x;curAuto=false;if(waitMa&&x.ma===waitMa){waitMa=null;curAuto=true;var r=waitRes;waitRes=null;if(r)setTimeout(r,60);}}else if(!curAuto){cur=null;}updTitle();};
@@ -6386,7 +6399,7 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
         $('ms-sym').addEventListener('keydown',function(e){e.stopPropagation();if(e.key==='Enter'){auto=false;go($('ms-sym').value);}});
         $('ms-follow').addEventListener('click',function(){auto=true;var s=window.atlCurSym&&window.atlCurSym();if(s)go(s);});
         window.atlMSload=function(){var s=(auto&&window.atlCurSym&&window.atlCurSym())||cur||$('ms-sym').value||'VIX';go(s);};
-        setInterval(function(){if(window.atlDocked!=='market-sense'||!auto||busy)return;var s=window.atlCurSym&&window.atlCurSym();if(s&&s!==cur)go(s);},1200);
+        setInterval(function(){if((window.atlDocked!=='market-sense'&&!(window.atlWsHas&&window.atlWsHas('market-sense')))||!auto||busy)return;var s=window.atlCurSym&&window.atlCurSym();if(s&&s!==cur)go(s);},1200);
       })();
       window.atlBTload=load;
       var t=document.getElementById('tab-backtest');if(t)t.addEventListener('click',load);if(location.hash==='#backtest')load();
@@ -6514,7 +6527,7 @@ html.dthi-nav #ws-frames iframe{height:calc(100vh - 142px)}
   var ib=document.createElement('button');ib.type='button';ib.className='dk-tab';ib.id='dk-tt';ib.setAttribute('aria-pressed','false');ib.textContent='ⓘ Thông tin';
   ib.addEventListener('click',function(){var was=!!cur;if(was)undock();if(window.atlTT)window.atlTT(was?true:undefined);});strip.insertBefore(ib,strip.firstChild);
   document.getElementById('dk-x').addEventListener('click',undock);
-  window.atlDockOpen=function(k){if(cur!==k)open(k);};
+  window.atlDockOpen=function(k){if(cur!==k)open(k);};window.atlDockClose=undock;
   window.addEventListener('resize',function(){if(cur)fit();});
   document.getElementById('dk-rz').addEventListener('dblclick',function(){setW(Math.max(420,Math.min(720,Math.round(innerWidth*0.42))));redraw();});
   var rz=document.getElementById('dk-rz');
@@ -7590,18 +7603,18 @@ render();if(!sec.hidden)show();
     document.querySelectorAll('.atl-sec').forEach((s) => (s.hidden = s.id !== id && s.id !== cha));
     document.getElementById('ho-so').classList.toggle('ss-on', id === 'so-sanh');
     window.atlTab = id;
-    if (id === 'workspace') { if (window.atlWS) window.atlWS.vao(); else if (!window.__wsLoading) { window.__wsLoading = 1; const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'gridstack.min.css?v=14'; document.head.appendChild(c); const g = document.createElement('script'); g.src = 'gridstack.js?v=14'; g.onload = () => { const w = document.createElement('script'); w.src = 'workspace.js?v=174'; document.head.appendChild(w); }; document.head.appendChild(g); } }
+    if (id === 'workspace') { if (window.atlWS) window.atlWS.vao(); else if (!window.__wsLoading) { window.__wsLoading = 1; const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'gridstack.min.css?v=14'; document.head.appendChild(c); const g = document.createElement('script'); g.src = 'gridstack.js?v=14'; g.onload = () => { const w = document.createElement('script'); w.src = 'workspace.js?v=175'; document.head.appendChild(w); }; document.head.appendChild(g); } }
     window.atlNap(id);
     if (window.atlRedraw) window.atlRedraw();
     window.dispatchEvent(new Event('atl-tab'));
   };
   window.atlNap = (id) => {   /* tải phần mã riêng của từng tab */
     const cha = id === 'so-sanh' ? 'ho-so' : id;
-    if (id === 'insights' && !window.__insLoading) { window.__insLoading = 1; const si = document.createElement('script'); si.src = 'insights.js?v=5'; document.head.appendChild(si); }
+    if (id === 'insights' && !window.__insLoading) { window.__insLoading = 1; const si = document.createElement('script'); si.src = 'insights.js?v=6'; document.head.appendChild(si); }
     if (id === 'quy-mo' && !window.__qmLoading) { window.__qmLoading = 1; const sq = document.createElement('script'); sq.src = 'quy-mo.js?v=8'; document.head.appendChild(sq); }
     if (id === 'ngoai-td' && !window.__ntLoading) { window.__ntLoading = 1; const sn = document.createElement('script'); sn.src = 'ngoai-td.js?v=9'; document.head.appendChild(sn); }
     if (id === 'quy-qt' && !window.__qtLoading) { window.__qtLoading = 1; const sq = document.createElement('script'); sq.src = 'quy-qt.js?v=2'; document.head.appendChild(sq); }
-    if (cha === 'ho-so' && !window.__hsv2Loading) { window.__hsv2Loading = 1; const sh = document.createElement('script'); sh.src = 'hs-v2.js?v=18'; document.head.appendChild(sh); }
+    if (cha === 'ho-so' && !window.__hsv2Loading) { window.__hsv2Loading = 1; const sh = document.createElement('script'); sh.src = 'hs-v2.js?v=19'; document.head.appendChild(sh); }
     if (id === 'so-sanh' && !window.atlSoSanh && !window.__ssLoading) { window.__ssLoading = 1; const sc = document.createElement('script'); sc.src = 'so-sanh.js?v=72'; document.head.appendChild(sc); }
   };
   [...document.getElementById('qtc').children].forEach((b) => b.addEventListener('click', () => { window.atlShow(b.dataset.s); dash.setLink(b.dataset.s); }));

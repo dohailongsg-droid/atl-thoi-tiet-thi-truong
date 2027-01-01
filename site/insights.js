@@ -170,7 +170,7 @@
     if (b.van) { doc(b); return; } var s = cur; root.textContent = '';
     fetch('bai/' + b.file + '?v=' + (b.v || 1)).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) { b.van = t; if (cur === s) doc(b); }).catch(function () { if (cur !== s) return; root.textContent = ''; root.appendChild(el('p', null, 'Chưa tải được bài này. Kiểm tra mạng rồi thử lại.')); root.appendChild(nut('in-b', 'Thử lại', ve)); });
   }
-  function mo(s) { cur = s; ve(); if (window.atlLink) window.atlLink(); window.scrollTo(0, 0); }
+  function mo(s) { cur = s; ve(); if (window.atlTab !== 'insights') { var k = root.parentNode; if (k) k.scrollTop = 0; return; } if (window.atlLink) window.atlLink(); window.scrollTo(0, 0); }
   window.atlIns = { ten: function () { return cur; }, chon: function (s) { s = s || ''; if (s === cur && root.childElementCount) return; cur = s; ve(); } };
   document.getElementById('tab-insights').addEventListener('click', function () { if (cur) mo(''); });
   cur = window.atlInsMuon || '';

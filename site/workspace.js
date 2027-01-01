@@ -11,7 +11,7 @@
     ['tang', 'Tăng mạnh', 'Bảng giá', 4, 12, 3, '@'], ['giam', 'Giảm mạnh', 'Bảng giá', 4, 12, 3, '@'], ['gtgd', 'Giao dịch lớn nhất', 'Bảng giá', 4, 12, 3, '@'],
     ['ngoai', 'Khối ngoại hôm nay', 'Bảng giá', 4, 12, 3, '@'], ['tac-dong', 'Mã tác động VN-Index', 'Bảng giá', 6, 10, 4, '@'], ['nganh-phien', 'Ngành trong phiên', 'Bảng giá', 6, 10, 4, '@'], ['tien-quy', 'Vĩ mô & tiền của quỹ', 'Bảng giá', 4, 12, 3, '@'],
     ['huu-duyen', 'Hữu duyên', 'Bảng giá', 4, 12, 3, '@'], ['khau-vi', 'Khẩu vị thị trường', 'Bảng giá', 12, 18, 6, '#lv-kv-slot'], ['goc-nhin', 'Góc nhìn', 'Bảng giá', 6, 8, 3, '#tin-view'], ['tin-moi', 'Tin mới', 'Bảng giá', 6, 14, 3, '#lv-news-slot'],
-    ['do-thi', 'Đồ thị', 'Theo mã', 8, 20, 4, '='], ['ho-so', 'Hồ sơ mã', 'Theo mã', 6, 20, 4, '='],
+    ['do-thi', 'Đồ thị', 'Theo mã', 8, 20, 4, '='], ['ho-so', 'Hồ sơ mã', 'Theo mã', 6, 20, 4, '='], ['so-sanh', 'So sánh mã', 'Theo mã', 8, 20, 5, '='], ['market-sense', 'Market Sense', 'Theo mã', 6, 18, 4, '='],
     ['tong-quan', 'Tổng quan', 'Thị trường', 12, 14, 6, '#card-tt-vm'], ['vnindex', 'VN-Index & Nhiệt kế', 'Thị trường', 6, 18, 4, '#card-lich-su'], ['vi-mo', 'Vĩ mô', 'Thị trường', 6, 18, 6, '#card-vimo'],
     ['dinh-gia', 'Định giá', 'Thị trường', 6, 16, 4, '#card-dgdb'], ['dinh-gia-ls', 'Định giá lịch sử', 'Thị trường', 6, 16, 4, '#card-dg-ls'], ['cau-truc', 'Cấu trúc thị trường', 'Thị trường', 6, 16, 4, '#card-cau-truc'],
     ['lai-lo', 'Lãi/lỗ 20 phiên', 'Thị trường', 6, 16, 4, '#card-phan-bo'], ['theo-thang', 'Hiệu suất theo tháng', 'Thị trường', 6, 16, 4, '#card-th'],
@@ -22,9 +22,9 @@
     ['mua-nay', 'Mùa hiện tại', 'Lọc mã', 6, 12, 4, '#card-mua'], ['diem-phien', 'Thành phần điểm phiên', 'Lọc mã', 4, 12, 3, '#card-thanh-phan'], ['la-chan', 'Lá chắn', 'Lọc mã', 6, 12, 4, '#card-la-chan'], ['su-kien', 'Sự kiện 10 ngày tới', 'Lọc mã', 6, 8, 3, '#card-ev'],
     ['lich-su-loc', 'Lịch sử tín hiệu đã chốt', 'Lọc mã', 6, 16, 4, '#card-lich-su-loc'], ['kiem-chung', 'Kiểm chứng thực tế', 'Lọc mã', 8, 16, 5, '#card-forward'], ['chua-mua', 'Theo dõi chưa mua', 'Lọc mã', 6, 14, 4, '#card-theo-doi-ls'],
     ['quy-mo', 'Quỹ mở', 'Dòng tiền lớn', 8, 20, 5, '='], ['ngoai-td', 'Khối ngoại & Tự doanh', 'Dòng tiền lớn', 8, 20, 5, '='], ['quy-qt', 'Quỹ quốc tế', 'Dòng tiền lớn', 8, 20, 5, '='],
-    ['danh-muc', 'Danh mục', 'Khác', 8, 20, 5, '='], ['backtest', 'Backtest', 'Khác', 8, 20, 5, '=']
+    ['danh-muc', 'Danh mục', 'Khác', 8, 20, 5, '='], ['backtest', 'Backtest', 'Khác', 8, 20, 5, '='], ['insights', 'ATL Insights', 'Khác', 8, 20, 4, '=']
   ];
-  var FX = { 'do-thi': 17, 'ho-so': 17, 'bo-loc': 15, 'quy-mo': 16, 'ngoai-td': 16, 'quy-qt': 16, 'danh-muc': 15, 'backtest': 15 };
+  var FX = { 'do-thi': 17, 'ho-so': 17, 'bo-loc': 15, 'quy-mo': 16, 'ngoai-td': 16, 'quy-qt': 16, 'danh-muc': 15, 'backtest': 15, 'so-sanh': 16, 'market-sense': 15, 'insights': 16 };
   var D = {}; F.forEach(function (f) { D[f[0]] = { id: f[0], ten: f[1], nhom: f[2], w: f[3], hm: f[4], mw: f[5], src: f[6] }; });
   var MAU = [
     ['All in one', [['chi-so', 0, 0, 12, 4], ['bang-dien', 0, 4, 6, 18], ['ban-do', 6, 4, 6, 26], ['thanh-khoan', 0, 22, 3, 9], ['trong-ngay', 3, 22, 3, 9], ['tang', 6, 30, 3, 9], ['giam', 9, 30, 3, 9], ['tac-dong', 0, 31, 6, 8],
@@ -83,7 +83,7 @@
     var n = lay(id); if (!n || b.contains(n)) return !!n;
     if (muon[id]) tra(id);
     var moc = document.createComment('ws ' + id), sec = D[id].src === '='; n.replaceWith(moc); b.textContent = ''; b.appendChild(n); muon[id] = { n: n, moc: moc, sec: sec };
-    if (sec) { n.classList.remove('atl-sec'); n.classList.add('atl-docked'); n.hidden = false; if (window.atlNap) window.atlNap(id); if (id === 'bo-loc' && window.atlBLload) window.atlBLload(); if (id === 'backtest' && window.atlBTload) window.atlBTload(); if (id === 'danh-muc' && window.atlDMload) window.atlDMload(); }
+    if (sec) { n.classList.remove('atl-sec'); n.classList.add('atl-docked'); n.hidden = false; if (window.atlNap) window.atlNap(id); if (id === 'bo-loc' && window.atlBLload) window.atlBLload(); if (id === 'backtest' && window.atlBTload) window.atlBTload(); if (id === 'danh-muc' && window.atlDMload) window.atlDMload(); if (id === 'market-sense' && window.atlMSload) window.atlMSload(); }
     if (id === 'bang-dien') n.open = true;
     return true;
   }
@@ -204,7 +204,7 @@
   window.atlVis = function (v) { if (on) { if (v === 'tm') return has('ban-do'); return Object.keys(muon).some(function (k) { var c = muon[k].moc.parentNode; c = c && c.closest ? c.closest('.atl-dv') : null; return c && c.dataset.view === v; }); } return vis0(v); };
   function roi() { if (!on) return; ghi(); on = false; Object.keys(muon).forEach(tra); rong(false); }
   function rong(v) { var a = document.getElementById('dash-root'); if (a) a.classList.toggle('wb-rong', v); }
-  function vao() { if (on) return; on = true; rong(true); if (!grid) dung(); moi(); if (grid.onResize) grid.onResize(); }
+  function vao() { if (on) return; if (window.atlDocked && window.atlDockClose) window.atlDockClose(); on = true; rong(true); if (!grid) dung(); moi(); if (grid.onResize) grid.onResize(); }
   window.atlWS = { vao: vao, roi: roi, ten: function () { return gon(slug(cur().ten)); }, chon: function (s) { if (on) ghi(); if (tim(s) && on) moi(); } };
   if (window.atlWsMuon) tim(window.atlWsMuon);
   if (window.atlTab === 'workspace') { vao(); if (window.atlLink) window.atlLink(true); }
