@@ -98,6 +98,33 @@
       if (ok) o.push(i); }
     return o;
   }
+  /* Đáy sau cao hơn của một chỉ báo dao động (failure swing / phân kỳ), dùng chung cho RSI, MFI, Ultimate Oscillator:
+     1) xuống dưới ngưỡng th, ghi đáy 1; 2) hồi lên trên th tạo đỉnh F (cao hơn 2 nến mỗi bên, chỉ biết sau 2 nến); 3) lùi lại, đáy 2 cao hơn đáy 1;
+     pk = true: bắt buộc giá tạo đáy thấp hơn (phân kỳ); false: phân kỳ HOẶC đáy 2 giữ được trên th; 4) vượt F thì báo. Quá 40 nến từ đáy 1 thì bỏ. Không nhìn trước. */
+  function dayCao(o, px, th, pk) {
+    var n = o.length, K = 2, b = U(n), on = false, m1 = 0, p1 = 0, i1 = 0, F = null, m2 = 0, p2 = 0, i, q, x, j, ok;
+    for (i = K; i < n; i++) { x = o[i]; if (isna(x)) continue;
+      if (!on) { if (x < th) { on = true; m1 = x; p1 = px[i]; i1 = i; F = null; } continue; }
+      if (F == null) {
+        if (x <= m1) { m1 = x; i1 = i; }
+        if (i - i1 <= K && px[i] < p1) p1 = px[i];
+        j = i - K;
+        if (j > i1 && o[j] > th) { ok = true; for (q = 1; q <= K; q++) if (!(o[j] > o[j + q] && o[j] >= o[j - q])) ok = false;
+          if (ok) { F = o[j]; m2 = p2 = Infinity; for (q = j + 1; q <= i; q++) { m2 = Math.min(m2, o[q]); p2 = Math.min(p2, px[q]); } } }
+      } else {
+        if (x > F) { if (m2 > m1 && (p2 < p1 || (!pk && m2 >= th))) b[i] = 1; on = false; continue; }
+        m2 = Math.min(m2, x); p2 = Math.min(p2, px[i]);
+        if (m2 <= m1) { if (x < th) { m1 = m2; p1 = px[i]; i1 = i; F = null; } else on = false; continue; }
+      }
+      if (i - i1 > 40) on = false; }
+    return b;
+  }
+  function am(a) { return a.map(function (x) { return -x; }); }
+  function dinhThap(o, px, th, pk) { return dayCao(am(o), am(px), -th, pk); }   /* hình đối xứng ở đỉnh: điểm bán */
+  function hoac() { var a = arguments, n = a[0].length, o = U(n); for (var i = 0; i < n; i++) for (var k = 0; k < a.length; k++) if (a[k][i]) { o[i] = 1; break; } return o; }
+  function mfiOf(D, len) { var c = D.c, n = c.length, tp = c.map(function (x, i) { return (x + D.h[i] + D.l[i]) / 3; }), pos = A(n, 0), neg = A(n, 0);
+    for (var i = 1; i < n; i++) { var f = tp[i] * D.v[i]; if (tp[i] > tp[i - 1]) pos[i] = f; else if (tp[i] < tp[i - 1]) neg[i] = f; }
+    var sp = ta.sum(pos, len), sn = ta.sum(neg, len); return sp.map(function (x, i) { return isna(x) ? NA : (sn[i] === 0 ? 100 : 100 - 100 / (1 + x / sn[i])); }); }
   function keyOf(t, per) {
     var s; if (typeof t === 'number') { var d = new Date(t * 1000); s = d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + d.getUTCDate()).slice(-2); } else s = String(t).slice(0, 10);
     if (per === 'Năm') return s.slice(0, 4);
@@ -200,9 +227,10 @@
       calc: function (D, P) { var m = ta.sma(D.c, P.len); return { buy: xUp(D.c, m), sell: xDn(D.c, m), plots: [['MA ' + P.len, m, { color: O, width: 1.4 }]] }; } });
   });
   def({ id: 'bbr', name: 'Bollinger Bands', grp: 'Cơ bản', chart: false, p: [{ k: 'len', n: 'Chu kỳ', d: 20, min: 5, max: 100 }, { k: 'm', n: 'Độ lệch chuẩn', d: 2, min: 1, max: 4, step: 0.1 }],
-    buy_t: 'Đóng cửa dưới dải dưới rồi quay lại vào trong dải', sell_t: 'Đóng cửa chạm/vượt đường giữa (MA20)', src: 'Bollinger: giá ra ngoài dải rồi quay vào là tín hiệu đảo chiều',
-    calc: function (D, P) { var c = D.c, m = ta.sma(c, P.len), sd = ta.stdev(c, P.len), lo = m.map(function (x, i) { return x - P.m * sd[i]; }), up = m.map(function (x, i) { return x + P.m * sd[i]; });
-      return { buy: mk(c.length, function (i) { return c[i - 1] < lo[i - 1] && c[i] > lo[i]; }), sell: mk(c.length, function (i) { return c[i] >= m[i] && c[i - 1] < m[i - 1]; }), plots: [['BB trên', up, { color: '#7fb77e' }], ['BB giữa', m, { color: '#7fb77e', style: 'dashed' }], ['BB dưới', lo, { color: '#7fb77e' }]] }; } });
+    buy_t: 'Giá mạnh kèm dòng tiền mạnh: %b trên 0,8 và MFI(10) trên 80', sell_t: '%b dưới 0,2 và MFI(10) dưới 20', src: 'John Bollinger, cách đánh theo xu hướng (Method II). Chạm dải chưa phải tín hiệu',
+    calc: function (D, P) { var c = D.c, n = c.length, m = ta.sma(c, P.len), sd = ta.stdev(c, P.len), lo = m.map(function (x, i) { return x - P.m * sd[i]; }), up = m.map(function (x, i) { return x + P.m * sd[i]; }), f = mfiOf(D, Math.max(2, Math.round(P.len / 2)));
+      function b(i) { var w = up[i] - lo[i]; return w > 0 ? (c[i] - lo[i]) / w : NA; }
+      return { buy: edge(c.map(function (x, i) { return b(i) > 0.8 && f[i] > 80; })), sell: mk(n, function (i) { return b(i) < 0.2 && f[i] < 20; }), plots: [['BB trên', up, { color: '#7fb77e' }], ['BB giữa', m, { color: '#7fb77e', style: 'dashed' }], ['BB dưới', lo, { color: '#7fb77e' }]] }; } });
   def({ id: 'vol', name: 'Khối lượng đột biến', grp: 'Cơ bản', chart: false, p: [{ k: 'k', n: 'Gấp mấy lần TB20', d: 2, min: 1, max: 10, step: 0.1 }],
     buy_t: 'Khối lượng ≥ 2 lần trung bình 20 phiên và nến tăng', sell_t: 'Không có (chọn cách bán ở phần Điều kiện bán)', src: 'Quy ước phổ biến',
     calc: function (D, P) { var v = D.v, c = D.c, a = ta.sma(v, 20); return { buy: mk(c.length, function (i) { return v[i] >= P.k * a[i - 1] && c[i] > c[i - 1] && c[i] > D.o[i]; }), sell: null, plots: [] }; } });
@@ -226,8 +254,8 @@
     buy_t: 'Giá tạo đáy cao hơn nhưng MACD tạo đáy thấp hơn (tiếp diễn xu hướng tăng)', sell_t: 'MACD cắt xuống Signal', src: 'Định nghĩa phân kỳ ẩn chuẩn',
     calc: function (D) { var r = macdDivCalc(D, 'HB'); return { buy: r.b, sell: xDn(r.M.line, r.M.signal), plots: [] }; } });
   def({ id: 'rsi', name: 'RSI 30/70', grp: 'Cơ bản', chart: false, p: [{ k: 'len', n: 'Chu kỳ', d: 14 }, { k: 'os', n: 'Quá bán', d: 30 }, { k: 'ob', n: 'Quá mua', d: 70 }],
-    buy_t: 'RSI cắt lên 30 (thoát quá bán)', sell_t: 'RSI cắt xuống 70 (rời quá mua)', src: 'J. Welles Wilder',
-    calc: function (D, P) { var r = ta.rsi(D.c, P.len); return { buy: xUp(r, P.os), sell: xDn(r, P.ob), plots: [] }; } });
+    buy_t: 'RSI xuống dưới 30, hồi lên, lùi lại tạo đáy cao hơn (giữ trên 30 hoặc phân kỳ với giá), rồi vượt đỉnh giữa hai đáy', sell_t: 'Hình ngược lại ở vùng trên 70: đỉnh sau thấp hơn rồi thủng đáy giữa hai đỉnh', src: 'J. Welles Wilder (1978), failure swing và phân kỳ',
+    calc: function (D, P) { var r = ta.rsi(D.c, P.len); return { buy: dayCao(r, D.l, P.os, false), sell: dinhThap(r, D.h, P.ob, false), plots: [] }; } });
 
   /* ========== CHỈ BÁO ATL ========== */
   def({ id: 'vnt', name: 'VN TIMING', grp: 'ATL', chart: false, pre: true, p: [],
@@ -248,11 +276,21 @@
     calc: function (D, P) { var c = D.c, l = D.l, r = D.r60 || [], m = ta.sma(c, 20), ll = ta.lowest(l, 20);
       return { buy: mk(c.length, function (i) { return l[i] <= ll[i - 1] && r[i] > P.rs; }), sell: mk(c.length, function (i) { return c[i] >= m[i]; }), plots: [] }; } });
   def({ id: 'stoch', name: 'Stochastic 20-5-3', grp: 'ATL', chart: false, p: [{ k: 'os', n: 'Quá bán', d: 20 }, { k: 'ob', n: 'Quá mua', d: 80 }],
-    buy_t: '%K đang dưới 20 rồi cắt lên 20', sell_t: '%K cắt xuống 80', src: 'George Lane, mức 20/80',
-    calc: function (D, P) { var k = ta.sma(ta.stoch(D.c, D.h, D.l, 20), 5); return { buy: xUp(k, P.os), sell: xDn(k, P.ob), plots: [] }; } });
-  def({ id: 'dmi', name: 'DMI', grp: 'ATL', chart: false, p: [{ k: 'adx', n: 'ADX tối thiểu', d: 20, min: 0, max: 60 }],
-    buy_t: '+DI cắt lên −DI khi ADX ≥ 20', sell_t: '−DI cắt lên +DI', src: 'J. Welles Wilder',
-    calc: function (D, P) { var d = ta.dmi(D.h, D.l, D.c, 14, 14), x = xUp(d.plus, d.minus); for (var i = 0; i < x.length; i++) if (x[i] && !(d.adx[i] >= P.adx)) x[i] = 0; return { buy: x, sell: xUp(d.minus, d.plus), plots: [] }; } });
+    buy_t: 'Phân kỳ dương: giá tạo đáy thấp hơn nhưng %D tạo đáy cao hơn, đáy trước dưới 20; mua khi %K cắt lên %D', sell_t: 'Phân kỳ âm ở vùng trên 80, rồi %K cắt xuống %D', src: 'George Lane: phân kỳ của %D là tín hiệu duy nhất để vào lệnh',
+    calc: function (D, P) { var k = ta.sma(ta.stoch(D.c, D.h, D.l, 20), 5), d = ta.sma(k, 3), n = k.length, buy = U(n), sell = U(n), L = null, H = null, mn = Infinity, pl = Infinity, mx = -Infinity, ph = -Infinity;
+      for (var i = 1; i < n; i++) { if (isna(d[i]) || isna(d[i - 1]) || isna(k[i - 1])) continue;
+        mn = Math.min(mn, d[i]); pl = Math.min(pl, D.l[i]); mx = Math.max(mx, d[i]); ph = Math.max(ph, D.h[i]);
+        if (k[i] > d[i] && k[i - 1] <= d[i - 1]) { if (L && i - L.i <= 60 && L.m < P.os && mn > L.m && pl < L.p) buy[i] = 1; L = { m: mn, p: pl, i: i }; mx = d[i]; ph = D.h[i]; }
+        if (k[i] < d[i] && k[i - 1] >= d[i - 1]) { if (H && i - H.i <= 60 && H.m > P.ob && mx < H.m && ph > H.p) sell[i] = 1; H = { m: mx, p: ph, i: i }; mn = d[i]; pl = D.l[i]; } }
+      return { buy: buy, sell: sell, plots: [] }; } });
+  def({ id: 'dmi', name: 'DMI', grp: 'ATL', chart: false, p: [{ k: 'adx', n: 'ADX tối thiểu (0 = không lọc)', d: 0, min: 0, max: 60 }],
+    buy_t: '+DI cắt lên −DI, rồi giá đóng cửa vượt giá cao nhất của ngày cắt (khi +DI còn trên −DI)', sell_t: '−DI cắt lên +DI, rồi giá đóng cửa thủng giá thấp nhất của ngày cắt', src: 'J. Welles Wilder (1978), kèm luật điểm cực trị',
+    calc: function (D, P) { var d = ta.dmi(D.h, D.l, D.c, 14, 14), u = d.plus, w = d.minus, n = D.c.length, buy = U(n), sell = U(n), E = null, X = null;
+      for (var i = 1; i < n; i++) { if (isna(u[i]) || isna(u[i - 1])) continue;
+        if (E != null) { if (u[i] < w[i]) E = null; else if (D.c[i] > E) { if (!P.adx || d.adx[i] >= P.adx) buy[i] = 1; E = null; } }
+        if (X != null) { if (w[i] < u[i]) X = null; else if (D.c[i] < X) { sell[i] = 1; X = null; } }
+        if (u[i] > w[i] && u[i - 1] <= w[i - 1]) E = D.h[i]; if (w[i] > u[i] && w[i - 1] <= u[i - 1]) X = D.l[i]; }
+      return { buy: buy, sell: sell, plots: [] }; } });
   def({ id: 'mcdx', name: 'MCDX', grp: 'ATL', chart: false, p: [{ k: 'th', n: 'Banker cắt lên (mua)', d: 5, min: 1, max: 19 }, { k: 'hi', n: 'Đã từng lên trên', d: 15, min: 2, max: 20 }, { k: 'lo', n: 'Rồi rơi xuống dưới (bán)', d: 5, min: 0, max: 19 }],
     buy_t: 'Cột đỏ Banker (dòng tiền lớn) cắt lên 5', sell_t: 'Banker đã lên trên 15 rồi rơi xuống dưới 5 (nếu chưa lên 15 thì để cắt lỗ xử lý)', src: 'Cách dùng MCDX phổ biến; ngưỡng chỉnh được',
     calc: function (D, P) {
@@ -313,28 +351,29 @@
       var line = dir.map(function (d, i) { return d === 1 ? ls[i] : ss[i]; }), cols = dir.map(function (d) { return d === 1 ? G : R; });
       return { buy: mk(n, function (i) { return dir[i] === 1 && dir[i - 1] === -1; }), sell: mk(n, function (i) { return dir[i] === -1 && dir[i - 1] === 1; }), plots: [['Chandelier', line, { color: G, width: 2, colors: cols }]] }; } });
   def({ id: 'uo', name: 'Ultimate Oscillator', grp: 'Phổ biến', chart: true, pane: 'sub', p: [{ k: 'a', n: 'Ngắn', d: 7 }, { k: 'b', n: 'Vừa', d: 14 }, { k: 'c', n: 'Dài', d: 28 }],
-    buy_t: 'Phân kỳ dương với đáy đầu dưới 30, rồi UO vượt đỉnh giữa hai đáy', sell_t: 'UO vượt lên trên 70', src: 'Larry Williams (1976)',
+    buy_t: 'Phân kỳ dương với đáy đầu dưới 30, rồi UO vượt đỉnh giữa hai đáy', sell_t: 'UO vượt 70; hoặc đã lên trên 50 rồi xuống dưới 45; hoặc phân kỳ âm rồi thủng đáy giữa hai đỉnh', src: 'Larry Williams',
     calc: function (D, P) {
       var c = D.c, h = D.h, l = D.l, n = c.length, bp = A(n), tr = A(n);
       for (var i = 1; i < n; i++) { var lo = Math.min(l[i], c[i - 1]), hi = Math.max(h[i], c[i - 1]); bp[i] = c[i] - lo; tr[i] = hi - lo; }
       function av(len) { var s1 = ta.sum(bp, len), s2 = ta.sum(tr, len); return s1.map(function (x, i) { return s2[i] ? x / s2[i] : NA; }); }
-      var a1 = av(P.a), a2 = av(P.b), a3 = av(P.c), uo = a1.map(function (x, i) { return 100 * (4 * x + 2 * a2[i] + a3[i]) / 7; });
-      var buy = U(n), pv = pivots(uo, 5, false), trig = null, tEnd = -1;
-      var conf = {}; for (var q = 1; q < pv.length; q++) { var i1 = pv[q - 1], i2 = pv[q]; if (i2 - i1 < 5 || i2 - i1 > 60) continue; if (uo[i1] < 30 && l[i2] < l[i1] && uo[i2] > uo[i1]) { var m = -Infinity; for (var j = i1; j <= i2; j++) if (uo[j] > m) m = uo[j]; conf[i2 + 5] = m; } }
-      for (i = 1; i < n; i++) { if (conf[i] != null) { trig = conf[i]; tEnd = i + 20; } if (trig != null && i <= tEnd && uo[i] > trig && uo[i - 1] <= trig) { buy[i] = 1; trig = null; } if (i > tEnd) trig = null; }
-      return { buy: buy, sell: xUp(uo, 70), plots: [['UO', uo, { color: B, width: 1.4 }]], hl: [30, 50, 70] }; } });
-  def({ id: 'dc', name: 'Donchian Channels', grp: 'Phổ biến', chart: true, pane: 'main', p: [{ k: 'n', n: 'Kênh mua (phiên)', d: 20 }, { k: 'x', n: 'Kênh bán (phiên)', d: 10 }],
-    buy_t: 'Đóng cửa vượt đỉnh 20 phiên trước đó', sell_t: 'Đóng cửa thủng đáy 10 phiên trước đó', src: 'Richard Donchian / quy tắc Turtle (20 vào, 10 ra)',
+      var a1 = av(P.a), a2 = av(P.b), a3 = av(P.c), uo = a1.map(function (x, i) { return 100 * (4 * x + 2 * a2[i] + a3[i]) / 7; }), yeu = U(n), tren = false;
+      for (i = 0; i < n; i++) { if (uo[i] > 50) tren = true; if (tren && uo[i] < 45) { yeu[i] = 1; tren = false; } }
+      return { buy: dayCao(uo, l, 30, true), sell: hoac(xUp(uo, 70), yeu, dinhThap(uo, h, 50, true)), plots: [['UO', uo, { color: B, width: 1.4 }]], hl: [30, 50, 70] }; } });
+  def({ id: 'dc', name: 'Donchian Channels', grp: 'Phổ biến', chart: true, pane: 'main', p: [{ k: 'n', n: 'Kênh mua (phiên)', d: 20 }, { k: 'x', n: 'Kênh bán (phiên)', d: 20 }],
+    buy_t: 'Đóng cửa vượt đỉnh 20 phiên trước đó', sell_t: 'Đóng cửa thủng đáy 20 phiên trước đó', src: 'Richard Donchian, luật 4 tuần. Đổi kênh bán về 10 phiên là luật Turtle',
     calc: function (D, P) { var c = D.c, up = ta.highest(D.h, P.n), lo = ta.lowest(D.l, P.n), ex = ta.lowest(D.l, P.x), n = c.length, mid = up.map(function (x, i) { return (x + lo[i]) / 2; });
       return { buy: mk(n, function (i) { return c[i] > up[i - 1] && !(c[i - 1] > (i > 1 ? up[i - 2] : NA)); }), sell: mk(n, function (i) { return c[i] < ex[i - 1]; }), plots: [['Kênh trên', up, { color: B }], ['Giữa', mid, { color: GR, style: 'dashed' }], ['Kênh dưới', lo, { color: B }]] }; } });
-  def({ id: 'ichi', name: 'Ichimoku', grp: 'Phổ biến', chart: true, pane: 'main', p: [{ k: 't', n: 'Tenkan', d: 9 }, { k: 'k', n: 'Kijun', d: 26 }, { k: 'b', n: 'Senkou B', d: 52 }, { k: 'cl', n: 'Chỉ mua khi giá trên mây', d: true }],
-    buy_t: 'Tenkan cắt lên Kijun khi giá nằm trên mây', sell_t: 'Tenkan cắt xuống Kijun', src: 'Goichi Hosoda, tín hiệu TK cross mạnh',
+  def({ id: 'ichi', name: 'Ichimoku', grp: 'Phổ biến', chart: true, pane: 'main', p: [{ k: 't', n: 'Tenkan', d: 9 }, { k: 'k', n: 'Kijun', d: 26 }, { k: 'b', n: 'Senkou B', d: 52 }],
+    buy_t: 'Vừa đủ cả 3: Tenkan trên Kijun, Chikou trên giá 26 nến trước, giá trên mây', sell_t: 'Cả 3 cùng ngược lại: Tenkan dưới Kijun, Chikou dưới giá 26 nến trước, giá dưới mây', src: 'Goichi Hosoda, bộ ba điều kiện',
     calc: function (D, P) { var c = D.c, h = D.h, l = D.l, n = c.length;
       function mid(len) { var hh = ta.highest(h, len), ll = ta.lowest(l, len); return hh.map(function (x, i) { return (x + ll[i]) / 2; }); }
       var tk = mid(P.t), kj = mid(P.k), sa0 = tk.map(function (x, i) { return (x + kj[i]) / 2; }), sb0 = mid(P.b), sa = ta.shift(sa0, P.k - 1), sb = ta.shift(sb0, P.k - 1), ch = A(n);
       for (var i = 0; i + P.k - 1 < n; i++) ch[i] = c[i + P.k - 1];
-      var x = xUp(tk, kj); if (P.cl) for (i = 0; i < n; i++) if (x[i] && !(c[i] > Math.max(sa[i], sb[i]))) x[i] = 0;
-      return { buy: x, sell: xDn(tk, kj), plots: [['Tenkan', tk, { color: '#2196f3' }], ['Kijun', kj, { color: '#b71c1c' }], ['Chikou', ch, { color: '#43a047', style: 'dotted' }], ['Senkou A', sa, { color: '#81c784' }], ['Senkou B', sb, { color: '#e57373' }]], fills: [[sa, sb, { up: 'rgba(67,160,71,.15)', down: 'rgba(244,67,54,.15)' }]] }; } });
+      /* luật cũ (Tenkan cắt Kijun trên mây): Macromoku, MET và các lệnh mô phỏng mở trước 1/2027 vẫn dùng */
+      if (P.cu) { var x = xUp(tk, kj); for (i = 0; i < n; i++) if (x[i] && !(c[i] > Math.max(sa[i], sb[i]))) x[i] = 0; return { buy: x, sell: xDn(tk, kj), plots: [], may: [sa, sb] }; }
+      var q = P.k - 1, len = U(n), xuong = U(n);
+      for (i = q; i < n; i++) { if (isna(sa[i]) || isna(sb[i])) continue; len[i] = tk[i] > kj[i] && c[i] > c[i - q] && c[i] > Math.max(sa[i], sb[i]) ? 1 : 0; xuong[i] = tk[i] < kj[i] && c[i] < c[i - q] && c[i] < Math.min(sa[i], sb[i]) ? 1 : 0; }
+      return { buy: edge(len), sell: xuong, plots: [['Tenkan', tk, { color: '#2196f3' }], ['Kijun', kj, { color: '#b71c1c' }], ['Chikou', ch, { color: '#43a047', style: 'dotted' }], ['Senkou A', sa, { color: '#81c784' }], ['Senkou B', sb, { color: '#e57373' }]], fills: [[sa, sb, { up: 'rgba(67,160,71,.15)', down: 'rgba(244,67,54,.15)' }]] }; } });
   def({ id: 'gmma', name: 'GMMA (Guppy)', grp: 'Phổ biến', chart: true, pane: 'main', p: [],
     buy_t: 'Toàn bộ 6 EMA ngắn (3–15) vượt lên trên toàn bộ 6 EMA dài (30–60)', sell_t: 'Trung bình nhóm ngắn cắt xuống trung bình nhóm dài', src: 'Daryl Guppy',
     calc: function (D) { var c = D.c, n = c.length, S = [3, 5, 8, 10, 12, 15].map(function (k) { return ta.ema(c, k); }), L = [30, 35, 40, 45, 50, 60].map(function (k) { return ta.ema(c, k); });
@@ -350,11 +389,13 @@
   def({ id: 'atr', name: 'ATR', grp: 'Phổ biến', chart: true, pane: 'sub', p: [{ k: 'len', n: 'Chu kỳ', d: 14 }, { k: 'k', n: 'Bội số ATR (bứt phá)', d: 1, min: 0.2, max: 5, step: 0.1 }],
     buy_t: 'Giá tăng hơn 1×ATR so với phiên trước (bứt phá biến động)', sell_t: 'Giá giảm hơn 1×ATR so với phiên trước', src: 'ATR của Wilder; điểm mua theo Larry Williams (volatility breakout). Nên dùng thêm "Dừng lỗ theo ATR" ở phần bán',
     calc: function (D, P) { var c = D.c, a = ta.atr(D.h, D.l, c, P.len), n = c.length; return { buy: mk(n, function (i) { return c[i] - c[i - 1] > P.k * a[i - 1]; }), sell: mk(n, function (i) { return c[i - 1] - c[i] > P.k * a[i - 1]; }), plots: [['ATR', a, { color: '#ef5350', width: 1.4 }]] }; } });
-  def({ id: 'ao', name: 'Awesome Oscillator', grp: 'Phổ biến', chart: true, pane: 'sub', p: [{ k: 'mode', n: 'Kiểu mua', d: 'Cắt 0', opt: ['Cắt 0', 'Saucer'] }],
-    buy_t: 'AO cắt lên 0 (hoặc kiểu Saucer: trên 0, 2 cột đỏ rồi 1 cột xanh)', sell_t: 'AO cắt xuống 0', src: 'Bill Williams',
+  def({ id: 'ao', name: 'Awesome Oscillator', grp: 'Phổ biến', chart: true, pane: 'sub', p: [{ k: 'mode', n: 'Kiểu mua', d: 'Cả 3 kiểu', opt: ['Cả 3 kiểu', 'Cắt 0', 'Saucer', 'Hai đáy'] }],
+    buy_t: 'Một trong 3 kiểu: AO cắt lên 0; Saucer (trên 0, 2 cột đỏ rồi 1 cột xanh); hai đáy dưới 0, đáy sau cao hơn', sell_t: 'AO cắt xuống 0', src: 'Bill Williams',
     calc: function (D, P) { var md = D.h.map(function (x, i) { return (x + D.l[i]) / 2; }), f = ta.sma(md, 5), s = ta.sma(md, 34), ao = f.map(function (x, i) { return x - s[i]; }), n = ao.length;
       var cols = ao.map(function (x, i) { return i > 0 && x >= ao[i - 1] ? '#26a69a' : '#ef5350'; });
-      var buy = P.mode === 'Saucer' ? mk(n, function (i) { return i > 2 && ao[i] > 0 && ao[i - 1] > 0 && ao[i - 2] > 0 && ao[i - 2] < ao[i - 3] && ao[i - 1] < ao[i - 2] && ao[i] > ao[i - 1]; }) : xUp(ao, 0);
+      var sau = mk(n, function (i) { return i > 2 && ao[i] > 0 && ao[i - 1] > 0 && ao[i - 2] > 0 && ao[i - 2] < ao[i - 3] && ao[i - 1] < ao[i - 2] && ao[i] > ao[i - 1]; }), hai = U(n), Lz = null;
+      for (var i = 2; i < n; i++) { if (!(ao[i] < 0)) { Lz = null; continue; } if (ao[i] > ao[i - 1] && ao[i - 1] <= ao[i - 2]) { if (Lz != null && ao[i - 1] > Lz) hai[i] = 1; Lz = ao[i - 1]; } }
+      var buy = P.mode === 'Saucer' ? sau : P.mode === 'Hai đáy' ? hai : P.mode === 'Cắt 0' ? xUp(ao, 0) : hoac(xUp(ao, 0), sau, hai);
       return { buy: buy, sell: xDn(ao, 0), plots: [['AO', ao, { style: 'hist', color: '#26a69a', colors: cols }]] }; } });
   def({ id: 'chop', name: 'Choppiness Index', grp: 'Phổ biến', chart: true, pane: 'sub', p: [{ k: 'len', n: 'Chu kỳ', d: 14 }],
     buy_t: 'CHOP cắt xuống 61,8 (hết đi ngang) khi giá trên MA20', sell_t: 'CHOP cắt lên 61,8 (vào lại vùng đi ngang)', src: 'E.W. Dreiss chỉ dùng để đo đi ngang/xu hướng; điểm mua là quy ước ATL',
@@ -396,11 +437,8 @@
       var hh = ta.highest(o, P.len), ll = ta.lowest(o, P.len);
       return { buy: mk(n, function (i) { return o[i] > hh[i - 1] && !(o[i - 1] > (i > 1 ? hh[i - 2] : NA)); }), sell: mk(n, function (i) { return o[i] < ll[i - 1] && !(o[i - 1] < (i > 1 ? ll[i - 2] : NA)); }), plots: [['OBV', o, { color: '#2196f3', width: 1.4 }], ['MA20 OBV', ta.sma(o, 20), { color: '#ff9800', width: 1 }]] }; } });
   def({ id: 'mfi', name: 'MFI', grp: 'Phổ biến', chart: true, pane: 'sub', p: [{ k: 'len', n: 'Chu kỳ', d: 14 }, { k: 'os', n: 'Quá bán', d: 20 }, { k: 'ob', n: 'Quá mua', d: 80 }],
-    buy_t: 'MFI cắt lên 20 (thoát quá bán)', sell_t: 'MFI cắt xuống 80', src: 'Gene Quong & Avrum Soudack',
-    calc: function (D, P) { var c = D.c, n = c.length, tp = c.map(function (x, i) { return (x + D.h[i] + D.l[i]) / 3; }), pos = A(n, 0), neg = A(n, 0);
-      for (var i = 1; i < n; i++) { var f = tp[i] * D.v[i]; if (tp[i] > tp[i - 1]) pos[i] = f; else if (tp[i] < tp[i - 1]) neg[i] = f; }
-      var sp = ta.sum(pos, P.len), sn = ta.sum(neg, P.len), m = sp.map(function (x, i) { return isna(x) ? NA : (sn[i] === 0 ? 100 : 100 - 100 / (1 + x / sn[i])); });
-      return { buy: xUp(m, P.os), sell: xDn(m, P.ob), plots: [['MFI', m, { color: '#7e57c2', width: 1.4 }]], hl: [20, 50, 80] }; } });
+    buy_t: 'MFI xuống dưới 20, hồi lên, lùi lại tạo đáy cao hơn (giữ trên 20 hoặc phân kỳ với giá), rồi vượt đỉnh giữa hai đáy', sell_t: 'Hình ngược lại ở vùng trên 80', src: 'Gene Quong & Avrum Soudack: phân kỳ và failure swing ở 20/80',
+    calc: function (D, P) { var m = mfiOf(D, P.len); return { buy: dayCao(m, D.l, P.os, false), sell: dinhThap(m, D.h, P.ob, false), plots: [['MFI', m, { color: '#7e57c2', width: 1.4 }]], hl: [20, 50, 80] }; } });
   def({ id: 'kc', name: 'Keltner Channels', grp: 'Phổ biến', chart: true, pane: 'main', p: [{ k: 'len', n: 'EMA', d: 20 }, { k: 'al', n: 'ATR', d: 10 }, { k: 'm', n: 'Hệ số', d: 2, step: 0.1 }],
     buy_t: 'Giá đóng cửa vượt lên kênh trên', sell_t: 'Giá đóng cửa thủng kênh dưới', src: 'Chester Keltner (phiên bản ATR của Linda Raschke, mặc định TradingView)',
     calc: function (D, P) { var c = D.c, m = ta.ema(c, P.len), a = ta.atr(D.h, D.l, c, P.al), up = m.map(function (x, i) { return x + P.m * a[i]; }), lo = m.map(function (x, i) { return x - P.m * a[i]; });
@@ -465,13 +503,16 @@
       rc = w < 40 && v < 40 ? rc + 1 : 0; if (!red && rc >= 2) red = true; else if (red && w > 45 && v > 45) red = false; o.push(red ? -1 : 1); }
     return (GS_C[key] = o); }
   var GS_IN = { 'Ichimoku': 'ichi', 'GMMA': 'gmma', 'Supertrend 10/3': 'st', 'Donchian 20/10': 'dc', 'Parabolic SAR': 'psar', 'Stochastic 20-5-3': 'stoch' };
+  /* điểm vào của Macromoku giữ đúng luật trước 1/2027, không đổi theo chỉ báo gốc */
+  function vaoCu(id, D) { if (id === 'ichi') return BY.ichi.calc(D, { t: 9, k: 26, b: 52, cu: 1 }); if (id === 'dc') return calc('dc', D, { n: 20, x: 10 });
+    if (id === 'stoch') { var k = ta.sma(ta.stoch(D.c, D.h, D.l, 20), 5); return { buy: xUp(k, 20), sell: xDn(k, 80) }; } return calc(id, D); }
   /* tham số chỉ hiện ở chế độ quản trị */
   var GS_ADM = false; try { GS_ADM = document.documentElement.classList.contains('atl-adm'); } catch (e) { }
   var GS_P = [{ k: 'vao', n: 'Điểm vào', d: 'Ichimoku', opt: Object.keys(GS_IN) }, { k: 'kieu', n: 'Công tắc', d: 'Tiêu cực thì nghỉ', opt: ['Tiêu cực thì nghỉ', 'Theo ngưỡng'] },
       { k: 'hi', n: 'Theo ngưỡng: chỉ mua khi điểm trên', d: 60, min: 0, max: 100 }, { k: 'lo', n: 'Theo ngưỡng: bán hết khi điểm dưới', d: 40, min: 0, max: 100 }, { k: 'ban', n: 'Bán thêm theo chỉ báo điểm vào', d: 'Không', opt: ['Không', 'Có'] }];
   def({ id: 'gs', name: 'MACROMOKU', grp: 'ATL', chart: false, mh: 9999, p: GS_ADM ? GS_P : [],
     buy_t: 'Nhãn MUA của Macromoku trên đồ thị', sell_t: 'Nhãn BÁN của Macromoku trên đồ thị', src: 'Chỉ báo riêng của ATL',
-    calc: function (D, P) { GS_P.forEach(function (q) { if (P[q.k] == null) P[q.k] = q.d; }); var n = D.c.length, b = U(n), s = U(n), ok = U(n), g = gsState(P.kieu, +P.hi, +P.lo), id = GS_IN[P.vao] || 'ichi', r = calc(id, D);
+    calc: function (D, P) { GS_P.forEach(function (q) { if (P[q.k] == null) P[q.k] = q.d; }); var n = D.c.length, b = U(n), s = U(n), ok = U(n), g = gsState(P.kieu, +P.hi, +P.lo), id = GS_IN[P.vao] || 'ichi', r = vaoCu(id, D);
       for (var i = 0; i < n; i++) { var k = Math.floor((Date.parse(D.t[i]) - GS_D0) / WK) - 1, z = k < 0 ? 0 : k < g.length ? g[k] : k - g.length < 3 ? g[g.length - 1] : 0;
         if (z < 0) s[i] = 1; else if (z > 0) { ok[i] = 1; if (r.buy[i]) b[i] = 1; } if (P.ban === 'Có' && r.sell && r.sell[i]) s[i] = 1; }
       return { buy: b, sell: s, ok: ok, plots: [] }; } });
@@ -584,7 +625,7 @@
     }
   }
   /* dgr (định giá theo lợi nhuận) đã gộp vào rhq: ẩn khỏi mọi danh sách chọn, chỉ còn gọi được theo id cho pipeline */
-  var api = { ta: ta, list: DEF.filter(function (d) { return d.id !== 'dgr'; }), get: function (id) { return BY[id]; }, params: params, calc: calc, ctxD: ctxD, preset: preset, faSeries: faSeries, lenh: lenh, paCore: paCore, luat: luat, goc: goc, keyOf: keyOf, isna: isna, gsAdd: gsAdd, gsInfo: function () { var k = GS_W.length - 1; return { w: GS_W[k], v: GS_V[k], m: (GS_W[k] + GS_V[k]) / 2, tuan: new Date(GS_D0 + k * WK).toISOString().slice(0, 10) }; }, gsNow: function () { var g = gsState('Tiêu cực thì nghỉ', 60, 40); return g[g.length - 1]; } };
+  var api = { ta: ta, list: DEF.filter(function (d) { return d.id !== 'dgr'; }), get: function (id) { return BY[id]; }, params: params, calc: calc, ctxD: ctxD, preset: preset, faSeries: faSeries, lenh: lenh, paCore: paCore, vaoCu: vaoCu, luat: luat, goc: goc, keyOf: keyOf, isna: isna, gsAdd: gsAdd, gsInfo: function () { var k = GS_W.length - 1; return { w: GS_W[k], v: GS_V[k], m: (GS_W[k] + GS_V[k]) / 2, tuan: new Date(GS_D0 + k * WK).toISOString().slice(0, 10) }; }, gsNow: function () { var g = gsState('Tiêu cực thì nghỉ', 60, 40); return g[g.length - 1]; } };
   root.ATLTH = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : this);

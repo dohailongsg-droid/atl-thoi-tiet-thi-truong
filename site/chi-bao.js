@@ -815,13 +815,12 @@
     c.plot('Senkou A', senA, { color: 'rgba(76,175,80,.7)', width: 1 });
     c.plot('Senkou B', senB, { color: 'rgba(255,82,82,.7)', width: 1 });
     c.fill(senA, senB, { up: 'rgba(76,175,80,.14)', down: 'rgba(255,82,82,.14)', from: 0 });
-    var xUp = ta.crossover(T, K), xDn = ta.crossunder(T, K), holding = false;
-    for (i = 0; i < n; i++) {
-      if (i < 52) continue;
-      var topCloud = Math.max(isna(senA[i]) ? -Infinity : senA[i], isna(senB[i]) ? -Infinity : senB[i]);
-      var botCloud = Math.min(isna(senA[i]) ? Infinity : senA[i], isna(senB[i]) ? Infinity : senB[i]);
-      if (!holding && xUp[i] && C[i] > topCloud) { c.mark(i, { pos: 'below', text: 'MUA', box: true, bg: '#2e9e4f', fg: '#fff' }); holding = true; }
-      else if (holding && C[i] < botCloud) { c.mark(i, { pos: 'above', text: 'BÁN', box: true, bg: '#f23645', fg: '#fff' }); holding = false; }
+    if (c.input('Hiện Chikou', false)) c.plot('Chikou', fwd(C, -25), { color: '#43a047', width: 1, style: 'dotted' });
+    /* điểm mua bán lấy thẳng từ tin-hieu.js để đồ thị, Backtest và Bộ lọc luôn cùng một luật */
+    var r = ATLTH.calc('ichi', ATLTH.ctxD(c)), holding = false;
+    for (i = 52; i < n; i++) {
+      if (!holding && r.buy[i]) { c.mark(i, { pos: 'below', text: 'MUA', box: true, bg: '#2e9e4f', fg: '#fff' }); holding = true; }
+      else if (holding && r.sell[i]) { c.mark(i, { pos: 'above', text: 'BÁN', box: true, bg: '#f23645', fg: '#fff' }); holding = false; }
     }
   }
 
@@ -870,11 +869,11 @@
   /* ================= PRICE ACTION (cùng phép tính với Backtest) ================= */
   function PACT(c) {
     var P = c.input('Đỉnh/đáy: số nến hai bên', 5, { min: 2, max: 20, step: 1, group: 'Cấu trúc' });
-    var SHOWS = c.input('Hiện BOS, CHoCH', true, { group: 'Cấu trúc' });
+    var SHOWS = c.input('Hiện BOS, CHoCH', false, { group: 'Cấu trúc' });
     var SHOWB = c.input('Hiện order block', true, { group: 'Order block' });
     var LIFE = c.input('Vùng sống tối đa (nến)', 120, { min: 20, max: 250, step: 5, group: 'Order block' });
     var SHOWF = c.input('Hiện khoảng trống giá chưa lấp', true, { group: 'Khoảng trống giá' });
-    var SHOWQ = c.input('Hiện quét đáy', true, { group: 'Quét đáy' });
+    var SHOWQ = c.input('Hiện quét đáy', false, { group: 'Quét đáy' });
     var n = c.n, H = c.high, L = c.low, C = c.close, NA = c.NA, D = ATLTH.ctxD(c), R = ATLTH.paCore(D, P, LIFE), i;
     function blank() { var a = new Array(n); for (var z = 0; z < n; z++) a[z] = NA; return a; }
     function ve(ds, mau) {
@@ -1181,9 +1180,11 @@
       if (!any) return;
       env.candle.setData(d.t.map(function (t, i) { var o = { time: t, open: d.o[i], high: d.h[i], low: d.l[i], close: d.c[i] }; if (map[i]) { o.color = map[i]; o.borderColor = map[i]; o.wickColor = map[i]; } return o; }));
     }
+    /* hộp bảng dùng chung giữa các lần dựng đồ thị: lượt dựng mới tăng số, hẹn giờ của đồ thị cũ thấy khác số thì thôi, không vẽ đè lên đồ thị mới */
+    var luotBang = env.tblBox ? (env.tblBox._luot = (env.tblBox._luot || 0) + 1) : 0;
     try { chart._atlRT = function () { renderTables(); }; } catch (e) { }
     function renderTables() {
-      var box = env.tblBox; if (!box) return; var sg = ''; try { sg = insts.map(function (I) { return I.out ? JSON.stringify(I.out.tables) : ''; }).join('|'); } catch (e) { sg = String(Math.random()); } if (window.__atlSm && renderTables.sg === sg) return; renderTables.sg = sg; box.textContent = ''; var miss = false;
+      var box = env.tblBox; if (!box || box._luot !== luotBang) return; var sg = ''; try { sg = insts.map(function (I) { return I.out ? JSON.stringify(I.out.tables) : ''; }).join('|'); } catch (e) { sg = String(Math.random()); } if (window.__atlSm && renderTables.sg === sg) return; renderTables.sg = sg; box.textContent = ''; var miss = false;
       insts.forEach(function (I) {
         if (I.tblEl && I.tblEl.parentNode) I.tblEl.parentNode.removeChild(I.tblEl); I.tblEl = null;
         if (!I.out) return;
@@ -1198,7 +1199,7 @@
             pe.appendChild(host); I.tblEl = host;
           }
         } catch (e) { host = null; }
-        if (!host && I.meta && I.meta.pane === 'sub' && I.out.tables.length) miss = true;
+        if (!host && I.meta && I.meta.pane === 'sub' && I.out.tables.some(function (T) { return !T.st; })) { miss = true; return; }   /* ô phụ chưa dựng xong: chờ lượt sau, không vẽ tạm lên đồ thị giá */
         I.out.tables.forEach(function (T) {
           if (T.st) {
             var p0 = chart.panes()[0], h0 = p0 && p0.getHTMLElement && p0.getHTMLElement(); if (!h0) { miss = true; return; }
@@ -1230,7 +1231,8 @@
       });
       /* nhiều chỉ báo cùng có nhãn góc phải: xếp chồng xuống dưới, bảng lớn (Dragon Code...) nằm dưới cùng */
       try { var y0 = 6; insts.forEach(function (I) { var s = I.tblEl; if (s && s.classList.contains('cb-st')) { s.style.top = y0 + 'px'; y0 += s.offsetHeight + 5; } }); box.style.setProperty('--cbst', (y0 > 6 ? y0 : 0) + 'px'); } catch (e) { }
-      if (miss && (renderTables.n = (renderTables.n || 0) + 1) <= 12) setTimeout(renderTables, 150); else if (!miss) renderTables.n = 0;
+      if (miss) renderTables.sg = null;
+      if (miss && (renderTables.n = (renderTables.n || 0) + 1) <= 40) setTimeout(renderTables, 150); else if (!miss) renderTables.n = 0;
     }
     env.active.forEach(function (en) {
       var fn; try { fn = compile(en.code); } catch (e) { err(en, e); return; }

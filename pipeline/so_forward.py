@@ -43,8 +43,8 @@ BT_KY_VONG = {"atl": None, "long_dau": None,
 try:   # các bộ mô phỏng cùng luật với Backtest: lấy số mua_pf.js vừa tính theo luật chung (10 tỷ, cắt lỗ 8%), không có file thì giữ số trên
     with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site", "data", "mua_pf.json"), encoding="utf8") as _f:
         _t = json.load(_f)["tom"]
-    for _k in ("met", "mcd", "rhq", "atr"):
-        _q = _t.get(_k)
+    for _k in ("met", "mcd", "rhq", "atr", "ichimoku"):
+        _q = _t.get("ichi" if _k == "ichimoku" else _k)
         if _q and _q.get("a23") is not None:
             BT_KY_VONG[_k] = {"lai_tb": round(_q["a"], 1), "thang": round(_q["w"]), "ghi_chu": ("từ 7/2023: %+.1f%%" % _q["a23"]).replace(".", ",").replace("-", "−")}
 except Exception as _e:
