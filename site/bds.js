@@ -51,6 +51,19 @@
       var bam = function () { var mo = o.hidden; host.querySelectorAll('.bds-bd').forEach(function (x) { x.hidden = true; x.parentNode.setAttribute('aria-expanded', 'false'); }); if (mo) { o.hidden = false; o.textContent = ''; r[5](o); it.setAttribute('aria-expanded', 'true'); } };
       it.addEventListener('click', bam); it.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); bam(); } });
     });
+    if (D.ho_tro) {
+      var f = mk('div', 'dl-cap', 'Biện pháp hỗ trợ'), lam = D.ho_tro.filter(function (r) { return r[3] === 'g'; }).length; f.style.marginTop = '1rem'; host.appendChild(f);
+      host.appendChild(mk('p', 'dl-sub', 'Đang làm ' + lam + '/' + D.ho_tro.length + '. ' + D.ho_tro.slice(0, 2).filter(function (r) { return r[3] !== 'g'; }).map(function (r) { return r[0] + ': ' + r[1].toLowerCase(); }).join('. ') + '.'));
+      var g2 = mk('div'); g2.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr));gap:0 1.6rem'; host.appendChild(g2);
+      D.ho_tro.forEach(function (r) { var o = mk('div'), l = mk('div'), d = mk('div', 'ng', r[2]), b = mk('b', '', (r[3] === 'g' ? '✓ ' : r[3] === 'y' ? '● ' : '✕ ') + r[1]); o.style.cssText = 'display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--color-border-line);font-size:.9rem'; l.appendChild(mk('div', '', r[0])); d.style.cssText = 'font-size:.78rem;color:var(--color-fg-muted)'; l.appendChild(d); b.style.cssText = 'font-size:.82rem;font-weight:600;white-space:nowrap;color:' + { g: 'var(--dl-ok)', y: 'var(--dl-y)', r: 'var(--dl-bad)' }[r[3]]; o.append(l, b); g2.appendChild(o); });
+    }
+    if (D.sau_ho_tro) {
+      var c = mk('div', 'dl-cap', 'VN-Index sau khi được hỗ trợ'); c.style.marginTop = '1rem'; host.appendChild(c);
+      var w = mk('div'), t2 = mk('table', 'ap-tb'), h2 = mk('tr'), b2 = mk('tbody'), t3 = mk('thead'); w.style.overflowX = 'auto';
+      ['', '6 tháng sau', '12 tháng sau', 'Số lần tăng sau 12 tháng', 'Sụt sâu nhất trong 6 tháng'].forEach(function (x) { h2.appendChild(mk('th', '', x)); }); t3.appendChild(h2);
+      D.sau_ho_tro.forEach(function (r) { var d = mk('tr'), p1 = function (x) { return (x > 0 ? '+' : '−') + vn(Math.abs(x), 1) + '%'; }; d.append(mk('td', '', r[0] + (r[1] ? ' (' + r[1] + ')' : '')), mk('td', r[2] < 0 ? 'm' : 'p', p1(r[2])), mk('td', r[3] < 0 ? 'm' : 'p', p1(r[3])), mk('td', '', r[4]), mk('td', 'm', p1(r[5]))); b2.appendChild(d); });
+      t2.append(t3, b2); w.appendChild(t2); host.append(w, mk('p', 'dl-sub', 'Trung bình từ 2008 đến nay, mẫu rất ít. Thị trường thường còn sụt thêm sau tin hỗ trợ đầu tiên.'));
+    }
     $('bds-h').innerHTML = 'Bất động sản: <b>' + H.filter(function (r) { return r[0] === 'r'; }).length + '/' + H.length + ' mục đang xấu</b>';
     var i = $('bds-i'), b = $('bds-n');
     ['Mỗi dòng so với một ngưỡng riêng, ghi ngay dưới tên. Ngưỡng chọn theo kinh nghiệm, chưa kiểm định, nên không cộng thành điểm chung.', 'Lãi thả nổi là khoảng khảo sát phổ biến sau khi hết ưu đãi, mỗi ngân hàng mỗi khác. Dư nợ 2024 và 2025, giao dịch và tồn kho quý 1/2026 được tính ngược từ số và tỷ lệ tăng đã công bố. Số tỉnh báo cáo tồn kho thay đổi theo quý.'].forEach(function (x) { b.appendChild(mk('p', '', x)); });

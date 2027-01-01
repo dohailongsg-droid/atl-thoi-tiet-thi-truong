@@ -11,5 +11,19 @@
   {"ky": "8/2026", "mua": 2.61, "kd": 2.59, "mua_pt": 1, "kd_pt": 20}
  ],
  "tin_dung_chung": 15.5,
- "trai_phieu": [["2027", 110700], ["2028", 116300]]
+ "trai_phieu": [["2027", 110700], ["2028", 116300]],
+ "ho_tro": [
+  ["Giãn nợ, giữ nguyên nhóm nợ", "Đang đề nghị", "Cho dự án khả thi, 12/2026", "y"],
+  ["Hạ lãi suất điều hành", "Chưa", "Giữ 4,5% từ 6/2023", "r"],
+  ["Yêu cầu ngân hàng giảm lãi vay", "Đang làm", "Từ 10/2026", "g"],
+  ["Bơm thanh khoản ngắn hạn", "Đang làm", "Qua thị trường mở", "g"],
+  ["Gỡ vướng pháp lý dự án", "Đang làm", "Xử lý 3.783 dự án đến 11/2026", "g"],
+  ["Tín dụng nhà ở xã hội", "Đang làm", "Gói 120.000 tỷ", "g"],
+  ["Nới tín dụng bất động sản", "Một phần", "Nhà ở xã hội, khu công nghiệp", "y"]
+ ],
+ "sau_ho_tro": [
+  ["Lần đầu hạ lãi suất mỗi đợt", "7 lần", 2.6, 22.1, "5/7", -14.8],
+  ["Cho giãn nợ, giữ nhóm nợ", "4 lần", 2.6, 16.5, "3/4", -11.5],
+  ["Ngày bất kỳ từ 2008", "", 4.9, 10.6, "67%", -10.5]
+ ]
 }
