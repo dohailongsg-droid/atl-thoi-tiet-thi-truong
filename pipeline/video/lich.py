@@ -39,10 +39,13 @@ if LOAI=="tu_dong": V=UT+[x for x in V if x not in UT]
 DAI_K=[("hoc",k) for k in DAI if k in ds_hoc()]
 if LOAI=="tu_dong" and DAI_K and not (S and S[-1].get("dai")): V=[(l,k,1) for l,k in DAI_K]+V
 elif LOAI=="hoc" and os.environ.get("DAI"): V=[("hoc",k,1) for l,k in V if k in DAI]
+# loạt "3 thầy" (1/1/2027): đúng ngày trong tam_linh.LICH thì đi trước mọi đề tài; lỗi thì tự lùi về đề tài thường
+from tam_linh import LICH as TL
+if LOAI=="tu_dong" and NGAY in TL and not any(x["loai"]=="tam_linh" and x["khoa"]==TL[NGAY] for x in S): V=[("tam_linh",TL[NGAY])]+V
 the=tempfile.mktemp(suffix=".json"); xong=None
 for loai,k,*d in V:
     ra=tempfile.mktemp(suffix=".mp4"); env=dict(os.environ,THE=the,DAI="1" if d else "",BO=",".join(cu("doanh_nghiep",60)))
-    lenh={"doanh_nghiep":["doanh_nghiep.py",D,os.path.join(H,"..","state"),ra]+([k] if k else []),"kiem_chung":["kiem_chung.py",H+"/kq.json",ra,k],"thi_truong":["thi_truong.py",D,ra,k],"hoc":["hoc.py",ra,k]}[loai]
+    lenh={"doanh_nghiep":["doanh_nghiep.py",D,os.path.join(H,"..","state"),ra]+([k] if k else []),"kiem_chung":["kiem_chung.py",H+"/kq.json",ra,k],"thi_truong":["thi_truong.py",D,ra,k],"hoc":["hoc.py",ra,k],"tam_linh":["tam_linh.py",ra,k]}[loai]
     print("::group::Thử",loai,k,"(dài)" if d else "",flush=True); r=subprocess.run([sys.executable,"-W","ignore",H+"/"+lenh[0]]+lenh[1:]+([ "--loi"] if os.environ.get("CHI_LOI") else []),env=env,stderr=subprocess.PIPE,text=True); print("\n".join(l for l in r.stderr.splitlines() if "csrc" not in l and "sample_rate" not in l and l.strip())[-1500:]); print("::endgroup::",flush=True)
     if r.returncode==0 and (os.path.exists(ra) and os.path.getsize(ra)>200000 or os.environ.get("CHI_LOI")): xong=(loai,ra); break
     print("Không làm được, chuyển đề tài khác.",flush=True)

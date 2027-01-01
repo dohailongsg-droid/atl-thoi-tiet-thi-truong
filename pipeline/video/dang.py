@@ -27,6 +27,11 @@ if gio<VN+dt.timedelta(minutes=20): gio=VN+dt.timedelta(minutes=20)
 due=(gio-dt.timedelta(hours=7)).strftime("%Y-%m-%dT%H:%M:%S.000Z"); kenh=[z.strip() for z in (os.environ.get("KENH") or "tiktok,youtube").split(",")]
 M="mutation Dang($input: CreatePostInput!) { createPost(input: $input) { ... on PostActionSuccess { post { id dueAt } } ... on MutationError { message } } }"
 C=[dict(id="thu-"+z,service=z,name=z) for z in kenh] if DRY else [c for o in goi("query { account { organizations { id } } }")["account"]["organizations"] for c in goi("query Kenh($o: OrganizationId!) { channels(input: { organizationId: $o }) { id name service } }",o=o["id"])["channels"]]
+def goi_bai(I,s):
+    try: return goi(M,input=I)["createPost"]
+    except RuntimeError:
+        if s!="tiktok": raise
+        I["assets"]=[{"video":{"url":X["url"]}}]; return goi(M,input=I)["createPost"]
 co=[c for c in C if c["service"].lower() in kenh]; hong=0
 if not co: sys.exit("Buffer chưa nối kênh nào trong: "+", ".join(kenh))
 for c in co:
@@ -38,10 +43,11 @@ for c in co:
     if s=="tiktok": I["assets"]=[{"video":{"url":X["url"],"metadata":{"thumbnailOffset":2200}}}]   # khung bìa: giây thứ 2, chữ đã hiện đủ
     if DRY: print(json.dumps(I,ensure_ascii=False,indent=1)); continue
     try:
-        try: r=goi(M,input=I)["createPost"]
-        except RuntimeError:
-            if s!="tiktok": raise
-            I["assets"]=[{"video":{"url":X["url"]}}]; r=goi(M,input=I)["createPost"]
+        for lan in range(5):   # Buffer hay báo chưa đọc được video khi trang kho vừa lên: chờ rồi gọi lại
+            r0=goi_bai(I,s)
+            if r0.get("post") or "could not be read" not in str(r0.get("message")): break
+            print("Buffer chưa đọc được video, thử lại",lan+1); time.sleep(30)
+        r=r0
         if r.get("post"): X["dang"][s]=r["post"]["id"]; print(f"Đã hẹn {s} lúc {gio:%H:%M %d/%m}"+(" (điện thoại sẽ nhắc, bạn bấm đăng)" if s=="youtube" else ""))
         else: hong=1; print("Lỗi",s,":",r.get("message"))
     except RuntimeError as x: hong=1; print("Lỗi",s,":",x)

@@ -8,7 +8,7 @@ on:
       loai:
         description: "Loại video"
         type: choice
-        options: [tu_dong, hoc, kiem_chung, doanh_nghiep, thi_truong]
+        options: [tu_dong, hoc, kiem_chung, doanh_nghiep, thi_truong, tam_linh]
         default: tu_dong
       ma:
         description: "Mã cổ phiếu hoặc tên đề tài, để trống thì tự chọn"
