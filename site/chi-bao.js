@@ -1263,9 +1263,9 @@
   function dayDiff(a, b) { if (typeof a === 'number') return Math.round((b - a) / 86400); return Math.round((new Date(b + 'T00:00:00Z') - new Date(a + 'T00:00:00Z')) / 864e5); }
 
   function drawMount(env) {
-    var role = env.role || 'main', prev = REG[role], keep = prev && role !== 'main' && prev.env.key === env.key ? prev.carry() : null; regOff(role);
+    var role = env.role || 'main', prev = REG[role], keep = prev && (role === 'main' ? prev.sym === env.sym : prev.env.key === env.key) ? prev.carry() : null; regOff(role);
     var chart = env.chart, se = env.candle, box = env.box, ts = chart.timeScale(), sym = env.sym;
-    var all = drLoad(), list = vpMerge(all, sym), pend = keep ? keep.pend : null, hov = keep ? keep.hov : null, ruler = keep ? keep.ruler : null, sel = null, req = null, ctl = null;
+    var all = drLoad(), list = vpMerge(all, sym), pend = keep ? keep.pend : null, hov = keep ? keep.hov : null, ruler = null, sel = null, req = null, ctl = null;
     var HS = HIST[sym] || (HIST[sym] = { st: [], cur: JSON.stringify(list) });
     function vpMerge(all, sym) {
       function ok(x) { return x && x.type && x.a && typeof x.a.p === 'number'; }
@@ -1286,7 +1286,20 @@
     }
     function persist() { var j = JSON.stringify(list); if (j !== HS.cur) { HS.st.push(HS.cur); if (HS.st.length > 80) HS.st.shift(); HS.cur = j; } store(); }
     function undo() { if (pend) { pend = null; hov = null; redraw(); return true; } if (!HS.st.length) return false; var j = HS.st.pop(), arr = []; try { arr = JSON.parse(j) || []; } catch (e) {} HS.cur = j; list = arr; ruler = null; store(); select(null); redraw(); return true; }
-    function redraw() { if (req) req(); }
+    function redraw() { if (req) req(); live(); }
+    /* nét đang vẽ hoặc đang kéo nằm trên lớp riêng: di chuột chỉ vẽ lại lớp này, không bắt đồ thị và mọi chỉ báo vẽ lại */
+    var ov = null, ovR = 0, ovCo = false;
+    function keoIt() { return drag && drag.moved ? drag.it : null; }
+    function live() { if (!ovR) ovR = requestAnimationFrame(liveVe); }
+    function liveVe() {
+      ovR = 0; var co = !!(pend || keoIt()); if (!co && !ovCo) return; ovCo = co;
+      if (!ov) { ov = document.createElement('canvas'); ov.className = 'cb-ov'; ov.style.cssText = 'position:absolute;pointer-events:none;z-index:3'; if (getComputedStyle(box).position === 'static') box.style.position = 'relative'; }
+      if (ov.parentNode !== box) box.appendChild(ov);
+      var r, b = box.getBoundingClientRect(), k = window.devicePixelRatio || 1, w, h; try { r = chart.panes()[0].getHTMLElement().getBoundingClientRect(); w = Math.max(1, Math.round(ts.width())); } catch (e) { return; } h = Math.max(1, Math.round(r.height));
+      ov.style.left = (r.left - b.left - box.clientLeft) + 'px'; ov.style.top = (r.top - b.top - box.clientTop) + 'px'; ov.style.width = w + 'px'; ov.style.height = h + 'px';
+      if (ov.width !== Math.round(w * k) || ov.height !== Math.round(h * k)) { ov.width = Math.round(w * k); ov.height = Math.round(h * k); }
+      var x = ov.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, ov.width, ov.height); if (!co) return; x.setTransform(k, 0, 0, k, 0, 0); paint({ context: x, mediaSize: { width: w, height: h } }, true);
+    }
     function data() { return env.getData(); }
     function toAnchor(l, p) { var d = data(), n = d.t.length, i0 = Math.max(0, Math.min(n - 1, Math.round(l))); return { t: d.t[i0], f: +(l - i0).toFixed(3), p: p }; }
     function toLogical(a) {
@@ -1331,7 +1344,8 @@
       if (it.type === 'channel') { var o2 = it.off || 0, ya = se.priceToCoordinate(it.a.p + o2), yb = se.priceToCoordinate(it.b.p + o2); return Math.min(dseg(x, y, A.x, A.y, B.x, B.y), (ya == null || yb == null) ? 1e9 : dseg(x, y, A.x, ya, B.x, yb)); }
       if (it.type === 'ray') { var k = Math.max(W, 1) * 4, dx = B.x - A.x, dy = B.y - A.y, L = Math.hypot(dx, dy) || 1; return dseg(x, y, A.x, A.y, A.x + dx / L * k, A.y + dy / L * k); }
       var x1 = Math.min(A.x, B.x), x2 = Math.max(A.x, B.x), y1 = Math.min(A.y, B.y), y2 = Math.max(A.y, B.y);
-      if (it.type === 'rect' || it.type === 'vpfr' || it.type === 'range' || it.type === 'ellipse' || it.type === 'regch') return (x >= x1 - 6 && x <= x2 + 6 && y >= y1 - 6 && y <= y2 + 6) ? 0 : 1e9;
+      if (it.type === 'range') { var kc = [[x1, y1, x2, y1], [x1, y2, x2, y2], [x1, y1, x1, y2], [x2, y1, x2, y2], [A.x, A.y, B.x, B.y]].reduce(function (m, q) { return Math.min(m, dseg(x, y, q[0], q[1], q[2], q[3])); }, 1e9), yn = it.b.p >= it.a.p ? y1 - 46 : y2 + 8; return Math.abs(x - (x1 + x2) / 2) < 75 && y >= yn && y <= yn + 38 ? 0 : kc; }   /* bấm vào viền, đường chéo hoặc nhãn; ở trong vẫn kéo được đồ thị */
+      if (it.type === 'rect' || it.type === 'vpfr' || it.type === 'ellipse' || it.type === 'regch') return (x >= x1 - 6 && x <= x2 + 6 && y >= y1 - 6 && y <= y2 + 6) ? 0 : 1e9;
       if (it.type === 'fib') return (x >= x1 - 6 && x <= x2 + 6 && y >= y1 - 6 && y <= y2 + 6) ? 0 : 1e9;
       return 1e9;
     }
@@ -1402,7 +1416,7 @@
       if (S.pl === 'Bên trái') vpDraw(ctx, P, 0, 1, mw, W, S); else vpDraw(ctx, P, W, -1, mw, W - mw, S);
     }
     /* ---- vẽ ---- */
-    function paint(sc) { syncVP();
+    function paint(sc, rieng) { syncVP(); var KI = keoIt();
       var ctx = sc.context, W = sc.mediaSize.width, H = sc.mediaSize.height, fg = env.fg || '#ddd';
       ctx.lineJoin = 'round'; ctx.lineCap = 'round';
       function dot(p) { ctx.fillStyle = '#fff'; ctx.strokeStyle = '#2962ff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, 6.3); ctx.fill(); ctx.stroke(); }
@@ -1533,10 +1547,10 @@
         }
         ctx.globalAlpha = 1;
       }
-      list.forEach(function (it) { if (it.type === 'vpvr') { if (role === 'main') vpvrPaint(ctx, W); } else if (!DS.hide) one(it, false); });
+      list.forEach(function (it) { if ((it === KI) !== !!rieng) return; if (it.type === 'vpvr') { if (role === 'main') vpvrPaint(ctx, W); } else if (!DS.hide) one(it, false); });
+      if (!rieng) { if (pend || KI) live(); return; }
       if (pend && hov && pend.pts) one({ type: pend.type, a: pend.pts[0], pts: pend.pts.concat([hov]), color: '#4aa3ff' }, true);
       else if (pend && hov) { if (pend.type === 'ruler') rulerPaint(ctx, { a: pend.a, b: hov }); if (pend.type === 'channel' && pend.b) one({ type: 'channel', a: pend.a, b: pend.b, off: offOf(pend.a, pend.b, hov), color: '#4aa3ff' }, true); else one({ type: pend.type, a: pend.a, b: hov, color: pend.type === 'ruler' ? '#bbb' : (pend.type === 'channel' ? '#4aa3ff' : undefined) }, true); }
-      if (ruler) rulerPaint(ctx, ruler);
     }
     function rulerPaint(ctx, r) {
       var A = px(r.a), B = px(r.b); if (!A || !B) return;
@@ -1597,7 +1611,7 @@
       if (!drag) return;
       var r = box.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, it = drag.it, m = drag.mode;
       var l = ts.coordinateToLogical(x), p = se.coordinateToPrice(y); if (l == null || p == null) return;
-      drag.moved = true;
+      var dau = !drag.moved; drag.moved = true;
       if (m === 'move') {
         var dl = l - drag.l0, dp = p - drag.p0;
         function sh(a0, ax, ay) { return toAnchor(ax ? toLogical(a0) + dl : toLogical(a0), ay ? a0.p + dp : a0.p); }
@@ -1612,16 +1626,16 @@
         else if (it.type === 'vline') na = { t: na.t, f: na.f, p: drag.a0.p };
         it[m] = na;
       }
-      redraw();
+      if (dau) redraw(); else live();
     }
-    function dragEnd() { if (drag && drag.moved) persist(); drag = null; }
+    function dragEnd() { var d = drag; drag = null; if (d && d.moved) { persist(); redraw(); } }
     function ptOf(e) { var r = box.getBoundingClientRect(); return { x: Math.max(0, Math.min(r.width - chart.priceScale('right', 0).width() - 1, e.clientX - r.left)), y: e.clientY - r.top }; }
     function wMove(e) {
       if (drag) { dragMove(e); return; }
       if (!pend || (ACT && ACT !== ctl)) return;
       var q = ptOf(e), a = resolve(q); if (!a) return;
-      if (FREE[pend.type]) { if (!pend.drawing) return; var last = px(pend.pts[pend.pts.length - 1]); if (last && Math.hypot(last.x - q.x, last.y - q.y) < 3) return; pend.pts.push(toAnchor(ts.coordinateToLogical(q.x), se.coordinateToPrice(q.y))); hov = pend.pts[pend.pts.length - 1]; redraw(); return; }
-      hov = a; redraw();
+      if (FREE[pend.type]) { if (!pend.drawing) return; var last = px(pend.pts[pend.pts.length - 1]); if (last && Math.hypot(last.x - q.x, last.y - q.y) < 3) return; pend.pts.push(toAnchor(ts.coordinateToLogical(q.x), se.coordinateToPrice(q.y))); hov = pend.pts[pend.pts.length - 1]; live(); return; }
+      hov = a; live();
     }
     var HS0 = null; try { HS0 = Object.assign({}, chart.options().handleScroll); } catch (e) {}
     function lockScroll(t) {   /* đang cầm công cụ vẽ thì kéo chuột/ngón tay là vẽ, không trượt đồ thị */
@@ -1661,8 +1675,8 @@
         add({ type: 'channel', a: pend.a, b: pend.b, off: offOf(pend.a, pend.b, a), color: '#4aa3ff' }); setTool('cursor'); return;
       }
       if (!pend) { pend = { type: t, a: a }; hov = a; redraw(); return; }
-      if (t === 'ruler') ruler = { a: pend.a, b: a };
-      else add({ type: t, a: pend.a, b: a, color: /^(trend|ray|arrow|extline|info|note|regch|ellipse|fibtime)$/.test(t) ? '#4aa3ff' : undefined });
+      if (t === 'ruler') { add({ type: 'range', a: pend.a, b: a }); var moi = list[list.length - 1]; setTool('cursor'); select(moi); return; }   /* thước đo ở lại trên đồ thị tới khi bấm Xoá */
+      add({ type: t, a: pend.a, b: a, color: /^(trend|ray|arrow|extline|info|note|regch|ellipse|fibtime)$/.test(t) ? '#4aa3ff' : undefined });
       setTool('cursor');
     }
     /* tự bắt thao tác bấm (không phụ thuộc sự kiện click của thư viện, vì nó bỏ qua lần bấm thứ hai nếu bấm nhanh) */
@@ -1700,18 +1714,19 @@
     if (box._atldb) box.removeEventListener('dblclick', box._atldb, true);
     box._atldb = function (e) { if (DS.tool === 'path' && pend) { e.stopPropagation(); finishPath(); return; } if (DS.tool !== 'cursor') return; var r = box.getBoundingClientRect(), it = pick(e.clientX - r.left, e.clientY - r.top, box.clientWidth); if (it && it.type === 'text') { e.stopPropagation(); select(it); editText(it); } };
     box.addEventListener('dblclick', box._atldb, true);
-    chart.subscribeCrosshairMove(function (pm) { if (!pend || !pm || !pm.point) return; var a = resolve(pm.point); if (a) { hov = a; redraw(); } });
+    chart.subscribeCrosshairMove(function (pm) { if (!pend || !pm || !pm.point) return; var a = resolve(pm.point); if (a) { hov = a; live(); } });
     lockScroll(DS.tool);
     function vpIdx() { for (var i = 0; i < list.length; i++) if (list[i].type === 'vpvr') return i; return -1; }
     tbBuild();
     ctl = { toggleVP: function () { var i = vpIdx(); if (i >= 0) list.splice(i, 1); else { var d = data(); list.push({ id: 'vpvr', type: 'vpvr', a: { t: d.t[0], f: 0, p: 1 } }); } persist(); redraw(); }, vpOn: function () { return vpIdx() >= 0; }, vpItems: function () { return list.filter(function (it) { return it.type === 'vpvr' || it.type === 'vpfr'; }).map(function (it) { return { id: it.id, type: it.type }; }); }, delVP: function (id) { var i = -1; list.forEach(function (it, k) { if (it.id === id) i = k; }); if (i >= 0) { list.splice(i, 1); persist(); select(null); redraw(); } }, hasVP: function () { return list.some(function (it) { return it.type === 'vpvr' || it.type === 'vpfr'; }); }, clearVP: function () { list = list.filter(function (it) { return it.type !== 'vpvr' && it.type !== 'vpfr'; }); persist(); select(null); redraw(); }, env: env, sym: sym, applyTool: applyTool, clearAll: function () { list = []; ruler = null; persist(); select(null); }, count: function () { return list.length; }, redraw: redraw, undo: undo, canUndo: function () { return !!pend || HS.st.length > 0; },
-      carry: function () { return { pend: pend, hov: hov, ruler: ruler }; },
+      carry: function () { return { pend: pend, hov: hov, sel: sel && sel.id }; },
       reload: function () { all = drLoad(); list = vpMerge(all, sym); if (sel) select(null); else redraw(); },
       idle: function () { if (pend || hov || sel) { pend = null; hov = null; select(null); } },
       isPath: function () { return !!(pend && pend.type === 'path' && pend.pts.length >= 2); }, isPend: function () { return !!pend; }, finishPath: finishPath,
       esc: function () { ruler = null; select(null); }, hasSel: function () { return !!sel; }, delSel: delSel,
-      dispose: function () { window.removeEventListener('pointermove', wMove); window.removeEventListener('pointerup', dragEnd); if (tbEl) tbEl.remove(); req = null; } };
+      dispose: function () { window.removeEventListener('pointermove', wMove); window.removeEventListener('pointerup', dragEnd); if (tbEl) tbEl.remove(); if (ov) ov.remove(); if (ovR) cancelAnimationFrame(ovR); req = null; } };
     REG[role] = ctl; if (role === 'main') CUR = ctl;
+    if (keep && keep.sel) select(list.filter(function (x) { return x.id === keep.sel; })[0]); else if (pend) redraw();
     return ctl;
   }
   document.addEventListener('keydown', function (e) {
