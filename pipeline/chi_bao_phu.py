@@ -189,7 +189,9 @@ def main():
         flow, ratios = got.get(sym, ({}, []))
         fb = nn_fb.get(sym, {})
         nn = [round(flow[d][0], 1) if d in flow else (round(fb[str(d)[:10]], 1) if str(d)[:10] in fb else None) for d in dates]
-        gt = [round(flow[d][1], 1) if d in flow else None for d in dates]
+        # GTGD dự phòng = giá × khối lượng khi nguồn lỗi hoặc thiếu phiên; thiếu nó thì điều kiện thanh khoản của Bộ lọc loại hết mọi mã
+        vs = val[sym]
+        gt = [round(flow[d][1], 1) if d in flow and flow[d][1] > 0 else (round(float(vs[d]), 1) if vs[d] == vs[d] and vs[d] > 0 else None) for d in dates]
         pe, pb = valuation(dates, [float(x) for x in g.values], ratios)
 
         def sc(tab):
