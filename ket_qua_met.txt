@@ -1,0 +1,31 @@
+FA 0 ma 404 den 2026-10-27
+
+## 2020-nay
+Ngày | 18.1%/nam (±0.4) Sharpe 1.14 sut -15.1 von 67% vao 128 | 747 lenh, thang 34%, tb 13.1%, giua -8.8%, giu 113p | M: 747 lenh, thang 34%, tb 13.1%, giua -8.8%, giu 113p | R: 0
+Tuần (như đồ thị) | 7.2%/nam (±0.6) Sharpe 0.62 sut -19.9 von 38% vao 113 | 288 lenh, thang 42%, tb 5.7%, giua -8.3%, giu 94p | M: 288 lenh, thang 42%, tb 5.7%, giua -8.3%, giu 94p | R: 0
+Tuần, mua phiên kế | 5.9%/nam (±0.8) Sharpe 0.52 sut -21.7 von 37% vao 115 | 290 lenh, thang 43%, tb 5.7%, giua -5.2%, giu 95p | M: 290 lenh, thang 43%, tb 5.7%, giua -5.2%, giu 95p | R: 0
+Tuần, mua phiên kế, cắt lỗ theo ngày | 5.7%/nam (±0.6) Sharpe 0.52 sut -21.9 von 37% vao 122 | 295 lenh, thang 39%, tb 5.5%, giua -8.5%, giu 88p | M: 295 lenh, thang 39%, tb 5.5%, giua -8.5%, giu 88p | R: 0
+VN-Index 9.2 sut -40.3
+
+## 7/2021-nay
+Ngày | 13.5%/nam (±0.6) Sharpe 0.92 sut -15.2 von 66% vao 118 | 600 lenh, thang 31%, tb 4.5%, giua -8.8%, giu 102p | M: 600 lenh, thang 31%, tb 4.5%, giua -8.8%, giu 102p | R: 0
+Tuần (như đồ thị) | 7.6%/nam (±0.8) Sharpe 0.59 sut -20.6 von 46% vao 103 | 272 lenh, thang 42%, tb 4.6%, giua -7.1%, giu 95p | M: 272 lenh, thang 42%, tb 4.6%, giua -7.1%, giu 95p | R: 0
+Tuần, mua phiên kế | 8.8%/nam (±0.7) Sharpe 0.66 sut -22.0 von 46% vao 103 | 274 lenh, thang 45%, tb 6.3%, giua -3.5%, giu 99p | M: 274 lenh, thang 45%, tb 6.3%, giua -3.5%, giu 99p | R: 0
+Tuần, mua phiên kế, cắt lỗ theo ngày | 8.6%/nam (±0.9) Sharpe 0.65 sut -22.3 von 46% vao 108 | 279 lenh, thang 41%, tb 5.9%, giua -8.4%, giu 91p | M: 279 lenh, thang 41%, tb 5.9%, giua -8.4%, giu 91p | R: 0
+VN-Index 4.2 sut -40.3
+
+## 7/2023-nay
+Ngày | 3.7%/nam (±0.4) Sharpe 0.31 sut -21.6 von 71% vao 111 | 386 lenh, thang 25%, tb -1.0%, giua -8.9%, giu 71p | M: 386 lenh, thang 25%, tb -1.0%, giua -8.9%, giu 71p | R: 0
+Tuần (như đồ thị) | 5.3%/nam (±1.2) Sharpe 0.43 sut -19.2 von 58% vao 75 | 203 lenh, thang 34%, tb 0.5%, giua -8.7%, giu 104p | M: 203 lenh, thang 34%, tb 0.5%, giua -8.7%, giu 104p | R: 0
+Tuần, mua phiên kế | 4.9%/nam (±1.0) Sharpe 0.41 sut -21.6 von 59% vao 72 | 203 lenh, thang 37%, tb 0.8%, giua -8.3%, giu 109p | M: 203 lenh, thang 37%, tb 0.8%, giua -8.3%, giu 109p | R: 0
+Tuần, mua phiên kế, cắt lỗ theo ngày | 4.0%/nam (±1.2) Sharpe 0.35 sut -21.9 von 58% vao 77 | 208 lenh, thang 33%, tb 0.6%, giua -8.5%, giu 100p | M: 208 lenh, thang 33%, tb 0.6%, giua -8.5%, giu 100p | R: 0
+VN-Index 14.5 sut -18.1
+
+## tung nam, lai tb moi lenh
+2020 92: 63.2 | 0: — | 0: — | 0: —
+2021 151: 15.0 | 68: 23.0 | 71: 21.5 | 71: 21.2
+2022 17: 22.5 | 10: 4.1 | 9: 6.8 | 9: 6.9
+2023 158: 10.2 | 18: 9.6 | 19: 10.7 | 19: 9.5
+2024 108: -4.2 | 99: -0.5 | 99: -0.4 | 103: 0.3
+2025 149: 2.9 | 61: 1.1 | 59: -0.0 | 60: -0.7
+2026 72: -3.3 | 32: -5.3 | 33: -2.7 | 33: -3.3
