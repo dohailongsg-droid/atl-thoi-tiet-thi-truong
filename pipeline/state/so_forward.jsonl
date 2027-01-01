@@ -1547,3 +1547,6 @@
 {"ngay_ghi":"2026-12-31","ev":"dong","dm":"atr","ma":"KLB","ngay_mua":"2026-12-07","ngay_thoat":"2026-12-31","ly_do":"Giá giảm hơn 1 ATR","lai_pct":64.96,"phien_ban":"2026-12-v181","bo_sung":false}
 {"ngay_ghi":"2026-12-31","ev":"mo","dm":"rhq","ma":"MBB","loai":"Rẻ + Hiệu quả","ngay_tin_hieu":"2026-12-29","ngay_mua":"2026-12-30","gia_mua":17,"ty_nav":4.92,"cat_lo":15.64,"phien_ban":"2026-12-v181","bo_sung":false}
 {"ngay_ghi":"2026-12-31","ev":"mo","dm":"rhq","ma":"SHB","loai":"Rẻ + Hiệu quả","ngay_tin_hieu":"2026-12-30","ngay_mua":"2026-12-31","gia_mua":9.3,"ty_nav":5.04,"cat_lo":8.56,"phien_ban":"2026-12-v181","bo_sung":false}
+{"ngay_ghi":"2027-01-02","ev":"mo","dm":"rhq","ma":"VCB","loai":"Rẻ + Hiệu quả","ngay_tin_hieu":"2026-12-29","ngay_mua":"2026-12-30","gia_mua":44.35,"ty_nav":4.94,"cat_lo":40.8,"phien_ban":"2026-12-v181","bo_sung":false}
+{"ngay_ghi":"2027-01-02","ev":"mo","dm":"rhq","ma":"VCB","loai":"Rẻ + Hiệu quả","ngay_tin_hieu":"2026-12-16","ngay_mua":"2026-12-17","gia_mua":46.85,"ty_nav":4.94,"cat_lo":43.1,"phien_ban":"2026-12-v181","bo_sung":true}
+{"ngay_ghi":"2027-01-02","ev":"dong","dm":"rhq","ma":"VCB","ngay_mua":"2026-12-17","ngay_thoat":"2026-12-28","ly_do":"Cắt lỗ −8%","lai_pct":-8.81,"phien_ban":"2026-12-v181","bo_sung":false}

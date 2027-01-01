@@ -1,5 +1,5 @@
 {
- "cap_nhat": "2026-12-31",
+ "cap_nhat": "2027-01-02",
  "moc": 100,
  "phien_ban": "2026-12-v181",
  "danh_muc": {
@@ -73,29 +73,29 @@
     "tu": "2026-10-20",
     "den": "2026-12-31",
     "so_phien": 52,
-    "da_mo": 92,
-    "da_dong": 74,
+    "da_mo": 91,
+    "da_dong": 73,
     "dang_giu": 18,
-    "thang": 2,
-    "lai_tb_lenh": -6.1,
-    "lai_pct": -12.818,
+    "thang": 1,
+    "lai_tb_lenh": -6.12,
+    "lai_pct": -12.927,
     "vni_pct": -6.621,
-    "sut_max": -13.937,
-    "co_phieu_tb": 78.0
+    "sut_max": -14.044,
+    "co_phieu_tb": 77.9
    },
    "co_tran": {
     "tu": "2026-10-20",
     "den": "2026-12-31",
     "so_phien": 52,
-    "da_mo": 34,
-    "da_dong": 23,
-    "dang_giu": 11,
+    "da_mo": 30,
+    "da_dong": 20,
+    "dang_giu": 10,
     "thang": 1,
-    "lai_tb_lenh": -5.93,
-    "lai_pct": -3.177,
+    "lai_tb_lenh": -5.62,
+    "lai_pct": -2.646,
     "vni_pct": -6.621,
-    "sut_max": -3.913,
-    "co_phieu_tb": 25.9
+    "sut_max": -3.242,
+    "co_phieu_tb": 26.3
    },
    "bt_ky_vong": {
     "lai_tb": 2.8,
@@ -179,9 +179,9 @@
   "met": {
    "ten": "Macromoku Effective Trend",
    "bt_ky_vong": {
-    "lai_tb": 16.8,
-    "thang": 37,
-    "ghi_chu": "từ 7/2023: +0,4%"
+    "lai_tb": 15.4,
+    "thang": 36,
+    "ghi_chu": "từ 7/2023: +0,3%"
    },
    "khong_tran": {
     "tu": "2026-10-20",
@@ -215,8 +215,8 @@
   "mcd": {
    "ten": "Macdra System",
    "bt_ky_vong": {
-    "lai_tb": 5.8,
-    "thang": 37,
+    "lai_tb": 4.9,
+    "thang": 38,
     "ghi_chu": "từ 7/2023: +0,5%"
    },
    "khong_tran": {
@@ -359,8 +359,8 @@
   "rhq": {
    "ten": "Rẻ + Hiệu quả",
    "bt_ky_vong": {
-    "lai_tb": 25.3,
-    "thang": 44,
+    "lai_tb": 16.6,
+    "thang": 42,
     "ghi_chu": "từ 7/2023: +8,0%"
    },
    "khong_tran": {
@@ -372,10 +372,10 @@
     "dang_giu": 18,
     "thang": 0,
     "lai_tb_lenh": -9.53,
-    "lai_pct": -9.659,
+    "lai_pct": -9.722,
     "vni_pct": -6.621,
-    "sut_max": -12.644,
-    "co_phieu_tb": 84.0
+    "sut_max": -12.551,
+    "co_phieu_tb": 82.7
    },
    "co_tran": {
     "tu": "2026-10-20",
