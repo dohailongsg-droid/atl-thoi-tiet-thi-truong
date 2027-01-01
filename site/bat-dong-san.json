@@ -1,25 +1,31 @@
 {
  "cap_nhat": "2027-01-01",
- "tha_noi": [{"ky": "11/2026", "a": 13, "b": 16}],
- "giao_dich": [["Q1/25", 134634], ["Q2/25", 157021], ["Q3/25", 136681], ["Q4/25", 151382], ["Q1/26", 139867], ["Q2/26", 100005], ["Q3/26", 92004]],
- "ton_kho": [["Q1/26", 29843], ["Q2/26", 39284], ["Q3/26", 51950]],
+ "tha_noi": [{"ky": "9/2024", "a": 11, "b": 13}, {"ky": "1/2025", "a": 10, "b": 11}, {"ky": "12/2025", "a": 12, "b": 14}, {"ky": "6/2026", "a": 13, "b": 15}, {"ky": "9/2026", "a": 13, "b": 16}, {"ky": "11/2026", "a": 13, "b": 16}],
+ "giao_dich": [["Q1/24", 133512], ["Q2/24", 150876], ["Q3/24", 141364], ["Q4/24", 112205], ["Q1/25", 134634], ["Q2/25", 157021], ["Q3/25", 136681], ["Q4/25", 151382], ["Q1/26", 139867], ["Q2/26", 100005], ["Q3/26", 92004]],
+ "ton_kho": [["Q1/24", 23029], ["Q2/24", 17105], ["Q3/24", 25937], ["Q4/24", 17058], ["Q1/25", 23400], ["Q2/25", 25294], ["Q3/25", 26717], ["Q4/25", 32894], ["Q1/26", 29843], ["Q2/26", 39284], ["Q3/26", 51950]],
  "ton_kho_tinh": "27/34 tỉnh",
+ "ton_kho_ghi": "Số tỉnh gửi báo cáo mỗi quý mỗi khác (22 đến 27 trên 34 tỉnh từ Q3/25), nên nhìn xu hướng hơn là từng quý.",
  "no": [
-  {"ky": "2023", "mua": 1.79, "kd": 1.09},
+  {"ky": "2021", "mua": 1.35, "kd": 0.72},
+  {"ky": "2022", "mua": 1.77, "kd": 0.81, "mua_pt": 31, "kd_pt": 12},
+  {"ky": "2023", "mua": 1.79, "kd": 1.09, "mua_pt": 1, "kd_pt": 35},
   {"ky": "2024", "mua": 2.04, "kd": 1.44, "mua_pt": 14, "kd_pt": 32},
   {"ky": "2025", "mua": 2.58, "kd": 2.16, "mua_pt": 27, "kd_pt": 50},
   {"ky": "8/2026", "mua": 2.61, "kd": 2.59, "mua_pt": 1, "kd_pt": 20}
  ],
  "tin_dung_chung": 15.5,
- "trai_phieu": [["2027", 110700], ["2028", 116300]],
+ "trai_phieu": [["2024", 122000], ["2025", 123000], ["2026", 140000], ["2027", 110700], ["2028", 116300]],
+ "trai_phieu_nam": "2027",
+ "trai_phieu_ghi": "Số dự kiến, chưa trừ phần mua lại trước hạn. Mỗi nơi thống kê lệch nhau khoảng 10–20%.",
+ "ho_tro_tom": "Chưa biện pháp nào trực tiếp hạ lãi vay mua nhà thương mại.",
  "ho_tro": [
-  ["Giãn nợ, giữ nguyên nhóm nợ", "Đang đề nghị", "Cho dự án khả thi, 12/2026", "y"],
-  ["Hạ lãi suất điều hành", "Chưa", "Giữ 4,5% từ 6/2023", "r"],
-  ["Yêu cầu ngân hàng giảm lãi vay", "Đang làm", "Từ 10/2026", "g"],
-  ["Bơm thanh khoản ngắn hạn", "Đang làm", "Qua thị trường mở", "g"],
-  ["Gỡ vướng pháp lý dự án", "Đang làm", "Xử lý 3.783 dự án đến 11/2026", "g"],
-  ["Tín dụng nhà ở xã hội", "Đang làm", "Gói 120.000 tỷ", "g"],
-  ["Nới tín dụng bất động sản", "Một phần", "Nhà ở xã hội, khu công nghiệp", "y"]
+  ["Giãn nợ, giữ nguyên nhóm nợ", "Mới đề nghị", "y", "Bộ Xây dựng đề nghị cơ cấu nợ cho dự án khả thi (26/12/2026).", "Chưa có quy định áp dụng rộng như năm 2023."],
+  ["Hạ lãi suất điều hành", "Chưa", "r", "Lãi suất tái cấp vốn giữ 4,5% từ 6/2023.", "Vướng tỷ giá vì Mỹ đang tăng lãi suất."],
+  ["Giảm lãi vay", "Chưa tới người mua nhà", "r", "Yêu cầu giảm 1,5–2 điểm % cho vay sản xuất, kinh doanh (10/2026).", "Lãi vay mới bình quân mới giảm 0,2–0,5 điểm %. Vay mua nhà không thuộc diện ưu tiên."],
+  ["Bơm thanh khoản", "Chỉ ngắn hạn", "y", "Có lúc gần 500.000 tỷ đang lưu hành qua thị trường mở.", "Lãi qua đêm về 2,23%, nhưng kỳ hạn 2 tuần đến 6 tháng vẫn trên 8,4% (23/12/2026)."],
+  ["Gỡ vướng pháp lý dự án", "Có tiến triển", "g", "Xử lý 3.783 trong hơn 5.000 dự án tồn đọng (11/2026).", "Giúp chủ đầu tư bán được hàng, nhưng cũng làm nguồn cung tăng thêm.", 75],
+  ["Gói vay nhà ở xã hội", "Rất chậm", "r", "Giải ngân 23.120 trên 153.000 tỷ sau hơn 3,5 năm. Người mua nhà chỉ vay 3.560 tỷ.", "Bằng khoảng 0,4% tổng nợ vay bất động sản, gần như không đổi được thị trường.", 15],
+  ["Nới hạn mức tín dụng", "Hết hạn 31/12/2026", "y", "Năm 2026 không tính nhà ở xã hội và khu công nghiệp vào hạn mức.", "Nhà thương mại vẫn bị kiểm soát. Chưa thấy thông báo gia hạn sang 2027."]
  ],
  "sau_ho_tro": [
   ["Lần đầu hạ lãi suất mỗi đợt", "7 lần", 2.6, 22.1, "5/7", -14.8],

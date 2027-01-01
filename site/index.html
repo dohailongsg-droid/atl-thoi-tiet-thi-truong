@@ -3883,7 +3883,7 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
             <div class="dl-note" id="bds-n" hidden></div>
             <div id="bds-ds"></div>
           </div>
-          <script defer src="bds.js?v=1"></script>
+          <script defer src="bds.js?v=2"></script>
           <div class="dl-blk" id="dl-c" hidden>
             <div class="dl-cap">Tín hiệu đảo chiều lãi suất <button type="button" class="dl-i" id="dl-ic" aria-label="Giải thích đèn đảo chiều lãi suất" aria-expanded="false">ⓘ</button></div>
             <div class="dl-big" id="dl-hc"></div><p class="dl-sub" id="dl-sc"></p>
@@ -4010,16 +4010,17 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
     $('vmo-mxf').textContent = 'Khung trắng = hiện tại. Hai ô trên cùng của cột phải = vùng đáy. ' + cuTxt(J);
     /* đọc tín hiệu */
     var rd = $('vmo-rd'); rd.textContent = '';
-    function sig(bad, tx) { var p = mk('p', 'sg'), e = mk('em', bad ? 'x' : 't', bad ? 'XẤU' : 'TỐT'); p.appendChild(e); p.appendChild(mk('span', '', tx)); rd.appendChild(p); }
-    sig(h.x_cpi, 'CPI Mỹ ' + mmY(h.ky_cpi) + ' ' + vn(h.cpi_yoy, 2) + '% so cùng kỳ, ' + (h.x_cpi ? 'cao hơn' : 'không cao hơn') + ' 6 tháng trước (' + vn(h.cpi_6t, 2) + '%)' + (h.cpi_cho ? ' · CPI tháng mới chưa công bố, tạm dùng kỳ trước' : ''));
-    sig(h.x_dau, 'Brent ~' + vn(h.brent, 0) + ' USD, ' + sg(h.brent_yoy, 0) + '% so cùng kỳ (ngưỡng +20%)');
-    sig(h.x_pmi, h.pmi < 50 ? 'PMI ' + vn(h.pmi, 1) + ' (' + mmY(h.ky_pmi) + ') dưới 50' : 'PMI ' + vn(h.pmi, 1) + ' (' + mmY(h.ky_pmi) + ') ' + (h.x_pmi ? 'từ 50 trở lên nhưng không cao hơn 6 tháng trước (' + vn(h.pmi_6t, 1) + ')' : 'từ 50 trở lên và đang lên so với 6 tháng trước (' + vn(h.pmi_6t, 1) + ')'));
+    function sig(bad, tx, co) { var p = mk('p', 'sg'), e = mk('em', co === false ? '' : bad ? 'x' : 't', co === false ? 'CHỜ' : bad ? 'XẤU' : 'TỐT'); if (co === false) tx = tx.split(' ')[0] + ': chưa có số mới.'; p.appendChild(e); p.appendChild(mk('span', '', tx)); rd.appendChild(p); }
+    sig(h.x_cpi, 'CPI Mỹ ' + mmY(h.ky_cpi) + ' ' + vn(h.cpi_yoy, 2) + '% so cùng kỳ, ' + (h.x_cpi ? 'cao hơn' : 'không cao hơn') + ' 6 tháng trước (' + vn(h.cpi_6t, 2) + '%)' + (h.cpi_cho ? ' · CPI tháng mới chưa công bố, tạm dùng kỳ trước' : ''), h.cpi_yoy != null);
+    sig(h.x_dau, 'Brent ~' + vn(h.brent, 0) + ' USD, ' + sg(h.brent_yoy, 0) + '% so cùng kỳ (ngưỡng +20%)', h.brent_yoy != null);
+    sig(h.x_pmi, h.pmi < 50 ? 'PMI ' + vn(h.pmi, 1) + ' (' + mmY(h.ky_pmi) + ') dưới 50' : 'PMI ' + vn(h.pmi, 1) + ' (' + mmY(h.ky_pmi) + ') ' + (h.x_pmi ? 'từ 50 trở lên nhưng không cao hơn 6 tháng trước (' + vn(h.pmi_6t, 1) + ')' : 'từ 50 trở lên và đang lên so với 6 tháng trước (' + vn(h.pmi_6t, 1) + ')'), h.pmi != null);
     if (h.tg_gia) {
       var pt = mk('p', 'sg'), dn = h.tg_ngay ? h.tg_ngay.slice(8, 10).replace(/^0/, '') + '/' + h.tg_ngay.slice(5, 7).replace(/^0/, '') : '';
       pt.appendChild(mk('em', h.tg_bat ? 'x' : 't', h.tg_bat ? 'NHÍCH' : 'ỔN'));
       pt.appendChild(mk('span', '', 'Phụ · tỷ giá USD/VND ' + vn(h.tg_gia, 0) + (dn ? ' (' + dn + ')' : '') + ', ' + sg(h.tg_up, 2) + '% so đáy 13 tuần (' + vn(h.tg_day13, 0) + ')' + (h.tg_bat ? ': đang nhích nhanh' : '; bật khi vượt ~' + vn(h.tg_moc, 0)) + '. Không tính vào số tín hiệu xấu.'));
       rd.appendChild(pt);
     }
+    if (h.n_xau == null) return;
     var cc = J.ma_tran[h.n_xau][col], p3 = mk('p', 'st');
     p3.appendChild(document.createTextNode('→ '));
     p3.appendChild(mk('b', 'n', h.vung_day ? 'VÙNG ĐÁY' : TEN[h.n_xau] + ' (' + h.n_xau + ' xấu)'));

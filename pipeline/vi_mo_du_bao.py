@@ -17,6 +17,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "dash_out", "vi_mo_du_bao.json")
 CACHE = os.path.join(HERE, "state", "vi_mo_cache.json")
 SEED = os.path.join(HERE, "pmi_seed.csv")
+CPI_SEED = os.path.join(HERE, "cpi_seed.csv")      # số BLS nhập tay khi cả hai nguồn đều treo
+BLS_CPI = "https://api.bls.gov/publicAPI/v1/timeseries/data/CUUR0000SA0"
 TEN = ["ỔN ĐỊNH", "THẬN TRỌNG", "RỦI RO TĂNG", "RỦI RO CAO"]
 BAT_DAU = "2017-01"
 
@@ -54,9 +56,45 @@ def _ser(d):
     return s
 
 
+def bls_cpi():
+    """CPI-U chưa điều chỉnh mùa vụ từ BLS (API v1, không cần khoá, ~3 năm gần nhất): dự phòng khi FRED treo."""
+    j = json.loads(dls.http(BLS_CPI, tries=2, timeout=25))
+    d = {}
+    for x in j["Results"]["series"][0]["data"]:
+        if x["period"][:1] == "M" and x["period"] != "M13":
+            try:
+                d["%s-%s" % (x["year"], x["period"][1:])] = float(x["value"])
+            except ValueError:
+                pass                          # tháng BLS không thu thập (10/2025) ghi "-"
+    if len(d) < 12:
+        raise RuntimeError("BLS quá ít dòng")
+    return d
+
+
 def n_cpi():
-    s = dls.fred("CPIAUCNS")
-    return {d.strftime("%Y-%m"): v for d, v in s}
+    d = {}
+    try:
+        d = {x.strftime("%Y-%m"): v for x, v in dls.fred("CPIAUCNS")}
+    except Exception as e:
+        print("vi_mo_du_bao: FRED CPI lỗi (%s), thử BLS" % str(e)[:60])
+    t = dt.date.today()
+    k = t.year * 12 + t.month - 1 - (1 if t.day >= 16 else 2)          # tháng mới nhất phải có số (BLS công bố khoảng 10–15 tháng sau)
+    if not d or max(d) < "%d-%02d" % (k // 12, k % 12 + 1):
+        try:
+            d = {**d, **bls_cpi()}
+        except Exception as e:
+            if not d:
+                raise
+            print("vi_mo_du_bao: BLS lỗi (%s), dùng FRED" % str(e)[:60])
+    return d
+
+
+def cu_nhat(s, toi_da=3):
+    """Số kỳ phải lùi để có giá trị ở cuối chuỗi (0 = có ngay); None nếu lùi quá toi_da."""
+    for k in range(toi_da + 1):
+        if len(s) > k and pd.notna(s.iloc[-1 - k]):
+            return k
+    return None
 
 
 def n_brent():
@@ -170,6 +208,9 @@ def main():
         print("vi_mo_du_bao: Sheet Vi_mo lỗi (%s)" % str(e)[:60])
         vm = {}
     cpi = lay("cpi", n_cpi, cache, cu)
+    if cpi and os.path.exists(CPI_SEED):
+        for x in csv.DictReader(open(CPI_SEED, encoding="utf8")):
+            cpi.setdefault(x["ky"], float(x["gia_tri"]))
     brent = lay("brent", n_brent, cache, cu)
     pmi = lay("pmi", lambda: n_pmi(vm), cache, cu)
     try:
@@ -197,16 +238,22 @@ def main():
     cpiL, pmiL = cpi_yoy.shift(1), p.shift(1)
     cpi6 = cpiL - cpiL.shift(6)
     # đầu tháng CPI tháng t-1 chưa công bố (thường ~10–15 hằng tháng): tạm dùng tín hiệu CPI của kỳ trước thay vì để cả ô "chưa có số"
-    cpi_cho = False
-    if len(cpiL) > 1 and pd.isna(cpiL.iloc[-1]) and pd.notna(cpiL.iloc[-2]):
-        cpiL.iloc[-1], cpi6.iloc[-1], cpi_cho = cpiL.iloc[-2], cpi6.iloc[-2], True
+    # lùi nhiều kỳ nếu nguồn chậm: không bao giờ để ô cuối trống rồi bị hiểu thành "tốt"
+    cpi_lui = cu_nhat(cpiL)
+    cpi_cho = bool(cpi_lui)
+    if cpi_cho:
+        cpiL.iloc[-1], cpi6.iloc[-1] = cpiL.iloc[-1 - cpi_lui], cpi6.iloc[-1 - cpi_lui]
     pmi6 = pmiL - pmiL.shift(6)
-    # tương tự cho PMI và Brent: chưa có số của kỳ mới nhất thì dùng số kỳ liền trước (đầu tháng)
-    pmi_cho = dau_cho = False
-    if len(pmiL) > 1 and pd.isna(pmiL.iloc[-1]) and pd.notna(pmiL.iloc[-2]):
-        pmiL.iloc[-1], pmi6.iloc[-1], pmi_cho = pmiL.iloc[-2], pmi6.iloc[-2], True
-    if len(brent_yoy) > 1 and pd.isna(brent_yoy.iloc[-1]) and pd.notna(brent_yoy.iloc[-2]):
-        brent_yoy.iloc[-1], dau_cho = brent_yoy.iloc[-2], True
+    pmi_lui, dau_lui = cu_nhat(pmiL), cu_nhat(brent_yoy)
+    pmi_cho, dau_cho = bool(pmi_lui), bool(dau_lui)
+    if pmi_cho:
+        pmiL.iloc[-1], pmi6.iloc[-1] = pmiL.iloc[-1 - pmi_lui], pmi6.iloc[-1 - pmi_lui]
+    if dau_cho:
+        brent_yoy.iloc[-1] = brent_yoy.iloc[-1 - dau_lui]
+    if pd.isna(vm_.iloc[-1]):                     # đầu tháng chưa có phiên nào: dùng giá đóng cửa gần nhất
+        vm_.iloc[-1] = float(vdaily.iloc[-1])
+    if today.day >= 16 and cpi_lui:
+        print("vi_mo_du_bao: CẢNH BÁO CPI Mỹ trễ %d kỳ, kiểm tra nguồn" % cpi_lui)
     ok_c, ok_d, ok_p = cpi6.notna(), brent_yoy.notna(), pmi6.notna()
     x_cpi, x_dau = cpi6 > 0, brent_yoy > 20
     x_pmi = (pmiL >= 50) & (pmi6 <= 0)
@@ -240,8 +287,8 @@ def main():
     # tháng hiện tại: dòng cuối có đủ tín hiệu
     L = D.iloc[-1]
     ct = D.index[-1]
-    ht = {"thang": str(ct), "cpi_yoy": r(L.cpi_yoy), "cpi_6t": r(cpiL.shift(6).loc[ct - 1] if cpi_cho else cpiL.shift(6).loc[ct]), "cpi_tang_toc": r(L.cpi6), "ky_cpi": str(ct - (2 if cpi_cho else 1)), "cpi_cho": cpi_cho, "pmi_cho": pmi_cho, "dau_cho": dau_cho,
-          "brent": r(b.loc[ct] if pd.notna(b.loc[ct]) else b.loc[ct - 1], 1), "brent_yoy": r(L.brent_yoy, 1), "pmi": r(L.pmi, 1), "pmi_6t": r(pmiL.shift(6).loc[ct - 1] if pmi_cho else pmiL.shift(6).loc[ct], 1), "pmi6": r(L.pmi6, 1), "ky_pmi": str(ct - (2 if pmi_cho else 1)),
+    ht = {"thang": str(ct), "cpi_yoy": r(L.cpi_yoy), "cpi_6t": r(cpiL.shift(6).loc[ct - (cpi_lui or 0)]), "cpi_tang_toc": r(L.cpi6), "ky_cpi": str(ct - 1 - (cpi_lui or 0)), "cpi_cho": cpi_cho, "pmi_cho": pmi_cho, "dau_cho": dau_cho,
+          "brent": r(b.loc[ct - (dau_lui or 0)], 1), "brent_yoy": r(L.brent_yoy, 1), "pmi": r(L.pmi, 1), "pmi_6t": r(pmiL.shift(6).loc[ct - (pmi_lui or 0)], 1), "pmi6": r(L.pmi6, 1), "ky_pmi": str(ct - 1 - (pmi_lui or 0)),
           "x_cpi": bool(x_cpi.loc[ct]), "x_dau": bool(x_dau.loc[ct]), "x_pmi": bool(x_pmi.loc[ct]),
           "n_xau": None if pd.isna(L.n) else int(L.n), "dd": r(L.dd, 1), "vung_day": bool(L.vung), "vni": r(L.vni, 1)}
     ht["trang_thai"] = None if ht["n_xau"] is None else TEN[ht["n_xau"]]
