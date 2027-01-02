@@ -24,6 +24,6 @@ for i,r in enumerate(R[1:],start=2):
 for x in A.get("trung_rong",[])+A.get("ve_so",[]):
     if (A["ngay"],x["ma"]) in seen: continue
     out.append({"ngay":A["ngay"],"loai":loai(x["loai"]),"ma":x["ma"],"nganh":x["nganh"],"gia_tin_hieu":x["gia"],"cat_lo":x["cat_lo"],
-      "gia_hien_tai":x["gia"],"lai_lo":None,"gia_mua":None,"trang_thai":"Mới: mua giá đóng cửa phiên sau","nguong_thoat":x["st_tuan"]})
+      "gia_hien_tai":x["gia"],"lai_lo":None,"gia_mua":None,"trang_thai":"Mới: mua ATO phiên sau","nguong_thoat":x["st_tuan"]})
 out.sort(key=lambda r:r["ngay"],reverse=True)
 json.dump(out,open("dash_out/lenh_dai.json","w"),ensure_ascii=False,allow_nan=False); print("lenh_dai",len(out))

@@ -297,7 +297,8 @@ if os.path.exists("tr_in.json"):
         for k,nm in [(20,"t20"),(60,"t60")]:
             if i+k<len(idx) and s.iloc[i+k]==s.iloc[i+k]: u[nm]=[round(s.iloc[i+k]/1000,2),round((s.iloc[i+k]/base-1)*100,2)]
         if i+1<len(idx):
-            e=s.iloc[i+1]; res=None
+            e=ato(mac,i); res=None      # mua ATO phien sau tin hieu (tu 2/1/2027; truoc do la gia dong cua)
+            if e is None: continue
             for k in range(i+3,min(i+251,len(idx))):
                 p=s.iloc[k]
                 if p!=p: continue

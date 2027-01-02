@@ -6,7 +6,7 @@ Không lưu trạng thái: mỗi lần chạy tính lại từ ngày bắt đầ
 Quy tắc (cũng ghi trong file kết quả để trang hiển thị):
 - Nhóm ngành theo groups.py (nhóm có từ 3 mã trở lên). Long đầu của nhóm = mã đang trên MA50 có tăng giá 60 phiên cao nhất nhóm
   (xếp hạng % tăng 60 phiên trong các mã GTGD TB20 ≥ 3 tỷ). Trùng với "hạng 1" của tab Xếp hạng trong nhóm về thứ tự sức mạnh giá.
-- Mỗi 5 phiên xét lại một lần, vào hoặc ra ở giá đóng cửa phiên sau. Mỗi mã 2% NAV. Tỷ trọng mỗi mã chốt theo vùng lúc mua: vùng 1–2: 2%, vùng 3: 3,3%, vùng 4–5: 5,3% NAV. Mã nào mạnh nhất (xếp hạng cao) được vào trước.
+- Mỗi 5 phiên xét lại một lần, vào hoặc ra ở giá ATO phiên sau. Mỗi mã 2% NAV. Tỷ trọng mỗi mã chốt theo vùng lúc mua: vùng 1–2: 2%, vùng 3: 3,3%, vùng 4–5: 5,3% NAV. Mã nào mạnh nhất (xếp hạng cao) được vào trước.
 - Giữ mã đang nắm nếu vẫn trên MA50 và sức mạnh giá chưa kém mã dẫn đầu nhóm quá 20 điểm xếp hạng; nếu không thì bán và đổi sang mã dẫn đầu mới.
 - Cắt lỗ −10% theo giá đóng cửa. Tôn trọng T+2 (không bán trước phiên thứ ba).
 - Tổng tỷ trọng cổ phiếu không vượt trần theo vùng nhiệt kế: vùng 1–2: 30%, vùng 3: 50%, vùng 4–5: 80%, vùng 6: không mua mới.
@@ -40,14 +40,15 @@ def main():
     mp = jl("dash_out/mo_phong.json", {})
     start = os.environ.get("LD_START") or mp.get("ngay_bat_dau") or START_DEFAULT
     P = vp.load("vn_prices_long.csv.gz", start="2024-01-01")
-    C, VAL, VNI = P["C"], P["VAL"], P["VNI"]
+    C, VAL, VNI, O = P["C"], P["VAL"], P["VNI"], P["O"]
     if phien.chua_dong(C.index[-1].date().isoformat()):      # bỏ nến dở dang, chỉ dùng phiên đã chốt giá
-        C, VAL, VNI = C.iloc[:-1], VAL.iloc[:-1], VNI.iloc[:-1]
+        C, VAL, VNI, O = C.iloc[:-1], VAL.iloc[:-1], VNI.iloc[:-1], O.iloc[:-1]
     idx = [d.date().isoformat() for d in C.index]
     N = len(idx)
     cols = list(C.columns)
     cix = {c: i for i, c in enumerate(cols)}
     cv = C.values
+    ov = O.reindex(columns=cols).where(lambda x: x > 0).fillna(C).values      # giá ATO, thiếu thì giá đóng cửa
     ma50 = C.rolling(50).mean()
     mem = VAL.rolling(20).mean() >= 3
     r60 = (C / C.shift(60) - 1).where(mem)
@@ -100,10 +101,10 @@ def main():
                 last_px[j] = float(v)
             return last_px.get(j)
 
-        def sell(j, i, why):
+        def sell(j, i, why, ato=False):
             nonlocal cash
             p = pos.pop(j)
-            px = px_of(j, i)
+            px = float(ov[i, j]) if ato else px_of(j, i)
             proceeds = p["sl"] * px * (1 - FEE)
             cash += proceeds
             p.update(ngay_thoat=idx[i], gia_thoat=px, thu_ve=proceeds, ly_do=why)
@@ -117,26 +118,24 @@ def main():
                 it = -cash * LAI_VAY * gap / 365
                 cash -= it
                 lai_vay += it
-            for j in list(pos):
-                px_of(j, i)
-            # 1. thực thi lệnh chờ (tín hiệu ở phiên trước) tại giá đóng cửa phiên i
+            # 1. thực thi lệnh chờ (tín hiệu ở phiên trước) tại giá ATO phiên i; NAV lúc này tính theo giá đóng cửa phiên trước
             if pend is not None and i > i0:
                 sells, buys = pend
                 pend = None
                 for j, why in sells:
-                    if j in pos and cv[i, j] == cv[i, j] and i - pos[j]["i"] >= 2:
-                        sell(j, i, why)
-                nav_now = cash + sum(p["sl"] * (px_of(j, i) or p["px"]) for j, p in pos.items())
+                    if j in pos and cv[i, j] == cv[i, j] and i - pos[j]["i"] >= 3:      # hàng về chiều T+2 nên ATO sớm nhất là T+3
+                        sell(j, i, why, True)
+                nav_now = cash + sum(p["sl"] * (last_px.get(j) or p["px"]) for j, p in pos.items())
                 cap = CAP.get(zone_of[idx[i - 1]], 0.30) if mode == "tran" else MAXX
                 ty = TY_Z.get(zone_of[idx[i - 1]], TY)
                 for k, j in buys:
                     if j in pos or cv[i, j] != cv[i, j]:
                         continue
-                    expo = sum(p["sl"] * (px_of(jj, i) or p["px"]) for jj, p in pos.items())
+                    expo = sum(p["sl"] * (last_px.get(jj) or p["px"]) for jj, p in pos.items())
                     if cap <= 0 or expo + ty * nav_now > cap * nav_now + 1:
                         skipped.append(dict(ma=cols[j], ngay=d, ly_do=("Vượt trần tỷ trọng vùng %d (%d%%)" % (zone_of[idx[i - 1]], round(cap * 100))) if mode == "tran" else "Vượt mức tối đa 100% NAV"))
                         continue
-                    px = float(cv[i, j])
+                    px = float(ov[i, j])
                     sl = int(math.floor(ty * nav_now / px / 100) * 100)
                     room = cash + (MAXB * nav_now if mode == "mo" else 0)
                     while sl > 0 and sl * px * (1 + FEE) > room:
@@ -146,7 +145,10 @@ def main():
                         continue
                     cost = sl * px * (1 + FEE)
                     cash -= cost
+                    last_px[j] = px
                     pos[j] = dict(j=j, ma=cols[j], nhom=gl[k], sl=sl, px=px, i=i, ngay_mua=d, chi_phi=cost, ty_nav=round(sl * px / nav_now * 100, 2))
+            for j in list(pos):
+                px_of(j, i)
             # 2. cắt lỗ theo giá đóng cửa
             for j in list(pos):
                 p = pos[j]
@@ -229,7 +231,7 @@ def main():
     assume = [
         "Vốn giả định 1 tỷ đồng, không dùng margin. Mỗi nhóm ngành (có từ 3 mã) giữ 1 mã long đầu. Tỷ trọng mỗi mã theo vùng nhiệt kế lúc mua: vùng 1–2: 2%, vùng 3: 3,3%, vùng 4–5: 5,3% NAV.",
         "Long đầu của nhóm = mã trên MA50 có sức mạnh giá 60 phiên cao nhất nhóm (xếp hạng trong các mã GTGD TB20 từ 3 tỷ).",
-        "Xét lại mỗi 5 phiên, vào hoặc ra ở giá đóng cửa phiên sau. Giữ mã đang nắm nếu còn trên MA50 và chưa kém mã dẫn đầu quá 20 điểm xếp hạng; nếu không thì bán và đổi sang mã dẫn đầu mới.",
+        "Xét lại mỗi 5 phiên, vào hoặc ra ở giá ATO phiên sau. Giữ mã đang nắm nếu còn trên MA50 và chưa kém mã dẫn đầu quá 20 điểm xếp hạng; nếu không thì bán và đổi sang mã dẫn đầu mới.",
         "Cắt lỗ −10% theo giá đóng cửa, tôn trọng T+2.",
         "Tổng tỷ trọng cổ phiếu không vượt trần theo vùng nhiệt kế (vùng 1–2: 30%, vùng 3: 50%, vùng 4–5: 80%, vùng 6: không mua mới). Mã mạnh hơn được vào trước.",
         "Phí và thuế 0,3% mỗi vòng, làm tròn lô 100, giá đánh giá theo giá đóng cửa.",

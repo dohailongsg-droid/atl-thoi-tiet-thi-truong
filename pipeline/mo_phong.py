@@ -5,7 +5,7 @@ boloc_all.json (để biết vùng nhiệt kế lúc có tín hiệu), vn_prices
 
 Quy ước (ghi cả trong file kết quả để trang hiển thị):
 - Mã MUA của bộ lọc: 5% NAV/mã, vào ATO phiên sau tín hiệu (giá đã ghi trong nhật ký).
-- Vé số / Trứng rồng: 3% NAV/mã (Trứng rồng tạm dùng 3% như vé số), vào giá đóng cửa phiên sau tín hiệu.
+- Vé số / Trứng rồng: 3% NAV/mã (Trứng rồng tạm dùng 3% như vé số), vào ATO phiên sau tín hiệu.
 - Thoát đúng giá và ngày hệ thống đã ghi (cắt lỗ −8%, tín hiệu trước 27/12/2026 là −7%, hoặc theo quy tắc MA20 / dải trên / đáy 10 phiên...).
 - Mã MUA chỉ vào nếu tổng tỷ trọng cổ phiếu sau khi mua không vượt trần theo vùng nhiệt kế lúc có tín hiệu.
 - Phí + thuế 0,3% mỗi vòng (0,15% mỗi chiều như backtest), làm tròn lô 100 cổ phiếu, không dùng margin.
@@ -89,7 +89,7 @@ def main():
         if not ed:
             continue
         t = dict(ma=r["ma"], loai=r["loai"], ngay_tin_hieu=r["ngay"], ngay_mua=ed, gia_mua=float(r["gia_mua"]), cat_lo=r.get("cat_lo"),
-                 ty=TY_VE, gio="close", vung=None)
+                 ty=TY_VE, gio="open", vung=None)
         ts = str(r.get("trang_thai") or "")
         if ts.startswith("Đã bán") and r.get("gia_hien_tai"):
             xd = find_exit_date(r["ma"], ed, r["gia_hien_tai"]) or last_d
@@ -100,7 +100,7 @@ def main():
                 cap_nhat=datetime.date.today().isoformat())
     assume = [
         "Vốn giả định 1 tỷ đồng, không dùng margin.",
-        "Mã MUA của bộ lọc: 5% NAV mỗi mã; vào ATO phiên sau tín hiệu. Vé số và Trứng rồng: 3% NAV mỗi mã; vào giá đóng cửa phiên sau tín hiệu.",
+        "Mã MUA của bộ lọc: 5% NAV mỗi mã; vào ATO phiên sau tín hiệu. Vé số và Trứng rồng: 3% NAV mỗi mã; cũng vào ATO phiên sau.",
         "Thoát đúng giá và ngày hệ thống đã ghi trong nhật ký (cắt lỗ −8%, tín hiệu trước 27/12/2026 là −7%, hoặc theo quy tắc MA20, dải trên Bollinger, đáy 10 phiên).",
         "Mã MUA chỉ được vào nếu tổng tỷ trọng cổ phiếu sau khi mua không vượt trần theo vùng nhiệt kế lúc có tín hiệu (vùng 1–2: 30%, vùng 3: 50%, vùng 4–5: 80%, vùng 6: không mua mới).",
         "Phí và thuế 0,3% mỗi vòng (0,15% mỗi chiều như backtest). Làm tròn lô 100 cổ phiếu. Giá mark-to-market theo giá đóng cửa.",

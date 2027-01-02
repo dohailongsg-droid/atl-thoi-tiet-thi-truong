@@ -84,7 +84,7 @@ function main() {
     IDS.forEach(function (id) {
       try {
         const def = TH.get(id); if (!def) return;
-        const VAO = function (e) { return def.ato && D.o[e] > 0 ? D.o[e] : c[e]; };
+        const VAO = function (e) { return D.o[e] > 0 ? D.o[e] : c[e]; };
         const LU = TH.luat(id), MH = LU.mh || 1e9, r = TH.calc(id, D), B = LU.rs ? r.buy.map(function (q, i) { return q && D.r60[i] >= LU.rs ? 1 : 0; }) : r.buy, M5 = LU.cho ? TH.ta.sma(c, 5) : null, SE = r.sell || null, SA = r.sellAt || null;
         const ex = new Uint8Array(n); if (SE) for (let i = 0; i < n; i++) if (SE[i]) ex[i] = 1;
         /* --- thống kê: lặp lại simulate() --- */

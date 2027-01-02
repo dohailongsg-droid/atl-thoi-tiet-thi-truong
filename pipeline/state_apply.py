@@ -22,8 +22,8 @@ def prepare():
         if (d.startswith("MUA") and (empty(r[5]) or empty(r[12]) or empty(r[14]) or empty(r[16]))) or (d.startswith("THEO DÕI") and (empty(r[12]) or empty(r[14]))):
             bin_.append([i, r[0], r[2], r[4], r[3], r[1]])
     for i, r in enumerate(T[1:], start=2):
-        r = pad(r, 20)
-        if len(str(r[3])) == 3 and not str(r[18]).startswith("Thoát"): tin.append([i, r[0], r[3], r[5]])
+        r = pad(r, 21)      # cột 21 = "ATO": lệnh đã tính theo giá ATO. Lệnh cũ đã đóng mà chưa có dấu này thì tính lại một lần
+        if len(str(r[3])) == 3 and not (str(r[18]).startswith("Thoát") and r[20] == "ATO"): tin.append([i, r[0], r[3], r[5]])
     save("boloc_in.json", bin_); save("tr_in.json", tin); save("boloc_all.json", B); save("tr_all.json", T)
     print("prepare: boloc_in", len(bin_), "tr_in", len(tin))
 
@@ -59,11 +59,11 @@ def apply():
     for u in A.get("cap_nhat_lenh_dai", []):
         i = u["dong"] - 1
         if not (1 <= i < len(T)): continue
-        r = T[i] = pad(T[i], 20)
+        r = T[i] = pad(T[i], 21)
         if "t20" in u: ch += setv(r, 12, s(u["t20"][0])) + setv(r, 13, s(u["t20"][1]))
         if "t60" in u: ch += setv(r, 14, s(u["t60"][0])) + setv(r, 15, s(u["t60"][1]))
-        if "thoat" in u: r[16], r[17], r[18] = s(u["thoat"][0]), s(u["thoat"][1]), "Thoát: " + str(u["thoat"][2]); ch += 1
-        elif "dang_giu" in u: r[16], r[17], r[18], r[19] = s(u["dang_giu"][0]), s(u["dang_giu"][1]), "Đang giữ", s(u["dang_giu"][2]); ch += 1
+        if "thoat" in u: r[16], r[17], r[18], r[20] = s(u["thoat"][0]), s(u["thoat"][1]), "Thoát: " + str(u["thoat"][2]), "ATO"; ch += 1
+        elif "dang_giu" in u: r[16], r[17], r[18], r[19], r[20] = s(u["dang_giu"][0]), s(u["dang_giu"][1]), "Đang giữ", s(u["dang_giu"][2]), "ATO"; ch += 1
     # E2: lệnh dài mới
     have = {(str(pad(r, 1)[0])[:10], str(pad(r, 4)[3])) for r in T[1:]}
     for x in A.get("trung_rong", []) + A.get("ve_so", []):

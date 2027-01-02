@@ -241,13 +241,13 @@ def sang():
     if not giua and NG == PHIEN_TRUOC: C = [[v["ma"], v["vao"], v["cl"], v["nhom"]] for v in cho.values()]
     elif S["moc"].get("cho_ngay") == PHIEN_TRUOC: C = S["moc"].get("cho") or []      # số liệu đã sang phiên mới thì lấy danh sách chốt chiều hôm trước
     else: C = None                                                             # lượt chốt phiên trước bị hỏng: không nhắc lại danh sách cũ
-    Cn, Cd, Cc = ([x for x in C or [] if x[3] == n] for n in "ndl")
+    Cn, Cd, Cl = ([x for x in C or [] if x[3] == n] for n in "ndl")
     if C:
         dong = lambda D: [f"{m} quanh {gia(a)}, cắt lỗ {gia(b)}" + (" (ngắn hạn)" if n == "n" else "") for m, a, b, n in D[:12]]
         if Cn: T += ["", f"<b>Giao dịch T+ (nắm giữ tối đa {GIU_T} phiên)</b>"] + dong(Cn)
         if Cd: T += ["", "<b>Trung và dài hạn</b>"] + dong(Cd)
-        if Cc: T += ["", "<b>Mua cuối phiên hôm nay (lệnh ATC, 14:30–14:45)</b>"] + dong(Cc)
-        T.append("Mỗi mã tối đa 5% tài khoản" + (", ưu tiên mua giá ATO." if Cn or Cd else "."))
+        if Cl: T += ["", "<b>Theo xu hướng</b>"] + dong(Cl)
+        T.append("Mỗi mã tối đa 5% tài khoản, ưu tiên mua giá ATO.")
     else: T.append("Hôm nay không có mã mới, không mua đuổi." if C is not None else "Số chốt phiên trước chưa đủ nên chưa có danh sách mua mới. Không mua theo danh sách cũ.")
     ban = [(k, X[k]) for k in S["lenh"] if k in X and "xong|" + k not in S["gui"]]
     if ban: T += ["", "<b>Đã chạm điểm bán (còn giữ thì bán)</b>"] + [f"{ten_lenh(k)}: {'lãi' if x[0] > 0 else 'lỗ'} {pt(x[0])}" + (f", giá {gia(x[3])} ngày {dm(x[2])}" if x[3] and x[2] else "") for k, x in ban]
@@ -360,17 +360,15 @@ def tin_chieu():
     r = nhanh.viet(LV, 1445, S["moc"].get("tin_nhanh") or [])
     if not r: return
     G = gia_live(); T = [r[0]]
-    atc = lambda v: v["nhom"] == "l" and v["th"] == PHIEN_TRUOC      # mua ở giá đóng cửa hôm nay: số trang lúc này còn là giá giữa phiên
     def lai(v):
         g = G.get(v["ma"]) or v["gia"]
-        if atc(v): return 0, g
         return (g / v["vao"] - 1) * 100 if g and v["vao"] else v["lai"] or 0, g
     dat = lambda v, g: bool(v["mt"]) and g >= v["mt"] and so_phien(v) >= 3
-    cu_ = [v for k, v in giu.items() if k not in X] + [v for v in cho.values() if atc(v)]      # đang giữ, kể cả mã vừa mua cuối phiên
-    moi = [v for v in cho.values() if v["th"] < NAY and not atc(v)]      # tín hiệu hôm trước, mua trong hôm nay
+    cu_ = [v for k, v in giu.items() if k not in X]
+    moi = [v for v in cho.values() if v["th"] < NAY]      # tín hiệu hôm trước, mua trong hôm nay
     if cu_:
         D = sorted(((lai(v), v) for v in cu_), key=lambda z: -z[0][0])
-        T += ["", "<b>Danh mục nắm giữ</b>"] + [f"{v['ten']} mua {gia(g)} (cuối phiên hôm nay)" if atc(v) else f"{v['ten']} mua {gia(v['vao'])} → {gia(g)} <b>{pt(l)}</b>" + (", đã đạt mục tiêu" if dat(v, g) else "") for (l, g), v in D[:12] if g] + ([f"và {len(D) - 12} mã khác"] if len(D) > 12 else [])
+        T += ["", "<b>Danh mục nắm giữ</b>"] + [f"{v['ten']} mua {gia(v['vao'])} → {gia(g)} <b>{pt(l)}</b>" + (", đã đạt mục tiêu" if dat(v, g) else "") for (l, g), v in D[:12] if g] + ([f"và {len(D) - 12} mã khác"] if len(D) > 12 else [])
         gan = [f"{v['ten']} còn {so((g / v['cl'] - 1) * 100)}%" for (l, g), v in D if v["cl"] and g and so_phien(v) >= 3 and 0 < g / v["cl"] - 1 < .035]
         if gan: T.append("Sát điểm bán: " + ", ".join(gan) + ".")
         thung = [v["ten"] for (l, g), v in D if v["cl"] and g and so_phien(v) >= 3 and g <= v["cl"]]

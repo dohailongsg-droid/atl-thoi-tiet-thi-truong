@@ -839,11 +839,11 @@
     var r = ATLTH.calc('gs', D, Q), g = ATLTH.calc('gs', D, G), ic = ATLTH.calc('ichi', D).plots;
     if (may) c.fill(ic[3][1], ic[4][1], { up: 'rgba(110,150,200,.26)', down: 'rgba(110,150,200,.26)' });
     if (tk) { c.plot('Nhanh', ic[0][1], { color: '#42a5f5', width: 1 }); c.plot('Chậm', ic[1][1], { color: '#ef8f50', width: 1 }); }
-    /* mua giá đóng cửa phiên sau tín hiệu, bán từ T+2 */
+    /* mua ATO phiên sau tín hiệu, bán từ T+2 */
     var st = new Array(n), giu = new Uint8Array(n), e = -1, p = 0, last = null, cho = false, gv = function (v) { return v.toFixed(v < 100 ? 1 : 0).replace('.', ','); };
     for (i = 0; i < n; i++) {
       st[i] = NA;
-      if (e < 0) { if (r.buy[i]) { if (i + 1 < n) { e = i + 1; p = C[e]; c.mark(e, { pos: 'below', text: 'MUA ' + gv(p), box: true, bg: '#2e9e4f', fg: '#fff', dau: 1 }); } else cho = true; } continue; }   /* nhãn nằm đúng phiên khớp mua, ghi giá để tự đối chiếu % */
+      if (e < 0) { if (r.buy[i]) { if (i + 1 < n) { e = i + 1; p = c.open[e] > 0 ? c.open[e] : C[e]; c.mark(e, { pos: 'below', text: 'MUA ' + gv(p), box: true, bg: '#2e9e4f', fg: '#fff', dau: 1 }); } else cho = true; } continue; }   /* nhãn nằm đúng phiên khớp mua, ghi giá để tự đối chiếu % */
       if (i < e) continue;
       giu[i] = 1; st[i] = SL ? p * (1 - SL / 100) : NA; if (i < e + 2) continue;
       var cat = SL && C[i] <= p * (1 - SL / 100), het = MH && i - e >= MH;

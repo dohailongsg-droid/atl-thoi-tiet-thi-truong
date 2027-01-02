@@ -16,7 +16,7 @@ SITE = os.environ.get("ATL_SITE") or os.path.join(HERE, "..", "site")
 STATE = os.environ.get("ATL_STATE") or os.path.join(HERE, "state")
 LOG = os.path.join(STATE, "so_forward.jsonl")
 OUT = os.path.join(SITE, "data", "forward_mo_phong.json")
-PHIEN_BAN = "2026-12-v181"          # đổi mã này mỗi khi sửa quy tắc mô phỏng, để biết lệnh nào sinh ra từ quy tắc nào
+PHIEN_BAN = "2027-01-ato"          # đổi mã này mỗi khi sửa quy tắc mô phỏng, để biết lệnh nào sinh ra từ quy tắc nào
 DANH_MUC = [("atl", "ATL (Bollinger + RS, Vé số, Trứng rồng)", "mo_phong.json"),
             ("long_dau", "Long đầu", "mo_phong_long_dau.json"),
             ("dragon", "Dragon Code", "mo_phong_dragon.json"),

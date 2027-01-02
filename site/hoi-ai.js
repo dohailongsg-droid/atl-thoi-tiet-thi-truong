@@ -370,7 +370,7 @@
     } return r;
   }
   function theoNhan(d, mk) {   /* mua giá đóng cửa nến sau nhãn mua, bán giá đóng cửa nến sau nhãn bán kế tiếp */
-    var L = mk.filter(function (m) { var s = String(m.o.text || ''); return RMUA.test(s) || RBAN.test(s); }).sort(function (a, b) { return a.i - b.i; }), v = null, r = []; L.forEach(function (m) { var s = String(m.o.text), e = m.i + 1; if (e >= d.c.length) return; if (RMUA.test(s)) { if (v == null) v = e; } else if (v != null && e > v) { r.push((d.c[e] / d.c[v] - 1) * 100 - 0.3); v = null; } });
+    var L = mk.filter(function (m) { var s = String(m.o.text || ''); return RMUA.test(s) || RBAN.test(s); }).sort(function (a, b) { return a.i - b.i; }), v = null, r = []; L.forEach(function (m) { var s = String(m.o.text), e = m.i + 1; if (e >= d.c.length) return; if (RMUA.test(s)) { if (v == null) v = e; } else if (v != null && e > v) { r.push((d.c[e] / (d.o && d.o[v] > 0 ? d.o[v] : d.c[v]) - 1) * 100 - 0.3); v = null; } });
     return r.length ? { n: r.length, w: r.filter(function (x) { return x > 0; }).length, a: r.reduce(function (s, x) { return s + x; }, 0) / r.length } : null;
   }
   function phanUng(I) {
