@@ -100,7 +100,7 @@ def viet(d, moc, da_gui=()):
     if not dau and k.get("rong_ty") is not None:
         r = k["rong_ty"]; q = tai(ch, phut(TRUOC[moc]), "ngoai"); M = [x["ma"] for x in k.get("top_mua") or [] if x["rong_ty"] > 0][:2]; B = [x["ma"] for x in k.get("top_ban") or [] if x["rong_ty"] < 0][:2]
         lm = next((x for x in (k.get("top_mua") if r >= 0 else k.get("top_ban")) or [] if abs(r) >= .02 * gt and x["rong_ty"] * r > 0 and abs(x["rong_ty"]) >= .8 * abs(r)), None)   # một mã chiếm gần hết
-        T.append(f"• Khối ngoại {'mua' if r >= 0 else 'bán'} ròng {so(abs(r), 0)} tỷ" + (f" (mua {', '.join(M)}" + (f"; bán {', '.join(B)}" if B else "") + ")" if M else "") + ". " + (f"Riêng {lm['ma']} đã {so(abs(lm['rong_ty']), 0)} tỷ, các mã khác gần như cân bằng." if lm else y_ngoai(r, gt, r - q["ngoai"], gia - q["vni"]) if q else ""))
+        T.append(f"• Khối ngoại {'mua' if r >= 0 else 'bán'} ròng {so(abs(r), 0)} tỷ" + (f" (mua {', '.join(M)}" + (f"; bán {', '.join(B)}" if B else "") + ")" if M else "") + ". " + (f"Riêng {lm['ma']} đã {so(abs(lm['rong_ty']), 0)} tỷ, các mã khác gần như cân bằng." if lm else y_ngoai(r, gt, r, gia - gia / (1 + pct / 100)) if cuoi else y_ngoai(r, gt, r - q["ngoai"], gia - q["vni"]) if q else ""))
     ng = sorted([x for x in d.get("nganh") or [] if x["so_ma"] >= 5 and x["gtgd_ty"] >= .008 * gt], key=lambda x: -x["pct"])
     if len(ng) >= 5 and not dau:
         g = lambda L: ", ".join(f"{e(GON.get(x['nganh'], x['nganh']))} {pt(x['pct'])}" for x in L[:2]); a, z = [x for x in ng if x["pct"] >= .05], [x for x in ng[::-1] if x["pct"] <= -.05]
@@ -108,7 +108,7 @@ def viet(d, moc, da_gui=()):
     if moc in (1130, 1445) and (d.get("tac_dong") or {}).get("ds"):
         ds = d["tac_dong"]["ds"]; a = [x for x in ds if x[1] > 0][:2]; z = sorted([x for x in ds if x[1] < 0], key=lambda x: x[1])[:2]
         T.append("• " + ". ".join(x for x in (a and "Kéo chỉ số: " + ", ".join(f"{x[0]} +{so(x[1])} điểm" for x in a), z and "Đè chỉ số: " + ", ".join(f"{x[0]} {so(x[1])} điểm" for x in z)) if x))
-    f = lambda L: ", ".join(f"{x['ma']} {pt(x['pct'])}" for x in L[:3]); a, z = [x for x in d.get("top_tang") or [] if x["pct"] > 0], [x for x in d.get("top_giam") or [] if x["pct"] < 0]
+    f = lambda L: ", ".join(f"{x['ma']} {pt(x['pct'])}" for x in L[:3]); a, z = [x for x in d.get("top_tang") or [] if 0 < x["pct"] <= 7.5], [x for x in d.get("top_giam") or [] if -7.5 <= x["pct"] < 0]      # quá 7,5% là mã phiên đầu lên sàn, biên độ khác
     if a or z: T.append("• " + ". ".join(x for x in (a and "Mạnh nhất: " + f(a), z and "Yếu nhất: " + f(z)) if x))
     # nhận xét: ai mạnh hơn, rồi chỉ số đang ở đâu
     it, nhe = ts < .035, not vot
@@ -128,5 +128,6 @@ def viet(d, moc, da_gui=()):
     if moc == 1415 and v15: N.append(f"15 phút qua chỉ số {'tăng' if d15 > 0 else 'giảm'} {so(abs(d15))} điểm" + ("" if not (g15 and h15 and h15 > 0) else ", tiền khớp " + ("tăng vọt" if vot else "nhiều hơn hôm trước" if g15 > 1.1 * h15 else "ít hơn hôm trước" if g15 < .9 * h15 else "như hôm trước")) + (": lực bán cuối phiên đang mạnh lên." if d15 <= -3 else "."))
     T += ["", "<b>Nhận xét:</b> " + " ".join(N)]
     L = [] if dau else tin(d, da_gui)
-    if L: T += ["", "<b>Tin tức</b>"] + [f"• <a href=\"{html.escape(x['link'])}\">{e(x['tieu_de'].strip())}</a> ({e(x['nguon'].split(' · ')[0])})" for x in L]
-    return "\n".join(T), [x["link"] for x in L]
+    V = ["<b>Tin tức</b>"] + [f"• <a href=\"{html.escape(x['link'])}\">{e(x['tieu_de'].strip())}</a> ({e(x['nguon'].split(' · ')[0])})" for x in L] if L else []
+    if V and not cuoi: T += [""] + V
+    return "\n".join(T), [x["link"] for x in L], "\n".join(V) if cuoi else ""      # tin cuối phiên: bot đặt phần tin xuống dưới danh mục

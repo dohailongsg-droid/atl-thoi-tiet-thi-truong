@@ -177,6 +177,16 @@ def parse_json(text):
 NUM = re.compile(r"\d+(?:[.,]\d+)*")
 
 
+CHUOI = re.compile(r"chuỗi|liên tiếp|liên tục|\d+ (?:tháng|tuần|phiên)", re.I)
+def bo_ky_luc(s):
+    """Nguồn tin hay gọi chuỗi tăng giảm của VN-Index là kỷ lục dù không đúng (4 tháng giảm cuối 2026; năm 2010 và 2012 có 7 tháng): bỏ các chữ này trong câu nói về chuỗi."""
+    def cau(c):
+        if not (re.search(r"VN-?Index|chứng khoán|thị trường", c, re.I) and CHUOI.search(c)): return c
+        c = re.sub(r"\s*,?\s*(?:dài|tệ|mạnh|sâu|lớn) nhất (?:trong |từ trước )?(?:lịch sử|đến nay|tới nay)", "", c, flags=re.I)
+        return re.sub(r"\s+(?:mang tính |ở mức )?(?:kỷ lục|lịch sử)(?=[\s.,;:]|$)", "", c, flags=re.I)
+    return "".join(cau(c) for c in re.split(r"(?<=[.!?])(?=\s)", s or ""))
+
+
 def validate(result, cands):
     """Giữ tin hợp lệ; bỏ số liệu không có trong tin gốc; chỉ gắn link từ danh sách ứng viên."""
     out, warn = [], []
@@ -199,7 +209,7 @@ def validate(result, cands):
                 bullets.append(b)
             else:
                 warn.append(f"bỏ bullet có số không có trong tin gốc: {b[:60]}")
-        out.append({"tieu_de": it.get("tieu_de", ""), "nhan": it["nhan"], "cau": it.get("cau", ""),
+        out.append({"tieu_de": bo_ky_luc(it.get("tieu_de", "")), "nhan": it["nhan"], "cau": bo_ky_luc(it.get("cau", "")),
                     "bullets": bullets, "link": src["link"], "nguon": src["source"], "ngay": src["date"]})
     return out, warn
 
@@ -219,7 +229,7 @@ def main():
             try:
                 result = parse_json(fn(prompt))
                 items, warn = validate(result, cands)
-                gocnhin = result.get("gocnhin", "")
+                gocnhin = bo_ky_luc(result.get("gocnhin", ""))
                 if items:
                     status, provider = "ok", name
                     break
