@@ -605,11 +605,13 @@
     }
     c.status([[ten, nghi ? 'rgba(229,83,75,.95)' : ten === 'SẴN SÀNG MUA' ? 'rgba(120,123,134,.9)' : 'rgba(46,139,87,.95)']].concat(giu && SL ? [['Cắt lỗ ' + (p * (1 - SL / 100)).toFixed(2).replace('.', ','), null]] : []), bang);
   }
-  /* dấu MUA/BÁN cho RSI, Stochastic, DMI, Bollinger: mỗi lượt một MUA rồi một BÁN, cùng luật với Backtest. P: thông số đang đặt trên đồ thị. Trả về [[nến, 1 mua | -1 bán]] */
+  /* dấu mua bán cho RSI, Stochastic, DMI, Bollinger, cùng luật với Backtest. Chỉ báo ô phụ: hiện MỌI điểm mua và bán (không xen kẽ); trên khung giá: một mua rồi một bán. P: thông số đang đặt trên đồ thị. Trả về [[nến, 1 mua | -1 bán]] */
+  function moi(a, k) { return !!(a && a[k] && !(k && a[k - 1])); }   /* phiên đầu tiên của tín hiệu, không lặp lại khi tín hiệu kéo dài nhiều phiên */
   function dau(D, id, P) { var q = params(id), o = [], g = false, k; for (k in P) q[k] = P[k]; var r = BY[id].calc(D, q);
+    if (id !== 'bbr') { for (k = 0; k < D.c.length; k++) { if (moi(r.buy, k)) o.push([k, 1]); if (moi(r.sell, k)) o.push([k, -1]); } return o; }
     for (k = 0; k < D.c.length; k++) { if (!g && r.buy[k]) { o.push([k, 1]); g = true; } else if (g && r.sell[k]) { o.push([k, -1]); g = false; } } return o; }
   function veDau(c, id, P) { if (!c.input('Hiện dấu MUA/BÁN', true, { group: 'Hiển thị' })) return; var nen = id === 'bbr';
-    dau(ctxD(c), id, P).forEach(function (m) { var x = m[1] > 0; c.mark(m[0], nen ? { pos: x ? 'below' : 'above', text: x ? 'MUA' : 'BÁN', box: true, bg: x ? '#2e9e4f' : '#f23645', fg: '#fff' } : x ? { loc: 'bottom', kind: 'triUp', color: '#00e676', text: 'MUA' } : { loc: 'top', kind: 'triDown', color: '#ff5252', text: 'BÁN' }); }); }
+    dau(ctxD(c), id, P).forEach(function (m) { var x = m[1] > 0; c.mark(m[0], nen ? { pos: x ? 'below' : 'above', text: x ? 'MUA' : 'BÁN', box: true, bg: x ? '#2e9e4f' : '#f23645', fg: '#fff', dau: m[1] } : x ? { loc: 'bottom', kind: 'triUp', color: '#00e676', text: 'MUA', dau: 1 } : { loc: 'top', kind: 'triDown', color: '#ff5252', text: 'BÁN', dau: -1 }); }); }
   /* vẽ một chỉ báo bằng ngữ cảnh c: đọc tham số qua c.input, vẽ đường, mây, mức ngang và dấu MUA/BÁN */
   function preset(c, id) {
     var d = BY[id], over = {};
@@ -623,10 +625,11 @@
     if (r.marks) { r.marks.forEach(function (m) { c.mark(m[0], m[2] > 0 ? { pos: 'below', shape: 'arrowUp', color: m[1] === 'M3 xa' ? '#7cb98a' : '#00c853', text: m[1] } : { pos: 'above', shape: 'arrowDown', color: '#ff5252', text: m[1] }); }); return; }
     var sub = d.pane === 'sub', inPos = false, e = -1, n = D.c.length;
     for (var i = 0; i < n; i++) {
-      if (r.buy[i] && !inPos) { if (sub) c.mark(i, { loc: 'bottom', kind: 'triUp', color: '#00e676', text: 'MUA' }); else c.mark(i, { pos: 'below', shape: 'arrowUp', color: '#00c853', text: 'MUA' }); inPos = true; e = i; continue; }
+      if (sub && !r.sellAt) { if (moi(r.buy, i)) c.mark(i, { loc: 'bottom', kind: 'triUp', color: '#00e676', text: 'MUA', dau: 1 }); if (moi(r.sell, i)) c.mark(i, { loc: 'top', kind: 'triDown', color: '#ff5252', text: 'BÁN', dau: -1 }); continue; }   /* ô phụ: hiện mọi điểm mua và bán */
+      if (r.buy[i] && !inPos) { if (sub) c.mark(i, { loc: 'bottom', kind: 'triUp', color: '#00e676', text: 'MUA', dau: 1 }); else c.mark(i, { pos: 'below', shape: 'arrowUp', color: '#00c853', text: 'MUA', dau: 1 }); inPos = true; e = i; continue; }
       if (!inPos) continue;
       var s = r.sellAt ? r.sellAt(i, e) : (r.sell && r.sell[i]);
-      if (s) { if (sub) c.mark(i, { loc: 'top', kind: 'triDown', color: '#ff5252', text: 'BÁN' }); else c.mark(i, { pos: 'above', shape: 'arrowDown', color: '#ff5252', text: 'BÁN' }); inPos = false; }
+      if (s) { if (sub) c.mark(i, { loc: 'top', kind: 'triDown', color: '#ff5252', text: 'BÁN', dau: -1 }); else c.mark(i, { pos: 'above', shape: 'arrowDown', color: '#ff5252', text: 'BÁN', dau: -1 }); inPos = false; }
     }
   }
   /* dgr (định giá theo lợi nhuận) đã gộp vào rhq: ẩn khỏi mọi danh sách chọn, chỉ còn gọi được theo id cho pipeline */

@@ -796,10 +796,11 @@
       fanBull[i] = mn > mx;
     }
     var xUp = ta.crossover(avgS, avgL), xDn = ta.crossunder(avgS, avgL), holding = false;
+    if (!c.input('Hiện dấu MUA/BÁN', true, { group: 'Hiển thị' })) return;
     for (i = 0; i < n; i++) {
       if (i < 60) continue;
-      if (!holding && fanBull[i] && !fanBull[i - 1]) { c.mark(i, { pos: 'below', text: 'MUA', box: true, bg: '#2e9e4f', fg: '#fff' }); holding = true; }
-      else if (holding && xDn[i]) { c.mark(i, { pos: 'above', text: 'BÁN', box: true, bg: '#f23645', fg: '#fff' }); holding = false; }
+      if (!holding && fanBull[i] && !fanBull[i - 1]) { c.mark(i, { pos: 'below', text: 'MUA', box: true, bg: '#2e9e4f', fg: '#fff', dau: 1 }); holding = true; }
+      else if (holding && xDn[i]) { c.mark(i, { pos: 'above', text: 'BÁN', box: true, bg: '#f23645', fg: '#fff', dau: -1 }); holding = false; }
     }
   }
 
@@ -819,10 +820,11 @@
     c.fill(senA, senB, { up: 'rgba(76,175,80,.14)', down: 'rgba(255,82,82,.14)', from: 0 });
     if (c.input('Hiện Chikou', false)) c.plot('Chikou', fwd(C, -25), { color: '#43a047', width: 1, style: 'dotted' });
     /* điểm mua bán lấy thẳng từ tin-hieu.js để đồ thị, Backtest và Bộ lọc luôn cùng một luật */
+    if (!c.input('Hiện dấu MUA/BÁN', true, { group: 'Hiển thị' })) return;
     var r = ATLTH.calc('ichi', ATLTH.ctxD(c)), holding = false;
     for (i = 52; i < n; i++) {
-      if (!holding && r.buy[i]) { c.mark(i, { pos: 'below', text: 'MUA', box: true, bg: '#2e9e4f', fg: '#fff' }); holding = true; }
-      else if (holding && r.sell[i]) { c.mark(i, { pos: 'above', text: 'BÁN', box: true, bg: '#f23645', fg: '#fff' }); holding = false; }
+      if (!holding && r.buy[i]) { c.mark(i, { pos: 'below', text: 'MUA', box: true, bg: '#2e9e4f', fg: '#fff', dau: 1 }); holding = true; }
+      else if (holding && r.sell[i]) { c.mark(i, { pos: 'above', text: 'BÁN', box: true, bg: '#f23645', fg: '#fff', dau: -1 }); holding = false; }
     }
   }
 
@@ -903,10 +905,11 @@
     c.plot('Keltner trên', up, { color: '#ef5350', width: 1, style: 'dotted' });
     c.plot('Keltner dưới', lo, { color: '#26a69a', width: 1, style: 'dotted' });
     var xUpB = ta.crossover(C, up), holding = false;
+    if (!c.input('Hiện dấu MUA/BÁN', true, { group: 'Hiển thị' })) return;
     for (i = 0; i < n; i++) {
       if (i < EL + AL) continue;
-      if (!holding && xUpB[i]) { c.mark(i, { pos: 'below', text: 'MUA', box: true, bg: '#2e9e4f', fg: '#fff' }); holding = true; }
-      else if (holding && C[i] < lo[i]) { c.mark(i, { pos: 'above', text: 'BÁN', box: true, bg: '#f23645', fg: '#fff' }); holding = false; }
+      if (!holding && xUpB[i]) { c.mark(i, { pos: 'below', text: 'MUA', box: true, bg: '#2e9e4f', fg: '#fff', dau: 1 }); holding = true; }
+      else if (holding && C[i] < lo[i]) { c.mark(i, { pos: 'above', text: 'BÁN', box: true, bg: '#f23645', fg: '#fff', dau: -1 }); holding = false; }
     }
   }
 
@@ -982,11 +985,19 @@
       { zOrder: function () { return 'top'; }, renderer: function () { return { draw: function (tg) { self.draw(tg, false); } }; } }
     ];
   }
-  Overlay.prototype.attached = function (p) { this.req = p.requestUpdate; };
+  Overlay.prototype.attached = function (p) { this.req = p.requestUpdate; if (!this.chart) this.chart = p.chart; };
   Overlay.prototype.detached = function () { this.req = null; };
   Overlay.prototype.updateAllViews = function () {};
   Overlay.prototype.paneViews = function () { return this._v; };
   Overlay.prototype.set = function (o) { this.t = o.t; this.bg = o.bg || []; this.boxes = o.boxes || []; this.shapes = o.shapes || []; this.fills = o.fills || []; if (this.req) this.req(); };
+  /* dấu mua (✓ xanh) và bán (✕ đỏ), dùng chung cho đồ thị, ô phụ và khung gom. y là tâm dấu, r là nửa bề rộng */
+  var MAU_DAU = { '1': '#149447', '-1': '#e0322b' };
+  function kyHieu(g, x, y, r, mua, mau) {
+    g.save(); g.lineCap = g.lineJoin = 'round';
+    g.beginPath(); if (mua) { g.moveTo(x - r, y); g.lineTo(x - r * 0.25, y + r * 0.75); g.lineTo(x + r, y - r * 0.8); } else { var q = r * 0.8; g.moveTo(x - q, y - q); g.lineTo(x + q, y + q); g.moveTo(x + q, y - q); g.lineTo(x - q, y + q); }
+    g.strokeStyle = SANG ? 'rgba(255,255,255,.9)' : 'rgba(15,19,26,.9)'; g.lineWidth = Math.max(3.6, r * 0.95); g.stroke();
+    g.strokeStyle = mau || (SANG ? MAU_DAU[mua ? 1 : -1] : mua ? '#2fd071' : '#ff5a50'); g.lineWidth = Math.max(1.8, r * 0.45); g.stroke(); g.restore();
+  }
   function rrect(ctx, x, y, w, h, r) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); }
   Overlay.prototype.draw = function (tg, bottom) {
     var self = this, ts = this.chart.timeScale(), se = this.series, t = this.t, n = t.length;
@@ -1019,6 +1030,7 @@
         var x = X[b.i]; if (!vis(x)) return;
         var y = se.priceToCoordinate(b.price); if (y == null || isna(y)) return;
         var key = b.i + (b.above ? 'a' : 'b'), off = stack[key] || 0;
+        if (b.dau) { kyHieu(ctx, x, b.above ? y - 11 - off : y + 11 + off, 5, b.dau > 0, b.bg); stack[key] = off + 15; return; }
         if (b.plain) { ctx.font = '600 8px system-ui,sans-serif'; ctx.fillStyle = b.fg; ctx.fillText(b.text, x, b.above ? y - 6 - off : y + 6 + off); stack[key] = off + 9; return; }
         ctx.font = 'bold 10.5px system-ui,sans-serif';
         var w = Math.max(ctx.measureText(b.text).width + 10, 18), h = 16;
@@ -1035,6 +1047,7 @@
       self.shapes.forEach(function (s) {
         var x = X[s.i]; if (!vis(x)) return;
         var key = s.i + s.loc, off = st2[key] || 0, bot = s.loc === 'bottom', y = bot ? H - 16 - off : 16 + off, r = 6;
+        if (s.dau) { kyHieu(ctx, x, bot ? H - 9 - off : 9 + off, 4.6, s.dau > 0, s.color); st2[key] = off + 13; return; }
         ctx.fillStyle = s.color; ctx.beginPath();
         if (s.kind === 'diamond') { ctx.moveTo(x, y - r - 1); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r + 1); ctx.lineTo(x - r, y); }
         else if (s.kind === 'triUp') { ctx.moveTo(x, y - r); ctx.lineTo(x + r, y + r - 1); ctx.lineTo(x - r, y + r - 1); }
@@ -1130,6 +1143,11 @@
         if (mo.hidden) return;
         var txt = (mo.text != null && !kk.dyn) ? mo.text : (o.text || '');
         var above = mo.pos ? mo.pos === 'above' : o.pos === 'above';
+        if (o.dau && mo.text == null && !mo.shape) {   /* chỉ báo phổ biến: ✓ mua, ✕ bán, không chữ */
+          if (o.loc) shapes.push({ i: m.i, loc: mo.pos === 'top' || mo.pos === 'bottom' ? mo.pos : o.loc, dau: o.dau, color: mo.color, text: '' });
+          else boxes.push({ i: m.i, price: above ? d.h[m.i] : d.l[m.i], above: above, dau: o.dau, bg: mo.color });
+          return;
+        }
         if (o.box) {
           var bg = mo.color || o.bg || o.color || '#888', fg = o.plain ? (mo.color || dam(o.fg || '#fff', 1)) : (mo.fg || o.fg || '#fff');
           boxes.push({ i: m.i, price: above ? d.h[m.i] : d.l[m.i], above: above, text: txt, bg: bg, fg: fg, plain: !!o.plain });
@@ -1787,5 +1805,5 @@
   }
   (function () { if (!document.head) return; /* các bước tính số liệu nạp tệp này ngoài trình duyệt */ var st = document.createElement('style'); st.textContent = '.cb-pal{position:fixed;z-index:2147483200;width:264px;max-height:calc(100vh - 16px);overflow:auto;box-sizing:border-box;padding:12px;background:var(--color-panel,#1e222d);color:var(--color-fg,#ddd);border:1px solid var(--cds-chart-grid,#555);border-radius:10px;box-shadow:0 14px 44px rgba(0,0,0,.55);font:13px system-ui,sans-serif}.cb-pr{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-bottom:4px}.cb-pr.gap{margin-top:8px}.cb-pr button{appearance:none;aspect-ratio:1;padding:0;border:1px solid rgba(128,128,128,.25);border-radius:4px;cursor:pointer}.cb-pr button.on{outline:2px solid #2962ff;outline-offset:1px}.cb-pc{display:inline-block;position:relative;margin-top:6px;cursor:pointer;color:var(--color-fg-muted,#999)}.cb-pc input{position:absolute;opacity:0;left:0;top:0;width:100%;height:100%;cursor:pointer}.cb-ph{font-size:12px;color:var(--color-fg-muted,#999);margin:10px 0 5px}.cb-pa{display:flex;align-items:center;gap:8px}.cb-pa input{flex:1;accent-color:#2962ff}.cb-pa span{min-width:42px;text-align:right}.cb-ps{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}.cb-ps button{appearance:none;background:none;color:inherit;border:1px solid var(--cds-chart-grid,#555);height:34px;cursor:pointer;display:flex;align-items:center;justify-content:center}.cb-ps button i{display:block;width:30px}.cb-ps button[aria-pressed="true"]{background:#2962ff;color:#fff}'; document.head.appendChild(st); })();
 
-  window.ATLCB = { dam: function (col, chu) { SANG = nenSang(); return dam(col, chu); }, palette: palette, palClose: palClose, setWorld: function (w) { WORLD = w; }, hasWorld: function () { return !!WORLD; }, ta: ta, presets: PRESETS, template: TEMPLATE, meta: meta, compile: compile, exec: exec, mount: mount, makeCtx: makeCtx, draw: { toggleVP: function () { if (CUR) CUR.toggleVP(); }, vpOn: function () { return !!(CUR && CUR.vpOn()); }, hasVP: function () { return !!(CUR && CUR.hasVP()); }, vpItems: function () { return CUR ? CUR.vpItems() : []; }, delVP: function (id) { if (CUR) CUR.delVP(id); }, clearVP: function () { if (CUR) CUR.clearVP(); }, mount: drawMount, state: DS, redraw: function () { regEach(function (c) { c.redraw(); }); }, tool: setTool, unmount: regOff, sym: function () { var c = actC(); return c ? c.sym.split('|')[0] : ''; }, clearAll: function () { var c = actC(); if (c) c.clearAll(); }, count: function () { var c = actC(); return c ? c.count() : 0; }, undo: function () { var c = actC(); return c ? c.undo() : false; }, canUndo: function () { var c = actC(); return !!(c && c.canUndo()); } }, wheelFix: wheelFix };
+  window.ATLCB = { kyHieu: kyHieu, lopDau: function (se) { SANG = nenSang(); var o = new Overlay(null, se); se.attachPrimitive(o); return o; }, dam: function (col, chu) { SANG = nenSang(); return dam(col, chu); }, palette: palette, palClose: palClose, setWorld: function (w) { WORLD = w; }, hasWorld: function () { return !!WORLD; }, ta: ta, presets: PRESETS, template: TEMPLATE, meta: meta, compile: compile, exec: exec, mount: mount, makeCtx: makeCtx, draw: { toggleVP: function () { if (CUR) CUR.toggleVP(); }, vpOn: function () { return !!(CUR && CUR.vpOn()); }, hasVP: function () { return !!(CUR && CUR.hasVP()); }, vpItems: function () { return CUR ? CUR.vpItems() : []; }, delVP: function (id) { if (CUR) CUR.delVP(id); }, clearVP: function () { if (CUR) CUR.clearVP(); }, mount: drawMount, state: DS, redraw: function () { regEach(function (c) { c.redraw(); }); }, tool: setTool, unmount: regOff, sym: function () { var c = actC(); return c ? c.sym.split('|')[0] : ''; }, clearAll: function () { var c = actC(); if (c) c.clearAll(); }, count: function () { var c = actC(); return c ? c.count() : 0; }, undo: function () { var c = actC(); return c ? c.undo() : false; }, canUndo: function () { var c = actC(); return !!(c && c.canUndo()); } }, wheelFix: wheelFix };
 })();

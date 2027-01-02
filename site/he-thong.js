@@ -128,6 +128,7 @@
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 9.5px system-ui,sans-serif';
     r.out.marks.forEach(function (m) {
       if (m.i < a) return; var t = String(m.o.text || ''), up = m.o.pos === 'above' || m.o.loc === 'top', x = X(m.i), co = m.o.bg || m.o.color || (up ? '#d9483b' : '#1f8f4e');
+      if (m.o.dau) { ATLCB.kyHieu(g, Math.min(Math.max(x, 7), w - 7), tr ? (up ? Math.max(7, Y(d.h[m.i]) - 9) : Math.min(h - 7, Y(d.l[m.i]) + 9)) : up ? 7 : h - 7, tr ? 4.4 : 3.8, m.o.dau > 0); return; }
       if (tr) { if (!(MUA.test(t) || BAN.test(t) || /CHoCH|BOS/.test(t))) return; t = (t.match(/^(CẮT LỖ|[^\s\d]+)/) || [t])[0]; var tw = g.measureText(t).width + 8, ty = up ? Math.max(1, Y(d.h[m.i]) - 18) : Math.min(h - 15, Y(d.l[m.i]) + 4), tx = Math.min(Math.max(x - tw / 2, 1), w - tw - 1); g.fillStyle = BAN.test(t) ? '#d9483b' : MUA.test(t) ? '#1f8f4e' : co; g.beginPath(); if (g.roundRect) g.roundRect(tx, ty, tw, 14, 3); else g.rect(tx, ty, tw, 14); g.fill(); g.fillStyle = '#fff'; g.fillText(t, tx + tw / 2, ty + 7.5); return; }
       g.fillStyle = m.o.color || co; g.beginPath(); var yy = up ? 4 : h - 4, q = up ? 1 : -1; g.moveTo(x - 3.5, yy - 3 * q); g.lineTo(x + 3.5, yy - 3 * q); g.lineTo(x, yy + 3.5 * q); g.fill();
     });

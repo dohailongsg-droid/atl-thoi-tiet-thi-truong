@@ -48,7 +48,7 @@ const KIND = {
   vnt: { file: 'mo_phong_vnt.json', ten: 'VN Timing', w: { B: 0.02, SB: 0.01, SPr: 0.01, BR: 0.01 }, sell: { SELL: 1 }, half: { TP: 1 }, mua_t: 'B (Buy) 2% NAV, SB (Strong Buy) 1%, SPr (Spring) 1%, BR (Breakout) 1%', ban_t: 'nhãn SELL (nhãn TP chỉ bán 50% số cổ phiếu đang giữ)' },
   gmma: { file: 'mo_phong_gmma.json', ten: 'GMMA', w: { 'MUA': 0.05 }, sell: { 'BÁN': 1 }, mua_t: 'MUA 5% NAV (cả 6 EMA ngắn 3–15 vừa vượt lên trên cả 6 EMA dài 30–60, tức xu hướng tăng vừa xác nhận)', ban_t: 'nhãn BÁN (nhóm EMA ngắn cắt xuống dưới nhóm EMA dài)' },
   ichimoku: { file: 'mo_phong_ichimoku.json', ten: 'Ichimoku', w: { 'MUA': 0.05 }, sell: { 'BÁN': 1 }, mua_t: 'MUA 5% NAV (Tenkan trên Kijun, Chikou trên giá 26 nến trước, giá trên mây). Lệnh có tín hiệu trước 4/1/2027 theo luật cũ: Tenkan cắt lên Kijun trên mây', ban_t: 'nhãn BÁN (cả 3 điều kiện cùng ngược lại; lệnh theo luật cũ bán khi giá đóng cửa dưới mây)' },
-  keltner: { file: 'mo_phong_keltner.json', ten: 'Keltner Channel', w: { 'MUA': 0.05 }, sell: { 'BÁN': 1 }, mua_t: 'MUA 5% NAV (giá đóng cửa vượt lên dải trên Keltner, EMA20 ± 2×ATR10)', ban_t: 'nhãn BÁN (giá đóng cửa thủng kênh dưới Keltner; lệnh có tín hiệu trước 4/1/2027 theo luật cũ: bán khi xuống dưới đường giữa)' }
+  keltner: { file: 'mo_phong_keltner.json', ten: 'Keltner Channel', w: { 'MUA': 0.05 }, sell: { 'BÁN': 1 }, mua_t: 'MUA 5% NAV (giá đóng cửa vượt lên dải trên Keltner, EMA20 ± 2×ATR10)', ban_t: 'nhãn BÁN (giá đóng cửa thủng kênh dưới Keltner)' }
 };
 const ONLY = process.argv.slice(2).filter(function (a) { return KIND[a]; });
 const RUN = ONLY.length ? ONLY : ['dragon', 'vnt', 'gmma', 'ichimoku', 'keltner', 'atr'];
@@ -63,15 +63,6 @@ function ichiGhep(d) {
     const moi = d.t[i] >= ICHI_MOI;
     if (!giu) { if (moi ? b.buy[i] : a.buy[i]) { giu = moi ? 2 : 1; marks.push({ i: i, o: { text: 'MUA' } }); } }
     else if (giu === 2 ? b.sell[i] : d.c[i] < Math.min(a.may[0][i], a.may[1][i])) { giu = 0; marks.push({ i: i, o: { text: 'BÁN' } }); }
-  }
-  return { marks: marks };
-}
-/* Keltner đổi luật bán cùng ngày: lệnh mới bán khi thủng kênh dưới (như Backtest), lệnh cũ vẫn bán dưới đường giữa */
-function keltGhep(d) {
-  const m = TH.ta.ema(d.c, 20), a = TH.ta.atr(d.h, d.l, d.c, 10), up = m.map(function (x, i) { return x + 2 * a[i]; }), marks = []; let giu = 0;
-  for (let i = 30; i < d.c.length; i++) {
-    if (!giu) { if (d.c[i] > up[i] && d.c[i - 1] <= up[i - 1]) { giu = d.t[i] >= ICHI_MOI ? 2 : 1; marks.push({ i: i, o: { text: 'MUA' } }); } }
-    else if (d.c[i] < (giu === 2 ? m[i] - 2 * a[i] : m[i])) { giu = 0; marks.push({ i: i, o: { text: 'BÁN' } }); }
   }
   return { marks: marks };
 }
@@ -158,7 +149,7 @@ function main() {
         }
       });
       RUN.filter(function (kd) { return !KIND[kd].custom; }).forEach(function (kd) {
-        const K = KIND[kd], o = kd === 'ichimoku' ? ichiGhep(d) : kd === 'keltner' ? keltGhep(d) : A.exec(FN[kd], d, idx, {}), B = {}, S = {};
+        const K = KIND[kd], o = kd === 'ichimoku' ? ichiGhep(d) : A.exec(FN[kd], d, idx, {}), B = {}, S = {};
         o.marks.forEach(function (m) { const t = m.o.text; if (K.w[t]) { (B[m.i] = B[m.i] || []); if (B[m.i].indexOf(t) < 0) B[m.i].push(t); } if (K.sell[t]) S[m.i] = t; else if (K.half && K.half[t] && !S[m.i]) S[m.i] = t; });
         Object.keys(S).forEach(function (q) { if (d.t[+q] >= START) ((SELL[kd][sym] = SELL[kd][sym] || {})[d.t[+q]] = S[q]); });
         Object.keys(B).forEach(function (q) {

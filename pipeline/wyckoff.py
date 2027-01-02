@@ -103,10 +103,15 @@ def wyckoff(O, H, L, C, V, dates):
             if lps is not None: sk.append(["LPS", D(lps), "Last Point of Support: nhịp chỉnh giữ trên vùng"])
             mk = bool(c > top and up_tr)
             put(8, mk, f"giá {c/top*100-100:+.0f}% so với đỉnh vùng" + (", MA50 dốc lên" if up_tr else ""))
+            # đã có SOS mà sau đó đóng cửa dưới đáy SC: nền cũ hỏng, không còn là pha D dù giá đã hồi lại một phần
+            hong = so is not None and not mk and so < n - 1 and np.nanmin(C[so + 1:]) < L[sc]
             if c < L[sc] * 0.97:
                 gd = None; pha = "Giảm giá: thủng đáy SC, tích luỹ thất bại"
             elif mk:
                 gd = "E"; pha = "Tăng giá (Mark-up)"
+            elif hong:
+                x = so + 1 + int(np.nanargmax(C[so + 1:] < L[sc]))
+                gd = None; pha = f"Tích luỹ thất bại: đã thủng đáy nền {D(x)[8:]}/{D(x)[5:7]}, chờ nền mới"; sk.append(["SOW", D(x), "Thủng đáy nền sau SOS: tích luỹ thất bại"])
             elif so is not None:
                 gd = "D"; pha = "Tích luỹ · pha D: đã có SOS" + (" và LPS" if lps is not None else ", chờ LPS")
             elif sp is not None:
