@@ -1,7 +1,7 @@
 {
  "cap_nhat": "2027-01-02",
  "moc": 100,
- "phien_ban": "2026-12-v181",
+ "phien_ban": "2027-01-ato",
  "danh_muc": {
   "atl": {
    "ten": "ATL (Bollinger + RS, Vé số, Trứng rồng)",
@@ -9,29 +9,29 @@
     "tu": "2026-10-20",
     "den": "2026-12-31",
     "so_phien": 52,
-    "da_mo": 32,
-    "da_dong": 25,
+    "da_mo": 33,
+    "da_dong": 26,
     "dang_giu": 7,
     "thang": 8,
-    "lai_tb_lenh": -3.64,
-    "lai_pct": -3.014,
+    "lai_tb_lenh": -3.99,
+    "lai_pct": -3.312,
     "vni_pct": -6.621,
-    "sut_max": -4.469,
-    "co_phieu_tb": 26.4
+    "sut_max": -4.575,
+    "co_phieu_tb": 25.6
    },
    "co_tran": {
     "tu": "2026-10-20",
     "den": "2026-12-31",
     "so_phien": 52,
-    "da_mo": 25,
-    "da_dong": 18,
+    "da_mo": 24,
+    "da_dong": 17,
     "dang_giu": 7,
     "thang": 4,
-    "lai_tb_lenh": -5.53,
-    "lai_pct": -3.395,
+    "lai_tb_lenh": -5.07,
+    "lai_pct": -2.458,
     "vni_pct": -6.621,
-    "sut_max": -4.881,
-    "co_phieu_tb": 20.3
+    "sut_max": -3.649,
+    "co_phieu_tb": 18.7
    },
    "bt_ky_vong": null
   },
@@ -41,29 +41,29 @@
     "tu": "2026-10-20",
     "den": "2026-12-31",
     "so_phien": 52,
-    "da_mo": 66,
-    "da_dong": 53,
-    "dang_giu": 13,
-    "thang": 6,
-    "lai_tb_lenh": -5.83,
-    "lai_pct": -5.114,
+    "da_mo": 70,
+    "da_dong": 56,
+    "dang_giu": 14,
+    "thang": 3,
+    "lai_tb_lenh": -6.03,
+    "lai_pct": -5.606,
     "vni_pct": -6.621,
-    "sut_max": -5.518,
-    "co_phieu_tb": 29.4
+    "sut_max": -5.965,
+    "co_phieu_tb": 29.8
    },
    "co_tran": {
     "tu": "2026-10-20",
     "den": "2026-12-31",
     "so_phien": 52,
-    "da_mo": 61,
-    "da_dong": 48,
-    "dang_giu": 13,
-    "thang": 5,
-    "lai_tb_lenh": -6.0,
-    "lai_pct": -4.725,
+    "da_mo": 65,
+    "da_dong": 51,
+    "dang_giu": 14,
+    "thang": 2,
+    "lai_tb_lenh": -6.54,
+    "lai_pct": -5.472,
     "vni_pct": -6.621,
-    "sut_max": -5.051,
-    "co_phieu_tb": 26.4
+    "sut_max": -5.512,
+    "co_phieu_tb": 26.9
    },
    "bt_ky_vong": null
   },
@@ -73,15 +73,15 @@
     "tu": "2026-10-20",
     "den": "2026-12-31",
     "so_phien": 52,
-    "da_mo": 91,
-    "da_dong": 73,
+    "da_mo": 92,
+    "da_dong": 74,
     "dang_giu": 18,
     "thang": 1,
-    "lai_tb_lenh": -6.12,
-    "lai_pct": -12.927,
+    "lai_tb_lenh": -6.54,
+    "lai_pct": -12.888,
     "vni_pct": -6.621,
-    "sut_max": -14.044,
-    "co_phieu_tb": 77.9
+    "sut_max": -14.495,
+    "co_phieu_tb": 77.4
    },
    "co_tran": {
     "tu": "2026-10-20",
@@ -91,11 +91,11 @@
     "da_dong": 20,
     "dang_giu": 10,
     "thang": 1,
-    "lai_tb_lenh": -5.62,
-    "lai_pct": -2.646,
+    "lai_tb_lenh": -5.41,
+    "lai_pct": -1.578,
     "vni_pct": -6.621,
-    "sut_max": -3.242,
-    "co_phieu_tb": 26.3
+    "sut_max": -3.396,
+    "co_phieu_tb": 25.9
    },
    "bt_ky_vong": {
     "lai_tb": 2.8,
@@ -109,29 +109,29 @@
     "tu": "2026-10-20",
     "den": "2026-12-31",
     "so_phien": 52,
-    "da_mo": 159,
-    "da_dong": 135,
+    "da_mo": 156,
+    "da_dong": 132,
     "dang_giu": 24,
-    "thang": 12,
-    "lai_tb_lenh": -4.55,
-    "lai_pct": -11.927,
+    "thang": 10,
+    "lai_tb_lenh": -4.91,
+    "lai_pct": -11.913,
     "vni_pct": -6.621,
-    "sut_max": -12.865,
-    "co_phieu_tb": 75.7
+    "sut_max": -13.686,
+    "co_phieu_tb": 71.5
    },
    "co_tran": {
     "tu": "2026-10-20",
     "den": "2026-12-31",
     "so_phien": 52,
-    "da_mo": 70,
-    "da_dong": 55,
-    "dang_giu": 15,
-    "thang": 9,
-    "lai_tb_lenh": -4.37,
-    "lai_pct": -2.884,
+    "da_mo": 68,
+    "da_dong": 52,
+    "dang_giu": 16,
+    "thang": 7,
+    "lai_tb_lenh": -3.97,
+    "lai_pct": -2.522,
     "vni_pct": -6.621,
-    "sut_max": -3.427,
-    "co_phieu_tb": 27.9
+    "sut_max": -3.641,
+    "co_phieu_tb": 26.1
    },
    "dat_100_lenh_mua": "2026-12-25",
    "bt_ky_vong": {
@@ -181,21 +181,57 @@
    "bt_ky_vong": {
     "lai_tb": 15.4,
     "thang": 36,
-    "ghi_chu": "từ 7/2023: +0,3%"
+    "ghi_chu": "từ 7/2023: +0,4%"
    },
    "khong_tran": {
     "tu": "2026-10-20",
     "den": "2026-12-31",
     "so_phien": 52,
     "da_mo": 19,
-    "da_dong": 17,
-    "dang_giu": 2,
+    "da_dong": 14,
+    "dang_giu": 5,
     "thang": 3,
-    "lai_tb_lenh": -6.65,
-    "lai_pct": -5.686,
+    "lai_tb_lenh": -5.93,
+    "lai_pct": -4.358,
     "vni_pct": -6.621,
-    "sut_max": -6.786,
-    "co_phieu_tb": 45.3
+    "sut_max": -6.824,
+    "co_phieu_tb": 48.5
+   },
+   "co_tran": {
+    "tu": "2026-10-20",
+    "den": "2026-12-31",
+    "so_phien": 52,
+    "da_mo": 5,
+    "da_dong": 5,
+    "dang_giu": 0,
+    "thang": 0,
+    "lai_tb_lenh": -8.59,
+    "lai_pct": -2.153,
+    "vni_pct": -6.621,
+    "sut_max": -2.391,
+    "co_phieu_tb": 10.4
+   }
+  },
+  "mcd": {
+   "ten": "Macdra System",
+   "bt_ky_vong": {
+    "lai_tb": 4.6,
+    "thang": 37,
+    "ghi_chu": "từ 7/2023: +0,2%"
+   },
+   "khong_tran": {
+    "tu": "2026-10-20",
+    "den": "2026-12-31",
+    "so_phien": 52,
+    "da_mo": 20,
+    "da_dong": 16,
+    "dang_giu": 4,
+    "thang": 4,
+    "lai_tb_lenh": -3.75,
+    "lai_pct": -2.903,
+    "vni_pct": -6.621,
+    "sut_max": -6.658,
+    "co_phieu_tb": 44.2
    },
    "co_tran": {
     "tu": "2026-10-20",
@@ -204,48 +240,12 @@
     "da_mo": 6,
     "da_dong": 6,
     "dang_giu": 0,
-    "thang": 0,
-    "lai_tb_lenh": -7.68,
-    "lai_pct": -2.327,
-    "vni_pct": -6.621,
-    "sut_max": -2.374,
-    "co_phieu_tb": 10.4
-   }
-  },
-  "mcd": {
-   "ten": "Macdra System",
-   "bt_ky_vong": {
-    "lai_tb": 4.9,
-    "thang": 38,
-    "ghi_chu": "từ 7/2023: +0,5%"
-   },
-   "khong_tran": {
-    "tu": "2026-10-20",
-    "den": "2026-12-31",
-    "so_phien": 52,
-    "da_mo": 24,
-    "da_dong": 22,
-    "dang_giu": 2,
-    "thang": 5,
-    "lai_tb_lenh": -4.81,
-    "lai_pct": -5.332,
-    "vni_pct": -6.621,
-    "sut_max": -7.03,
-    "co_phieu_tb": 42.5
-   },
-   "co_tran": {
-    "tu": "2026-10-20",
-    "den": "2026-12-31",
-    "so_phien": 52,
-    "da_mo": 7,
-    "da_dong": 7,
-    "dang_giu": 0,
     "thang": 1,
-    "lai_tb_lenh": -5.31,
-    "lai_pct": -1.869,
+    "lai_tb_lenh": -6.05,
+    "lai_pct": -1.832,
     "vni_pct": -6.621,
-    "sut_max": -2.099,
-    "co_phieu_tb": 8.9
+    "sut_max": -2.362,
+    "co_phieu_tb": 10.7
    }
   },
   "gmma": {
@@ -254,29 +254,29 @@
     "tu": "2026-10-20",
     "den": "2026-12-31",
     "so_phien": 52,
-    "da_mo": 41,
-    "da_dong": 32,
+    "da_mo": 42,
+    "da_dong": 33,
     "dang_giu": 9,
-    "thang": 2,
-    "lai_tb_lenh": -5.71,
-    "lai_pct": -7.173,
+    "thang": 0,
+    "lai_tb_lenh": -5.67,
+    "lai_pct": -7.058,
     "vni_pct": -6.621,
-    "sut_max": -10.136,
-    "co_phieu_tb": 63.8
+    "sut_max": -9.722,
+    "co_phieu_tb": 64.0
    },
    "co_tran": {
     "tu": "2026-10-20",
     "den": "2026-12-31",
     "so_phien": 52,
     "da_mo": 13,
-    "da_dong": 10,
-    "dang_giu": 3,
-    "thang": 1,
-    "lai_tb_lenh": -4.58,
-    "lai_pct": -1.937,
+    "da_dong": 9,
+    "dang_giu": 4,
+    "thang": 0,
+    "lai_tb_lenh": -4.7,
+    "lai_pct": -0.85,
     "vni_pct": -6.621,
-    "sut_max": -3.581,
-    "co_phieu_tb": 23.0
+    "sut_max": -3.182,
+    "co_phieu_tb": 24.1
    },
    "bt_ky_vong": {
     "lai_tb": 2.4,
@@ -290,34 +290,34 @@
     "tu": "2026-10-20",
     "den": "2026-12-31",
     "so_phien": 52,
-    "da_mo": 33,
-    "da_dong": 22,
-    "dang_giu": 11,
+    "da_mo": 37,
+    "da_dong": 25,
+    "dang_giu": 12,
     "thang": 0,
-    "lai_tb_lenh": -7.38,
-    "lai_pct": -5.066,
+    "lai_tb_lenh": -7.08,
+    "lai_pct": -6.352,
     "vni_pct": -6.621,
-    "sut_max": -6.317,
-    "co_phieu_tb": 53.1
+    "sut_max": -8.212,
+    "co_phieu_tb": 67.7
    },
    "co_tran": {
     "tu": "2026-10-20",
     "den": "2026-12-31",
     "so_phien": 52,
-    "da_mo": 11,
+    "da_mo": 12,
     "da_dong": 7,
-    "dang_giu": 4,
+    "dang_giu": 5,
     "thang": 0,
-    "lai_tb_lenh": -7.25,
-    "lai_pct": 0.339,
+    "lai_tb_lenh": -6.32,
+    "lai_pct": 0.674,
     "vni_pct": -6.621,
-    "sut_max": -1.751,
-    "co_phieu_tb": 23.7
+    "sut_max": -2.384,
+    "co_phieu_tb": 22.6
    },
    "bt_ky_vong": {
-    "lai_tb": 3.2,
-    "thang": 33,
-    "ghi_chu": "từ 7/2023: +0,9%"
+    "lai_tb": 3.7,
+    "thang": 30,
+    "ghi_chu": "từ 7/2023: +0,1%"
    }
   },
   "keltner": {
@@ -326,70 +326,70 @@
     "tu": "2026-10-20",
     "den": "2026-12-31",
     "so_phien": 52,
-    "da_mo": 49,
-    "da_dong": 44,
-    "dang_giu": 5,
-    "thang": 3,
-    "lai_tb_lenh": -4.79,
-    "lai_pct": -9.766,
+    "da_mo": 30,
+    "da_dong": 23,
+    "dang_giu": 7,
+    "thang": 0,
+    "lai_tb_lenh": -9.68,
+    "lai_pct": -10.565,
     "vni_pct": -6.621,
-    "sut_max": -10.314,
-    "co_phieu_tb": 47.0
+    "sut_max": -11.761,
+    "co_phieu_tb": 64.8
    },
    "co_tran": {
     "tu": "2026-10-20",
     "den": "2026-12-31",
     "so_phien": 52,
-    "da_mo": 20,
-    "da_dong": 16,
-    "dang_giu": 4,
-    "thang": 1,
-    "lai_tb_lenh": -4.7,
-    "lai_pct": -3.186,
+    "da_mo": 9,
+    "da_dong": 6,
+    "dang_giu": 3,
+    "thang": 0,
+    "lai_tb_lenh": -8.91,
+    "lai_pct": -2.151,
     "vni_pct": -6.621,
-    "sut_max": -3.59,
-    "co_phieu_tb": 19.2
+    "sut_max": -4.181,
+    "co_phieu_tb": 23.2
    },
    "bt_ky_vong": {
-    "lai_tb": 1.3,
-    "thang": 34,
-    "ghi_chu": "từ 7/2023: +0,4%"
+    "lai_tb": 3.5,
+    "thang": 29,
+    "ghi_chu": "từ 7/2023: −0,6%"
    }
   },
   "rhq": {
    "ten": "Rẻ + Hiệu quả",
    "bt_ky_vong": {
-    "lai_tb": 16.6,
-    "thang": 42,
-    "ghi_chu": "từ 7/2023: +8,0%"
+    "lai_tb": 17.1,
+    "thang": 40,
+    "ghi_chu": "từ 7/2023: +7,8%"
    },
    "khong_tran": {
     "tu": "2026-10-20",
     "den": "2026-12-31",
     "so_phien": 52,
-    "da_mo": 42,
-    "da_dong": 24,
+    "da_mo": 38,
+    "da_dong": 20,
     "dang_giu": 18,
     "thang": 0,
-    "lai_tb_lenh": -9.53,
-    "lai_pct": -9.722,
+    "lai_tb_lenh": -9.75,
+    "lai_pct": -9.264,
     "vni_pct": -6.621,
-    "sut_max": -12.551,
-    "co_phieu_tb": 82.7
+    "sut_max": -13.014,
+    "co_phieu_tb": 84.1
    },
    "co_tran": {
     "tu": "2026-10-20",
     "den": "2026-12-31",
     "so_phien": 52,
-    "da_mo": 14,
-    "da_dong": 8,
+    "da_mo": 13,
+    "da_dong": 7,
     "dang_giu": 6,
     "thang": 0,
-    "lai_tb_lenh": -9.1,
-    "lai_pct": -3.444,
+    "lai_tb_lenh": -8.69,
+    "lai_pct": -3.543,
     "vni_pct": -6.621,
-    "sut_max": -4.377,
-    "co_phieu_tb": 28.4
+    "sut_max": -4.589,
+    "co_phieu_tb": 27.8
    }
   },
   "atr": {
@@ -398,34 +398,34 @@
     "tu": "2026-10-20",
     "den": "2026-12-31",
     "so_phien": 52,
-    "da_mo": 78,
-    "da_dong": 59,
-    "dang_giu": 19,
-    "thang": 11,
-    "lai_tb_lenh": -2.6,
-    "lai_pct": -7.31,
+    "da_mo": 75,
+    "da_dong": 57,
+    "dang_giu": 18,
+    "thang": 14,
+    "lai_tb_lenh": -2.33,
+    "lai_pct": -5.221,
     "vni_pct": -6.621,
-    "sut_max": -7.951,
-    "co_phieu_tb": 91.4
+    "sut_max": -7.385,
+    "co_phieu_tb": 85.1
    },
    "co_tran": {
     "tu": "2026-10-20",
     "den": "2026-12-31",
     "so_phien": 52,
-    "da_mo": 25,
-    "da_dong": 20,
-    "dang_giu": 5,
-    "thang": 3,
-    "lai_tb_lenh": -1.52,
-    "lai_pct": -1.383,
+    "da_mo": 16,
+    "da_dong": 12,
+    "dang_giu": 4,
+    "thang": 5,
+    "lai_tb_lenh": 1.78,
+    "lai_pct": 2.008,
     "vni_pct": -6.621,
-    "sut_max": -3.628,
-    "co_phieu_tb": 26.7
+    "sut_max": -1.876,
+    "co_phieu_tb": 24.6
    },
    "bt_ky_vong": {
-    "lai_tb": 1.2,
-    "thang": 41,
-    "ghi_chu": "từ 7/2023: +0,1%"
+    "lai_tb": 0.9,
+    "thang": 40,
+    "ghi_chu": "từ 7/2023: −0,2%"
    }
   }
  }
