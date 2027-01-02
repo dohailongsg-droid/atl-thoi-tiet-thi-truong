@@ -367,9 +367,11 @@ window.atlLoadTH=function(cb){if(window.ATLTH)return cb();var q=window.__thq||(w
 .wl-f{display:flex;gap:4px;margin:0}.wl-f .wl-in{flex:1;min-width:0}.wl-go{font:inherit;font-size:12px;font-weight:700;border:0;border-radius:4px;padding:4px 10px;background:var(--color-fg);color:var(--color-bg);cursor:pointer}.wl-go[hidden]{display:none}
 .wl-xep{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 5px}.wl-xep button{font:inherit;font-size:10.5px;padding:2px 8px;border-radius:99px;border:1px solid var(--color-border-line);background:transparent;color:var(--color-fg-muted);cursor:pointer}.wl-xep button[aria-pressed="true"]{background:var(--color-fg);color:var(--color-bg);border-color:var(--color-fg)}.wl-xep .wl-gom{margin-left:auto;border-style:dashed}.wl-tu .wl-r{grid-template-columns:auto minmax(0,1fr) auto}.wl-tu .wl-r.moi{margin-top:7px}.wl-h{border:0;background:none;color:var(--color-fg-muted);cursor:grab;font-size:13px;line-height:1;padding:0 3px;touch-action:none}.wl-h:hover{color:var(--color-fg)}.wl-r.keo{opacity:.75;outline:2px solid var(--color-fg);border-radius:4px}.wl-r.keo .wl-h{cursor:grabbing}
 @media (pointer:coarse){.wl-xep button{font-size:13px;padding:6px 12px}.wl-h{font-size:18px;padding:0 10px}.wl-in{font-size:16px;padding:7px 8px}.wl-go{font-size:14px;padding:7px 10px}.wl-x{padding:0 12px;font-size:18px}}
-@media(min-width:900px){.bd-wl{grid-row:1/span 3;grid-column:1;height:0;min-height:100%}.bd-wl .bd-g{flex:0 1 auto;min-height:0;max-height:none}}
-@media(max-width:899px){.bd-wl .bd-g{max-height:none}}
-@media (max-width:640px){.bd-wl{grid-column:1/-1}.wl-r .bd-c{padding:6px 8px}}
+/* cột đầu chia đôi: Watchlist ở trên, Leader hôm nay ở dưới */
+.bd-w2{display:flex;flex-direction:column;gap:14px;min-width:0}.bd-ld{margin-left:4px;font-style:normal;font-size:.9em}
+@media(min-width:900px){.bd-w2{grid-row:1/span 3;grid-column:1;height:0;min-height:100%}.bd-w2>.bd-sec{flex:1 1 0;min-height:0;overflow:hidden}.bd-w2 .bd-g{flex:0 1 auto;min-height:0;max-height:none}}
+@media(max-width:899px){.bd-w2 .bd-g{max-height:320px}}
+@media (max-width:640px){.bd-w2{grid-column:1/-1}.wl-r .bd-c{padding:6px 8px}}
 .lv-tim{color:#a274e8!important}
 .atl-tim{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px}.atl-tim input{width:9.5rem}.atl-tim b{font-weight:600}.atl-tim .r{font-size:13px;color:var(--color-fg-muted)}.atl-tim .r button{font:inherit;font-weight:700;color:var(--color-fg);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted}
 tr.tim-on td{background:color-mix(in srgb,var(--color-warn) 22%,transparent)!important}
@@ -1651,6 +1653,28 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
     fm.addEventListener('submit',function(e){e.preventDefault();if(ip.value.trim())add(true);});fm.appendChild(ip);fm.appendChild(go);sec.appendChild(fm);
     if(wlMsg)sec.appendChild(el('div','bd-e',wlMsg));if(wlFoc&&!wlRen)setTimeout(function(){if(ip.isConnected)ip.focus({preventScroll:true});},0);
     return sec;}
+  /* Leader hôm nay: mã có ít nhất 2 trong 3 chỉ báo (Dragon Code, VN Timing, Macromoku Effective Trend) báo mua trong 3 phiên gần nhất, GTGD từ 10 tỷ; cùng dữ liệu với Bộ lọc. Long đầu (🐉) xếp trên */
+  var LDH=null,LDHp=null;
+  function ldhTai(){if(LDHp)return LDHp;var v='?v='+new Date().toISOString().slice(0,13),J=function(u){return fetch(u+v,{cache:'no-cache'}).then(function(q){return q.ok?q.json():null;}).catch(function(){return null;});};
+    LDHp=Promise.all([J('data/bo_loc_ct.json'),J('data/rs_nganh.json')]).then(function(a){if(!a[0]||!a[0].ma){LDH={loi:1};setTimeout(function(){LDHp=null;},60000);return;}
+      var ld={},K=(a[1]&&a[1].ld_cp)||{};Object.keys(K).forEach(function(n){K[n].forEach(function(m){ld[m]=1;});});
+      LDH={ngay:a[0].ngay,ma:a[0].ma.filter(function(x){return x.gt20>=10&&x.sg&&['drg','vnt','met'].filter(function(k){return x.sg[k]!=null&&x.sg[k]<=2;}).length>=2;}).map(function(x){return {ma:x.ma,gia:x.gia,p1:x.p1,ld:!!ld[x.ma]};})};});return LDHp;}
+  function ldhSec(d,L,draw){
+    var M={},pc=d.pct_ma||{},sec=el('div','bd-sec bd-ldh'),hd=el('div','bd-hd'),n=el('span','n','Leader hôm nay');L.forEach(function(x){x.ma.forEach(function(m){M[m[0]]=m;});});
+    n.title='Ít nhất 2 trong 3 chỉ báo Dragon Code, VN Timing, Macromoku Effective Trend báo mua trong 3 phiên gần nhất. GTGD trung bình 20 phiên từ 10 tỷ. 🐉 là long đầu.';hd.appendChild(n);
+    if(!LDH||!LDHp)ldhTai().then(function(){if(sec.isConnected)draw();});
+    var T=((LDH&&LDH.ma)||[]).map(function(x){var m=M[x.ma],p=pc[x.ma];return {ma:x.ma,pct:m?m[1]:p?p[0]:x.p1,gia:m&&m[3]!=null?m[3]:x.gia,ld:x.ld};});
+    T.sort(function(a,b){return (b.ld-a.ld)||((b.pct==null?-99:b.pct)-(a.pct==null?-99:a.pct));});
+    if(T.length){var av=T.reduce(function(s,x){return s+(x.pct||0);},0)/T.length,up=T.filter(function(x){return x.pct>0;}).length,dn=T.filter(function(x){return x.pct<0;}).length;
+      var pp=el('span','p '+cl(av),sg(av,2)+'%');pp.title='Bình quân các mã trong ô';hd.appendChild(pp);hd.appendChild(el('span','m',up+'↑ '+dn+'↓'));
+      var br=el('span','bd-br');[['var(--sem-up)',up],['var(--color-border-line)',T.length-up-dn],['var(--sem-down)',dn]].forEach(function(q){var i=el('i');i.style.width=(q[1]/T.length*100)+'%';i.style.background=q[0];br.appendChild(i);});hd.appendChild(br);}
+    sec.appendChild(hd);
+    if(!T.length){sec.appendChild(el('div','bd-e',!LDH?'Đang tải…':LDH.loi?'Chưa tải được số liệu.':'Chưa có mã nào.'));return sec;}
+    var g=el('div','bd-g');T.forEach(function(x){var c=bdCol(x.pct||0),b=el('button','bd-c'),nb=el('b','bd-n'),S=bdSig(x.ma);b.type='button';b.style.background=c.bg;b.style.color=c.fg;nb.appendChild(document.createTextNode(x.ma));
+      if(x.ld){var q=el('em','bd-ld','🐉');q.title='Long đầu';nb.appendChild(q);}
+      [['b',S.b],['s',S.s]].forEach(function(q){if(!q[1].length)return;var u=el('i','bd-sg '+q[0],(q[0]==='b'?'B':'S')+(q[1].length>1?'·'+q[1].length:''));u.tabIndex=0;bdTip(u,x.ma,q[0],q[1]);nb.appendChild(u);});
+      b.appendChild(nb);b.appendChild(el('i',null,bdGia(x.gia)));b.appendChild(el('span',null,x.pct==null?'—':sg(x.pct,1)+'%'));b.addEventListener('click',function(){if(window.atlOpenProfile)window.atlOpenProfile(x.ma);});g.appendChild(b);});
+    sec.appendChild(g);return sec;}
   function bangDien(d,host){
     var L=d.bang_dien||[];if(!L.length)return;
     var det=el('details','bd');dau(det,'bang-dien');if(bdOpen)det.open=true;
@@ -1671,7 +1695,7 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
       else if(bdSort==='name')rows.sort(function(a,b){return a.nganh.localeCompare(b.nganh,'vi');});
       else rows.sort(function(a,b){return b.pct-a.pct;});
       if(kh)rows.push(kh);
-      body2.appendChild(wlSec(d,L,draw));
+      var w2=el('div','bd-w2');w2.appendChild(wlSec(d,L,draw));w2.appendChild(ldhSec(d,L,draw));body2.appendChild(w2);
       rows.forEach(function(x){
         var sec=el('div','bd-sec'),hd=el('div','bd-hd');
         var tn=el('span','n',x.nganh);if(x.gom){tn.title=x.gom;tn.appendChild(el('small',null,x.gom));}hd.appendChild(tn);
@@ -7550,7 +7574,7 @@ render();if(!sec.hidden)show();
     document.querySelectorAll('.atl-sec').forEach((s) => (s.hidden = s.id !== id && s.id !== cha));
     document.getElementById('ho-so').classList.toggle('ss-on', id === 'so-sanh');
     window.atlTab = id;
-    if (id === 'workspace') { if (window.atlWS) window.atlWS.vao(); else if (!window.__wsLoading) { window.__wsLoading = 1; const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'gridstack.min.css?v=14'; document.head.appendChild(c); const g = document.createElement('script'); g.src = 'gridstack.js?v=14'; g.onload = () => { const w = document.createElement('script'); w.src = 'workspace.js?v=176'; document.head.appendChild(w); }; document.head.appendChild(g); } }
+    if (id === 'workspace') { if (window.atlWS) window.atlWS.vao(); else if (!window.__wsLoading) { window.__wsLoading = 1; const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'gridstack.min.css?v=14'; document.head.appendChild(c); const g = document.createElement('script'); g.src = 'gridstack.js?v=14'; g.onload = () => { const w = document.createElement('script'); w.src = 'workspace.js?v=177'; document.head.appendChild(w); }; document.head.appendChild(g); } }
     window.atlNap(id);
     if (window.atlRedraw) window.atlRedraw();
     window.dispatchEvent(new Event('atl-tab'));
