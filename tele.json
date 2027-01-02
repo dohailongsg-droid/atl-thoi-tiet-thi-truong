@@ -1,0 +1,341 @@
+{
+"phong": "f2f1bccaf6",
+"gui": {
+"xong|n|HHP|2026-10-20": {
+"luc": "2026-12-23T18:02"
+},
+"xong|n|DGW|2026-10-28": {
+"luc": "2026-12-23T18:02"
+},
+"xong|n|PVP|2026-10-29": {
+"luc": "2026-12-23T18:02"
+},
+"xong|n|PVT|2026-10-29": {
+"luc": "2026-12-23T18:02"
+},
+"xong|n|VPB|2026-11-02": {
+"luc": "2026-12-23T18:02"
+},
+"xong|n|VGC|2026-11-02": {
+"luc": "2026-12-23T18:02"
+},
+"xong|n|GVR|2026-11-02": {
+"luc": "2026-12-23T18:02"
+},
+"xong|n|HHP|2026-11-09": {
+"luc": "2026-12-23T18:02"
+},
+"xong|n|DCL|2026-11-18": {
+"luc": "2026-12-23T18:02"
+},
+"xong|n|NKG|2026-11-25": {
+"luc": "2026-12-23T18:02"
+},
+"xong|n|PET|2026-11-26": {
+"luc": "2026-12-23T18:02"
+},
+"xong|n|HDB|2026-11-26": {
+"luc": "2026-12-23T18:02"
+},
+"xong|n|TPB|2026-11-26": {
+"luc": "2026-12-23T18:02"
+},
+"xong|n|VIC|2026-11-26": {
+"luc": "2026-12-23T18:02"
+},
+"xong|n|DHC|2026-11-26": {
+"luc": "2026-12-23T18:02"
+},
+"xong|n|BAF|2026-11-26": {
+"luc": "2026-12-23T18:02"
+},
+"xong|n|MSN|2026-11-26": {
+"luc": "2026-12-23T18:02"
+},
+"xong|n|MSB|2026-12-04": {
+"luc": "2026-12-23T18:02"
+},
+"phien|2026-12-23": {
+"id": 2,
+"luc": "2026-12-23T18:02"
+},
+"sang|2026-12-24": {
+"id": 5,
+"luc": "2026-12-24T09:01"
+},
+"tam|n|VPL|2026-12-21|2026-12-24": {
+"id": 6,
+"luc": "2026-12-24T14:16"
+},
+"xong|n|VJC|2026-12-03": {
+"id": 7,
+"luc": "2026-12-24T16:13"
+},
+"xong|n|DPG|2026-12-03": {
+"id": 8,
+"luc": "2026-12-24T16:13"
+},
+"mua|n|NT2|2026-12-24": {
+"id": 9,
+"luc": "2026-12-24T16:13"
+},
+"mua|n|HVN|2026-12-24": {
+"id": 10,
+"luc": "2026-12-24T16:13"
+},
+"phien|2026-12-24": {
+"id": 11,
+"luc": "2026-12-24T16:13"
+},
+"vimo|2026-12-24": {
+"id": 12,
+"luc": "2026-12-24T22:55"
+},
+"sang|2026-12-25": {
+"id": 13,
+"luc": "2026-12-25T09:01"
+},
+"nhanh|2026-12-25|1015": {
+"id": 14,
+"luc": "2026-12-25T11:06"
+},
+"nhanh|2026-12-25|1130": {
+"id": 15,
+"luc": "2026-12-25T11:31"
+},
+"nhanh|2026-12-25|1415": {
+"id": 17,
+"luc": "2026-12-25T14:21"
+},
+"tam|n|CTD|2026-12-22|2026-12-25": {
+"id": 18,
+"luc": "2026-12-25T14:21"
+},
+"nhanh|2026-12-25|1445": {
+"id": 19,
+"luc": "2026-12-25T14:51"
+},
+"xong|n|CTD|2026-12-22": {
+"luc": "2026-12-25T16:40"
+},
+"phien|2026-12-25": {
+"id": 20,
+"luc": "2026-12-25T16:40"
+},
+"tuan|2026-12-27": {
+"id": 21,
+"luc": "2026-12-27T23:24"
+},
+"sang|2026-12-28": {
+"id": 23,
+"luc": "2026-12-28T09:01"
+},
+"nhanh|2026-12-28|915": {
+"id": 24,
+"luc": "2026-12-28T09:16"
+},
+"nhanh|2026-12-28|1015": {
+"id": 25,
+"luc": "2026-12-28T10:16"
+},
+"nhanh|2026-12-28|1130": {
+"id": 26,
+"luc": "2026-12-28T11:36"
+},
+"nhanh|2026-12-28|1415": {
+"id": 27,
+"luc": "2026-12-28T14:16"
+},
+"nhanh|2026-12-28|1445": {
+"id": 28,
+"luc": "2026-12-28T14:51"
+},
+"sang|2026-12-29": {
+"id": 29,
+"luc": "2026-12-29T09:01"
+},
+"nhanh|2026-12-29|915": {
+"id": 30,
+"luc": "2026-12-29T09:16"
+},
+"nhanh|2026-12-29|1015": {
+"id": 31,
+"luc": "2026-12-29T10:16"
+},
+"nhanh|2026-12-29|1130": {
+"id": 32,
+"luc": "2026-12-29T11:31"
+},
+"nhanh|2026-12-29|1415": {
+"id": 33,
+"luc": "2026-12-29T14:18"
+},
+"nhanh|2026-12-29|1445": {
+"id": 34,
+"luc": "2026-12-29T14:51"
+},
+"xong|n|HVN|2026-12-24": {
+"id": 35,
+"luc": "2026-12-29T17:09"
+},
+"phien|2026-12-29": {
+"id": 36,
+"luc": "2026-12-29T17:09"
+},
+"sang|2026-12-30": {
+"id": 37,
+"luc": "2026-12-30T09:01"
+},
+"nhanh|2026-12-30|915": {
+"id": 38,
+"luc": "2026-12-30T09:16"
+},
+"nhanh|2026-12-30|1015": {
+"id": 39,
+"luc": "2026-12-30T10:16"
+},
+"nhanh|2026-12-30|1130": {
+"id": 40,
+"luc": "2026-12-30T11:31"
+},
+"nhanh|2026-12-30|1415": {
+"id": 41,
+"luc": "2026-12-30T14:16"
+},
+"nhanh|2026-12-30|1445": {
+"id": 42,
+"luc": "2026-12-30T14:49"
+},
+"mua|n|VPI|2026-12-30": {
+"id": 43,
+"luc": "2026-12-30T17:01"
+},
+"phien|2026-12-30": {
+"id": 44,
+"luc": "2026-12-30T17:01"
+},
+"sang|2026-12-31": {
+"id": 45,
+"luc": "2026-12-31T09:01"
+},
+"nhanh|2026-12-31|1130": {
+"id": 46,
+"luc": "2026-12-31T11:36"
+},
+"tam|n|NT2|2026-12-24|2026-12-31": {
+"id": 47,
+"luc": "2026-12-31T14:26"
+},
+"phien|2026-12-31": {
+"id": 48,
+"luc": "2026-12-31T15:00"
+}
+},
+"lenh": {
+"n|VPL|2026-12-21": {
+"tam": {
+"id": 6,
+"ngay": "2026-12-24",
+"xong": 1
+}
+},
+"n|NT2|2026-12-24": {
+"id": 9,
+"tam": {
+"id": 47,
+"ngay": "2026-12-31",
+"g": 22.7
+}
+},
+"l|LPS|2026-12-23": {},
+"l|PET|2026-12-16": {},
+"l|VPL|2026-11-17": {},
+"l|VIC|2026-10-22": {},
+"l|VBB|2026-12-29": {},
+"n|VPI|2026-12-30": {
+"id": 43
+},
+"l|VJC|2026-12-30": {}
+},
+"moc": {
+"vung": 7,
+"nghi": true,
+"cho": [
+[
+"BAF",
+29.65,
+27.28,
+"n"
+]
+],
+"vm": {
+"m3": 8.42,
+"d_m3": 0.64,
+"ap": "Cao",
+"ap_d": 62,
+"ky_cpi": "2026-10",
+"cpi": 4.02,
+"cpi6": 3.81,
+"n": 2,
+"xau": [
+"lạm phát",
+"giá dầu"
+],
+"tg": false,
+"tg_up": 1.23,
+"tg_gia": 25990
+},
+"tin_nhanh": [
+"https://cafef.vn/haxaco-hoan-tat-mua-lai-45-trieu-co-phieu-hax-188261225074129091.chn",
+"https://vneconomy.vn/khoi-ngoai-bat-ngo-gom-hang.htm",
+"https://vneconomy.vn/nhung-co-phieu-tang-giam-gia-dang-chu-y-tren-the-gioi-nam-2026.htm",
+"https://vneconomy.vn/dragon-capital-cu-soc-lai-suat-da-phan-anh-vao-dinh-gia-co-phieu-dang-co-suc-hap-dan-rieng.htm",
+"https://cafef.vn/co-phieu-novaland-roi-xuong-duoi-menh-gia-dot-chao-ban-8000-ty-dong-them-kho-188261228093825385.chn",
+"https://vnexpress.net/chung-khoan-co-the-phuc-hoi-sau-tuan-giam-sau-5160808.html",
+"https://cafef.vn/lanh-dao-doanh-nghiep-dua-nhau-mua-co-phieu-dip-cuoi-nam-188261228073231962.chn",
+"https://cafef.vn/nui-tien-khong-lo-dang-cho-thoi-diem-do-bo-thi-truong-chung-khoan-188261228101716131.chn",
+"https://cafef.vn/dnse-gop-mat-trong-nhom-hon-20-co-phieu-thuoc-bang-prime-cua-hose-188261225150558705.chn",
+"https://vnexpress.net/dnse-gop-mat-trong-nhom-co-phieu-bang-chinh-cua-hose-5160736.html",
+"https://cafef.vn/tung-tuyen-bo-neu-lo-cu-keu-toi-ra-chui-bau-duc-bat-ngo-dang-ky-mua-50-trieu-co-phieu-hoang-anh-gia-lai-hag-188261228135647772.chn",
+"https://vnexpress.net/ong-trump-lai-giuc-fed-giam-lai-suat-5160923.html",
+"https://cafef.vn/pho-chu-tich-ubcknn-thi-truong-chung-khoan-viet-nam-se-tiep-tuc-phat-trien-an-toan-minh-bach-hieu-qua-va-ben-vung-188261228125841997.chn",
+"https://vneconomy.vn/mot-nam-day-bien-dong-tai-thi-truong-chung-khoan-nong-nhat-the-gioi.htm",
+"https://vneconomy.vn/tong-thong-trump-lai-chi-trich-fed-keu-goi-cat-giam-lai-suat.htm",
+"https://vnexpress.net/hon-mot-phan-tu-co-phieu-bang-chinh-hose-duoi-menh-gia-5160951.html",
+"https://vneconomy.vn/chung-khoan-my-giam-diem-vi-co-phieu-cong-nghe-bi-ban-gia-dau-di-xuong.htm",
+"https://vneconomy.vn/10-su-kien-chung-khoan-noi-bat-2026-buoc-ngoat-nang-hang-va-nhung-nghich-ly-thi-truong.htm",
+"https://cafef.vn/153-co-phieu-vao-bang-chinh-ngan-hang-ap-dao-nhieu-ong-lon-lo-hen-188261229084626063.chn",
+"https://vneconomy.vn/lai-suat-cao-dinh-hinh-lai-thi-truong-2027-vang-trai-phieu-len-ngoi-bat-dong-san-va-co-phieu-cho-thoi.htm",
+"https://vneconomy.vn/xuat-hien-du-bao-vn-index-se-cham-day-1490-diem-trong-quy-12027.htm",
+"https://vneconomy.vn/quy-etf-nuoc-ngoai-bat-ngo-vao-rong-co-phieu-viet-nam-bat-chap-thua-lo-nam-2026.htm",
+"https://vneconomy.vn/thanh-khoan-cai-thien-co-phieu-chung-khoan-bat-ngo-dao-chieu-ca-loat.htm",
+"https://cafef.vn/tap-doan-deo-ca-dang-ky-mua-them-25-trieu-co-phieu-hhv-188261229102736749.chn",
+"https://vneconomy.vn/lai-suat-cao-diem-ten-loat-co-phieu-phong-thu-co-tuc-hai-chu-so-tien-mat-nhieu.htm",
+"https://vneconomy.vn/margin-lap-dinh-thanh-khoan-hoi-phuc-co-phieu-chung-khoan-co-co-hoi-tot-trong-nam-2027.htm",
+"https://vneconomy.vn/chung-khoan-my-giam-hai-phien-lien-tiep-gia-dau-sap-hoan-tat-nam-tang-gan-50.htm",
+"https://cafef.vn/thi-truong-trai-phieu-doanh-nghiep-rieng-le-tu-21-12-25-12-2026-ghi-nhan-hon-7700-ty-dong-giao-dich-moi-ngay-188261230100504854.chn",
+"https://vneconomy.vn/dong-tien-etf-toan-cau-dao-chieu-manh-hang-chuc-ty-usd-rut-khoi-chung-khoan-my-viet-nam-bat-ngo-hut-tien.htm",
+"https://vneconomy.vn/du-bao-gia-dau-giam-fed-chi-tang-lai-suat-them-mot-lan-trong-nam-2027-co-tinh-den-bong-bong-ai-do-vo.htm",
+"https://cafef.vn/10-su-kien-chung-khoan-noi-bat-nam-2026-188261230100306028.chn",
+"https://cafef.vn/co-phieu-cong-ty-nong-nghiep-cua-ong-tran-ba-duong-xuong-day-lich-su-von-hoa-boc-hoi-gan-2000-ty-dong-sau-chua-day-mot-tuan-188261230134157104.chn",
+"https://vneconomy.vn/bo-cong-an-bo-tai-chinh-va-ngan-hang-nha-nuoc-ky-ket-quy-che-phoi-hop-quan-ly-thi-truong-tai-san-ma-hoa.htm",
+"https://cafef.vn/bo-tai-chinh-bo-cong-an-ngan-hang-nha-nuoc-viet-nam-phoi-hop-quan-ly-nha-nuoc-doi-voi-viec-trien-khai-thi-diem-thi-truong-tai-san-ma-hoa-188261230141738917.chn",
+"https://vneconomy.vn/chung-khoan-my-giam-lien-3-phien-vi-co-phieu-cong-nghe-bi-ban-manh-gia-dau-sut-3.htm",
+"https://cafef.vn/smc-lan-thu-ba-gia-han-dot-chao-ban-368-trieu-co-phieu-cho-co-dong-188261231073542953.chn",
+"https://cafef.vn/mot-ca-nhan-dung-11-tai-khoan-de-thao-tung-co-phieu-tni-bi-phat-15-ty-dong-188261231103650126.chn",
+"https://vneconomy.vn/ban-thao-trai-phieu-kho-bac-my-trong-nam-2026-dua-loi-suat-len-muc-cao-nhat-25-nam.htm",
+"https://vneconomy.vn/mot-cong-ty-chung-khoan-du-bao-vn-index-co-the-tang-hon-20-trong-nam-2027.htm",
+"https://cafef.vn/nha-dau-tu-chung-khoan-viet-nam-co-the-duoc-giao-dich-xuyen-trua-va-t0-ngay-trong-nam-2027-188261231141659115.chn"
+],
+"cho_ngay": "2026-12-31",
+"thay_doi": {}
+},
+"ghim": {
+"id": 3,
+"txt": "📌 <b>QUAN ĐIỂM HIỆN TẠI</b> · cập nhật 31/12\n\n<b>Tỷ trọng cổ phiếu: 30–50%, đề xuất khoảng 40%</b>\nThị trường đang lạnh lại, chưa vội mua thêm.\nTrung và dài hạn: đứng ngoài, chưa mua mới.\n\n<b>Đang giữ ngắn hạn: 2 mã</b>\nVPL (tín hiệu 21/12) mua 89,0 → 92,5 <b>+3,9%</b>\nVPI mua 57,5 → 59,3 <b>+3,1%</b>\nMua phiên tới: BAF\n\n<b>Đang giữ theo xu hướng: 6 mã</b>\nVJC mua 148,7 → 158,0 <b>+6,2%</b>\nVBB mua 12,60 → 13,45 <b>+6,8%</b>\nLPS mua 17,85 → 20,0 <b>+12,0%</b>\nPET mua 53,0 → 53,0 <b>0,0%</b>\nVPL (tín hiệu 17/11) mua 94,2 → 92,5 <b>−1,8%</b>\nVIC mua 232,3 → 246,8 <b>+6,2%</b>\n\n<b>Kết quả ngắn hạn</b> từ 20/10: 23 lệnh đã đóng, 9 lãi, 14 lỗ, bình quân −2,0%/lệnh\n<b>Kết quả theo xu hướng</b> từ 26/10: 4 lệnh đã đóng, 0 lãi, 4 lỗ, bình quân −10,8%/lệnh\n\n<b>Nhóm này gửi gì?</b>\n• 9:00: tin chính, mã mua, mã bán, việc cần làm\n• 11:35: hết phiên sáng\n• 15:00: hết phiên, mã đang giữ\n• 14:20: chỉ khi có mã chạm điểm bán\n• Tối Chủ nhật: nhận định tuần\n\n<i>Tham khảo, không phải khuyến nghị đầu tư chính thức.</i>"
+},
+"hom_nay": {
+"ngay": "2027-01-02",
+"tin": []
+}
+}
