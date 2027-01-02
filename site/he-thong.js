@@ -91,6 +91,7 @@
     var p0 = o.plots.filter(function (p) { return fin(p.a[i]); })[0]; if (p0) return [(c >= p0.a[i] ? 'Giá trên ' : 'Giá dưới ') + p0.name, c >= p0.a[i] ? G : R];
     return ['', ''];
   }
+  function gon(t) { return t.replace(/^(\S+|CẮT LỖ) · /, function (m, w) { return MUA.test(w) ? '✓ ' : BAN.test(w) ? '✕ ' : m; }); }   /* trên màn hình dùng ✓ ✕ thay chữ; phần đưa cho AI đọc vẫn là chữ */
   function mau(p, i) { var c = p.o.colors && p.o.colors[i] || p.o.color || '#8a93a3'; return p.o.style === 'hist' || p.o.style === 'area' ? c : ATLCB.dam(c); }
   function giaTri(r, i) {
     var h = HIEN[r.id], P = r.out.plots.filter(function (p) { return p.o.pane !== 'main' && (!h || h.indexOf(p.name) >= 0); }).slice(0, 3);
@@ -128,7 +129,7 @@
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 9.5px system-ui,sans-serif';
     r.out.marks.forEach(function (m) {
       if (m.i < a) return; var t = String(m.o.text || ''), up = m.o.pos === 'above' || m.o.loc === 'top', x = X(m.i), co = m.o.bg || m.o.color || (up ? '#d9483b' : '#1f8f4e');
-      if (m.o.dau) { ATLCB.kyHieu(g, Math.min(Math.max(x, 7), w - 7), tr ? (up ? Math.max(7, Y(d.h[m.i]) - 9) : Math.min(h - 7, Y(d.l[m.i]) + 9)) : up ? 7 : h - 7, tr ? 4.4 : 3.8, m.o.dau > 0); return; }
+      if (m.o.dau) { ATLCB.kyHieu(g, Math.min(Math.max(x, 7), w - 7), tr ? (up ? Math.max(7, Y(d.h[m.i]) - 9) : Math.min(h - 7, Y(d.l[m.i]) + 9)) : up ? 7 : h - 7, tr ? 4.4 : 3.8, m.o.dau); return; }
       if (tr) { if (!(MUA.test(t) || BAN.test(t) || /CHoCH|BOS/.test(t))) return; t = (t.match(/^(CẮT LỖ|[^\s\d]+)/) || [t])[0]; var tw = g.measureText(t).width + 8, ty = up ? Math.max(1, Y(d.h[m.i]) - 18) : Math.min(h - 15, Y(d.l[m.i]) + 4), tx = Math.min(Math.max(x - tw / 2, 1), w - tw - 1); g.fillStyle = BAN.test(t) ? '#d9483b' : MUA.test(t) ? '#1f8f4e' : co; g.beginPath(); if (g.roundRect) g.roundRect(tx, ty, tw, 14, 3); else g.rect(tx, ty, tw, 14); g.fill(); g.fillStyle = '#fff'; g.fillText(t, tx + tw / 2, ty + 7.5); return; }
       g.fillStyle = m.o.color || co; g.beginPath(); var yy = up ? 4 : h - 4, q = up ? 1 : -1; g.moveTo(x - 3.5, yy - 3 * q); g.lineTo(x + 3.5, yy - 3 * q); g.lineTo(x, yy + 3.5 * q); g.fill();
     });
@@ -137,7 +138,7 @@
   }
   function chu(o) {
     var r = o.r, v = o.val; v.textContent = ''; if (!r || !r.out || r.loi) return; var i = o.k != null ? o.k : r.d.t.length - 1;
-    if (laTr(o.s, o.id)) { var t = trangThai(r, i), e = el('span', '', t[0]); e.style.color = t[1]; v.appendChild(e); }
+    if (laTr(o.s, o.id)) { var t = trangThai(r, i), e = el('span', '', gon(t[0])); e.style.color = t[1]; v.appendChild(e); }
     else giaTri(r, i).forEach(function (q) { var e = el('span', '', q[0]); e.style.color = ATLCB.dam(q[1], 1); e.title = q[2]; v.appendChild(e); });
   }
   var CE = [];   /* các ô đang hiện */
@@ -163,7 +164,7 @@
       hd.appendChild(ct); bx.appendChild(hd); host.appendChild(bx);
       var ids = cells(e);
       if (mo) { var gr = el('div', 'sys-g ' + S.loai); bx.appendChild(gr); bx.appendChild(thanhKhung(e, gr)); viec.push(function () { oLuoi(e, ids, gr); }); }
-      else viec.push(function () { var t = []; ids.forEach(function (id) { var r = tinh(e, id); if (!r || !r.out || r.loi) return; var i = r.d.t.length - 1; t.push(tenOf(id) + ' ' + (laTr(e, id) ? trangThai(r, i)[0] : giaTri(r, i).map(function (q) { return q[0]; }).join('/'))); }); tom.textContent = t.join('  ·  '); });
+      else viec.push(function () { var t = []; ids.forEach(function (id) { var r = tinh(e, id); if (!r || !r.out || r.loi) return; var i = r.d.t.length - 1; t.push(tenOf(id) + ' ' + (laTr(e, id) ? gon(trangThai(r, i)[0]) : giaTri(r, i).map(function (q) { return q[0]; }).join('/'))); }); tom.textContent = t.join('  ·  '); });
     });
     A.refit(); (function chay() { if (my !== seq) return; var f = viec.shift(); if (!f) { A.refit(); return; } try { f(); } catch (e) { if (W.console) console.warn('he-thong', e); } setTimeout(chay, 0); })();
   }

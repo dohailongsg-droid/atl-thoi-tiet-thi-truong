@@ -5509,7 +5509,7 @@ window.atlTai=(function(){var K={},RAW='https://raw.githubusercontent.com/dohail
       function f_rs(r) { return r.rs != null && r.rs >= P('rs', 70); }
       var CR = [
         { k: 'vnt', t: 'VN Timing: Buy', f: f_vnt, h: 'Có nhãn B / SB / BR / SPr trên chỉ báo VN Timing trong khoảng thời gian chọn ở trên.' },
-        { k: 'drg', t: 'Dragon Code: MÚC / THÊM', f: f_drg, h: 'Có nhãn MÚC hoặc THÊM trên chỉ báo Dragon Code.' },
+        { k: 'drg', t: 'Dragon Code: MÚC / THÊM', f: f_drg, h: 'Chỉ báo Dragon Code vừa có điểm mua (✓) hoặc mua mạnh (✓✓).' },
         { k: 'nn', t: 'Khối ngoại mua ròng', f: function (r) { return f_nn(r, P('nn_n', 2), P('nn_m', 3)); }, ps: [['nn_n', 2, 'liên tiếp', 'phiên', 1, 5], ['nn_m', 3, 'mỗi phiên ≥', 'tỷ', 0, 500]], h: 'Mua ròng liên tiếp n phiên gần nhất, mỗi phiên từ ngưỡng này trở lên.' },
         { k: 'st', t: 'Stochastic 20-5-3 cắt lên 20', f: f_st, h: '%K đang dưới 20 rồi cắt lên trên 20.' },
         { k: 'pk', t: 'MACD có phân kỳ', f: f_pk, sel: ['pk_t', PKT, 'RB'], h: 'Phân kỳ vừa được xác nhận trong 3 phiên gần nhất (đỉnh/đáy MACD cách nhau 5–60 nến, độ nhạy 5).' },

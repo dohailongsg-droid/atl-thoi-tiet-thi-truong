@@ -303,9 +303,9 @@
       if (tSell) { hasBuy = false; hasStrong = false; isHolding = false; }
       if (emaBullTrig) { emaBullActive = true; emaBearActive = false; }
       if (emaBearTrig) { emaBearActive = true; emaBullActive = false; }
-      if (tBuy) { c.mark(i, { pos: 'below', text: 'MÚC', box: true, bg: '#2e9e4f', fg: '#fff' }); }
-      if (tStrong) c.mark(i, { pos: 'below', text: 'THÊM', box: true, bg: '#00e676', fg: '#06210f' });
-      if (tSell) c.mark(i, { pos: 'above', text: 'SÚT', box: true, bg: '#f23645', fg: '#fff' });
+      if (tBuy) { c.mark(i, { pos: 'below', text: 'MÚC', box: true, bg: '#2e9e4f', fg: '#fff', dau: 1 }); }
+      if (tStrong) c.mark(i, { pos: 'below', text: 'THÊM', box: true, bg: '#00e676', fg: '#06210f', dau: 2 });
+      if (tSell) c.mark(i, { pos: 'above', text: 'SÚT', box: true, bg: '#f23645', fg: '#fff', dau: -1 });
       if (emaBullTrig) c.barColor(i, '#9c27b0'); if (emaBearTrig) c.barColor(i, '#00bcd4');
       /* ---- đường ---- */
       stLine[i] = st; stCol[i] = holdSt ? rgba0(41, 160, 255, .95) : rgba0(255, 99, 99, .95);
@@ -466,12 +466,12 @@
       if (sell) { hasSp = hasSt = hasBr = hasBu = false; holding = false; }
       if (i >= from) {
         var T = 'fast';
-        if (tSp) c.mark(i, { loc: 'bottom', kind: 'triUp', color: '#00e676', text: 'SPr' });
-        if (tSt) c.mark(i, { loc: 'bottom', kind: 'triUp', color: '#4caf50', text: 'SB' });
-        if (tBr) c.mark(i, { loc: 'bottom', kind: 'triUp', color: '#3d7bff', text: 'BR' });
-        if (tBu) c.mark(i, { loc: 'bottom', kind: 'triUp', color: '#26a69a', text: 'B' });
-        if (sell) c.mark(i, { loc: 'top', kind: 'triDown', color: '#ff5252', text: 'SELL' });
-        if (s === 3 && holding) c.mark(i, { loc: 'top', kind: 'triDown', color: '#ff9800', text: 'TP' });
+        if (tSp) c.mark(i, { loc: 'bottom', kind: 'triUp', color: '#00e676', text: 'SPr', dau: 1 });
+        if (tSt) c.mark(i, { loc: 'bottom', kind: 'triUp', color: '#4caf50', text: 'SB', dau: 2 });
+        if (tBr) c.mark(i, { loc: 'bottom', kind: 'triUp', color: '#3d7bff', text: 'BR', dau: 1 });
+        if (tBu) c.mark(i, { loc: 'bottom', kind: 'triUp', color: '#26a69a', text: 'B', dau: 1 });
+        if (sell) c.mark(i, { loc: 'top', kind: 'triDown', color: '#ff5252', text: 'SELL', dau: -1 });
+        if (s === 3 && holding) c.mark(i, { loc: 'top', kind: 'triDown', color: '#ff9800', text: 'TP', dau: -2 });
       }
     }
     c.plot('Momentum Histogram', hist, { style: 'hist', colors: hcol, from: from, color: BULL });
@@ -843,11 +843,11 @@
     var st = new Array(n), giu = new Uint8Array(n), e = -1, p = 0, last = null, cho = false, gv = function (v) { return v.toFixed(v < 100 ? 1 : 0).replace('.', ','); };
     for (i = 0; i < n; i++) {
       st[i] = NA;
-      if (e < 0) { if (r.buy[i]) { if (i + 1 < n) { e = i + 1; p = C[e]; c.mark(e, { pos: 'below', text: 'MUA ' + gv(p), box: true, bg: '#2e9e4f', fg: '#fff' }); } else cho = true; } continue; }   /* nhãn nằm đúng phiên khớp mua, ghi giá để tự đối chiếu % */
+      if (e < 0) { if (r.buy[i]) { if (i + 1 < n) { e = i + 1; p = C[e]; c.mark(e, { pos: 'below', text: 'MUA ' + gv(p), box: true, bg: '#2e9e4f', fg: '#fff', dau: 1 }); } else cho = true; } continue; }   /* nhãn nằm đúng phiên khớp mua, ghi giá để tự đối chiếu % */
       if (i < e) continue;
       giu[i] = 1; st[i] = SL ? p * (1 - SL / 100) : NA; if (i < e + 2) continue;
       var cat = SL && C[i] <= p * (1 - SL / 100), het = MH && i - e >= MH;
-      if (r.sell[i] || cat || het) { c.mark(i, { pos: 'above', text: (cat && !g.sell[i] ? 'CẮT LỖ ' : r.sell[i] ? 'BÁN ' : 'HẾT HẠN ') + gv(C[i]) + ' · ' + (C[i] >= p ? '+' : '−') + Math.abs((C[i] / p - 1) * 100).toFixed(0) + '%', box: true, bg: cat && !g.sell[i] ? '#d9822b' : '#f23645', fg: '#fff' }); last = C[i] / p - 1; e = -1; }
+      if (r.sell[i] || cat || het) { c.mark(i, { pos: 'above', text: (cat && !g.sell[i] ? 'CẮT LỖ ' : r.sell[i] ? 'BÁN ' : 'HẾT HẠN ') + gv(C[i]) + ' · ' + (C[i] >= p ? '+' : '−') + Math.abs((C[i] / p - 1) * 100).toFixed(0) + '%', box: true, bg: cat && !g.sell[i] ? '#d9822b' : '#f23645', fg: '#fff', dau: cat && !g.sell[i] ? -2 : -1, kq: (C[i] >= p ? '+' : '−') + Math.abs((C[i] / p - 1) * 100).toFixed(0) + '%' }); last = C[i] / p - 1; e = -1; }
     }
     for (i = 0; i < n; i++) { if (g.sell[i]) c.bg(i, 'rgba(229,83,75,.13)'); else if (giu[i]) c.bg(i, 'rgba(46,158,79,.10)'); }
     var mc = st.map(function (v, j) { return c.isna(v) || (j > 0 && c.isna(st[j - 1])) || (j < n - 1 && c.isna(st[j + 1])) ? 'rgba(0,0,0,0)' : '#d9822b'; });   /* hai đầu trong suốt để không nối chéo giữa hai lệnh */
@@ -992,11 +992,11 @@
   Overlay.prototype.set = function (o) { this.t = o.t; this.bg = o.bg || []; this.boxes = o.boxes || []; this.shapes = o.shapes || []; this.fills = o.fills || []; if (this.req) this.req(); };
   /* dấu mua (✓ xanh) và bán (✕ đỏ), dùng chung cho đồ thị, ô phụ và khung gom. y là tâm dấu, r là nửa bề rộng */
   var MAU_DAU = { '1': '#149447', '-1': '#e0322b' };
-  function kyHieu(g, x, y, r, mua, mau) {
-    g.save(); g.lineCap = g.lineJoin = 'round';
-    g.beginPath(); if (mua) { g.moveTo(x - r, y); g.lineTo(x - r * 0.25, y + r * 0.75); g.lineTo(x + r, y - r * 0.8); } else { var q = r * 0.8; g.moveTo(x - q, y - q); g.lineTo(x + q, y + q); g.moveTo(x + q, y - q); g.lineTo(x - q, y + q); }
+  function kyHieu(g, x, y, r, dau, mau) {   /* dau: 1 mua · 2 mua mạnh (hai dấu ✓) · -1 bán · -2 cắt lỗ hoặc chốt một phần (✕ cam) */
+    var mua = dau > 0; g.save(); g.lineCap = g.lineJoin = 'round';
+    g.beginPath(); if (dau === 2) { [-r * 0.55, r * 0.55].forEach(function (d) { g.moveTo(x + d - r, y); g.lineTo(x + d - r * 0.25, y + r * 0.75); g.lineTo(x + d + r, y - r * 0.8); }); } else if (mua) { g.moveTo(x - r, y); g.lineTo(x - r * 0.25, y + r * 0.75); g.lineTo(x + r, y - r * 0.8); } else { var q = r * 0.8; g.moveTo(x - q, y - q); g.lineTo(x + q, y + q); g.moveTo(x + q, y - q); g.lineTo(x - q, y + q); }
     g.strokeStyle = SANG ? 'rgba(255,255,255,.9)' : 'rgba(15,19,26,.9)'; g.lineWidth = Math.max(3.6, r * 0.95); g.stroke();
-    g.strokeStyle = mau || (SANG ? MAU_DAU[mua ? 1 : -1] : mua ? '#2fd071' : '#ff5a50'); g.lineWidth = Math.max(1.8, r * 0.45); g.stroke(); g.restore();
+    g.strokeStyle = mau || (dau === -2 ? (SANG ? '#d9730d' : '#ffa03a') : SANG ? MAU_DAU[mua ? 1 : -1] : mua ? '#2fd071' : '#ff5a50'); g.lineWidth = Math.max(1.8, r * 0.45); g.stroke(); g.restore();
   }
   function rrect(ctx, x, y, w, h, r) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); }
   Overlay.prototype.draw = function (tg, bottom) {
@@ -1030,7 +1030,7 @@
         var x = X[b.i]; if (!vis(x)) return;
         var y = se.priceToCoordinate(b.price); if (y == null || isna(y)) return;
         var key = b.i + (b.above ? 'a' : 'b'), off = stack[key] || 0;
-        if (b.dau) { kyHieu(ctx, x, b.above ? y - 11 - off : y + 11 + off, 5, b.dau > 0, b.bg); stack[key] = off + 15; return; }
+        if (b.dau) { kyHieu(ctx, x, b.above ? y - 11 - off : y + 11 + off, 5, b.dau, b.bg); if (b.kq) { ctx.font = '600 10px system-ui,sans-serif'; ctx.fillStyle = b.kq.charAt(0) === '+' ? (SANG ? '#149447' : '#2fd071') : SANG ? '#e0322b' : '#ff5a50'; ctx.strokeStyle = SANG ? 'rgba(255,255,255,.95)' : 'rgba(15,19,26,.95)'; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.strokeText(b.kq, x, y - 24 - off); ctx.fillText(b.kq, x, y - 24 - off); off += 12; } stack[key] = off + 15; return; }
         if (b.plain) { ctx.font = '600 8px system-ui,sans-serif'; ctx.fillStyle = b.fg; ctx.fillText(b.text, x, b.above ? y - 6 - off : y + 6 + off); stack[key] = off + 9; return; }
         ctx.font = 'bold 10.5px system-ui,sans-serif';
         var w = Math.max(ctx.measureText(b.text).width + 10, 18), h = 16;
@@ -1047,7 +1047,7 @@
       self.shapes.forEach(function (s) {
         var x = X[s.i]; if (!vis(x)) return;
         var key = s.i + s.loc, off = st2[key] || 0, bot = s.loc === 'bottom', y = bot ? H - 16 - off : 16 + off, r = 6;
-        if (s.dau) { kyHieu(ctx, x, bot ? H - 9 - off : 9 + off, 4.6, s.dau > 0, s.color); st2[key] = off + 13; return; }
+        if (s.dau) { kyHieu(ctx, x, bot ? H - 9 - off : 9 + off, 4.6, s.dau, s.color); st2[key] = off + 13; return; }
         ctx.fillStyle = s.color; ctx.beginPath();
         if (s.kind === 'diamond') { ctx.moveTo(x, y - r - 1); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r + 1); ctx.lineTo(x - r, y); }
         else if (s.kind === 'triUp') { ctx.moveTo(x, y - r); ctx.lineTo(x + r, y + r - 1); ctx.lineTo(x - r, y + r - 1); }
@@ -1145,7 +1145,7 @@
         var above = mo.pos ? mo.pos === 'above' : o.pos === 'above';
         if (o.dau && mo.text == null && !mo.shape) {   /* chỉ báo phổ biến: ✓ mua, ✕ bán, không chữ */
           if (o.loc) shapes.push({ i: m.i, loc: mo.pos === 'top' || mo.pos === 'bottom' ? mo.pos : o.loc, dau: o.dau, color: mo.color, text: '' });
-          else boxes.push({ i: m.i, price: above ? d.h[m.i] : d.l[m.i], above: above, dau: o.dau, bg: mo.color });
+          else boxes.push({ i: m.i, price: above ? d.h[m.i] : d.l[m.i], above: above, dau: o.dau, kq: o.kq, bg: mo.color });
           return;
         }
         if (o.box) {

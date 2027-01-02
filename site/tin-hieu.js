@@ -590,10 +590,10 @@
     D.t = c.tk.map(function (t) { return typeof t === 'number' ? new Date(t * 1000).toISOString().slice(0, 10) : String(t).slice(0, 10); });
     var r = calc(id, D), st = A(n), e = -1, p = 0, cho = false, gv = function (v) { return v.toFixed(v < 100 ? 1 : 0).replace('.', ','); }, pt = function (x) { return (x >= p ? '+' : '−') + Math.abs((x / p - 1) * 100).toFixed(0) + '%'; };
     for (i = 0; i < n; i++) {
-      if (e < 0) { if (r.nghi && r.nghi[i]) c.bg(i, 'rgba(229,83,75,.13)'); if (r.buy[i]) { if (i + 1 < n) { e = i + 1; p = C[e]; c.mark(e, { pos: 'below', text: 'MUA ' + gv(p), box: true, bg: '#2e9e4f', fg: '#fff' }); } else cho = true; } continue; }
+      if (e < 0) { if (r.nghi && r.nghi[i]) c.bg(i, 'rgba(229,83,75,.13)'); if (r.buy[i]) { if (i + 1 < n) { e = i + 1; p = C[e]; c.mark(e, { pos: 'below', text: 'MUA ' + gv(p), box: true, bg: '#2e9e4f', fg: '#fff', dau: 1 }); } else cho = true; } continue; }
       if (i < e) continue; c.bg(i, 'rgba(46,158,79,.10)'); if (SL) st[i] = p * (1 - SL / 100); if (i < e + 2) continue;
       var cat = SL && C[i] <= p * (1 - SL / 100), ban = r.sellAt ? r.sellAt(i, e) : r.sell && r.sell[i], het = MH && i - e >= MH;
-      if (cat || ban || het) { c.mark(i, { pos: 'above', text: (cat && !ban ? 'CẮT LỖ ' : ban ? 'BÁN ' : 'HẾT HẠN ') + gv(C[i]) + ' · ' + pt(C[i]), box: true, bg: cat && !ban ? '#d9822b' : '#f23645', fg: '#fff' }); e = -1; }
+      if (cat || ban || het) { c.mark(i, { pos: 'above', text: (cat && !ban ? 'CẮT LỖ ' : ban ? 'BÁN ' : 'HẾT HẠN ') + gv(C[i]) + ' · ' + pt(C[i]), box: true, bg: cat && !ban ? '#d9822b' : '#f23645', fg: '#fff', dau: cat && !ban ? -2 : -1, kq: pt(C[i]) }); e = -1; }
     }
     if (SL) c.plot('Mức cắt lỗ', st, { color: '#d9822b', width: 2, now: true, colors: st.map(function (v, j) { return isna(v) || (j > 0 && isna(st[j - 1])) || (j < n - 1 && isna(st[j + 1])) ? 'rgba(0,0,0,0)' : '#d9822b'; }) });
     var k = n - 1, giu = e >= 0 && e <= k, nghi = !giu && r.nghi && r.nghi[k], ten = giu ? 'ĐANG GIỮ ' + (C[k] >= p ? '+' : '−') + Math.abs((C[k] / p - 1) * 100).toFixed(1).replace('.', ',') + '%' : nghi ? 'ĐỨNG NGOÀI' : cho || e > k ? 'MUA PHIÊN TỚI' : 'SẴN SÀNG MUA';
