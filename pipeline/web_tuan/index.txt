@@ -1,7 +1,7 @@
-ATL Investment · Thời tiết thị trường · bản chụp toàn bộ nội dung trang lúc 02/01/2027 11:22 (giờ VN).
+ATL Investment · Thời tiết thị trường · bản chụp toàn bộ nội dung trang lúc 02/01/2027 23:42 (giờ VN).
 File này chứa TOÀN BỘ nội dung các tab ngay bên dưới (đọc một file này là đủ). Tham khảo, không phải khuyến nghị đầu tư.
 
-- trong-phien: Bảng giá · 11 KB
+- trong-phien: Bảng giá · 12 KB
 - hom-nay: Hôm nay mua gì · 7 KB
 - dong-tien: Thị trường · 20 KB
 - nganh: Ngành và dòng tiền · 16 KB
@@ -10,7 +10,7 @@ File này chứa TOÀN BỘ nội dung các tab ngay bên dưới (đọc một 
 - quy-mo: Quỹ mở · 7 KB
 - quy-qt: Quỹ quốc tế · 3 KB
 
-# Bảng giá (cập nhật 02/01/2027 11:22)
+# Bảng giá (cập nhật 02/01/2027 23:42)
 
 Chỉ số
 Thế giới
@@ -40,9 +40,9 @@ Basis -0,51 · chiết khấu
 KL 173.742 hợp đồng
 Lãi/lỗ 20P · Khối ngoại
 Lãi
-23,6% · >10% 4,9%
+23,3% · >10% 4,8%
 Lỗ
-76,6% · >10% 29,0%
+76,7% · >10% 28,8%
 Ngoại
 +317 tỷ
 % mã trên MA
@@ -51,9 +51,9 @@ MA20
 MA50
 14%
 MA200
-17%
+18%
 RSI<30
-24%
+23%
 THẾ GIỚI · PHIÊN GẦN NHẤT
 6 tăng / 6 giảm · đến 02/01
 S&P 500
@@ -90,8 +90,8 @@ USD (DXY)
 107,44
 +0,41%
 Bitcoin
-47.186
--4,33%
+46.881
+-0,98%
 TRONG NGÀY · VN-INDEX · ĐỘ RỘNG · KHỐI NGOẠI
 VN-INDEX
 1.580,0 (+0,35%)
@@ -176,6 +176,11 @@ Watchlist
 Leader hôm nay
 +0,68%
 6↑ 1↓
+VIB
+🐉
+B
+13,8
++0,7%
 CTD
 🐉
 B
@@ -196,10 +201,6 @@ B·2
 EVF
 11,0
 +0,9%
-VIB
-B
-13,8
-+0,7%
 BWE
 43,0
 +0,1%
@@ -980,63 +981,61 @@ CTG
 -10,3 tỷ
 GÓC NHÌN
 
-Thị trường chứng khoán Việt Nam bước vào năm 2027 với kỳ vọng lớn từ dòng vốn ngoại và sự quyết liệt trong giải ngân đầu tư công tại các đô thị lớn. Các mục tiêu tăng trưởng kinh tế cao cùng cam kết cải cách từ cơ quan quản lý tạo ra lực đẩy tâm lý tích cực cho nhà đầu tư. Tuy nhiên, rào cản vẫn hiện hữu từ áp lực thanh khoản của nhóm bất động sản và những rủi ro pháp lý liên quan đến lãnh đạo doanh nghiệp. Sự phân hóa sẽ tiếp tục diễn ra khi dòng tiền ưu tiên các doanh nghiệp có kế hoạch kinh doanh rõ ràng và hưởng lợi từ hạ tầng.
+Thị trường chứng khoán Việt Nam đang đứng trước sự đan xen giữa kỳ vọng từ dòng vốn ngoại nâng hạng và áp lực từ biến động địa chính trị quốc tế. Trong khi kế hoạch đầu tư công quy mô lớn và mục tiêu tăng trưởng của các doanh nghiệp đầu ngành tạo ra lực đẩy nội tại, thì rủi ro từ giá dầu tăng cao và chính sách quản lý tài chính chặt chẽ hơn đặt ra thách thức về chi phí và thanh khoản. Nhà đầu tư cần theo dõi sát sao khả năng giải ngân thực tế của khối ngoại và phản ứng của các doanh nghiệp trước môi trường lãi suất còn nhiều biến số.
 
 Tóm tắt tự động bằng AI từ tin công khai. Tham khảo, không phải khuyến nghị đầu tư.
 
 TIÊU ĐIỂM HÔM NAY · TÓM TẮT BẰNG AI
 Cập nhật 02/01/2027
 
-ĐẰNG SAU CON SỐ
+TÁC ĐỘNG THỊ TRƯỜNG
 
 1. Gần 2 tỷ USD vốn ngoại chờ giải ngân năm 2027
 
-Dòng vốn thụ động kỳ vọng đổ vào thị trường chứng khoán Việt Nam nhờ lộ trình nâng hạng thị trường.
+Dòng vốn thụ động kỳ vọng đổ vào thị trường chứng khoán Việt Nam nhờ triển vọng nâng hạng từ FTSE Russell.
 
-Khoảng 90% vốn thụ động giải ngân
-Liên quan nâng hạng FTSE Russell
+Khoảng 90% dòng vốn thụ động giải ngân trong năm 2027
+Gần 2 tỷ USD vốn ngoại đang chờ đợi
 Nguồn: CafeF · Chứng khoán · 02/01/2027
-
-BỨC TRANH LỚN
-
-2. Hà Nội đặt mục tiêu tăng trưởng GRDP trên 11,1%
-
-Thủ đô xác định các động lực tăng trưởng kinh tế trọng tâm cho năm 2027 để thúc đẩy phát triển.
-
-GRDP tăng từ 11,1% trở lên
-Huy động 870 nghìn tỷ đồng vốn
-Kinh tế số chiếm 25% GRDP
-Nguồn: CafeF · Vĩ mô · 02/01/2027
-
-HÀNH ĐỘNG TIẾP THEO
-
-3. TP.HCM khởi công 12 dự án gần 38.700 tỷ đồng
-
-Thành phố đẩy mạnh giải ngân đầu tư công ngay đầu năm 2027 với loạt công trình hạ tầng lớn.
-
-12 dự án hạ tầng
-Tổng vốn 38.700 tỷ đồng
-Nguồn: CafeF · Vĩ mô · 01/01/2027
 
 ĐẰNG SAU CON SỐ
 
-4. Dabaco đặt mục tiêu lợi nhuận 1.239 tỷ đồng năm 2027
+2. Đề xuất 176.500 tỷ đồng mở rộng cao tốc Bắc - Nam
 
-Tập đoàn Dabaco thông qua kế hoạch kinh doanh đầy tham vọng cho năm 2027 với doanh thu vượt 33.800 tỷ đồng.
+Bộ Xây dựng đề xuất nâng cấp quy mô cao tốc Bắc - Nam lên 6 làn xe để thúc đẩy hạ tầng giao thông.
 
-Doanh thu 33.800 tỷ đồng
-Lợi nhuận sau thuế 1.239 tỷ đồng
+Tổng mức đầu tư sơ bộ 176.472 tỷ đồng
+Chiều dài dự án khoảng 1.144 km
+Nguồn: CafeF · Vĩ mô · 02/01/2027
+
+ĐẰNG SAU CON SỐ
+
+3. Dabaco đặt mục tiêu lợi nhuận 1.239 tỷ đồng năm 2027
+
+Tập đoàn Dabaco công bố kế hoạch kinh doanh đầy tham vọng cho năm 2027 với doanh thu vượt 33.800 tỷ đồng.
+
+Mục tiêu doanh thu hơn 33.800 tỷ đồng
+Lợi nhuận sau thuế đạt 1.239 tỷ đồng
 Nguồn: CafeF · Chứng khoán · 02/01/2027
 
-VÌ SAO QUAN TRỌNG
+BẢN CHẤT VẤN ĐỀ
 
-5. UBCKNN ưu tiên cải cách để hút vốn ngoại dài hạn
+4. Ngân hàng Nhà nước siết quản lý rủi ro công ty tài chính
 
-Chủ tịch UBCKNN khẳng định tập trung nâng cao chất lượng thị trường và khả năng tiếp cận cho nhà đầu tư quốc tế.
+Quy định mới yêu cầu các công ty tài chính tăng cường kiểm soát thanh khoản và rủi ro trong hoạt động cho vay.
 
-Cải cách chất lượng thị trường
-Cải thiện khả năng tiếp cận
+Kiểm tra sức chịu đựng thanh khoản 6 tháng/lần
+Siết quản lý rủi ro cho vay và tự doanh
 Nguồn: CafeF · Chứng khoán · 02/01/2027
+
+TÁC ĐỘNG THỊ TRƯỜNG
+
+5. Giá dầu nguy cơ chạm mốc 100 USD do xung đột
+
+Căng thẳng địa chính trị tại Trung Đông leo thang gây áp lực lớn lên giá dầu và tâm lý nhà đầu tư toàn cầu.
+
+Giá dầu dự báo tăng trở lại mốc 100 USD
+Nguồn: VnExpress · Kinh doanh · 02/01/2027
 
 Tóm tắt tự động bằng AI (gemini) từ tin công khai. Chỉ mang tính tham khảo, không phải khuyến nghị đầu tư.
 
@@ -1098,7 +1097,7 @@ Xếp hạng các chỉ báo theo kết quả lệnh mua của chúng trong 10 v
 
 ============================================================
 
-# Hôm nay mua gì (cập nhật 02/01/2027 11:22)
+# Hôm nay mua gì (cập nhật 02/01/2027 23:42)
 
 Mùa
 Điểm phiên
@@ -1117,9 +1116,9 @@ Thị trường đang lạnh lại, chưa vội mua thêm.
 65
 70
 75
-Nhiệt kế 43,3
+Nhiệt kế 42,7
 TB 7 phiên
-43.3
+42.7
 Điểm phiên
 49
 Xác nhận
@@ -1139,7 +1138,7 @@ Trần − sàn
 Thanh khoản
 55
 
-146 mã tăng / 163 giảm · 9 trần / 15 sàn · GTGD khớp ước tính 9,498 tỷ · VN-Index 1,579.95
+143 mã tăng / 164 giảm · 9 trần / 15 sàn · GTGD khớp ước tính 9,498 tỷ · VN-Index 1,579.95
 
 TÍN HIỆU MUA
 1
@@ -1182,28 +1181,6 @@ Thanh khoản (tỷ)
 
 Mua ATO phiên kế tiếp. Lãi/lỗ và cắt lỗ sẽ tính lại theo giá ATO thực tế.
 
-VBB
-Ngân hàng · hạng 3
-Long đầu ngành
-Trứng rồng
-Vùng mua
-Thoát
-Cắt lỗ
-Giá
-13.45
-Cắt lỗ
-12.11
-Ngưỡng thoát
-10.42
-Sức mạnh giá
-92
-Tỷ trọng
-Đủ tỷ trọng (bão lớn)
-Lý do
-—
-
-Lệnh dài (Trứng rồng): mua giá đóng cửa phiên sau tín hiệu, tỷ trọng nhỏ, giữ lâu.
-
 VJC
 Hàng không · hạng 1
 Long đầu ngành
@@ -1224,7 +1201,7 @@ Tỷ trọng
 Lý do
 —
 
-Lệnh dài (Trứng rồng): mua giá đóng cửa phiên sau tín hiệu, tỷ trọng nhỏ, giữ lâu.
+Lệnh dài (Trứng rồng): mua ATO phiên sau tín hiệu, tỷ trọng nhỏ, giữ lâu.
 
 ĐANG GIỮ
 Trung và dài hạn
@@ -1318,15 +1295,15 @@ Trứng rồng
 Cắt lỗ
 Thoát
 Giá mua
-158.00
+148.71
 Giá hiện tại
 158.00
 Lãi/lỗ
-+0.00%
++6.25%
 Ngưỡng thoát
 144.49
 Cắt lỗ
-142.20
+133.84
 VBB
 Ngân hàng
 Trứng rồng
@@ -1339,7 +1316,7 @@ Giá hiện tại
 Lãi/lỗ
 +6.75%
 Ngưỡng thoát
-10.42
+10.43
 Cắt lỗ
 11.34
 LPS
@@ -1348,59 +1325,59 @@ Trứng rồng
 Thoát
 Cắt lỗ
 Giá mua
-17.70
+17.85
 Giá hiện tại
 20.00
 Lãi/lỗ
-+12.99%
++12.04%
 Ngưỡng thoát
 10.62
 Cắt lỗ
-15.93
+16.07
 PET
 Trứng rồng
 Thoát
 Cắt lỗ
 Giá mua
-53.80
+53.00
 Giá hiện tại
 53.00
 Lãi/lỗ
-−1.49%
++0.00%
 Ngưỡng thoát
 39.22
 Cắt lỗ
-48.42
+47.70
 VPL
 Du lịch và Giải trí
 Vé số
 Thoát
 Cắt lỗ
 Giá mua
-94.50
+94.20
 Giá hiện tại
 92.50
 Lãi/lỗ
-−2.12%
+−1.80%
 Ngưỡng thoát
 81.57
 Cắt lỗ
-85.05
+84.78
 VIC
 Bất động sản
 Vé số
 Thoát
 Cắt lỗ
 Giá mua
-236.49
+232.30
 Giá hiện tại
 246.80
 Lãi/lỗ
-+4.36%
++6.24%
 Ngưỡng thoát
 191.58
 Cắt lỗ
-212.84
+209.07
 THEO DÕI
 NKG
 Thép · hạng 1
@@ -1548,9 +1525,8 @@ Ngày	Mã	Theo dõi	Giá KN	T+3 %	T+10 %	Kết quả
 2026-12-01	CTD	2 phiên, đến 03/12	66.40	+1.36	+1.05	Hết hạn theo dõi
 
 ## Nhãn trên biểu đồ
-- 45 | 55 | 65 | 70 | 75 | Nhiệt kế 43,3
+- 45 | 55 | 65 | 70 | 75 | Nhiệt kế 42,7
 - Cắt lỗ | Vùng mua | Mục tiêu 1 | Mục tiêu 2
-- Vùng mua | Thoát | Cắt lỗ
 - Vùng mua | Cắt lỗ | Thoát
 - Cắt lỗ | Vùng mua | Mục tiêu 1 | Mục tiêu 2
 - Cắt lỗ | Vùng mua | Mục tiêu 1 | Mục tiêu 2
@@ -1569,7 +1545,7 @@ Ngày	Mã	Theo dõi	Giá KN	T+3 %	T+10 %	Kết quả
 
 ============================================================
 
-# Thị trường (cập nhật 02/01/2027 11:22)
+# Thị trường (cập nhật 02/01/2027 23:42)
 
 Tổng quan
 VN-Index
@@ -1585,7 +1561,7 @@ Vốn ngoại
 Theo tháng
 MÙA
 Đầu xuân · Gieo hạt
-Nhiệt kế TB7 43,3
+Nhiệt kế TB7 42,7
 VĨ MÔ
 VÙNG ĐÁY
 CPI, dầu, PMI Mỹ
@@ -1674,7 +1650,7 @@ Qua đêm (TB 4 tuần)
 ▼
 −0,88 điểm/4 tuần
 1,580
-43.3
+42.7
 VĨ MÔ
 RỦI RO VĨ MÔ VÀ VN-INDEX
 ⓘ
@@ -2056,12 +2032,12 @@ Q1/19
 Nay 31/12
 Vốn hoá cao nhất từ 2019; số phiên ở mức cao. Margin / tiền chờ mua cao nhất từ 2019.
 P/CF THỊ TRƯỜNG · PHI TÀI CHÍNH Ⓘ
-12,4lần · bỏ Vin · 01/01
+12,4lần · bỏ Vin · 02/01
 Gồm Vin: 9,8 lần
 Bỏ Vin 12,4
 Có Vin 9,8
 Q1/24
-Nay 01/01
+Nay 02/01
 Cao hơn P/E (9,1): tiền thu về ít hơn lãi sổ sách.
 DÒNG TIỀN KINH DOANH / LỢI NHUẬN Ⓘ
 76% · bỏ Vin · quý 3/2026
@@ -2176,28 +2152,28 @@ TỶ LỆ MÃ TRÊN ĐƯỜNG MA
 Trên MA20
 ngắn hạn
 19%
-▲ 7,0 điểm/5 phiên
+▲ 6,2 điểm/5 phiên
 Trên MA50
 trung hạn
 14%
-▲ 2,0 điểm/5 phiên
+▲ 1,3 điểm/5 phiên
 Trên MA200
 dài hạn
-17%
+18%
 ▲ 4,8 điểm/5 phiên
 XU HƯỚNG
 Tăng đều
 MA20 > MA50 > MA200
 9%
-▼ 0,8 điểm/5 phiên
+▼ 0,9 điểm/5 phiên
 Giảm đều
 MA20 < MA50 < MA200
 77%
 ▲ 6,8 điểm/5 phiên
 Ròng
 tăng đều − giảm đều
-−69
-▼ 7,6 điểm/5 phiên
+−67
+▼ 7,7 điểm/5 phiên
 
 Cứ 10 mã chỉ khoảng 2 mã còn trên các đường trung bình. Có 9% mã xếp xu hướng tăng đều và 77% xếp xu hướng giảm đều.
 
@@ -2228,46 +2204,46 @@ Bán tháo ≤ 20%
 12/2026
 PHÂN BỐ LÃI/LỖ 20 PHIÊN
 Lỗ trên 15%
-17,2%
-▲ 9,6 điểm/5 phiên
+17,1%
+▲ 9,5 điểm/5 phiên
 Lỗ trên 7%
-45,5%
-▲ 11,5 điểm/5 phiên
+45,9%
+▲ 12,1 điểm/5 phiên
 Lãi trên 7%
-6,9%
-▼ 0,7 điểm/5 phiên
+6,8%
+▼ 1,5 điểm/5 phiên
 Lãi trên 15%
-2,8%
-▲ 0,7 điểm/5 phiên
+2,7%
+▼ 0,1 điểm/5 phiên
 
 Phân bố hiện tại · % số mã theo mức lãi/lỗ 20 phiên
 
 6,2%
-22,8%
-16,6%
-31,0%
-16,6%
+22,6%
+17,1%
+30,8%
+16,4%
 2,1%
-2,8%
+2,7%
 2,1%
 Lỗ ≥20%
 +4,1 điểm
 Lỗ 10–20%
-+1,3 điểm
++1,2 điểm
 Lỗ 7–10%
-+6,2 điểm
++6,8 điểm
 Lỗ 0–7%
 −2,3 điểm
 Lãi 0–7%
 −8,4 điểm
 Lãi 7–10%
-−1,4 điểm
+−1,3 điểm
 Lãi 10–20%
-0,0 điểm
+−0,1 điểm
 Lãi ≥20%
-+0,7 điểm
+0,0 điểm
 
-Suy yếu lan rộng. Số mã lỗ trên 7% đã từ 30% trở lên và vẫn đang tăng. Mã lãi trên 7% giảm từ 7,6% xuống 6,9% và mã lỗ trên 7% tăng từ 34,0% lên 45,5% trong 5 phiên.
+Suy yếu lan rộng. Số mã lỗ trên 7% đã từ 30% trở lên và vẫn đang tăng. Mã lãi trên 7% giảm từ 8,3% xuống 6,8% và mã lỗ trên 7% tăng từ 33,8% lên 45,9% trong 5 phiên.
 
 Diễn biến từ đầu năm
 
@@ -2297,7 +2273,7 @@ Nghỉ đông
 Nhiệt kế dưới 45	14%	30–50%, đề xuất khoảng 40%	Mua mã RS trên 80 đóng cửa dưới dải Bollinger dưới; bán ở dải trên.	+1,9%/lệnh
 Giáp hạt · Hỗn độn
 Nhiệt kế 45–55, đi xuống	42% (cả hai mùa 45–55)	30–50%, đề xuất khoảng 40%	Chỉ mua mã RS trên 80 đóng cửa dưới dải dưới; bán khi về MA20. Không bắt đáy mã yếu.	+0,5%/lệnh, thắng 57%. Cổ phiếu trung vị −1,1% sau 20 phiên: mùa tệ nhất
-Đầu xuân · Gieo hạtmùa hiện tại, điểm đã xuống 43,3
+Đầu xuân · Gieo hạtmùa hiện tại, điểm đã xuống 42,7
 Nhiệt kế 45–55, đi lên từ đáy		30–50%, đề xuất khoảng 40%	Như Giáp hạt: mã RS trên 80 ở dải dưới, bán khi về MA20.	Cổ phiếu trung vị +3,1% sau 20 phiên, 91% phiên có lãi (mẫu nhỏ: 43 phiên)
 Ra hoa
 Nhiệt kế 55–65	39%	50–70%, đề xuất khoảng 60%	Bollinger hoặc chạm đáy 20 phiên (Donchian), kèm RS trên 80; bán một nửa ở MA20, một nửa ở dải hoặc biên trên.	+3,7% đến +6,2%/lệnh, thắng 65–70%
@@ -2320,103 +2296,103 @@ Rẻ + Hiệu quả 40
 >10
 2
 MET 105
-9,42
+9,64
 3
 Macdra System 395
-5,12
+5,01
 4
-MA 200 317
-1,64
-5
 ATL: Bollinger + RS > 80 89
 1,57
+5
+MA 200 317
+1,53
 6
 Dragon Code 757
-1,47
+1,41
 7
 Keltner Channels 173
-1,45
+1,37
 8
 Supertrend 458
-1,37
+1,32
 9
 ATR 941
-1,33
+1,26
 10
 Chandelier Exit 841
-1,25
+1,24
 11
 VN Timing 898
-1,23
+1,19
 12
 Ichimoku 210
-1,18
+1,12
 13
 GMMA 270
-0,99
+0,92
 14
-Volume Profile 266
-0,95
-15
 MCDX 100
+0,86
+15
+Volume Profile 266
 0,84
 16
 RSI 30/70 243
-0,78
+0,79
 17
 Price Action 110
-0,53
+0,52
 Giáp hạt · Đầu xuân
 Nhiệt kế 45–55
 đang ở đây
 1
 MET 189
-2,81
+2,74
 2
 Rẻ + Hiệu quả 33
-2,09
+2,00
 3
 Supertrend 991
-1,53
+1,47
 4
 Chandelier Exit 1.861
-1,49
+1,41
 5
-Dragon Code 1.552
-1,47
-6
 RSI 30/70 378
-1,43
+1,39
+6
+Dragon Code 1.552
+1,38
 7
 Ichimoku 745
-1,32
+1,26
 8
 Macdra System 1.085
-1,29
+1,21
 9
 VN Timing 2.143
-1,26
+1,16
 10
-Volume Profile 1.262
-1,21
-11
 GMMA 979
-1,21
+1,14
+11
+Volume Profile 1.262
+1,12
 12
-Price Action 535
-1,07
-13
 MA 200 1.049
-1,07
+1,03
+13
+Price Action 535
+1,02
 14
 ATR 2.484
-1,04
+0,99
 15
 Keltner Channels 565
-1,02
+0,96
 16
 MCDX 407
-0,94
+0,91
 17
 ATL: Bollinger + RS > 80 237
 0,80
@@ -2424,110 +2400,110 @@ Ra hoa
 Nhiệt kế 55–65
 1
 MET 215
-7,10
+7,25
 2
 ATL: Bollinger + RS > 80 186
 3,26
 3
-Macdra System 738
-3,19
-4
 RSI 30/70 163
-3,14
+3,09
+4
+Macdra System 738
+2,99
 5
-MA 200 607
-2,41
-6
-Dragon Code 932
-2,37
-7
 GMMA 1.019
-2,37
-8
+2,31
+6
 MCDX 599
-2,33
+2,25
+7
+Dragon Code 932
+2,23
+8
+MA 200 607
+2,23
 9
 Ichimoku 923
-2,25
+2,19
 10
 Supertrend 910
-2,22
+2,08
 11
 Keltner Channels 819
-2,14
+2,04
 12
-Chandelier Exit 1.468
-2,09
-13
 Price Action 686
-2,08
+1,94
+13
+Chandelier Exit 1.468
+1,91
 14
 Volume Profile 1.612
-1,90
+1,76
 15
 VN Timing 1.592
-1,85
+1,68
 16
 ATR 2.505
-1,75
+1,52
 –
 Rẻ + Hiệu quả 25 · ít
 >10
 Đầu hạ trở lên
 Nhiệt kế từ 65
 1
-Keltner Channels 75
-1,65
-2
 Ichimoku 63
-1,62
+1,63
+2
+Keltner Channels 75
+1,47
 3
-Supertrend 82
-1,31
-4
 GMMA 91
-1,31
+1,17
+4
+Supertrend 82
+1,15
 5
 Volume Profile 253
-1,13
+1,00
 6
 Chandelier Exit 253
-1,04
+0,92
 7
 ATR 481
-1,03
+0,84
 8
-Dragon Code 101
-0,96
-9
 MA 200 134
-0,94
+0,84
+9
+Dragon Code 101
+0,83
 10
 Macdra System 107
-0,86
-11
-VN Timing 238
-0,77
-12
-Price Action 98
 0,74
+11
+Price Action 98
+0,73
+12
+VN Timing 238
+0,64
 13
 MET 45
-0,44
+0,45
 14
 MCDX 120
-0,34
+0,33
 –
 ATL: Bollinger + RS > 80 20 · ít
 3,43
 –
 RSI 30/70 7 · ít
-0,39
+0,35
 –
 Rẻ + Hiệu quả 3 · ít
 0,00
 
-Mùa hiện tại (Giáp hạt · Đầu xuân (45–55)): tốt nhất là MET (2,81), Rẻ + Hiệu quả (2,09), Supertrend (1,53); kém nhất là ATL: dưới dải Bollinger + RS trên 80 (0,80), MCDX (0,94). Mùa Ra hoa cho profit factor từ 1,7 trở lên ở 16 trên 16 chỉ báo: lợi thế nằm ở mùa nhiều hơn ở việc chọn chỉ báo. Cả kỳ gồm 2020–2021, giai đoạn hiếm khi lặp lại; bấm “Từ 2023” để xem giai đoạn gần đây.
+Mùa hiện tại (Giáp hạt · Đầu xuân (45–55)): tốt nhất là MET (2,74), Rẻ + Hiệu quả (2,00), Supertrend (1,47); kém nhất là ATL: dưới dải Bollinger + RS trên 80 (0,80), MCDX (0,91). Mùa Ra hoa cho profit factor từ 1,7 trở lên ở 14 trên 16 chỉ báo: lợi thế nằm ở mùa nhiều hơn ở việc chọn chỉ báo. Cả kỳ gồm 2020–2021, giai đoạn hiếm khi lặp lại; bấm “Từ 2023” để xem giai đoạn gần đây.
 
 Thị trường thế giới
 Chỉ số	Giá gần nhất	Tuần	Tháng	Từ đầu năm	So với đỉnh 1 năm	Tuần so với VN-Index
@@ -2545,7 +2521,7 @@ Hang Seng	22.773,48	+0,34 %	−0,12 %	−11,15 %	−18,57 %	−0,22 %
 Vàng	3.596,7	−1,37 %	−0,85 %	—	−32,37 %	−1,93 %
 Chỉ số USD (DXY)	107,44	+1,30 %	+2,60 %	—	0,00 %	+0,74 %
 Dầu WTI	80,87	−0,07 %	−6,41 %	—	−28,40 %	−0,63 %
-Bitcoin	47.186	−4,28 %	−10,57 %	−4,33 %	−51,32 %	−4,84 %
+Bitcoin	46.881,13	−4,90 %	−11,14 %	−4,95 %	−51,63 %	−5,46 %
 Ấn Độ Sensex	82.154,55	−0,03 %	−1,77 %	−0,12 %	−4,21 %	−0,59 %
 STOXX Europe 600	662,68	+0,85 %	+2,15 %	+11,79 %	−0,22 %	+0,29 %
 Indonesia JCI	5.151,49	−0,73 %	−4,50 %	−40,42 %	−43,61 %	−1,29 %
@@ -2584,7 +2560,7 @@ S&P 500
 Nasdaq Composite
 −2,76%
 Bitcoin
-−4,28%
+−4,90%
 Dòng vốn ngoại ⓘ
 Thị trường	Tuần	Tháng	Quý	Từ đầu năm	Vốn hóa 10/26 (tỷ USD)
 Việt Nam	+27	−227	−1.540	−5.208	326
@@ -2622,11 +2598,11 @@ Trung vị		2.65	2.38	1.56	-1.02	2.65	-0.61	0.61	3.08	0.56	-1.43	2.50	1.34
 Tỷ lệ tăng		7/10	8/10	8/10	3/10	7/10	4/10	6/10	8/10	6/10	4/10	7/10	6/9
 
 ## Nhãn trên biểu đồ
-- Giáp hạt | Giáp hạt | Nghỉ đông | Giáp hạt | Ra hoa | Thu hoạch | 45 | 55 | 65 | 75 | 1,000 | 1,200 | 1,400 | 1,600 | 1,800 | 2,000 | VN-Index | VN-Index trừ VIC, VHM, VRE, VPL | ⓘ | ┅ Tiền chờ mua (quý) | ⓘ | Nhiệt kế | 5 | 7,5 | 7,2 lần | Lạnh < 5 · Nóng ≥ 7,5 | Vòng quay tiền chờ mua | ⓘ | 02/2026 | 03/2026 | 04/2026 | 05/2026 | 06/2026 | 07/2026 | 08/2026 | 09/2026 | 10/2026 | 11/2026 | 12/2026 | 1,089 | 45,6k tỷ | 0% | 20% | 40% | 60% | Lợi nhuận toàn thị trường · 4 quý so cùng kỳ | cột = toàn thị trường · gạch đen = trừ nhóm Vin | ⓘ | +47% | Q3/26 | trừ Vin +28% | LÃI SUẤT | giảm | tăng | đi ngang | ⓘ | TPCP 10 năm | 4,5% | ▬ | −0,12 điểm/6 tuần | Liên ngân hàng 3 tháng | 8,6% | ▲ | +0,78 điểm/4 tuần | Qua đêm (TB 4 tuần) | 4,1% | ▼ | −0,88 điểm/4 tuần | 1,580 | 43.3
+- Giáp hạt | Giáp hạt | Nghỉ đông | Giáp hạt | Ra hoa | Thu hoạch | 45 | 55 | 65 | 75 | 1,000 | 1,200 | 1,400 | 1,600 | 1,800 | 2,000 | VN-Index | VN-Index trừ VIC, VHM, VRE, VPL | ⓘ | ┅ Tiền chờ mua (quý) | ⓘ | Nhiệt kế | 5 | 7,5 | 7,2 lần | Lạnh < 5 · Nóng ≥ 7,5 | Vòng quay tiền chờ mua | ⓘ | 02/2026 | 03/2026 | 04/2026 | 05/2026 | 06/2026 | 07/2026 | 08/2026 | 09/2026 | 10/2026 | 11/2026 | 12/2026 | 1,089 | 45,6k tỷ | 0% | 20% | 40% | 60% | Lợi nhuận toàn thị trường · 4 quý so cùng kỳ | cột = toàn thị trường · gạch đen = trừ nhóm Vin | ⓘ | +47% | Q3/26 | trừ Vin +28% | LÃI SUẤT | giảm | tăng | đi ngang | ⓘ | TPCP 10 năm | 4,5% | ▬ | −0,12 điểm/6 tuần | Liên ngân hàng 3 tháng | 8,6% | ▲ | +0,78 điểm/4 tuần | Qua đêm (TB 4 tuần) | 4,1% | ▼ | −0,88 điểm/4 tuần | 1,580 | 42.7
 - VN-Index | 1.500 | CPI Mỹ | 0 | 2 | 4 | 3,7% | Dầu Brent, % so cùng kỳ | -50% | 0% | 50% | 100% | +46% | PMI Mỹ | 55 | 55,4 | Tỷ giá USD/VND | 25.935 | 08/26 | 09 | 10 | 11 | 12 | 01/27
 - 0% | 1% | 2% | 3% | 4% | 5% | 6% | 2017 | 2018 | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 18 | cuối 2026 | 8 | 9 | cuối 2027 | 5 | 5 | cuối 2028 | 6 | 4 | cuối 2029 | Họp 27/1: ~83% tăng lên 4,25–4,50% | Hiện tại: 4,00–4,25% | Trạng thái kinh tế Mỹ theo tháng | Số PMI và thất nghiệp trễ 1 tháng; từ 2017.
 - 4,1% | 52,3 | 6,8 | Q1/19 | Nay 31/12
-- Bỏ Vin 12,4 | Có Vin 9,8 | Q1/24 | Nay 01/01
+- Bỏ Vin 12,4 | Có Vin 9,8 | Q1/24 | Nay 02/01
 - Có Vin 118% | Bỏ Vin 76% | Q4/23 | Q3/26
 - Phi TC +83% | Tổng +48% | Bỏ Vin +48% | Điển hình +9% | Q4/23 | Q3/26
 - 0% | 2% | 4% | 6% | 8% | 10% | 12% | 14% | Q1/18 | Q1/20 | Q1/22 | Q1/24 | Q1/26 | Đáy thị trường 11/2022: 10,5% | Mức tham chiếu 12,5% (TPCP 10 năm + 8 điểm %) | 12,2% loại Vin | 9,9% E/P toàn TT
@@ -2637,7 +2613,7 @@ Tỷ lệ tăng		7/10	8/10	8/10	3/10	7/10	4/10	6/10	8/10	6/10	4/10	7/10	6/9
 
 ============================================================
 
-# Ngành và dòng tiền (cập nhật 02/01/2027 11:22)
+# Ngành và dòng tiền (cập nhật 02/01/2027 23:42)
 
 Long đầu
 RS ngành
@@ -2657,8 +2633,8 @@ Vật liệu xây dựng · 4 mã · 1T −0.1%
 Thủy sản · 2 mã · 1T −0.2%
 Điện & Năng lượng · 6 mã · 1T −1.5%
 Bán lẻ · 9 mã · 1T −2.0%
+Giấy & Bao bì · 4 mã · 1T −3.0%
 Chăn nuôi & Nông nghiệp · 4 mã · 1T −3.1%
-Giấy & Bao bì · 4 mã · 1T −3.1%
 Công nghệ & Viễn thông · 4 mã · 1T −3.6%
 Ngân hàng · 23 mã · 1T −4.2%
 BĐS KCN · 11 mã · 1T −6.7%
@@ -2726,7 +2702,7 @@ Thanh khoản tăng · giá tăng
 Dẫn dắt	
 Dẫn dắt	
 Trung tính	
-★★★ Thiên thời · Nhân hòa	+3.8	+2.8	−1.1	109.4	50	67	33	83
+★★★ Thiên thời · Nhân hòa	+3.8	+2.8	−1.1	109.3	50	67	33	83
 1	LPS📈 🐉	Chứng khoán	
 97
 	✓	
@@ -2749,7 +2725,7 @@ Cạn cung
 Tụt hậu	
 Dẫn dắt	
 Chống chịu, tăng tốc	
-★★ Nhân hòa	+9.8	+9.8	+16.7	11.5	71	29	100	57
+★★ Nhân hòa	+10.0	+10.0	+16.9	11.5	71	29	100	57
 1	VIC📈 🐉	Họ Vin	
 90
 	✓	
@@ -2808,69 +2784,69 @@ Mỗi ngành 1 mã: 19
 RS từ 80: 22
 Tăng từ 3 hạng: 38
 Mới vào top 20: 7
-Trên MA50: 18
+Trên MA50: 17
 #	± 5 phiên	Mã	Ngành	RS TB 10 phiên	RS nay	Giá	1 tháng	MA50	Ngoại 10p (tỷ)	20 phiên	GTGD (tỷ)
 1	–	KLB 🐉	Ngân hàng	100
 	100	27,30	+101,5%	✓	−39		39
-2	▲2	LPS 🐉	Chứng khoán	98
+2	▲1	LPS 🐉	Chứng khoán	98
 	99	20,00	+33,8%	✓	–		20
 3	▼1	CMG	Công nghệ & Viễn thông	97
 	81	16,55	+7,1%	✕	−12		31
-4	▼1	NAF 🐉	Chăn nuôi & Nông nghiệp	96
+4	–	NAF 🐉	Chăn nuôi & Nông nghiệp	95
 	96	55,60	+10,8%	✓	+8		42
-5	▲3	PET 🐉	Bán lẻ	95
+5	▲3	PET 🐉	Bán lẻ	94
 	96	53,00	+10,4%	✓	0		30
-6	▲4	ANV	Thủy sản	92
+6	▲5	ANV	Thủy sản	92
 	90	16,05	+1,9%	✕	−11		21
-7	▲13	PAN 🐉	Thực phẩm & Đồ uống	92
+7	▲13	PAN 🐉	Thực phẩm & Đồ uống	91
 	95	16,75	+11,3%	✓	+36		23
-8	MỚI	VBB 🐉	Ngân hàng	91
-	98	13,45	+24,5%	✓	+0		30
+8	MỚI	VBB	Ngân hàng	91
+	98	13,45	+24,5%	✕	+0		30
 9	▲4	VNM 🐉	Thực phẩm & Đồ uống	90
 	86	54,80	+3,8%	✓	+309		109
-10	▲1	MSB 🐉	Ngân hàng	89
+10	▲2	MSB 🐉	Ngân hàng	89
 	93	16,20	+7,0%	✓	+61		107
-11	MỚI	HAH 🐉	Cảng biển & Logistics	89
+11	▼1	NVB	Ngân hàng	88
+	53	14,95	+0,3%	✕	+2		45
+12	MỚI	HAH 🐉	Cảng biển & Logistics	88
 	93	48,00	+7,5%	✓	−4		15
-12	–	NVB	Ngân hàng	88
-	53	14,95	+0,3%	✕	+2		46
-13	MỚI	VTZ 🐉	Phân bón & Hóa chất	88
-	94	20,30	+9,8%	✓	−2		12
+13	MỚI	VTZ 🐉	Phân bón & Hóa chất	87
+	95	20,30	+10,0%	✓	−2		12
 14	▼5	VPI 🐉	BĐS	87
 	78	59,30	+2,6%	✓	+2		127
 15	MỚI	GEE	Điện & Năng lượng	83
 	55	54,90	−8,5%	✕	−4		67
-16	▼2	BVB	Ngân hàng	83
+16	▼2	BVB	Ngân hàng	82
 	64	10,20	−3,3%	✕	−2		16
-17	MỚI	BSI	Chứng khoán	83
+17	MỚI	BSI	Chứng khoán	82
 	92	26,75	+4,9%	✕	−1		21
-18	MỚI	VJC 🐉	Hàng không	82
-	98	158,00	+18,9%	✓	−74		134
-19	▼3	FPT	Công nghệ & Viễn thông	82
+18	▼2	FPT	Công nghệ & Viễn thông	82
 	60	44,05	−2,3%	✕	+351		420
-20	MỚI	VIC 🐉	Họ Vin	82
+19	MỚI	VJC 🐉	Hàng không	82
+	98	158,00	+18,9%	✓	−74		134
+20	MỚI	VIC 🐉	Họ Vin	81
 	91	246,80	+3,8%	✓	−449		386
-21	▼14	DGC	Phân bón & Hóa chất	81
+21	▼14	DGC	Phân bón & Hóa chất	80
 	45	31,30	−5,6%	✕	−12		22
 22	▼17	PC1	Xây dựng & Đầu tư công	80
 	62	15,75	−3,4%	✕	−19		25
-23	▼5	SBT 🐉	Thực phẩm & Đồ uống	79
+23	▼6	SBT 🐉	Thực phẩm & Đồ uống	79
 	80	21,50	+0,5%	✓	−10		25
-24	▼7	SAB 🐉	Bán lẻ	78
+24	▼6	SAB 🐉	Bán lẻ	78
 	85	41,60	+1,4%	✓	+18		24
 25	▼4	CSV	Phân bón & Hóa chất	76
 	47	19,00	−8,7%	✕	−4		16
-26	▲9	DMX	Bán lẻ	76
+26	▲9	DMX	Bán lẻ	75
 	84	72,80	+1,7%	✕	–		13
-27	▲13	PNJ	Bán lẻ	74
+27	▲14	PNJ	Bán lẻ	73
 	77	12,15	−2,0%	✕	−0		123
-28	▼22	ELC	Công nghệ & Viễn thông	74
-	30	9,50	−5,0%	✕	+0		12
-29	▼14	FRT 🐉	Bán lẻ	73
+28	▼22	ELC	Công nghệ & Viễn thông	73
+	29	9,50	−5,0%	✕	+0		12
+29	▼14	FRT 🐉	Bán lẻ	72
 	71	148,40	−1,7%	✓	−54		64
-30	▲30	VIB	Ngân hàng	72
+30	▲30	VIB 🐉	Ngân hàng	72
 	90	13,80	+4,2%	✓	+37		68
-31	▼7	HAG	Chăn nuôi & Nông nghiệp	72
+31	▼7	HAG	Chăn nuôi & Nông nghiệp	71
 	69	13,55	−1,8%	✕	−4		37
 32	▼5	ORS	Chứng khoán	71
 	73	13,00	−1,5%	✕	−6		38
@@ -2878,121 +2854,121 @@ Trên MA50: 18
 	57	29,65	−4,4%	✕	−34		26
 34	▲9	HCM	Chứng khoán	68
 	80	22,30	+0,3%	✕	−29		54
-35	▲9	SHB	Ngân hàng	67
+35	▲10	SHB	Ngân hàng	67
 	58	9,30	−4,0%	✕	−189		234
-36	▼17	IDC	BĐS KCN	67
+36	▼17	IDC	BĐS KCN	66
 	72	34,35	−2,7%	✕	+59		38
-37	▼8	VC3	BĐS	66
-	63	22,80	−3,4%	✕	−2		23
-38	▲29	VCK	Chứng khoán	66
+37	▲30	VCK	Chứng khoán	66
 	78	25,00	+0,4%	✕	+5		43
+38	▼9	VC3	BĐS	66
+	63	22,80	−3,4%	✕	−2		23
 39	▼5	KBC	BĐS KCN	66
 	76	25,95	−1,0%	✕	−7		30
 40	▲23	PVT	Dầu khí	64
-	55	17,75	−4,6%	✕	+18		53
+	56	17,75	−4,6%	✕	+18		53
 41	▲21	HSG	Thép	62
 	84	10,10	+1,0%	✕	−24		38
 42	▼12	GAS	Dầu khí	61
 	43	65,50	−9,2%	✕	+91		43
-43	▲5	TPB	Ngân hàng	60
+43	▲5	TPB	Ngân hàng	59
 	66	11,80	−4,1%	✕	+23		84
 44	▼11	VPL	Họ Vin	59
 	63	92,50	−2,9%	✕	−22		53
 45	▲30	EVF	Chứng khoán	58
 	87	10,95	+1,9%	✕	+2		11
 46	▼8	STB	Ngân hàng	56
-	48	65,00	−9,1%	✕	−40		109
+	49	65,00	−9,1%	✕	−40		109
 47	▼11	SSB	Ngân hàng	56
 	60	14,50	−9,4%	✕	+8		36
-48	▼3	ACB	Ngân hàng	56
+48	▼4	ACB	Ngân hàng	55
 	56	18,95	−6,9%	✕	+239		109
-49	▲6	OCB	Ngân hàng	56
-	61	10,20	−4,2%	✕	−37		12
+49	▲7	OCB	Ngân hàng	55
+	62	10,20	−4,2%	✕	−37		12
 50	▲22	KHG	BĐS	55
 	68	4,22	−2,3%	✕	−2		14
 51	▼14	CTR	Công nghệ & Viễn thông	53
-	46	53,70	−5,8%	✕	−8		17
+	47	53,70	−5,8%	✕	−8		17
 52	▼3	HDG	Điện & Năng lượng	53
 	81	15,25	−1,0%	✕	+11		32
 53	▲20	DHC	Giấy & Bao bì	52
-	70	29,90	−3,0%	✕	+39		11
-54	▲10	LPB	Ngân hàng	52
+	71	29,90	−2,9%	✕	+39		11
+54	▲10	LPB	Ngân hàng	51
 	48	31,35	−8,5%	✕	−85		51
-55	▲2	MWG	Bán lẻ	52
+55	▲2	MWG	Bán lẻ	51
 	59	65,20	−5,1%	✕	+1		167
 56	▲12	NT2	Điện & Năng lượng	51
 	82	22,75	−0,9%	✕	+18		14
-57	▲21	REE	Điện & Năng lượng	51
-	70	43,50	−1,1%	✕	−5		15
-58	▼11	PVS	Dầu khí	51
+57	▼11	PVS	Dầu khí	51
 	34	24,35	−11,1%	✕	+79		67
+58	▲19	REE	Điện & Năng lượng	51
+	70	43,50	−1,1%	✕	−5		15
 59	▲25	CTD 🐉	Xây dựng & Đầu tư công	50
 	89	68,90	+1,3%	✓	−12		25
-60	▼19	PVD	Dầu khí	50
+60	▼20	PVD	Dầu khí	50
 	54	16,00	−5,3%	✕	+15		59
-61	▼22	NVL	BĐS	50
+61	▼22	NVL	BĐS	49
 	5	8,00	−20,8%	✕	+29		111
 62	▼9	MBB	Ngân hàng	49
-	45	17,00	−8,4%	✕	−68		164
+	46	17,00	−8,4%	✕	−68		164
 63	▼4	CTG	Ngân hàng	48
-	42	27,75	−8,6%	✕	+118		126
-64	▲38	FTS	Chứng khoán	47
-	86	17,50	0,0%	✕	−14		26
-65	▲9	GMD	Cảng biển & Logistics	47
+	43	27,75	−8,6%	✕	+118		126
+64	▲10	GMD	Cảng biển & Logistics	47
 	79	47,80	−1,3%	✕	−51		44
-66	▼12	POW	Điện & Năng lượng	47
+65	▼11	POW	Điện & Năng lượng	47
 	75	12,75	−1,9%	✕	+45		53
+66	▲36	FTS	Chứng khoán	47
+	86	17,50	0,0%	✕	−14		26
 67	▲13	HDB	Ngân hàng	46
-	73	20,80	−1,9%	✕	−379		275
-68	▼22	PHR	BĐS KCN	46
+	74	20,80	−1,9%	✕	−379		275
+68	▼21	PHR	BĐS KCN	46
 	31	24,55	−11,7%	✕	−1		10
-69	▼17	VRE	Họ Vin	46
+69	▼17	VRE	Họ Vin	45
 	32	21,50	−10,8%	✕	+17		61
-70	▲35	HHP	Giấy & Bao bì	45
+70	▲34	HHP	Giấy & Bao bì	45
 	69	8,99	−2,2%	✕	−0		11
-71	▼6	EIB	Ngân hàng	44
-	51	14,20	−7,2%	✕	+7		76
-72	▼41	GVR	BĐS KCN	44
+71	▼40	GVR	BĐS KCN	44
 	28	24,70	−13,3%	✕	−3		33
-73	▼15	VTP	Cảng biển & Logistics	41
-	12	35,00	−13,9%	✕	−4		20
-74	▼13	HPG	Thép	41
+72	▼7	EIB	Ngân hàng	44
+	51	14,20	−7,2%	✕	+7		76
+73	▼12	HPG	Thép	41
 	34	18,20	−9,2%	✕	+288		300
+74	▼16	VTP	Cảng biển & Logistics	41
+	12	35,00	−13,9%	✕	−4		20
 75	▼6	NAB	Ngân hàng	40
 	77	12,30	−1,6%	✕	−2		15
 76	▲14	CTS	Chứng khoán	39
 	37	19,15	−9,7%	✕	−5		39
 77	▼1	BID	Ngân hàng	38
 	42	23,15	−8,7%	✕	−20		97
-78	▼1	MBS	Chứng khoán	37
+78	–	MBS	Chứng khoán	37
 	23	12,75	−13,9%	✕	+14		31
-79	▼9	DGW	Bán lẻ	36
+79	▼8	DGW	Bán lẻ	36
 	39	34,35	−8,8%	✕	−47		26
-80	▼9	GEL	Xây dựng & Đầu tư công	35
+80	▼10	GEL	Xây dựng & Đầu tư công	35
 	13	19,50	−20,1%	✕	−11		21
 81	▼15	HHV	Xây dựng & Đầu tư công	34
-	39	8,08	−10,1%	✕	+2		18
+	38	8,08	−10,1%	✕	+2		18
 82	▼3	VPB	Ngân hàng	34
-	36	18,30	−9,0%	✕	+64		202
+	35	18,30	−9,0%	✕	+64		202
 83	▼32	TCB	Ngân hàng	33
 	24	18,35	−13,4%	✕	+33		245
 84	▼2	MSN	Bán lẻ	31
-	43	61,90	−9,2%	✕	+221		156
+	44	61,90	−9,2%	✕	+221		156
 85	–	MCH	Bán lẻ	30
 	41	118,00	−8,7%	✕	+64		50
-86	▼5	VIX	Chứng khoán	30
+86	▼5	VIX	Chứng khoán	29
 	25	10,20	−14,6%	✕	+64		297
 87	▲4	DPM	Phân bón & Hóa chất	28
 	28	15,50	−12,9%	✕	+8		33
-88	▼32	TCX	Chứng khoán	28
+88	▼33	TCX	Chứng khoán	28
 	22	23,55	−13,6%	✕	−157		63
 89	▲6	VCB	Ngân hàng	27
-	40	45,25	−8,6%	✕	+77		232
+	41	45,25	−8,6%	✕	+77		232
 90	▼2	SSI	Chứng khoán	26
-	33	16,95	−10,6%	✕	+282		274
+	32	16,95	−10,6%	✕	+282		274
 91	▲17	NKG	Thép	25
 	54	10,80	−5,7%	✕	+3		40
-92	▼42	HVN	Hàng không	24
+92	▼42	HVN	Hàng không	23
 	25	19,10	−18,6%	✕	−31		17
 93	▼4	TCM	Dệt may	23
 	30	12,40	−10,8%	✕	+1		11
@@ -3024,7 +3000,7 @@ Trên MA50: 18
 	20	13,70	−15,7%	✕	+6		24
 107	▼6	VCG	Xây dựng & Đầu tư công	12
 	8	11,10	−20,4%	✕	+10		27
-108	▼4	TCH	BĐS	11
+108	▼3	TCH	BĐS	11
 	18	10,45	−16,1%	✕	+14		55
 109	▼2	DIG	BĐS	9
 	11	7,80	−18,3%	✕	−8		48
@@ -3068,7 +3044,7 @@ Ngân hàng
 −0,04%
 +4,2
 Vật liệu xây dựng
-−1,03%
+−1,04%
 +3,2
 Bán lẻ
 −1,27%
@@ -3092,19 +3068,19 @@ Công nghệ & Viễn thông
 −4,73%
 −0,5
 Họ Vin
-−4,88%
+−4,89%
 −0,6
 Dệt may
-−5,30%
+−5,31%
 −1,1
 BĐS KCN
-−6,20%
-−2,0
+−6,19%
+−1,9
 Thép
 −6,39%
 −2,2
 Phân bón & Hóa chất
-−6,77%
+−6,76%
 −2,5
 Chứng khoán
 −7,01%
@@ -3116,8 +3092,8 @@ Xây dựng & Đầu tư công
 −11,16%
 −6,9
 BĐS
-−11,88%
-−7,6
+−11,89%
+−7,7
 Dầu khí
 −12,02%
 −7,8
@@ -3331,17 +3307,18 @@ Khác	0.9%	+0.1	0.92×	−21.6%
 Thanh khoản giảm · giá giảm
 Thép	4.2%	+0.1	0.86×	−6.4%	
 Thanh khoản giảm · giá giảm
-Phân bón & Hóa chất	1.4%	+0.0	0.85×	+0.0%	
+Phân bón & Hóa chất	1.4%	+0.0	0.85×	−6.8%	
+Thanh khoản giảm · giá giảm
 Bán lẻ	7.2%	+0.0	0.83×	−1.3%	
 Thanh khoản giảm · giá giảm
 Vật liệu xây dựng	0.3%	+0.0	0.79×	−1.0%	
 Thanh khoản giảm · giá giảm
 BĐS KCN	1.7%	+0.0	0.86×	−6.2%	
 Thanh khoản giảm · giá giảm
-Ngân hàng	26.3%	−0.1	0.82×	−0.0%	
-Thanh khoản giảm · giá tăng
 Giấy & Bao bì	0.4%	−0.1	0.67×	−3.6%	
 Thanh khoản giảm · giá giảm
+Ngân hàng	26.2%	−0.2	0.83×	−0.0%	
+Thanh khoản giảm · giá tăng
 Xây dựng & Đầu tư công	1.7%	−0.2	0.75×	−11.2%	
 Thanh khoản giảm · giá giảm
 Chứng khoán	13.9%	−0.4	0.81×	−7.0%	
@@ -3406,13 +3383,12 @@ Khối ngoại & Tự doanh →
 
 ============================================================
 
-# Hồ sơ mã (cập nhật 02/01/2027 11:22)
+# Hồ sơ mã (cập nhật 02/01/2027 23:42)
 
 Mã
 BAF · mua
 VPL · đang giữ
 VPI · đang giữ
-VBB · trứng rồng
 VJC · trứng rồng
 NKG · theo dõi
 POW · theo dõi
@@ -3592,7 +3568,7 @@ Mùa Đầu xuân chỉ mua mã có sức mạnh giá trên 80 khi giá chỉnh 
 
 ============================================================
 
-# Danh mục (cập nhật 02/01/2027 11:22)
+# Danh mục (cập nhật 02/01/2027 23:42)
 
 Của tôi
 Mô phỏng
@@ -3607,7 +3583,7 @@ Danh mục lưu trong trình duyệt của riêng bạn (không gửi đi đâu,
 
 ============================================================
 
-# Quỹ mở (cập nhật 02/01/2027 11:22)
+# Quỹ mở (cập nhật 02/01/2027 23:42)
 
 Tổng quan
 Nhận xét
@@ -4517,7 +4493,7 @@ Danh mục tổng hợp từ báo cáo tháng công khai của các quỹ, chỉ
 
 ============================================================
 
-# Quỹ quốc tế (cập nhật 02/01/2027 11:22)
+# Quỹ quốc tế (cập nhật 02/01/2027 23:42)
 
 Nhìn về Việt Nam
 2 tăng · 1 hạ
